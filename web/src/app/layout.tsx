@@ -107,14 +107,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <head>
+        <Script id="gtm-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || []; window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'}); function gtag(){window.dataLayer.push(arguments);} window.gtag = gtag; gtag('js', new Date());`}
+        </Script>
         <Script
           id="gtm-loader"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-5Q8F3RV7"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-5XNKLHMG"
           strategy="afterInteractive"
         />
-        <Script id="gtm-init" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-5F3Z0J5RFV');`}
-        </Script>
         <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-readable index" />
         <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="LLM-readable full index" />
         <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
@@ -123,7 +123,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen font-sans">
         <noscript>
           <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-5Q8F3RV7"
+            src="https://www.googletagmanager.com/ns.html?id=GTM-5XNKLHMG"
             height="0"
             width="0"
             style={{ display: 'none', visibility: 'hidden' }}
