@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Venue crest logo">
+  <rect width="120" height="120" rx="28" fill="#102030"/>
+  <circle cx="60" cy="60" r="40" fill="#193b58" stroke="#f5c451" stroke-width="4"/>
+  <path d="M44 82 L60 34 L76 82 Z" fill="none" stroke="#f5f2ea" stroke-width="4"/>
+  <circle cx="60" cy="58" r="8" fill="#f5c451"/>
+</svg>

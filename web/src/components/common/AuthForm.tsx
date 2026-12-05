@@ -1,0 +1,411 @@
+'use client';
+
+import * as React from 'react';
+import { useActionState } from 'react';
+import Link from 'next/link';
+import { signIn, signUp, ownerSignUp, signInWithGooglePlayer } from '@/app/auth/auth-actions';
+import { ownerSignInAction, signInWithGoogleOwnerLoginAction } from '@/app/owner/auth-actions';
+import { TurflyLogo } from '@/components/common/Chrome';
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, Mail, Phone, User2 } from 'lucide-react';
+import { validateEmailStrict, validatePhoneStrict } from '@/lib/validation/inputs';
+
+type Variant = 'customer-login' | 'customer-signup' | 'owner-login' | 'owner-signup';
+
+const actions = {
+  'customer-login': signIn,
+  'customer-signup': signUp,
+  'owner-login': ownerSignInAction,
+  'owner-signup': ownerSignUp,
+};
+
+const COPY: Record<Variant, { title: string; sub: string; submit: string }> = {
+  'customer-login': {
+    title: 'Welcome back',
+    sub: 'Open the bookings and passes you made with venues.',
+    submit: 'Log in',
+  },
+  'customer-signup': {
+    title: 'Create your account',
+    sub: 'Sign in with Google or email to book turf slots and keep every digital pass in one place.',
+    submit: 'Create account',
+  },
+  'owner-login': {
+    title: 'Owner console',
+    sub: 'Manage schedules, pricing, staff and payouts for your venue.',
+    submit: 'Sign in',
+  },
+  'owner-signup': {
+    title: 'List your venue',
+    sub: 'Create your owner account, then add your venue draft.',
+    submit: 'Continue',
+  },
+};
+
+export default function AuthForm({ variant, next }: { variant: Variant; next?: string }) {
+  const action = actions[variant];
+  const [state, formAction, pending] = useActionState(
+    async (_: unknown, formData: FormData) => action(null, formData),
+    null as any
+  );
+  const isOwner = variant.startsWith('owner');
+  const isSignup = variant.endsWith('signup');
+  const copy = COPY[variant];
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [clientError, setClientError] = React.useState('');
+  const [phoneInput, setPhoneInput] = React.useState('');
+  const googleActionFn = isOwner ? signInWithGoogleOwnerLoginAction : signInWithGooglePlayer;
+  const [googleState, googleFormAction, googlePending] = useActionState(
+    async (_: unknown, formData: FormData) => googleActionFn(null, formData),
+    null as any
+  );
+  const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED !== 'false';
+
+  function handleFormSubmit(event: React.FormEvent<HTMLFormElement>) {
+    setClientError('');
+    const fd = new FormData(event.currentTarget);
+    const emailVal = String(fd.get('email') || '');
+    const emailCheck = validateEmailStrict(emailVal);
+    if (!emailCheck.valid) {
+      event.preventDefault();
+      setClientError(emailCheck.error || 'Enter a valid email address with @.');
+      return;
+    }
+    if (variant === 'customer-signup') {
+      const phoneVal = String(fd.get('phone') || '');
+      const phoneCheck = validatePhoneStrict(phoneVal, 'IN');
+      if (!phoneCheck.valid) {
+        event.preventDefault();
+        setClientError(phoneCheck.error || 'Enter an exact 10-digit Indian mobile number.');
+        return;
+      }
+    }
+  }
+
+  return (
+    <main className="flex min-h-dvh flex-col items-center justify-start overflow-x-clip bg-[#F7F5F0] px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))] text-[#122019] sm:justify-center sm:py-10">
+      <div className="w-full max-w-[26rem]">
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <TurflyLogo />
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#54645C] transition-colors hover:text-[#122019]"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden /> Home
+          </Link>
+        </div>
+
+        <div className="mb-6 text-center">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#14533C]">
+            {isOwner ? 'Venue owners' : 'Player account'}
+          </p>
+          <h1 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-[#122019] sm:text-3xl">
+            {copy.title}
+          </h1>
+          <p className="mx-auto mt-1.5 max-w-xs text-sm leading-6 text-[#54645C]">{copy.sub}</p>
+        </div>
+
+        <div className="space-y-4 rounded-3xl border border-[#122019]/10 bg-white p-5 shadow-[0_18px_50px_-28px_rgba(18,32,25,0.2)] sm:p-7">
+          {googleEnabled && (
+            <div className="space-y-3">
+              <form action={googleFormAction}>
+                {next != null ? <input type="hidden" name="next" value={next} /> : null}
+                <button
+                  type="submit"
+                  disabled={googlePending}
+                  className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-[#122019]/15 bg-white px-4 text-sm font-semibold text-[#122019] shadow-sm transition-colors hover:bg-[#FAF9F6] active:scale-[0.99] disabled:opacity-60"
+                >
+                  <GoogleMark />
+                  {googlePending ? 'Opening Google...' : 'Continue with Google'}
+                </button>
+              </form>
+              {googleState?.error ? (
+                <div role="alert" className="flex items-start gap-2 rounded-xl border border-destructive/25 bg-destructive/10 p-3 text-xs font-semibold text-destructive">
+                  <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  <span>{googleState.error}</span>
+                </div>
+              ) : null}
+              <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B7B73]">
+                <span className="h-px flex-1 bg-[#122019]/10" /> or with email <span className="h-px flex-1 bg-[#122019]/10" />
+              </div>
+            </div>
+          )}
+
+          <form action={formAction} onSubmit={handleFormSubmit} className="space-y-4">
+            {clientError || state?.error ? (
+              <div role="alert" className="flex items-start gap-2 rounded-xl border border-destructive/25 bg-destructive/10 p-3 text-xs font-semibold text-destructive">
+                <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>{clientError || state?.error}</span>
+              </div>
+            ) : null}
+            {state?.pendingConfirmation ? (
+              <div aria-live="polite" className="rounded-xl border border-[#14533C]/25 bg-[#EEF6F1] p-3 text-xs font-semibold text-[#14533C]">
+                Confirmation email sent. Open the link to activate your account.
+              </div>
+            ) : null}
+
+            {isSignup ? (
+              <Field label="Full name" name="name" type="text" icon={User2} placeholder="Arun Kumar" required autoComplete="name" />
+            ) : null}
+
+            <Field
+              label={isOwner ? 'Work email' : 'Email'}
+              name="email"
+              type="email"
+              icon={Mail}
+              placeholder="you@example.com"
+              required
+              autoComplete="username"
+              inputMode="email"
+            />
+
+            {variant === 'customer-signup' ? (
+              <Field
+                label="Mobile (+91 exact 10 digits)"
+                name="phone"
+                type="tel"
+                icon={Phone}
+                value={phoneInput}
+                onChange={(event) => {
+                  const onlyDigits = event.target.value.replace(/\D/g, '').slice(0, 10);
+                  setPhoneInput(onlyDigits);
+                  if (clientError) setClientError('');
+                }}
+                maxLength={10}
+                pattern="[6-9][0-9]{9}"
+                placeholder="9876543210"
+                required
+                autoComplete="tel-national"
+                inputMode="numeric"
+                hint="Exact 10 digits only. Used for booking updates."
+              />
+            ) : null}
+
+            <PasswordField
+              label="Password"
+              name="password"
+              placeholder={isSignup ? 'At least 8 characters' : 'Your password'}
+              autoComplete={isSignup ? 'new-password' : 'current-password'}
+              minLength={isSignup ? 8 : undefined}
+              show={showPassword}
+              onToggle={() => setShowPassword((value) => !value)}
+            />
+
+            {isSignup ? (
+              <label className="flex items-start gap-2.5 text-xs leading-5 text-[#54645C]">
+                <input type="checkbox" name="terms" required className="mt-0.5 size-4 shrink-0 accent-[#14533C]" />
+                <span>
+                  I accept the{' '}
+                  <Link href="/terms" target="_blank" className="font-semibold text-[#14533C] underline underline-offset-2">
+                    terms
+                  </Link>{' '}
+                  and{' '}
+                  <Link href="/privacy" target="_blank" className="font-semibold text-[#14533C] underline underline-offset-2">
+                    privacy notice
+                  </Link>
+                  .
+                </span>
+              </label>
+            ) : null}
+
+            {variant === 'customer-login' || variant === 'owner-login' ? (
+              <div className="flex justify-end">
+                <Link
+                  href={isOwner ? '/owner/forgot-password' : '/auth/forgot-password'}
+                  className="inline-flex min-h-10 items-center text-xs font-semibold text-[#54645C] underline-offset-2 transition-colors hover:text-[#122019] hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+            ) : null}
+
+            {next != null ? <input type="hidden" name="next" value={next} /> : null}
+
+            <button
+              type="submit"
+              disabled={pending}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#14533C] text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#104431] active:scale-[0.99] disabled:opacity-50"
+            >
+              {pending ? (
+                <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+              ) : (
+                copy.submit
+              )}
+            </button>
+
+            {process.env.NEXT_PUBLIC_ENABLE_PHONE_OTP === 'true' ? (
+              <p className="text-center text-xs text-[#617169]">
+                <Link href="/auth/otp" className="inline-flex min-h-10 items-center font-semibold text-[#14533C] underline-offset-2 hover:underline">
+                  Use mobile OTP instead
+                </Link>
+              </p>
+            ) : null}
+
+            <p className="border-t border-[#122019]/10 pt-4 text-center text-xs text-[#617169]">
+              {variant.endsWith('login') ? (
+                isOwner ? (
+                  <>
+                    New turf owner?{' '}
+                    <Link href="/owner/signup" className="inline-flex min-h-10 items-center font-semibold text-[#14533C] underline-offset-2 hover:underline">
+                      Register your venue
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    New here?{' '}
+                    <Link href="/signup" className="inline-flex min-h-10 items-center font-semibold text-[#14533C] underline-offset-2 hover:underline">
+                      Create an account
+                    </Link>
+                  </>
+                )
+              ) : isOwner ? (
+                <>
+                  Already listed?{' '}
+                  <Link href="/owner/login" className="inline-flex min-h-10 items-center font-semibold text-[#14533C] underline-offset-2 hover:underline">
+                    Sign in
+                  </Link>
+                </>
+              ) : (
+                <>
+                  Already have an account?{' '}
+                  <Link href="/login" className="inline-flex min-h-10 items-center font-semibold text-[#14533C] underline-offset-2 hover:underline">
+                    Log in
+                  </Link>
+                </>
+              )}
+            </p>
+          </form>
+        </div>
+
+        <p className="mt-5 text-center text-xs leading-5 text-[#617169]">
+          {isOwner ? (
+            <>
+              Booking as a player?{' '}
+              <Link href="/login" className="font-semibold text-[#122019] underline underline-offset-2 hover:text-[#14533C]">
+                Player login
+              </Link>
+            </>
+          ) : (
+            <>
+              Running a venue?{' '}
+              <Link href="/owner/login" className="font-semibold text-[#122019] underline underline-offset-2 hover:text-[#14533C]">
+                Owner console
+              </Link>
+            </>
+          )}
+        </p>
+      </div>
+    </main>
+  );
+}
+
+function Field({
+  label,
+  name,
+  type,
+  placeholder,
+  icon: Icon,
+  required,
+  autoComplete,
+  inputMode,
+  hint,
+  value,
+  onChange,
+  maxLength,
+  pattern,
+}: {
+  label: string;
+  name: string;
+  type: string;
+  placeholder?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  required?: boolean;
+  autoComplete?: string;
+  inputMode?: 'text' | 'email' | 'tel' | 'numeric';
+  hint?: string;
+  value?: string;
+  onChange?: React.ChangeEventHandler<HTMLInputElement>;
+  maxLength?: number;
+  pattern?: string;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-semibold text-[#122019]">{label}</span>
+      <div className="relative">
+        <Icon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#6B7B73]" aria-hidden />
+        <input
+          id={name}
+          name={name}
+          type={type}
+          required={required}
+          autoComplete={autoComplete}
+          inputMode={inputMode}
+          placeholder={placeholder}
+          value={value}
+          onChange={onChange}
+          maxLength={maxLength}
+          pattern={pattern}
+          aria-describedby={hint ? `${name}-hint` : undefined}
+          className="h-12 w-full rounded-xl border border-[#122019]/15 bg-white pl-10 pr-3.5 text-base text-[#122019] placeholder:text-[#8E9B94] transition-colors focus:border-[#14533C] focus:outline-none focus:ring-2 focus:ring-[#14533C]/15 sm:text-sm"
+        />
+      </div>
+      {hint ? <span id={`${name}-hint`} className="mt-1 block text-[11px] leading-4 text-[#617169]">{hint}</span> : null}
+    </label>
+  );
+}
+
+function PasswordField({
+  label,
+  name,
+  placeholder,
+  autoComplete,
+  minLength,
+  show,
+  onToggle,
+}: {
+  label: string;
+  name: string;
+  placeholder?: string;
+  autoComplete: string;
+  minLength?: number;
+  show: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-semibold text-[#122019]">{label}</span>
+      <div className="relative">
+        <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#6B7B73]" aria-hidden />
+        <input
+          id={name}
+          name={name}
+          type={show ? 'text' : 'password'}
+          required
+          minLength={minLength}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+          className="h-12 w-full rounded-xl border border-[#122019]/15 bg-white pl-10 pr-12 text-base text-[#122019] placeholder:text-[#8E9B94] transition-colors focus:border-[#14533C] focus:outline-none focus:ring-2 focus:ring-[#14533C]/15 sm:text-sm"
+        />
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={show ? 'Hide password' : 'Show password'}
+          aria-pressed={show}
+          className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-[#617169] transition-colors hover:text-[#122019] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14533C]"
+        >
+          {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+        </button>
+      </div>
+    </label>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C41.7 35.1 44 30 44 24c0-1.2-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}

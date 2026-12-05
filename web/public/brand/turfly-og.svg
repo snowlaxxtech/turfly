@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#002619"/><stop offset="1" stop-color="#0f2b20"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g transform="translate(72 64) scale(1.55)"><rect x="12" y="16" width="88" height="88" rx="26" fill="url(#tile)"/>
+  <path d="M35 42h44M57 42v42" stroke="url(#lime)" stroke-width="12" stroke-linecap="round"/>
+  <path d="M31 85c20 15 52 8 61-17" fill="none" stroke="#f4f1e7" stroke-width="4" stroke-linecap="round" opacity=".86"/>
+  <circle cx="93" cy="67" r="4.5" fill="#c9f16c"/></g>
+  <g transform="translate(72 250)" fill="#f4f1e7" font-family="Arial, sans-serif">
+    <text font-size="78" font-weight="700" letter-spacing="-3">Run the venue.</text>
+    <text y="96" font-size="78" font-weight="700" letter-spacing="-3">Keep the night.</text>
+    <text y="158" font-size="28" fill="#a9b2a8">Branded booking site, live calendar and one calm console.</text>
+  </g>
+  <text x="72" y="548" fill="#c9f16c" font-family="Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="3">BOOKTURFLY.IN</text>
+</svg>

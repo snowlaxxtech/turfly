@@ -1,0 +1,290 @@
+.venue-site-theme {
+  --site-motion-duration: 360ms;
+  --site-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  line-height: 1.5;
+}
+
+.venue-site-theme h1,
+.venue-site-theme h2,
+.venue-site-theme h3 {
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.venue-site-theme .site-container {
+  max-width: 75rem;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .venue-site-theme .site-container {
+    padding-inline: 2rem;
+  }
+}
+
+.venue-site-theme main {
+  overflow: clip;
+}
+
+.site-band {
+  position: relative;
+}
+
+.site-section-heading-copy {
+  min-width: 0;
+}
+
+.site-court-grid {
+  align-items: stretch;
+}
+
+.site-court-card {
+  height: 100%;
+}
+
+.venue-site-theme main > section:not(#hero),
+.venue-site-theme main .site-band > section {
+  padding-block: 3rem;
+}
+
+@media (min-width: 1024px) {
+  .venue-site-theme main > section:not(#hero),
+  .venue-site-theme main .site-band > section {
+    padding-block: 5rem;
+  }
+}
+
+/* Unified template card surface styling across ALL sections */
+.venue-site-theme[data-theme='stadium-night'] .site-card,
+.venue-site-theme[data-venue-template='stadium-night'] .site-card,
+.venue-site-theme[data-theme='stadium-night'] .site-court-card,
+.venue-site-theme[data-venue-template='stadium-night'] .site-court-card {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px -20px rgba(0, 0, 0, 0.65);
+}
+
+.venue-site-theme[data-theme='fresh-pitch'] .site-card,
+.venue-site-theme[data-venue-template='fresh-pitch'] .site-card,
+.venue-site-theme[data-theme='fresh-pitch'] .site-court-card,
+.venue-site-theme[data-venue-template='fresh-pitch'] .site-court-card {
+  border-radius: 12px;
+  border: 1px solid #e7e5e4;
+  box-shadow: 0 4px 16px -8px rgba(28, 25, 23, 0.08);
+}
+
+.venue-site-theme[data-theme='big-type'] .site-card,
+.venue-site-theme[data-venue-template='big-type'] .site-card,
+.venue-site-theme[data-theme='big-type'] .site-court-card,
+.venue-site-theme[data-venue-template='big-type'] .site-court-card {
+  border: 2px solid #111827;
+  border-radius: 8px;
+  box-shadow: 3px 3px 0px #111827;
+}
+
+.venue-site-theme[data-theme='court-pop'] .site-card,
+.venue-site-theme[data-venue-template='court-pop'] .site-card,
+.venue-site-theme[data-theme='court-pop'] .site-court-card,
+.venue-site-theme[data-venue-template='court-pop'] .site-court-card {
+  border-radius: 16px;
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 8px 24px -14px rgba(37, 99, 235, 0.16);
+}
+
+.venue-site-theme[data-theme='minimal-clean'] .site-card,
+.venue-site-theme[data-venue-template='minimal-clean'] .site-card,
+.venue-site-theme[data-theme='minimal-clean'] .site-court-card,
+.venue-site-theme[data-venue-template='minimal-clean'] .site-court-card {
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-shadow: none;
+}
+
+.venue-site-theme[data-theme='classic-cricket'] .site-card,
+.venue-site-theme[data-venue-template='classic-cricket'] .site-card,
+.venue-site-theme[data-theme='classic-cricket'] .site-court-card,
+.venue-site-theme[data-venue-template='classic-cricket'] .site-court-card {
+  border-radius: 6px;
+  border: 1px solid #d6d1c4;
+  box-shadow: none;
+}
+
+.venue-site-theme[data-venue-template='stadium-night'] main > section:not(#hero),
+.venue-site-theme[data-venue-template='stadium-night'] main .site-band > section,
+.venue-site-theme[data-venue-template='big-type'] main > section:not(#hero),
+.venue-site-theme[data-venue-template='big-type'] main .site-band > section,
+.venue-site-theme[data-venue-template='minimal-clean'] main > section:not(#hero),
+.venue-site-theme[data-venue-template='minimal-clean'] main .site-band > section {
+  border-top: 1px solid color-mix(in srgb, var(--site-border) 72%, transparent);
+}
+
+.venue-site-theme[data-venue-template='stadium-night'] .site-section-title {
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+}
+
+.venue-site-theme[data-venue-template='stadium-night'] .site-band--booking {
+  background:
+    radial-gradient(circle at 82% 0%, color-mix(in srgb, var(--site-accent) 8%, transparent), transparent 26rem),
+    color-mix(in srgb, var(--site-surface) 42%, transparent);
+}
+
+.venue-site-theme[data-venue-template='stadium-night'] .site-band--night {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--site-surface) 78%, transparent), transparent 70%);
+}
+
+.venue-site-theme[data-venue-template='fresh-pitch'] .site-band--story {
+  background: color-mix(in srgb, var(--site-muted) 58%, transparent);
+}
+
+.venue-site-theme[data-venue-template='fresh-pitch'] .site-section-title {
+  font-size: clamp(1.7rem, 3.8vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.venue-site-theme[data-venue-template='fresh-pitch'] .site-band--story .site-section-heading {
+  align-items: flex-start;
+}
+
+.venue-site-theme[data-venue-template='fresh-pitch'] .site-band--story > section:first-child {
+  padding-bottom: 1.75rem;
+}
+
+.venue-site-theme[data-venue-template='fresh-pitch'] .site-band--story > section + section {
+  padding-top: 1.75rem;
+}
+
+.venue-site-theme[data-venue-template='big-type'] main > section:not(#hero),
+.venue-site-theme[data-venue-template='big-type'] main .site-band > section {
+  padding-block: clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.venue-site-theme[data-venue-template='big-type'] .site-section-title {
+  font-size: clamp(1.85rem, 4.5vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.venue-site-theme[data-venue-template='big-type'] .site-section-description {
+  max-width: 36rem;
+  font-size: 0.95rem;
+}
+
+.venue-site-theme[data-venue-template='big-type'] .site-band--wide {
+  background: color-mix(in srgb, var(--site-surface) 66%, var(--site-background));
+}
+
+.venue-site-theme[data-venue-template='court-pop'] .site-band--booking {
+  background: color-mix(in srgb, var(--site-accent) 10%, var(--site-background));
+}
+
+.venue-site-theme[data-venue-template='court-pop'] .site-band--pop {
+  background:
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--site-accent) 16%, transparent), transparent 24rem),
+    color-mix(in srgb, var(--site-primary) 6%, var(--site-background));
+}
+
+.venue-site-theme[data-venue-template='court-pop'] .site-section-title {
+  font-size: clamp(1.75rem, 4.5vw, 2.85rem);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.venue-site-theme[data-venue-template='court-pop'] .site-court-card {
+  border-radius: calc(var(--site-radius-lg) + 4px);
+}
+
+.venue-site-theme[data-venue-template='court-pop'] .site-court-grid > li > button {
+  min-height: 132px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .venue-site-theme[data-venue-template='court-pop'] .site-court-card:hover {
+    transform: rotate(-0.5deg) translateY(-2px);
+  }
+}
+
+.venue-site-theme[data-venue-template='minimal-clean'] .site-container {
+  max-width: 74rem;
+}
+
+.venue-site-theme[data-venue-template='minimal-clean'] main > section:not(#hero),
+.venue-site-theme[data-venue-template='minimal-clean'] main .site-band > section {
+  padding-block: clamp(2.75rem, 5vw, 4.5rem);
+}
+
+.venue-site-theme[data-venue-template='minimal-clean'] .site-section-heading-copy {
+  border-top: 1px solid var(--site-border);
+  padding-top: 1rem;
+}
+
+.venue-site-theme[data-venue-template='minimal-clean'] .site-section-title {
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.venue-site-theme[data-venue-template='minimal-clean'] .site-section-description {
+  max-width: 38rem;
+}
+
+.venue-site-theme[data-venue-template='minimal-clean'] .site-band--quiet {
+  border-top: 1px solid var(--site-border);
+}
+
+.venue-site-theme[data-venue-template='classic-cricket'] .site-section-title {
+  font-family: var(--site-font-editorial);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.venue-site-theme[data-venue-template='classic-cricket'] .site-section-eyebrow {
+  letter-spacing: 0.24em;
+}
+
+.venue-site-theme[data-venue-template='classic-cricket'] .site-band--scoreboard {
+  background: color-mix(in srgb, var(--site-surface) 80%, var(--site-background));
+  border-block: 1px solid var(--site-border);
+}
+
+.venue-site-theme[data-venue-template='classic-cricket'] .site-price-table {
+  border-width: 2px;
+  border-color: color-mix(in srgb, var(--site-primary) 28%, var(--site-border));
+  font-variant-numeric: tabular-nums;
+}
+
+.venue-site-theme[data-venue-template='classic-cricket'] .site-price-row {
+  font-family: var(--site-font-display);
+}
+
+.venue-site-theme[data-venue-template='classic-cricket'] .site-price-row + .site-price-row {
+  border-top: 1px solid color-mix(in srgb, var(--site-border) 76%, transparent);
+}
+
+.venue-site-theme[data-venue-template='classic-cricket'] .site-price-card {
+  border-radius: var(--site-radius-sm);
+}
+
+.site-hero--minimal {
+  border-bottom: 1px solid var(--site-border);
+}
+
+.site-hero--classic {
+  border-bottom: 3px double var(--site-border);
+}
+
+.site-gallery-fallback {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 64px, color-mix(in srgb, currentColor 8%, transparent) 64px 65px),
+    var(--site-hero-background);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .venue-site-theme .site-court-card,
+  .venue-site-theme .site-band {
+    transform: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import {
+  aggregateBookingChannels,
+  buildTrackedVenueLinks,
+  classifyBookingChannel,
+} from './booking-channels';
+
+describe('booking traffic channel attribution', () => {
+  it('detects Google Maps, Instagram, WhatsApp, ChatGPT, AI Search, Google Search, QR, and Walk-in', () => {
+    expect(classifyBookingChannel({ utm_source: 'google_maps', utm_medium: 'gbp' }).traffic_channel).toBe('google_maps');
+    expect(classifyBookingChannel({ referrer_host: 'maps.google.com' }).traffic_channel).toBe('google_maps');
+    expect(classifyBookingChannel({ referrer_host: 'g.page' }).traffic_channel).toBe('google_maps');
+
+    expect(classifyBookingChannel({ utm_source: 'instagram', utm_medium: 'bio' }).traffic_channel).toBe('instagram');
+    expect(classifyBookingChannel({ referrer_host: 'l.instagram.com' }).traffic_channel).toBe('instagram');
+
+    expect(classifyBookingChannel({ utm_source: 'whatsapp' }).traffic_channel).toBe('whatsapp');
+    expect(classifyBookingChannel({ referrer_host: 'wa.me' }).traffic_channel).toBe('whatsapp');
+
+    expect(classifyBookingChannel({ referrer_host: 'chatgpt.com' }).traffic_channel).toBe('chatgpt');
+    expect(classifyBookingChannel({ utm_source: 'chatgpt' }).traffic_channel).toBe('chatgpt');
+
+    expect(classifyBookingChannel({ referrer_host: 'perplexity.ai' }).traffic_channel).toBe('ai_search');
+    expect(classifyBookingChannel({ referrer_host: 'claude.ai' }).traffic_channel).toBe('ai_search');
+    expect(classifyBookingChannel({ referrer_host: 'gemini.google.com' }).traffic_channel).toBe('ai_search');
+
+    expect(classifyBookingChannel({ referrer_host: 'www.google.co.in' }).traffic_channel).toBe('google_search');
+    expect(classifyBookingChannel({ utm_source: 'qr_standee' }).traffic_channel).toBe('qr_standee');
+    expect(classifyBookingChannel({ booking_source: 'walk_in' }).traffic_channel).toBe('walk_in');
+    expect(classifyBookingChannel({}).traffic_channel).toBe('direct');
+  });
+
+  it('drops PII-shaped UTM values safely', () => {
+    const res = classifyBookingChannel({
+      utm_source: 'player@example.com',
+      utm_campaign: '+919876543210',
+    });
+    expect(res.utm_source).toBeNull();
+    expect(res.utm_campaign).toBeNull();
+    expect(res.traffic_channel).toBe('direct');
+  });
+
+  it('aggregates live bookings and excludes cancelled/expired rows', () => {
+    const summary = aggregateBookingChannels([
+      { traffic_channel: 'google_maps', status: 'confirmed', total_amount_paise: 120000 },
+      { traffic_channel: 'google_maps', status: 'completed', total_amount_paise: 150000 },
+      { traffic_channel: 'instagram', status: 'confirmed', total_amount_paise: 100000 },
+      { traffic_channel: 'chatgpt', status: 'confirmed', total_amount_paise: 130000 },
+      { traffic_channel: 'whatsapp', status: 'cancelled_by_customer', total_amount_paise: 200000 },
+    ]);
+
+    expect(summary.totalBookings).toBe(4);
+    expect(summary.totalRevenuePaise).toBe(500000);
+    expect(summary.rows[0].channel).toBe('google_maps');
+    expect(summary.rows[0].bookings).toBe(2);
+    expect(summary.rows[0].sharePercent).toBe(50);
+    expect(summary.rows.some((r) => r.channel === 'chatgpt')).toBe(true);
+    expect(summary.rows.some((r) => r.channel === 'whatsapp')).toBe(false);
+  });
+
+  it('builds tracked channel links cleanly', () => {
+    const links = buildTrackedVenueLinks('https://arena.bookturfly.in/');
+    expect(links).toHaveLength(4);
+    expect(links[0].url).toBe('https://arena.bookturfly.in/?utm_source=google_maps&utm_medium=gbp');
+    expect(links[1].url).toBe('https://arena.bookturfly.in/?utm_source=instagram&utm_medium=bio');
+  });
+});

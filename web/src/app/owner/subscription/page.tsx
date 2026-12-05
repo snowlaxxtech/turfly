@@ -1,0 +1,169 @@
+import { requireOwner } from '@/lib/auth/guards';
+import { supabaseServerReadClient } from '@/lib/supabase/clients';
+import { DashboardShell, type ShellNavItem } from '@/components/shell/DashboardShell';
+import { Badge } from '@/components/ui/badge';
+import { UpgradeRequestForm } from '@/components/owner/OwnerForms';
+import { formatPaiseToRupees } from '@/lib/booking/pricing';
+import { SITE_CONFIG, formatInr } from '@/lib/site-config';
+import { AlertTriangle, Check, Clock } from 'lucide-react';
+
+export const metadata = { title: 'Subscription' };
+export const dynamic = 'force-dynamic';
+
+const NAV: ShellNavItem[] = [
+  { label: 'Overview', href: '/owner/dashboard', icon: 'overview', exact: true },
+  { label: 'My venues', href: '/owner/venues', icon: 'venues' },
+  { label: 'Add venue', href: '/owner/onboarding?new=1', icon: 'add' },
+  { label: 'Subscription', href: '/owner/subscription', icon: 'payments' },
+];
+
+function subscriptionStatusLabel(status: string | null | undefined): string {
+  if (!status || status === 'none') return 'No plan';
+  if (status === 'trialing') return 'Active';
+  return status.replace(/_/g, ' ');
+}
+
+export default async function OwnerSubscriptionPage() {
+  const { user, memberships } = await requireOwner();
+  const supabase = await supabaseServerReadClient();
+  const ids = memberships.map((m) => m.venue_id);
+
+  const [{ data: plans }, { data: venues }, { data: subscriptions }, entitlements] = await Promise.all([
+    supabase.from('subscription_plans').select('code, name, monthly_price_paise, max_courts, max_active_venues, features').eq('is_active', true).order('sort_order'),
+    ids.length ? supabase.from('venues').select('id, name, status').in('id', ids) : Promise.resolve({ data: [] as any[] }),
+    ids.length
+      ? supabase
+          .from('subscriptions')
+          .select('venue_id, plan, status, billing_cycle, current_period_end, monthly_price_paise, annual_price_paise')
+          .in('venue_id', ids)
+      : Promise.resolve({ data: [] as any[] }),
+    Promise.all(ids.map((id) => supabase.rpc('owner_entitlements', { p_venue_id: id }).then((r) => ({ venueId: id, data: (Array.isArray(r.data) ? r.data[0] : r.data) as any, error: r.error })))),
+  ]);
+
+  const entByVenue: Record<string, any> = {};
+  entitlements.forEach((e) => { if (e.data) entByVenue[e.venueId] = e.data; });
+  const planOptions = ((plans as any[]) || []).map((p) => ({ code: p.code, name: p.name }));
+  const planByCode: Record<string, string> = {};
+  ((plans as any[]) || []).forEach((p) => { planByCode[p.code] = p.name; });
+  const subByVenue: Record<string, any> = {};
+  ((subscriptions as any[]) || []).forEach((s) => { subByVenue[s.venue_id] = s; });
+
+  return (
+    <DashboardShell user={{ full_name: user.full_name, email: user.email }} nav={NAV} eyebrow="Owner console" title="Subscription">
+      <div className="space-y-6">
+        <div>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Subscription &amp; entitlements</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Prices and limits come from the database. Billing collection is manual during beta; plan changes create a support request.
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <article className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-bold text-foreground">Monthly</h2>
+                <p className="text-[11px] text-muted-foreground">Per venue</p>
+              </div>
+              <Badge variant="secondary">Monthly</Badge>
+            </div>
+            <p className="mt-3 font-display text-3xl font-bold tabular-nums text-foreground">
+              {formatInr(SITE_CONFIG.pricePerMonth)}
+              <span className="text-xs font-semibold text-muted-foreground"> / venue / month</span>
+            </p>
+            <ul className="mt-3 space-y-1.5 text-[11px] text-muted-foreground">
+              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> Booking website and calendar</li>
+              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> Live availability from Postgres</li>
+              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> Pay-at-venue and manual bookings</li>
+              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> Owner console and reports</li>
+            </ul>
+          </article>
+
+          <article className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-bold text-foreground">Annual</h2>
+                <p className="text-[11px] text-muted-foreground">Per venue</p>
+              </div>
+              <Badge>{SITE_CONFIG.annualFreeMonths} months free</Badge>
+            </div>
+            <p className="mt-3 font-display text-3xl font-bold tabular-nums text-foreground">
+              {formatInr(SITE_CONFIG.annualPrice)}
+              <span className="text-xs font-semibold text-muted-foreground"> / venue / year</span>
+            </p>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              <span className="line-through">{formatInr(SITE_CONFIG.annualListPrice)}</span> list price
+            </p>
+            <ul className="mt-3 space-y-1.5 text-[11px] text-muted-foreground">
+              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> Everything in Monthly</li>
+              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> 12 months for the price of {12 - SITE_CONFIG.annualFreeMonths}</li>
+              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> One payment per year</li>
+            </ul>
+          </article>
+        </div>
+
+        <section className="space-y-3">
+          <div>
+            <h2 className="font-display text-sm font-bold text-foreground">Your venues</h2>
+            <p className="mt-1 text-[10px] text-muted-foreground">Legacy trial subscriptions keep their existing end date.</p>
+          </div>
+          {((venues as any[]) || []).map((v) => {
+            const ent = entByVenue[v.id];
+            const sub = subByVenue[v.id];
+            const needsFix = !ent?.can_publish;
+            const billingCycle = sub?.billing_cycle === 'annual' ? 'Annual' : 'Monthly';
+            const subPrice =
+              sub?.billing_cycle === 'annual'
+                ? Number(sub?.annual_price_paise) || 0
+                : Number(sub?.monthly_price_paise) || 0;
+            return (
+              <div key={v.id} className="rounded-2xl border border-border bg-card p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold text-foreground">{v.name}</p>
+                    <p className="mt-0.5 text-[10px] text-muted-foreground">
+                      {sub
+                        ? `${planByCode[sub.plan] || sub.plan} · ${billingCycle} · ${formatPaiseToRupees(subPrice)}${sub.billing_cycle === 'annual' ? '/year' : '/month'}`
+                        : 'No subscription record'}
+                      {sub?.current_period_end ? ` · renews ${new Date(sub.current_period_end).toLocaleDateString('en-IN')}` : ''}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-muted-foreground">
+                      {ent ? `${ent.plan_name} · ${subscriptionStatusLabel(ent.status)} · ${ent.active_courts}/${ent.max_courts} courts` : 'No entitlement record'}
+                      {ent?.period_end ? ` · renews ${new Date(ent.period_end).toLocaleDateString('en-IN')}` : ''}
+                    </p>
+                  </div>
+                  <div className="w-full space-y-1 sm:w-auto">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant={ent?.is_public ? 'default' : needsFix ? 'warn' : 'secondary'}>
+                        {ent?.is_public ? 'public' : v.status === 'approved' ? 'hidden  -  entitlement' : v.status.replace(/_/g, ' ')}
+                      </Badge>
+                    </div>
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Request plan change</p>
+                    <UpgradeRequestForm venueId={v.id} plans={planOptions} />
+                    <p className="text-[10px] text-muted-foreground">Billing is activated by the Turfly team during beta.</p>
+                  </div>
+                </div>
+                {needsFix && (
+                  <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-500/10 px-2.5 py-2 text-[10px] font-semibold text-amber-700 dark:text-amber-400">
+                    <AlertTriangle className="mt-0.5 size-3 shrink-0" />
+                    This venue is not publicly bookable until its subscription is active and its active courts are within the plan limit. Existing bookings stay intact.
+                  </p>
+                )}
+                {!needsFix && (
+                  <p className="mt-2 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                    <Clock className="size-3" /> Public visibility is entitlement-controlled and re-evaluated on every read.
+                  </p>
+                )}
+              </div>
+            );
+          })}
+          {venues?.length === 0 && <p className="rounded-2xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">Create a venue to manage its plan.</p>}
+        </section>
+
+        <p className="rounded-xl border border-border bg-card px-4 py-3 text-[10px] leading-relaxed text-muted-foreground">
+          Automated recurring billing, invoicing and GST documents are not configured. Nothing here charges a card. Requests are reviewed by the platform team.
+        </p>
+      </div>
+    </DashboardShell>
+  );
+}

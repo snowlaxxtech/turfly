@@ -1,0 +1,48 @@
+# Dependencies & builds
+node_modules/
+web/node_modules/
+.next/
+web/.next/
+dist/
+build/
+coverage/
+.turbo/
+.cache/
+*.tsbuildinfo
+test-results/
+web/test-results/
+playwright-report/
+web/playwright-report/
+
+# Secrets - never commit real env files or private keys
+.env
+.env.*
+!.env.example
+web/.env
+web/.env.*
+!web/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+supabase/.temp/
+
+# Local tool/deployment state
+.opencode/
+.vercel
+.vercel/
+web/.vercel/
+.aistudio/
+.screenshots/
+web/.screenshots/
+
+# Local captures / logs
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+/*.gif
+*.log
+.DS_Store
+Thumbs.db

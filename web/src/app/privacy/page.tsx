@@ -1,0 +1,8 @@
+import { LegalPage, legalMetadata } from '@/components/legal/LegalPage';
+
+export const metadata = legalMetadata('Privacy notice', 'How BookTurfly collects, uses and protects account, venue and booking data.', '/privacy');
+export const dynamic = 'force-dynamic';
+
+export default function PrivacyPage() {
+  return <LegalPage kind="privacy" />;
+}

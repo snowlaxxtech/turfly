@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Indoor Badminton and Pickleball Club</title>
+  <desc id="desc">Illustration of indoor synthetic badminton courts with BWF markings and overhead diffused LED lighting.</desc>
+  <defs>
+    <linearGradient id="hall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c2231"/>
+      <stop offset="1" stop-color="#133952"/>
+    </linearGradient>
+    <linearGradient id="maple" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b4c3f"/>
+      <stop offset="1" stop-color="#173529"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#hall)"/>
+  <path d="M0 440 L1600 440 L1600 1000 L0 1000 Z" fill="url(#maple)"/>
+  <g fill="none" stroke="#f5f2ea" stroke-opacity=".75" stroke-width="5">
+    <rect x="240" y="510" width="500" height="410" fill="#197254" fill-opacity=".55"/>
+    <line x1="490" y1="510" x2="490" y2="920" stroke="#c9f16c" stroke-width="6"/>
+    <line x1="240" y1="715" x2="740" y2="715"/>
+    <rect x="860" y="510" width="500" height="410" fill="#197254" fill-opacity=".55"/>
+    <line x1="1110" y1="510" x2="1110" y2="920" stroke="#c9f16c" stroke-width="6"/>
+    <line x1="860" y1="715" x2="1360" y2="715"/>
+  </g>
+  <g fill="#f5f2ea" opacity=".85">
+    <rect x="300" y="90" width="260" height="18" rx="9"/>
+    <rect x="670" y="90" width="260" height="18" rx="9"/>
+    <rect x="1040" y="90" width="260" height="18" rx="9"/>
+  </g>
+  <g fill="#f5f2ea" font-family="Arial, Helvetica, sans-serif">
+    <text x="240" y="220" font-size="30" letter-spacing="10" opacity=".7">INDOOR BWF SYNTHETIC COURTS</text>
+    <text x="240" y="305" font-size="78" font-weight="700" letter-spacing="-2">Pro Cushion Courts</text>
+    <text x="240" y="360" font-size="24" letter-spacing="4" opacity=".6">BADMINTON / PICKLEBALL / COACHING</text>
+  </g>
+</svg>

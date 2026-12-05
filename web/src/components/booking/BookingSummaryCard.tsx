@@ -1,0 +1,171 @@
+'use client';
+
+import * as React from 'react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { formatPaiseToRupees } from '@/lib/booking/pricing';
+import { Button } from '@/components/ui/Button';
+import { cn } from '@/lib/utils';
+
+export interface SummaryProps {
+  venueName?: string;
+  dateText: string;
+  timeText: string;
+  courtName: string;
+  sportName?: string;
+  durationMinutes: number;
+  totalPaise: number;
+  primaryLabel: string;
+  onPrimary: () => void;
+  primaryDisabled?: boolean;
+  loading?: boolean;
+  helperText?: string;
+  priceNote?: string;
+  standalone?: boolean;
+  showAction?: boolean;
+}
+
+function useAnimatedPaise(value: number): number {
+  const [display, setDisplay] = React.useState(value);
+  const previous = React.useRef(value);
+
+  React.useEffect(() => {
+    const from = previous.current;
+    previous.current = value;
+    if (from === value) return;
+    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplay(value);
+      return;
+    }
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / 420);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(from + (value - from) * eased));
+      if (progress < 1) frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [value]);
+
+  return display;
+}
+
+function SummaryBody({
+  venueName,
+  dateText,
+  timeText,
+  courtName,
+  sportName,
+  durationMinutes,
+  totalPaise,
+  priceNote,
+}: Omit<SummaryProps, 'primaryLabel' | 'onPrimary' | 'primaryDisabled' | 'loading' | 'standalone'>) {
+  const hasSelection = Boolean(timeText);
+  const shownTotal = useAnimatedPaise(totalPaise);
+  return (
+    <div className="space-y-3">
+      {venueName && <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{venueName}</p>}
+      {hasSelection ? (
+        <>
+          <div>
+            <p className="text-sm font-semibold text-foreground">{dateText}</p>
+            <p className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">{timeText}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-muted-foreground">
+            <span>{courtName}</span>
+            {sportName && <span>{sportName}</span>}
+            {durationMinutes > 0 && <span>{durationMinutes} min</span>}
+          </div>
+          <div className="border-t border-border pt-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Total</span>
+              <span className="font-display text-2xl font-semibold tabular-nums text-foreground">
+                {formatPaiseToRupees(shownTotal)}
+              </span>
+            </div>
+            {priceNote && <p className="mt-1 text-[10px] leading-4 text-muted-foreground">{priceNote}</p>}
+          </div>
+        </>
+      ) : (
+        <p className="text-sm leading-6 text-muted-foreground">Pick a date and time to see the price.</p>
+      )}
+    </div>
+  );
+}
+
+export function BookingSummaryCard(props: SummaryProps) {
+  const disabled = Boolean(props.primaryDisabled);
+  return (
+    <aside className="hidden lg:block">
+      <div className="sticky top-24 rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <h3 className="mb-3 font-display text-base font-bold text-foreground">Your booking</h3>
+        <SummaryBody {...props} />
+        {props.showAction !== false && (
+          <Button
+            type="button"
+            variant="premium"
+            size="lg"
+            className="mt-4 w-full"
+            onClick={props.onPrimary}
+            disabled={disabled}
+            loading={props.loading}
+          >
+            {!props.loading && (
+              <>
+                {props.primaryLabel} <ArrowRight aria-hidden />
+              </>
+            )}
+          </Button>
+        )}
+        {props.helperText && (
+          <p className="mt-2 text-[10px] leading-4 text-muted-foreground">{props.helperText}</p>
+        )}
+        <p className="mt-3 flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
+          <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden /> Price and availability are checked on the server.
+        </p>
+      </div>
+    </aside>
+  );
+}
+
+export function MobileBookingBar(props: SummaryProps) {
+  const shownTotal = useAnimatedPaise(props.totalPaise);
+  if (!props.standalone) return null;
+  const disabled = Boolean(props.primaryDisabled);
+  const safeArea = { paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' };
+  return (
+    <div
+      role="region"
+      aria-label="Selected slot and primary action"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background lg:hidden"
+    >
+      <div className="container-wide pt-3" style={safeArea}>
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              {props.timeText ? `${props.dateText} ${props.courtName ? ` ${props.courtName}` : ''}` : 'Choose a time'}
+            </p>
+            <p className={cn('mt-0.5 truncate text-sm font-semibold tabular-nums', props.timeText ? 'text-foreground' : 'text-muted-foreground')}>
+              {props.timeText || 'Slots are checked live'}
+            </p>
+          </div>
+          <p className="shrink-0 font-display text-xl font-semibold tabular-nums text-foreground">
+            {props.timeText ? formatPaiseToRupees(shownTotal) : ''}
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="premium"
+          size="lg"
+          className="mt-2.5 w-full"
+          onClick={props.onPrimary}
+          disabled={disabled}
+          loading={props.loading}
+        >
+          {!props.loading && props.primaryLabel}
+        </Button>
+      </div>
+    </div>
+  );
+}

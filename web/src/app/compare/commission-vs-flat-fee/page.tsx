@@ -1,0 +1,275 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowRight, Check, ChevronDown, Minus } from 'lucide-react';
+import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
+import { CommissionCalculator } from '@/components/marketing/CommissionCalculator';
+import { getGuardContext } from '@/lib/auth/guards';
+import { resolveAppUrl } from '@/lib/app-url';
+import {
+  breadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildSoftwareApplicationJsonLd,
+} from '@/lib/seo';
+import { formatInr, SITE_CONFIG } from '@/lib/site-config';
+
+export const metadata: Metadata = {
+  title: 'Commission Apps vs Flat-Fee Turf Booking Website | BookTurfly',
+  description:
+    'Compare 10% marketplace commissions against BookTurfly flat-fee direct booking software (₹1,499/month). Calculate your 15-booking break-even point for Indian sports turfs.',
+  alternates: { canonical: '/compare/commission-vs-flat-fee' },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: 'website',
+    url: '/compare/commission-vs-flat-fee',
+    title: 'Commission Marketplaces vs Flat-Fee Direct Booking | BookTurfly',
+    description:
+      'Interactive 15-booking break-even calculator and feature comparison for Indian turf and box cricket owners.',
+  },
+};
+
+const COMPARISON_ROWS = [
+  {
+    feature: 'Booking fee per slot',
+    commission: '8% to 15% of every booking, including repeat teams',
+    flatFee: '0% booking commission on every slot',
+  },
+  {
+    feature: 'Monthly cost at 100 slots (₹1,000 avg)',
+    commission: '₹10,000/month (at 10% commission)',
+    flatFee: `${formatInr(SITE_CONFIG.pricePerMonth)}/month flat (${formatInr(Math.round(SITE_CONFIG.annualPrice / 12))}/month annual)`,
+  },
+  {
+    feature: 'Break-even volume',
+    commission: 'Keeps rising with every extra slot you sell',
+    flatFee: '15 bookings/month at ₹1,000 average and 10% rate',
+  },
+  {
+    feature: 'Who receives the UPI money',
+    commission: 'Marketplace collects first and settles on a payout cycle',
+    flatFee: 'Direct UPI settlement to your own bank via PhonePe Business, Paytm for Business, or Razorpay',
+  },
+  {
+    feature: 'Your website & custom domain',
+    commission: 'Shared listing page next to rival turfs in your area',
+    flatFee: 'Branded yourname.bookturfly.in or your own domain like book.yourturf.in',
+  },
+  {
+    feature: 'Double-booking protection',
+    commission: 'Separate from your walk-in register unless manually synced',
+    flatFee: '10-minute UPI slot holds + one live calendar for online and walk-ins',
+  },
+  {
+    feature: 'Customer list ownership',
+    commission: 'Marketplace owns the player relationship',
+    flatFee: 'You own your customer phone numbers, booking sources, and CSV exports',
+  },
+];
+
+const COMPARE_FAQS = [
+  {
+    question: 'Do I have to leave sports marketplaces to use BookTurfly?',
+    answer:
+      'No. Many turf owners keep marketplaces for unsold weekday off-peak hours while routing their Google Business Profile button, Instagram bio, and WhatsApp repeat groups through BookTurfly at 0% commission.',
+  },
+  {
+    question: 'How is the 15-booking break-even calculated?',
+    answer:
+      'At an average slot price of ₹1,000 and a 10% marketplace commission, each booking costs ₹100 in commission. Fifteen bookings equals ₹1,500, which covers BookTurfly flat ₹1,499/month subscription. Every booking after that saves ₹100 directly.',
+  },
+  {
+    question: 'Are UPI or payment gateway fees included in the flat subscription?',
+    answer:
+      'BookTurfly takes 0% booking commission on every slot. With PhonePe Business or Paytm for Business UPI, Indian UPI merchant fees are ₹0 and money settles directly into your bank. If you enable Razorpay cards or netbanking, standard Razorpay fees apply. Pay-at-venue bookings carry zero fee.',
+  },
+];
+
+export default async function CommissionVsFlatFeePage() {
+  const ctx = await getGuardContext();
+  const appUrl = resolveAppUrl();
+  const breadcrumbs = breadcrumbJsonLd('/compare/commission-vs-flat-fee', appUrl);
+  const softwareJsonLd = buildSoftwareApplicationJsonLd(appUrl);
+  const faqJsonLd = buildFaqJsonLd(COMPARE_FAQS);
+
+  return (
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#F7F5F0] text-[#151817]">
+      <PublicNavbar user={ctx.user} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs).replace(/</g, '\\u003c') }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd).replace(/</g, '\\u003c') }}
+      />
+      {faqJsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
+        />
+      ) : null}
+
+      <main id="main-content" className="flex-1">
+        <section className="border-b border-[#E4DFD5] bg-[#F7F5F0] py-14 sm:py-20">
+          <div className="container-wide max-w-4xl">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
+              Pricing comparison
+            </p>
+            <h1 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-[#151817] sm:text-5xl">
+              Commission apps vs a flat-fee{' '}
+              <span className="font-serif font-normal italic text-[#14533C]">booking website.</span>
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-[#525C57]">
+              Marketplaces take 8% to 15% on every slot, even when your own regular Friday-night captains rebook. BookTurfly gives you a branded booking site, live calendar, and direct UPI settlement for a flat {formatInr(SITE_CONFIG.pricePerMonth)}/month.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link
+                href="/owner/signup"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#14533C] px-6 text-sm font-bold text-[#FAF8F4] transition-colors hover:bg-[#0F3F2D]"
+              >
+                Start at 0% commission <ArrowRight className="size-4" aria-hidden />
+              </Link>
+              <Link
+                href="/#live-preview"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#D8D2C6] bg-white px-5 text-sm font-semibold text-[#151817] transition-colors hover:border-[#14533C]/40"
+              >
+                Preview your turf site
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="container-wide max-w-5xl py-12 sm:py-16">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#151817] sm:text-3xl">
+              Calculate your 15-booking break-even point
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[#525C57]">
+              Adjust your monthly bookings, average slot price, and current commission rate to see what stays in your bank account.
+            </p>
+          </div>
+          <div className="mt-6">
+            <CommissionCalculator />
+          </div>
+        </section>
+
+        <section className="border-y border-[#E4DFD5] bg-white py-12 sm:py-16">
+          <div className="container-wide max-w-5xl">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#151817] sm:text-3xl">
+                Side-by-side comparison for Indian turf owners
+              </h2>
+            </div>
+
+            {/* Mobile stacked cards for clean phone reading */}
+            <div className="mt-6 grid gap-3 md:hidden">
+              {COMPARISON_ROWS.map((row) => (
+                <div key={row.feature} className="rounded-2xl border border-[#E4DFD5] bg-[#FAF8F4] p-4">
+                  <p className="text-sm font-bold text-[#151817]">{row.feature}</p>
+                  <div className="mt-3 space-y-2.5 text-xs leading-5">
+                    <div className="flex items-start gap-2 text-[#525C57]">
+                      <Minus className="mt-0.5 size-3.5 shrink-0 text-[#8A948E]" aria-hidden />
+                      <span>
+                        <strong className="font-semibold text-[#151817]">Commission apps:</strong> {row.commission}
+                      </span>
+                    </div>
+                    <div className="flex items-start gap-2 rounded-xl bg-[#EEF4F0] p-2.5 font-medium text-[#151817]">
+                      <Check className="mt-0.5 size-4 shrink-0 text-[#14533C]" aria-hidden />
+                      <span>
+                        <strong className="font-bold text-[#14533C]">BookTurfly:</strong> {row.flatFee}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop table */}
+            <div className="mt-7 hidden overflow-hidden rounded-3xl border border-[#E4DFD5] bg-white md:block">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#E4DFD5] bg-[#FAF8F4]">
+                    <th className="p-4 text-xs font-bold uppercase tracking-[0.08em] text-[#525C57]">
+                      What matters
+                    </th>
+                    <th className="p-4 text-xs font-bold uppercase tracking-[0.08em] text-[#525C57]">
+                      Commission marketplaces
+                    </th>
+                    <th className="p-4 text-xs font-bold uppercase tracking-[0.08em] text-[#14533C]">
+                      BookTurfly (Flat fee)
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EBE6DC]">
+                  {COMPARISON_ROWS.map((row) => (
+                    <tr key={row.feature}>
+                      <th scope="row" className="p-4 font-semibold text-[#151817]">
+                        {row.feature}
+                      </th>
+                      <td className="p-4 text-[#525C57]">
+                        <span className="inline-flex items-start gap-2">
+                          <Minus className="mt-1 size-3.5 shrink-0 text-[#8A948E]" aria-hidden />
+                          <span>{row.commission}</span>
+                        </span>
+                      </td>
+                      <td className="bg-[#EEF4F0]/60 p-4 font-medium text-[#151817]">
+                        <span className="inline-flex items-start gap-2">
+                          <Check className="mt-1 size-4 shrink-0 text-[#14533C]" aria-hidden />
+                          <span>{row.flatFee}</span>
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section className="container-wide max-w-4xl py-12 sm:py-16">
+          <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#151817] sm:text-3xl">
+            Common questions about switching to a flat fee
+          </h2>
+          <div className="mt-6 divide-y divide-[#E4DFD5] rounded-3xl border border-[#E4DFD5] bg-white px-5 sm:px-7">
+            {COMPARE_FAQS.map((faq, idx) => (
+              <details key={faq.question} className="group py-4" open={idx === 0}>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-left text-sm font-bold text-[#151817] sm:text-base [&::-webkit-details-marker]:hidden">
+                  <span>{faq.question}</span>
+                  <ChevronDown
+                    className="size-4 shrink-0 text-[#525C57] transition-transform group-open:rotate-180"
+                    aria-hidden
+                  />
+                </summary>
+                <p className="pb-1 pt-2 text-sm leading-7 text-[#525C57]">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+
+          <div className="mt-10 rounded-3xl bg-[#14533C] p-7 text-[#FAF8F4] sm:p-9">
+            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] sm:text-3xl">
+              Keep 100% of your repeat team bookings.
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-[#FAF8F4]/80">
+              Start free with your venue draft and go live on your own link in under 48 hours at {formatInr(SITE_CONFIG.pricePerMonth)}/month.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/owner/signup"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#14533C] transition-colors hover:bg-[#FAF8F4]"
+              >
+                Get my turf online <ArrowRight className="size-4" aria-hidden />
+              </Link>
+              <Link
+                href="/tools/whatsapp-slot-generator"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/25 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+              >
+                Try free WhatsApp tool
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <PublicFooter />
+    </div>
+  );
+}

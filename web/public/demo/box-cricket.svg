@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Floodlit Box Cricket and Football Turf</title>
+  <desc id="desc">Illustration of an enclosed rooftop box cricket and football turf arena under night floodlights.</desc>
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#04110c"/>
+      <stop offset="1" stop-color="#0d2e22"/>
+    </linearGradient>
+    <linearGradient id="turfSurface" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#146c43"/>
+      <stop offset="1" stop-color="#0b462c"/>
+    </linearGradient>
+    <radialGradient id="stadiumGlow" cx="50%" cy="12%" r="65%">
+      <stop offset="0" stop-color="#d8f878" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#d8f878" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="netting" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity=".08"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#nightSky)"/>
+  <rect width="1600" height="1000" fill="url(#stadiumGlow)"/>
+  <rect x="140" y="180" width="1320" height="320" fill="url(#netting)" stroke="#c9f16c" stroke-opacity=".28" stroke-width="3"/>
+  <path d="M80 500 L1520 500 L1600 1000 L0 1000 Z" fill="url(#turfSurface)"/>
+  <rect x="640" y="540" width="320" height="420" rx="6" fill="#c29b61" fill-opacity=".85" stroke="#f5f2ea" stroke-opacity=".5" stroke-width="4"/>
+  <line x1="680" y1="610" x2="920" y2="610" stroke="#f5f2ea" stroke-width="5"/>
+  <line x1="680" y1="880" x2="920" y2="880" stroke="#f5f2ea" stroke-width="5"/>
+  <g stroke="#d8f878" stroke-width="6">
+    <line x1="785" y1="565" x2="785" y2="610"/>
+    <line x1="800" y1="565" x2="800" y2="610"/>
+    <line x1="815" y1="565" x2="815" y2="610"/>
+    <line x1="780" y1="880" x2="780" y2="935"/>
+    <line x1="800" y1="880" x2="800" y2="935"/>
+    <line x1="820" y1="880" x2="820" y2="935"/>
+  </g>
+  <g fill="#c9f16c">
+    <circle cx="240" cy="150" r="22"/>
+    <circle cx="800" cy="120" r="26"/>
+    <circle cx="1360" cy="150" r="22"/>
+  </g>
+  <g fill="#f5f2ea" font-family="Arial, Helvetica, sans-serif">
+    <text x="180" y="270" font-size="30" letter-spacing="10" opacity=".7">ROOFTOP BOX CRICKET &amp; TURF</text>
+    <text x="180" y="350" font-size="78" font-weight="700" letter-spacing="-2">Floodlit Night Arena</text>
+    <text x="180" y="405" font-size="24" letter-spacing="4" opacity=".6">HIGH-DENSITY FIFA &amp; CRICKET TURF</text>
+  </g>
+</svg>

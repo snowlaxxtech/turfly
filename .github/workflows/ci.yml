@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-tests:
+    name: Typecheck, Lint, Security & Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Weekend Peak Traffic Deploy Notice (Fri 3 PM - Sun 11:59 PM IST)
+        run: |
+          node -e '
+            const parts = new Intl.DateTimeFormat("en-US", {
+              timeZone: "Asia/Kolkata",
+              weekday: "short",
+              hour: "2-digit",
+              hour12: false,
+            }).formatToParts(new Date());
+            const day = parts.find((p) => p.type === "weekday")?.value || "";
+            const hour = Number(parts.find((p) => p.type === "hour")?.value || "0");
+            const isWeekendPeak = (day === "Fri" && hour >= 15) || day === "Sat" || day === "Sun";
+            if (isWeekendPeak) {
+              console.log("::warning title=Weekend Peak Freeze Window::70% of Indian turf bookings happen Fri 3 PM - Sun 11:59 PM IST. Avoid deploying non-emergency changes until Monday morning.");
+            } else {
+              console.log(`IST deploy window OK (${day} ${hour}:00 IST).`);
+            }
+          '
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run check:copy
+      - run: npm run check:design
+      - run: npm run check:security
+      - name: Money Path Integration Tests (5 production invariants)
+        run: npx vitest run src/lib/payments/money-path.test.ts
+      - run: npm test -- --run
+
+  build-and-bundle-audit:
+    name: Production Build & Bundle Secret Audit
+    needs: quality-and-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Build with sentinel server secrets
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder-publishable-key
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          SUPABASE_SERVICE_ROLE_KEY: CI_SENTINEL_SECRET_SERVICE_ROLE
+          SUPABASE_DB_URL: postgresql://CI_SENTINEL_SECRET_DB_URL
+          JOB_WORKER_SECRET: CI_SENTINEL_SECRET_JOB_WORKER
+          RAZORPAY_WEBHOOK_SECRET: CI_SENTINEL_SECRET_RAZORPAY
+          CASHFREE_WEBHOOK_SECRET: CI_SENTINEL_SECRET_CASHFREE
+          RESEND_API_KEY: CI_SENTINEL_SECRET_RESEND
+          UPSTASH_REDIS_REST_TOKEN: CI_SENTINEL_SECRET_REDIS
+      - name: Verify zero server secrets leaked into .next/static
+        run: node scripts/check-security.mjs --bundle
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: CI_SENTINEL_SECRET_SERVICE_ROLE
+          SUPABASE_DB_URL: postgresql://CI_SENTINEL_SECRET_DB_URL
+          JOB_WORKER_SECRET: CI_SENTINEL_SECRET_JOB_WORKER
+          RAZORPAY_WEBHOOK_SECRET: CI_SENTINEL_SECRET_RAZORPAY
+          CASHFREE_WEBHOOK_SECRET: CI_SENTINEL_SECRET_CASHFREE
+          RESEND_API_KEY: CI_SENTINEL_SECRET_RESEND
+          UPSTASH_REDIS_REST_TOKEN: CI_SENTINEL_SECRET_REDIS
+
+  e2e-security:
+    name: Playwright Security Boundary Smoke
+    needs: quality-and-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('web/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test e2e/security.spec.ts --project=chromium
+        env:
+          E2E_USE_MOCK_SUPABASE: "1"
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-security-report
+          path: |
+            web/playwright-report
+            web/test-results
+          retention-days: 7

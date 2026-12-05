@@ -1,0 +1,152 @@
+/**
+ * Browser security headers shared by `next.config.mjs` and the middleware.
+ *
+ * This file is intentionally framework-free (plain ESM) so Next's config loader
+ * and the Edge middleware can both import it without pulling in app code.
+ *
+ * The CSP is shipped as `Content-Security-Policy-Report-Only` on purpose. Next.js
+ * currently injects inline bootstrap scripts, so an enforcing CSP needs a nonce
+ * pipeline wired through the App Router before it can be enabled safely.
+ */
+
+const DEFAULT_PERMISSIONS_POLICY =
+  'camera=(self), microphone=(), geolocation=(self), payment=(self), interest-cohort=()';
+
+const RAZORPAY_SCRIPT = 'https://checkout.razorpay.com';
+const RAZORPAY_API = 'https://api.razorpay.com';
+const RAZORPAY_LUMBERJACK = 'https://lumberjack.razorpay.com';
+const VERCEL_SCRIPTS = 'https://va.vercel-scripts.com';
+const VERCEL_VITALS = 'https://vitals.vercel-insights.com';
+const GTM_ORIGIN = 'https://www.googletagmanager.com';
+const GA_ORIGIN = 'https://www.google-analytics.com';
+
+/**
+ * @param {string | null | undefined} value
+ * @returns {string | null}
+ */
+function safeReportUri(value) {
+  if (!value) return null;
+  const reportUri = String(value).trim();
+  // Keep the directive unambiguous: only an absolute https URL or a local path.
+  if (!/^(?:https:\/\/[^\s;]+|\/[^\s;]*)$/.test(reportUri)) return null;
+  return reportUri;
+}
+
+/**
+ * @param {string | null | undefined} value
+ * @returns {string | null}
+ */
+function supabaseOrigin(value) {
+  if (!value) return null;
+  try {
+    const url = new URL(String(value));
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * @param {string} origin
+ * @returns {string | null}
+ */
+function websocketOrigin(origin) {
+  try {
+    const url = new URL(origin);
+    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * @param {Record<string, string | undefined>} [env]
+ * @returns {string}
+ */
+export function buildContentSecurityPolicy(env = process.env) {
+  const isDev = env.NODE_ENV !== 'production';
+  const supabase = supabaseOrigin(env.NEXT_PUBLIC_SUPABASE_URL);
+  const supabaseSocket = supabase ? websocketOrigin(supabase) : null;
+  const reportUri = safeReportUri(env.CSP_REPORT_URI);
+
+  /** @type {string[]} */
+  const connectSrc = [
+    "'self'",
+    'https://*.supabase.co',
+    'wss://*.supabase.co',
+    RAZORPAY_API,
+    RAZORPAY_LUMBERJACK,
+    RAZORPAY_SCRIPT,
+    VERCEL_VITALS,
+    GTM_ORIGIN,
+    GA_ORIGIN,
+    'https://*.google-analytics.com',
+  ];
+  if (supabase) connectSrc.push(supabase);
+  if (supabaseSocket) connectSrc.push(supabaseSocket);
+  if (isDev) {
+    // Next's HMR socket and local dev API endpoints.
+    connectSrc.push('ws:', 'wss:', 'http://localhost:*', 'http://127.0.0.1:*');
+  }
+
+  /** @type {string[]} */
+  const directives = [
+    "default-src 'self'",
+    // Next.js emits inline bootstrap scripts today. Keep the report honest until
+    // a nonce-based script pipeline replaces this exception.
+    `script-src 'self' 'unsafe-inline' ${RAZORPAY_SCRIPT} ${VERCEL_SCRIPTS} ${GTM_ORIGIN}${isDev ? " 'unsafe-eval'" : ''}`,
+    // Tailwind and animation/runtime styles remain inline-compatible.
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://*.tile.openstreetmap.org https://*.razorpay.com https://rzp.io ${GTM_ORIGIN} ${GA_ORIGIN}`,
+    "font-src 'self' data:",
+    `connect-src ${Array.from(new Set(connectSrc)).join(' ')}`,
+    "media-src 'self'",
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+    `frame-src ${RAZORPAY_API} ${RAZORPAY_SCRIPT}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    `form-action 'self' ${RAZORPAY_API} ${RAZORPAY_SCRIPT}`,
+    "frame-ancestors 'none'",
+  ];
+
+  if (!isDev) directives.push('upgrade-insecure-requests');
+  if (reportUri) directives.push(`report-uri ${reportUri}`);
+
+  return directives.join('; ');
+}
+
+/**
+ * @param {Record<string, string | undefined>} [env]
+ * @returns {{ key: string, value: string }[]}
+ */
+export function buildSecurityHeaders(env = process.env) {
+  const isProduction = env.NODE_ENV === 'production';
+  /** @type {{ key: string, value: string }[]} */
+  const headers = [];
+
+  if (isProduction) {
+    headers.push({
+      key: 'Strict-Transport-Security',
+      value: 'max-age=63072000; includeSubDomains; preload',
+    });
+  }
+
+  headers.push(
+    { key: 'X-Content-Type-Options', value: 'nosniff' },
+    { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+    { key: 'Permissions-Policy', value: DEFAULT_PERMISSIONS_POLICY },
+    // Legacy clickjacking protection; CSP frame-ancestors is the primary control.
+    { key: 'X-Frame-Options', value: 'DENY' },
+    { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+    { key: 'Cross-Origin-Resource-Policy', value: 'same-site' },
+    {
+      key: 'Content-Security-Policy-Report-Only',
+      value: buildContentSecurityPolicy(env),
+    }
+  );
+
+  return headers;
+}

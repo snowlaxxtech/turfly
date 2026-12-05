@@ -1,0 +1,95 @@
+'use client';
+
+import * as React from 'react';
+import { useRouter } from 'next/navigation';
+import { Check, ChevronDown, Languages } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, type Locale } from '@/i18n/config';
+import { cn } from '@/lib/utils';
+
+const OPTIONS: { code: Locale; label: string; short: string }[] = [
+  { code: 'en', label: 'English', short: 'EN' },
+  { code: 'hi', label: 'हिन्दी', short: 'हिं' },
+  { code: 'mr', label: 'मराठी', short: 'मर' },
+];
+
+function persistLocale(locale: Locale) {
+  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
+}
+
+export function LanguageSwitcher({
+  value,
+  onChange,
+  variant = 'menu',
+  className,
+  ariaLabel = 'Language',
+}: {
+  value: Locale;
+  onChange?: (locale: Locale) => void;
+  variant?: 'menu' | 'inline';
+  className?: string;
+  ariaLabel?: string;
+}) {
+  const router = useRouter();
+  const active = OPTIONS.find((option) => option.code === value) ?? OPTIONS[0];
+
+  const select = React.useCallback(
+    (locale: Locale) => {
+      if (locale === value) return;
+      persistLocale(locale);
+      onChange?.(locale);
+      router.refresh();
+    },
+    [onChange, router, value]
+  );
+
+  if (variant === 'inline') {
+    return (
+      <div
+        className={cn(
+          'relative inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card pl-2.5 pr-2',
+          className
+        )}
+      >
+        <Languages className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <select
+          value={value}
+          onChange={(event) => select(event.target.value as Locale)}
+          aria-label={ariaLabel}
+          className="min-h-11 min-w-0 cursor-pointer appearance-none bg-transparent py-2 pr-5 text-[11px] font-bold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {OPTIONS.map((option) => (
+            <option key={option.code} value={option.code} lang={option.code}>
+              {option.code === 'en' ? 'English' : option.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-2 size-3.5 text-muted-foreground" aria-hidden />
+      </div>
+    );
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" className={cn('gap-1.5 px-2.5', className)} aria-label={ariaLabel}>
+          <Languages className="size-4" aria-hidden />
+          <span className="text-[11px] font-bold">{active.short}</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-40">
+        {OPTIONS.map((option) => (
+          <DropdownMenuItem
+            key={option.code}
+            onSelect={() => select(option.code)}
+            className="min-h-11"
+          >
+            <span lang={option.code}>{option.label}</span>
+            {option.code === value ? <Check className="ml-auto size-3.5 text-primary" aria-hidden /> : null}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

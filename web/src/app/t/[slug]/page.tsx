@@ -1,0 +1,187 @@
+import { notFound } from 'next/navigation';
+import { getGuardContext } from '@/lib/auth/guards';
+import { getPublicVenueBySlug } from '@/lib/supabase/queries';
+import { getRequestHostContext } from '@/lib/host';
+import { parseVenueBranding } from '@/lib/venue-theme';
+import { buildVenueJsonLd, venueCanonicalUrl } from '@/lib/seo';
+import { isSearchIndexingEnabled } from '@/lib/security/indexing';
+import { paymentProvider } from '@/lib/payments/adapter';
+import {
+  isSiteIndexingReady,
+  resolveSiteConfigFromBranding,
+} from '@/lib/venue-site';
+import {
+  normalizeEnabledSitePages,
+  resolveActiveBanner,
+} from '@/lib/venue-site/pages';
+import VenueSiteRenderer from '@/components/venue-site/VenueSiteRenderer';
+import VenueTemplateRenderer from '@/components/venue-templates/VenueTemplateRenderer';
+import BookingWidget from '@/components/venue/BookingWidgetLoader';
+import { resolveArchetypeFromBranding } from '@/lib/venue-templates/archetypes';
+import { buildVenueTemplateData } from '@/lib/venue-templates/program-adapter';
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const [venue, context] = await Promise.all([
+    getPublicVenueBySlug(slug).catch(() => null),
+    getRequestHostContext(),
+  ]);
+  if (!venue) return { title: 'Venue not found', robots: { index: false, follow: false } };
+
+  const brand = parseVenueBranding(venue.branding);
+  const config = resolveSiteConfigFromBranding(venue.branding, {
+    about: venue.venue.about,
+    seoTitle: venue.venue.seo_title,
+    seoDescription: venue.venue.seo_description,
+  });
+  const title =
+    config.content.seoTitle ||
+    brand.seo.title ||
+    venue.venue.seo_title ||
+    `${venue.venue.name}, ${venue.venue.locality}, ${venue.venue.city}`;
+  const description =
+    config.content.seoDescription ||
+    brand.seo.description ||
+    venue.venue.seo_description ||
+    venue.venue.tagline ||
+    venue.venue.about?.slice(0, 160) ||
+    `Book ${venue.venue.name} in ${venue.venue.city} on Turfly.`;
+  const canonical = venueCanonicalUrl(context, slug);
+  const indexingReady = isSiteIndexingReady(config);
+  const isVerified = venue.venue.verified === true;
+  const faviconUrl =
+    venue.venue.favicon_url && /^https?:\/\//i.test(venue.venue.favicon_url)
+      ? venue.venue.favicon_url
+      : undefined;
+  const robots = !isSearchIndexingEnabled() || venue.preview || !isVerified
+    ? { index: false, follow: false, nocache: true }
+    : indexingReady
+      ? { index: true, follow: true }
+      : { index: false, follow: true };
+
+  return {
+    title,
+    description,
+    keywords: [...(venue.venue.sports || []), venue.venue.city, venue.venue.locality, 'turf booking'].filter(Boolean),
+    alternates: venue.preview ? undefined : { canonical },
+    robots,
+    icons: faviconUrl ? { icon: faviconUrl } : undefined,
+    manifest: `/t/${slug}/manifest.webmanifest`,
+    appleWebApp: {
+      capable: true,
+      title: venue.venue.name,
+      statusBarStyle: 'default' as const,
+    },
+    openGraph: {
+      type: 'website',
+      siteName: venue.venue.name,
+      title,
+      description,
+      url: canonical,
+      images: [{ url: `${context.appUrl}/t/${slug}/opengraph-image`, width: 1200, height: 630, alt: venue.venue.name }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [`${context.appUrl}/t/${slug}/opengraph-image`],
+    },
+  };
+}
+
+export default async function VenuePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const venueProgram = await getPublicVenueBySlug(slug).catch(() => null);
+  if (!venueProgram) notFound();
+
+  const { venue: v, preview, branding } = venueProgram;
+  const legacyBrand = parseVenueBranding(branding);
+  const config = resolveSiteConfigFromBranding(branding, {
+    about: v.about,
+    seoTitle: v.seo_title,
+    seoDescription: v.seo_description,
+  });
+  const context = await getRequestHostContext();
+  const canonical = venueCanonicalUrl(context, slug);
+  const policiesHref = context.isMainHost ? `/t/${v.slug}/policies` : '/policies';
+  const jsonLdBranding = {
+    ...legacyBrand,
+    accent: config.accent,
+    logoUrl: config.media.logoUrl,
+    heroImage: config.media.heroImageUrl,
+    gallery: config.media.gallery,
+    seo: {
+      title: config.content.seoTitle ?? legacyBrand.seo.title,
+      description: config.content.seoDescription ?? legacyBrand.seo.description,
+    },
+    social: config.social,
+  };
+  const venueJsonLd = buildVenueJsonLd(venueProgram, jsonLdBranding, canonical);
+  const ctx = await getGuardContext();
+  const onlineEnabled = paymentProvider().enabledMethods().includes('upi');
+  const banner = resolveActiveBanner(v.promotional_banner);
+  const enabledPages = normalizeEnabledSitePages(v.site_pages?.enabled);
+  const baseHref = context.isMainHost ? `/t/${v.slug}` : '';
+  const { archetypeId } = resolveArchetypeFromBranding(branding);
+
+  if (archetypeId) {
+    const bookingSlot =
+      !preview && venueProgram.courts.length > 0 ? (
+        <BookingWidget
+          slug={v.slug}
+          venueName={v.name}
+          onlineEnabled={onlineEnabled}
+          courts={venueProgram.courts.map((court) => ({
+            id: court.id,
+            name: court.name,
+            supported_sports: court.supported_sports,
+            default_duration_minutes: court.default_duration_minutes,
+          }))}
+          cancellationHours={v.cancellation_hours}
+          refundPercentage={v.refund_percentage}
+          user={ctx.user}
+        />
+      ) : undefined;
+
+    const templateData = buildVenueTemplateData({
+      program: venueProgram,
+      venueUrl: canonical,
+      archetypeId,
+      baseHref,
+      bookingSlot,
+    });
+
+    return (
+      <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(venueJsonLd).replace(/</g, '\\u003c') }}
+        />
+        <VenueTemplateRenderer data={templateData} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(venueJsonLd).replace(/</g, '\\u003c') }}
+      />
+      <VenueSiteRenderer
+        config={config}
+        program={venueProgram}
+        preview={preview}
+        user={ctx.user}
+        onlineEnabled={onlineEnabled}
+        policiesHref={policiesHref}
+        banner={banner}
+        enabledPages={enabledPages}
+        baseHref={baseHref}
+        logoUrl={v.logo_light_url || v.logo_url || v.logo_dark_url || null}
+      />
+    </>
+  );
+}
