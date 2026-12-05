@@ -5,15 +5,26 @@ import {
   createDefaultSiteConfig,
   resolveSiteConfigFromBranding,
   resolveSiteTheme,
-  SITE_TEMPLATES,
 } from '@/lib/venue-site';
 import { isSafePublicImageUrl } from '@/lib/url-safety';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const alt = 'Turfly venue booking page';
+export const alt = 'BookTurfly live turf booking preview';
 
-export default async function VenueOpenGraphImage({ params }: { params: Promise<{ slug: string }> }) {
+function isSatoriFriendlyImageUrl(url: string | null | undefined): url is string {
+  if (!url || !isSafePublicImageUrl(url)) return false;
+  const cleanPath = url.split(/[?#]/, 1)[0].toLowerCase();
+  // Satori ImageResponse supports PNG, JPEG, GIF, and SVG; skip AVIF/WebP URLs to avoid runtime failures.
+  if (cleanPath.endsWith('.avif') || cleanPath.endsWith('.webp')) return false;
+  return true;
+}
+
+export default async function VenueOpenGraphImage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
   const program = await getPublicVenueBySlug(slug).catch(() => null);
   const venue = program?.venue;
@@ -25,16 +36,29 @@ export default async function VenueOpenGraphImage({ params }: { params: Promise<
       })
     : createDefaultSiteConfig('fresh-pitch');
   const theme = resolveSiteTheme(config);
-  const hero = isSafePublicImageUrl(config.media.heroImageUrl) ? config.media.heroImageUrl : null;
-  const sports = (venue?.sports || []).slice(0, 3).map((sport) => sportName(sport)).join(' / ');
+
+  const hero = isSatoriFriendlyImageUrl(config.media.heroImageUrl)
+    ? config.media.heroImageUrl
+    : null;
+  const sportsList = (venue?.sports || [])
+    .slice(0, 4)
+    .map((sport) => sportName(sport))
+    .filter(Boolean);
   const area = [venue?.locality, venue?.city].filter(Boolean).join(', ');
   const name = venue?.name || 'Book your next game';
-  const titleSize = name.length > 34 ? 48 : name.length > 24 ? 58 : 70;
+  const titleSize = name.length > 36 ? 48 : name.length > 24 ? 58 : 68;
   const price = Number(venue?.starting_price_paise || 0);
-  const background = hero ? '#07100c' : theme.colors.heroBackground;
-  const foreground = hero ? '#ffffff' : theme.colors.heroForeground;
-  const muted = hero ? '#d5e0d8' : theme.colors.heroMuted;
-  const templateName = SITE_TEMPLATES[config.templateId].name;
+  const displayHost = venue?.slug ? `${venue.slug}.bookturfly.in` : 'bookturfly.in';
+
+  const useDarkBackdrop = Boolean(hero);
+  const background = useDarkBackdrop ? '#0D261C' : '#F7F5F0';
+  const foreground = useDarkBackdrop ? '#FFFFFF' : '#151817';
+  const muted = useDarkBackdrop ? '#D7E4DC' : '#525C57';
+  const accentBg = useDarkBackdrop ? '#FFFFFF' : '#14533C';
+  const accentFg = useDarkBackdrop ? '#14533C' : '#FFFFFF';
+  const pillBorder = useDarkBackdrop ? 'rgba(255,255,255,0.34)' : '#CFE0D6';
+  const pillBg = useDarkBackdrop ? 'rgba(20,83,60,0.68)' : '#EEF4F0';
+  const pillText = useDarkBackdrop ? '#FFFFFF' : '#14533C';
 
   return new ImageResponse(
     (
@@ -44,12 +68,12 @@ export default async function VenueOpenGraphImage({ params }: { params: Promise<
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'flex-end',
+          justifyContent: 'space-between',
           background,
           color: foreground,
-          padding: '62px 68px',
+          padding: '54px 64px',
           position: 'relative',
-          fontFamily: 'Arial, sans-serif',
+          fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
         }}
       >
         {hero ? (
@@ -57,82 +81,216 @@ export default async function VenueOpenGraphImage({ params }: { params: Promise<
           <img
             src={hero}
             alt=""
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.5 }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              opacity: 0.48,
+            }}
           />
-        ) : null}
+        ) : (
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: '18px',
+              background: '#14533C',
+              display: 'flex',
+            }}
+          />
+        )}
+
         {hero ? (
           <div
             style={{
               position: 'absolute',
               inset: 0,
               display: 'flex',
-              background: 'linear-gradient(180deg, rgba(4,15,10,0.22), rgba(4,15,10,0.96))',
+              background:
+                'linear-gradient(180deg, rgba(10,32,23,0.45) 0%, rgba(10,32,23,0.94) 100%)',
             }}
           />
         ) : null}
 
-        <div style={{ position: 'absolute', top: 62, left: 68, display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ fontSize: 26, letterSpacing: 4, textTransform: 'uppercase', color: theme.accent, fontWeight: 700 }}>
-            Turfly
-          </div>
+        {/* Top Bar: Live Booking Badge + Brand */}
+        <div
+          style={{
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            width: '100%',
+          }}
+        >
           <div
             style={{
-              fontSize: 18,
-              letterSpacing: 2,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              background: pillBg,
+              border: `2px solid ${pillBorder}`,
+              color: pillText,
+              padding: '10px 22px',
+              borderRadius: '999px',
+              fontSize: '20px',
+              fontWeight: 800,
+              letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: muted,
-              border: `1px solid ${theme.accent}`,
-              padding: '7px 12px',
-              borderRadius: 999,
             }}
           >
-            {templateName}
+            <div
+              style={{
+                width: '12px',
+                height: '12px',
+                borderRadius: '999px',
+                background: '#22C55E',
+                display: 'flex',
+              }}
+            />
+            <span>Live Booking</span>
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              fontSize: '22px',
+              fontWeight: 800,
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              color: useDarkBackdrop ? '#DDF0E4' : '#14533C',
+            }}
+          >
+            <span>BOOKTURFLY</span>
           </div>
         </div>
 
-        <div style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontSize: 24, letterSpacing: 4, textTransform: 'uppercase', color: theme.accent, fontWeight: 700 }}>
-            {area || 'Sports venues across India'}
+        {/* Middle: Location, Venue Name & Sports */}
+        <div
+          style={{
+            position: 'relative',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <div
+            style={{
+              fontSize: '24px',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: useDarkBackdrop ? '#A7E8C3' : '#14533C',
+              fontWeight: 700,
+            }}
+          >
+            {area || 'Direct Turf Booking in India'}
           </div>
-          <div style={{ marginTop: 18, fontSize: titleSize, lineHeight: 1.02, fontWeight: 800, maxWidth: 980 }}>
+          <div
+            style={{
+              marginTop: '14px',
+              fontSize: titleSize,
+              lineHeight: 1.06,
+              fontWeight: 800,
+              letterSpacing: '-0.03em',
+              maxWidth: '1020px',
+              color: foreground,
+            }}
+          >
             {name}
           </div>
-          <div style={{ marginTop: 20, fontSize: 28, color: muted, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            {sports
-              ? sports.split(' / ').map((sport) => (
-                  <div
-                    key={sport}
-                    style={{
-                      border: `1px solid ${theme.accent}`,
-                      color: foreground,
-                      padding: '7px 14px',
-                      borderRadius: 999,
-                      fontSize: 22,
-                    }}
-                  >
-                    {sport}
-                  </div>
-                ))
-              : 'Live availability and pay at the venue'}
+          <div
+            style={{
+              marginTop: '22px',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '12px',
+            }}
+          >
+            {sportsList.length > 0 ? (
+              sportsList.map((sport) => (
+                <div
+                  key={sport}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    border: `2px solid ${pillBorder}`,
+                    background: useDarkBackdrop ? 'rgba(255,255,255,0.12)' : '#FFFFFF',
+                    color: foreground,
+                    padding: '8px 18px',
+                    borderRadius: '999px',
+                    fontSize: '22px',
+                    fontWeight: 700,
+                  }}
+                >
+                  {sport}
+                </div>
+              ))
+            ) : (
+              <div style={{ fontSize: '24px', color: muted, fontWeight: 600 }}>
+                Live court slots, instant confirmation &amp; direct UPI
+              </div>
+            )}
           </div>
-          <div style={{ marginTop: 30, display: 'flex', alignItems: 'center', gap: 16 }}>
+        </div>
+
+        {/* Bottom CTA Strip */}
+        <div
+          style={{
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderTop: useDarkBackdrop
+              ? '2px solid rgba(255,255,255,0.18)'
+              : '2px solid #E4DFD5',
+            paddingTop: '24px',
+            width: '100%',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <div
               style={{
-                background: theme.accent,
-                color: theme.accentForeground,
-                padding: '14px 24px',
-                borderRadius: 14,
+                display: 'flex',
+                alignItems: 'center',
+                background: accentBg,
+                color: accentFg,
+                padding: '14px 26px',
+                borderRadius: '14px',
                 fontWeight: 800,
-                fontSize: 26,
+                fontSize: '24px',
               }}
             >
-              {price > 0 ? `From Rs ${Math.round(price / 100)}/hr` : 'Live availability'}
+              {price > 0
+                ? `From Rs ${Math.round(price / 100)}/hr - Book Slot`
+                : 'Check Live Slots'}
             </div>
-            <div style={{ fontSize: 24, color: muted }}>turfly.in</div>
+            <div
+              style={{
+                fontSize: '20px',
+                color: muted,
+                fontWeight: 600,
+              }}
+            >
+              {theme.accent ? 'Instant confirmation • 0% fee' : 'Instant confirmation'}
+            </div>
+          </div>
+
+          <div
+            style={{
+              fontSize: '21px',
+              fontWeight: 700,
+              color: useDarkBackdrop ? '#DDF0E4' : '#14533C',
+            }}
+          >
+            {displayHost}
           </div>
         </div>
       </div>
     ),
-    size,
+    size
   );
 }

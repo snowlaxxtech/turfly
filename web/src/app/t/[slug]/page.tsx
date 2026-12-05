@@ -58,7 +58,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const robots = !isSearchIndexingEnabled() || venue.preview || !isVerified
     ? { index: false, follow: false, nocache: true }
     : indexingReady
-      ? { index: true, follow: true }
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            'max-image-preview': 'large' as const,
+            'max-snippet': -1,
+            'max-video-preview': -1,
+          },
+        }
       : { index: false, follow: true };
 
   return {
@@ -80,7 +90,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title,
       description,
       url: canonical,
-      images: [{ url: `${context.appUrl}/t/${slug}/opengraph-image`, width: 1200, height: 630, alt: venue.venue.name }],
+      images: [
+        {
+          url: `${context.appUrl}/t/${slug}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          type: 'image/png',
+          alt: `${venue.venue.name} - Live booking on BookTurfly`,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',

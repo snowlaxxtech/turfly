@@ -1,7 +1,17 @@
 import { createServerClient } from '@supabase/ssr';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { getEnv } from '@/lib/env-init';
+import { resolveSupabaseCookieOptions } from '@/lib/supabase/cookie-options';
+
+async function currentRequestHost(): Promise<string | undefined> {
+  try {
+    const h = await headers();
+    return h.get('host') ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function anonKey(env: ReturnType<typeof getEnv>['env']): string {
   return env.NEXT_PUBLIC_SUPABASE_ANON_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
@@ -33,14 +43,10 @@ export function supabaseServerClient(): SupabaseClient {
 export async function supabaseServerActionClient(): Promise<SupabaseClient> {
   const { env, supabaseConfigured } = getEnv();
   if (!supabaseConfigured) supabaseClientFromAuthError();
-  const cookieStore = await cookies();
+  const [cookieStore, hostname] = await Promise.all([cookies(), currentRequestHost()]);
 
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL!, anonKey(env), {
-    cookieOptions: {
-      path: '/',
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-    },
+    cookieOptions: resolveSupabaseCookieOptions({ hostname }),
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -58,14 +64,10 @@ export async function supabaseServerActionClient(): Promise<SupabaseClient> {
 export async function supabaseServerReadClient(): Promise<SupabaseClient> {
   const { env, supabaseConfigured } = getEnv();
   if (!supabaseConfigured) supabaseClientFromAuthError();
-  const cookieStore = await cookies();
+  const [cookieStore, hostname] = await Promise.all([cookies(), currentRequestHost()]);
 
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL!, anonKey(env), {
-    cookieOptions: {
-      path: '/',
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-    },
+    cookieOptions: resolveSupabaseCookieOptions({ hostname }),
     cookies: {
       getAll() {
         return cookieStore.getAll();

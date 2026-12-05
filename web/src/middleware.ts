@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { resolveSupabaseCookieOptions } from '@/lib/supabase/cookie-options';
 import {
   RESERVED_SUBDOMAINS,
   extractTenantSlug,
@@ -225,11 +226,7 @@ export async function middleware(req: NextRequest) {
 
   if (supabaseUrl && supabaseKey) {
     const supabase = createServerClient(supabaseUrl, supabaseKey, {
-      cookieOptions: {
-        path: '/',
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-      },
+      cookieOptions: resolveSupabaseCookieOptions({ hostname }),
       cookies: {
         getAll() {
           return req.cookies.getAll();
