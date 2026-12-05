@@ -1,7 +1,7 @@
 export const DEMO_VENUE_CARD = {
   id: 'demo-venue',
   slug: 'turfly-testing-arena',
-  name: 'Turfly Testing Arena',
+  name: 'BookTurfly Testing Arena',
   locality: 'Indiranagar',
   city: 'Bengaluru',
   rating: 0,
@@ -13,7 +13,7 @@ export const DEMO_VENUE_CARD = {
 };
 
 export const DEMO_VENUE = {
-  name: 'Turfly Testing Arena',
+  name: 'BookTurfly Testing Arena',
   owner: {
     name: 'Ravi Menon',
     role: 'Sample owner profile',

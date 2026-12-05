@@ -192,18 +192,18 @@ export function DesignPreview() {
             <div className="rounded-2xl border border-border bg-[#f5f2ea] p-6 sm:p-8">
               <p className="text-[11px] font-bold text-[#5d685f]">Primary / paper</p>
               <div className="mt-6 flex min-h-28 items-center">
-                <Image src="/brand/turfly-lockup.svg" alt="Turfly" width={440} height={120} unoptimized className="h-auto w-full max-w-[360px]" />
+                <Image src="/brand/turfly-lockup.svg" alt="BookTurfly" width={440} height={120} unoptimized className="h-auto w-full max-w-[360px]" />
               </div>
             </div>
             <div className="rounded-2xl border border-border bg-[#0f1613] p-6 sm:p-8">
               <p className="text-[11px] font-bold text-[#a9b2a8]">Inverse / night</p>
               <div className="mt-6 flex min-h-28 items-center">
-                <Image src="/brand/turfly-lockup-inverse.svg" alt="Turfly" width={440} height={120} unoptimized className="h-auto w-full max-w-[360px]" />
+                <Image src="/brand/turfly-lockup-inverse.svg" alt="BookTurfly" width={440} height={120} unoptimized className="h-auto w-full max-w-[360px]" />
               </div>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-4">
-            <Image src="/brand/turfly-mark.svg" alt="Turfly mark" width={56} height={56} unoptimized className="size-14 rounded-2xl" />
+            <Image src="/brand/turfly-mark.svg" alt="BookTurfly mark" width={56} height={56} unoptimized className="size-14 rounded-2xl" />
             <div className="min-w-0">
               <p className="text-xs font-bold">Favicon / app icon</p>
               <p className="mt-1 text-[11px] leading-5 text-muted-foreground">The mark is simplified at 16px. PWA icons, Apple touch icon and social avatar are generated from the same master.</p>

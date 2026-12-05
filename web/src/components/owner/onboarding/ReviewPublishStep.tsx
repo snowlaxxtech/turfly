@@ -73,7 +73,7 @@ export function ReviewPublishStep({
     {
       key: 'terms',
       label:
-        'I understand Turfly reviews the venue before publication, and that public visibility also depends on an active subscription entitlement.',
+        'I understand BookTurfly reviews the venue before publication, and that public visibility also depends on an active subscription entitlement.',
     },
   ] as const;
 
@@ -305,7 +305,7 @@ export function ReviewPublishStep({
         <div className="mt-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
           <p className="font-display text-sm font-bold text-foreground">Save draft or submit for review</p>
           <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-            Save draft keeps the venue private and lets you return later. Submit for review sends it to the Turfly team. It is
+            Save draft keeps the venue private and lets you return later. Submit for review sends it to the BookTurfly team. It is
             not public until approved and entitled, and online payments remain off until the gateway and merchant KYC are
             active.
           </p>

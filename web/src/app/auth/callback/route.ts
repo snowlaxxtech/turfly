@@ -33,7 +33,7 @@ export async function GET(request: Request) {
         (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
         (typeof meta.name === 'string' && meta.name.trim()) ||
         data.user.email?.split('@')[0] ||
-        'Turfly Player';
+        'BookTurfly Player';
       await supabase.from('profiles').upsert({
         id: data.user.id,
         full_name: fullName.slice(0, 80),
@@ -56,7 +56,7 @@ export async function GET(request: Request) {
         (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
         (typeof meta.name === 'string' && meta.name.trim()) ||
         data.user.email?.split('@')[0] ||
-        'Turfly Player';
+        'BookTurfly Player';
       await supabase.from('profiles').upsert({
         id: data.user.id,
         full_name: fullName.slice(0, 80),

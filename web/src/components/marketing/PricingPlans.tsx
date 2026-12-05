@@ -26,7 +26,7 @@ export function PricingPlans({ compact = false }: { compact?: boolean }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Monthly</p>
-            <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em]">Turfly Venue</h3>
+            <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em]">BookTurfly Venue</h3>
           </div>
           <Badge variant="outline">Flexible</Badge>
         </div>
@@ -55,7 +55,7 @@ export function PricingPlans({ compact = false }: { compact?: boolean }) {
         </div>
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#c9f16c]">Annual - best value</p>
-          <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em]">Turfly Venue Annual</h3>
+          <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em]">BookTurfly Venue Annual</h3>
         </div>
         <div className="mt-7 flex flex-wrap items-end gap-x-3 gap-y-1">
           <span className="font-display text-5xl font-semibold tracking-[-0.05em]">{formatInr(SITE_CONFIG.annualPrice)}</span>

@@ -42,7 +42,7 @@ export function SubmittedState({ data, venueId, phone, email, emailVerified, dom
           </div>
           <h1 className="mt-4 font-display text-2xl font-bold text-foreground">Submitted for review</h1>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {data.venue.venue_name || 'Your venue'} is now in the Turfly review queue. The public website is not live yet; it
+            {data.venue.venue_name || 'Your venue'} is now in the BookTurfly review queue. The public website is not live yet; it
             becomes visible after approval and an active subscription entitlement.
           </p>
           <div className="mt-3 rounded-xl border border-border bg-muted/60 p-3">
@@ -100,7 +100,7 @@ export function SubmittedState({ data, venueId, phone, email, emailVerified, dom
           <div className="mt-6 rounded-xl border border-border bg-background p-4 text-[11px] leading-relaxed text-muted-foreground">
             <p className="font-bold text-foreground">What happens next</p>
             <ol className="mt-2 list-decimal space-y-1 pl-4">
-              <li>Turfly reviews the address, photos, courts, hours, pricing and template.</li>
+              <li>BookTurfly reviews the address, photos, courts, hours, pricing and template.</li>
               <li>If changes are needed, the venue returns to your dashboard with review notes.</li>
               <li>After approval, the public page becomes visible only when the venue is entitled.</li>
               <li>Online payments stay off until the gateway and venue merchant KYC are active; pay at venue is available.</li>

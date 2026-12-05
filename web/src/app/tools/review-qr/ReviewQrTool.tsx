@@ -83,7 +83,7 @@ export default function ReviewQrTool() {
         </h2>
         <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
           Use the review link from your Google Business Profile, or a Google Place ID. The QR points
-          directly at Google  -  there is no Turfly redirect or click tracking.
+          directly at Google  -  there is no BookTurfly redirect or click tracking.
         </p>
 
         <div className="mt-5">
@@ -188,7 +188,7 @@ export default function ReviewQrTool() {
             <div>
               <p className="font-display text-sm font-bold text-foreground">No upload, no account, no PII</p>
               <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                The link or Place ID stays in this tab. Turfly does not receive, log or store it.
+                The link or Place ID stays in this tab. BookTurfly does not receive, log or store it.
                 Never gate reviews, offer rewards for reviews, or ask for positive-only feedback  - 
                 follow Google&apos;s review policies.
               </p>

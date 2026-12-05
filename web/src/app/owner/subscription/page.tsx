@@ -140,7 +140,7 @@ export default async function OwnerSubscriptionPage() {
                     </div>
                     <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Request plan change</p>
                     <UpgradeRequestForm venueId={v.id} plans={planOptions} />
-                    <p className="text-[10px] text-muted-foreground">Billing is activated by the Turfly team during beta.</p>
+                    <p className="text-[10px] text-muted-foreground">Billing is activated by the BookTurfly team during beta.</p>
                   </div>
                 </div>
                 {needsFix && (

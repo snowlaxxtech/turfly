@@ -19,13 +19,13 @@ export async function generateMetadata({
   const { page } = await params;
   if (!isDemoSubPageId(page) || page === 'home') {
     return {
-      title: 'Page not found | Turfly Demo',
+      title: 'Page not found | BookTurfly Demo',
       robots: { index: false, follow: false },
     };
   }
   const meta = DEMO_SUBPAGE_META[page];
   return {
-    title: `${meta.label} - Interactive Venue Website Demo | Turfly`,
+    title: `${meta.label} - Interactive Venue Website Demo | BookTurfly`,
     description: meta.description,
     robots: { index: false, follow: false },
   };

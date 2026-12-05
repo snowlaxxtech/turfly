@@ -56,7 +56,7 @@ export function PaymentSetupForm({
             </p>
             <h2 className="mt-1 font-display text-xl font-semibold text-foreground">Connect your UPI ID</h2>
             <p className="mt-2 max-w-xl text-xs leading-5 text-muted-foreground">
-              Customer payments go directly to this UPI ID. Turfly never holds venue booking money. An admin
+              Customer payments go directly to this UPI ID. BookTurfly never holds venue booking money. An admin
               reviews the account before online collection turns on. You can keep taking pay-at-venue bookings
               while it is pending.
             </p>
@@ -149,7 +149,7 @@ export function PaymentSetupForm({
 
         <div className="mt-5 grid gap-3 border-t border-border pt-4 sm:grid-cols-3">
           {[
-            [Landmark, 'Direct settlement', 'The customer pays your UPI ID. Turfly does not hold the money.'],
+            [Landmark, 'Direct settlement', 'The customer pays your UPI ID. BookTurfly does not hold the money.'],
             [ShieldCheck, 'Admin review', 'A platform admin verifies the UPI ID before online payments go live.'],
             [Clock3, 'No go-live block', 'Keep using pay-at-venue or cash while verification is pending.'],
           ].map(([Icon, title, body]) => (

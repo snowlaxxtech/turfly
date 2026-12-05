@@ -45,7 +45,7 @@ export function PreviewSheetButton({
         open={open}
         onOpenChange={setOpen}
         title="Your website preview"
-        description="This uses the details entered so far. It stays private until Turfly approves the venue."
+        description="This uses the details entered so far. It stays private until BookTurfly approves the venue."
         footer={
           <Button type="button" variant="outline" className="h-11 w-full" onClick={() => setOpen(false)}>
             Close preview

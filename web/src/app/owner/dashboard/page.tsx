@@ -667,7 +667,7 @@ export default async function OwnerDashboard({
               <span className="mx-auto grid size-12 place-items-center rounded-lg bg-primary/[0.07] text-primary"><MapPin className="size-5" /></span>
               <h3 className="mt-4 font-display text-xl font-semibold text-foreground">Create your first venue</h3>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-                Drafts are unlimited and stay private until Turfly reviews and approves the listing.
+                Drafts are unlimited and stay private until BookTurfly reviews and approves the listing.
               </p>
               <div className="mt-6"><ButtonLink href="/owner/onboarding?new=1"><Plus /> Create venue</ButtonLink></div>
             </div>

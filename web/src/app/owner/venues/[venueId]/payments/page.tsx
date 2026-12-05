@@ -234,7 +234,7 @@ export default async function VenuePaymentsPage({
 
       <CashCard
         title="Owner payment account"
-        description="Connect your own UPI ID for online booking payments. Money settles with you; Turfly never holds it."
+        description="Connect your own UPI ID for online booking payments. Money settles with you; BookTurfly never holds it."
         action={
           <ButtonLink
             href={`/owner/venues/${venueId}/payments/setup`}
@@ -335,7 +335,7 @@ export default async function VenuePaymentsPage({
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
           {upiActive
-            ? 'Customers pay your UPI ID through a dynamic QR or UPI intent. Staff verify the UTR before the booking is marked paid. Turfly does not hold the money.'
+            ? 'Customers pay your UPI ID through a dynamic QR or UPI intent. Staff verify the UTR before the booking is marked paid. BookTurfly does not hold the money.'
             : onlineEnabled
               ? 'Online methods are enabled by server configuration. Redirects never confirm a payment; only verified provider webhooks can.'
               : 'Venues can record cash, UPI, card and other collections manually. Online checkout is unavailable until an owner UPI ID is verified or a live gateway is configured.'}

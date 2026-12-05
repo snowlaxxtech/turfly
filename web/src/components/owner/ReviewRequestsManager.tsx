@@ -219,7 +219,7 @@ export default function ReviewRequestsManager({
           <div className="rounded-2xl border border-border bg-card p-4">
             <h2 className="font-display text-sm font-bold text-foreground">Message preview</h2>
             <pre className="mt-2 whitespace-pre-wrap break-words rounded-xl bg-muted p-3 font-sans text-[11px] leading-relaxed text-muted-foreground">{preview}</pre>
-            <p className="mt-2 text-[10px] text-muted-foreground">Status is <strong>Link opened</strong> after the button is pressed. Turfly cannot verify that WhatsApp delivered or that a review was posted.</p>
+            <p className="mt-2 text-[10px] text-muted-foreground">Status is <strong>Link opened</strong> after the button is pressed. BookTurfly cannot verify that WhatsApp delivered or that a review was posted.</p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-4 text-center">
             <h2 className="flex items-center justify-center gap-2 font-display text-sm font-bold text-foreground"><QrCode className="size-4 text-primary" /> Review QR poster</h2>

@@ -251,4 +251,42 @@ describe('middleware browser/API hardening', () => {
     expect(speedRes.status).toBe(200);
     expect(speedRes.headers.get('x-middleware-rewrite')).toBeNull();
   });
+
+  it('serves / and /privacy with 200 OK (never redirecting) for anonymous and Googlebot visitors even when Supabase is configured', async () => {
+    vi.stubEnv('ROOT_DOMAIN', 'bookturfly.in');
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://bookturfly.in');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://demo.supabase.co');
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'public-anon-key');
+
+    for (const url of [
+      'https://bookturfly.in/',
+      'https://bookturfly.in/privacy',
+      'https://bookturfly.in/terms',
+      'https://www.bookturfly.in/privacy',
+    ]) {
+      const parsed = new URL(url);
+      const res = await middleware(
+        request(url, {
+          headers: {
+            host: parsed.host,
+            'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+          },
+        })
+      );
+      expect(res.status).toBe(200);
+      expect(res.headers.get('location')).toBeNull();
+      expect(res.headers.get('x-middleware-rewrite')).toBeNull();
+    }
+
+    // Protected routes still redirect unauthenticated visitors to sign in.
+    const protectedRes = await middleware(
+      request('https://bookturfly.in/owner/dashboard', {
+        headers: { host: 'bookturfly.in' },
+      })
+    );
+    expect(protectedRes.status).toBe(307);
+    expect(protectedRes.headers.get('location')).toBe(
+      'https://bookturfly.in/owner/login?next=%2Fowner%2Fdashboard'
+    );
+  });
 });

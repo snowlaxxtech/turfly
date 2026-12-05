@@ -31,7 +31,7 @@ export function CookieConsentBanner() {
           <Cookie className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-foreground">Choose what Turfly may remember</p>
+          <p className="text-sm font-bold text-foreground">Choose what BookTurfly may remember</p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
             Essential cookies keep sign-in, bookings and security working. Analytics helps us find slow or broken pages. Nothing is sold.
           </p>

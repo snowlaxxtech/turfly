@@ -71,7 +71,7 @@ export default async function AdminPlayersPage({ searchParams }: { searchParams:
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-primary">Demand side</p>
-          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">Players with a Turfly profile and their booking history. Phone numbers are masked; open a booking from the booking explorer for an incident.</p>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">Players with a BookTurfly profile and their booking history. Phone numbers are masked; open a booking from the booking explorer for an incident.</p>
         </div>
         <Badge variant="outline">AAL2 required</Badge>
       </div>

@@ -31,9 +31,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     return new NextResponse(
       JSON.stringify(
         buildVenueManifestPayload({
-          name: 'Turfly',
+          name: 'BookTurfly',
           slug,
-          description: 'Live sports venue booking on Turfly.',
+          description: 'Live sports venue booking on BookTurfly.',
           theme,
           startUrl,
           scope,

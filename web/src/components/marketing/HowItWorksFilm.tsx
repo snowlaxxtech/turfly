@@ -172,7 +172,7 @@ function LookScene() {
           <div className="relative overflow-hidden px-3 pb-4 pt-3">
             <div className="pitch-pattern absolute inset-0 opacity-30" aria-hidden />
             <div className="relative flex items-center justify-between">
-              <span className="font-display text-xs font-bold text-white">Turfly</span>
+              <span className="font-display text-xs font-bold text-white">BookTurfly</span>
               <span className="rounded-full bg-white/10 px-2 py-1 text-[7px] font-bold text-white/60">Book now</span>
             </div>
             <p className="relative mt-5 text-[8px] font-bold uppercase tracking-[0.16em] text-[#c9f16c]">Floodlit football</p>

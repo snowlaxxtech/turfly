@@ -1,5 +1,5 @@
 /**
- * "Powered by Turfly" attribution link used on public venue websites.
+ * "Powered by BookTurfly" attribution link used on public venue websites.
  *
  * The ref parameter tells /for-owners which venue sent the visitor. UTM values
  * keep the same referral readable in a privacy-light analytics setup.

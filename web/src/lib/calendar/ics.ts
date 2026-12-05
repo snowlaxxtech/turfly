@@ -57,7 +57,7 @@ function eventLines(input: {
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'CALSCALE:GREGORIAN',
-    'PRODID:-//Turfly//Booking//EN',
+    'PRODID:-//BookTurfly//Booking//EN',
     'BEGIN:VEVENT',
     `UID:${escapeIcs(input.uid)}`,
     `DTSTAMP:${now}`,
@@ -83,7 +83,7 @@ export function icsHref(
   options: IcsOptions = {}
 ): string {
   const venue = (options.venueName || '').trim();
-  const summary = venue ? `${venue} booking ${publicCode}` : `Turfly match ${publicCode}`;
+  const summary = venue ? `${venue} booking ${publicCode}` : `BookTurfly match ${publicCode}`;
   const descriptionParts = [
     `Booking code ${publicCode}.`,
     courtName ? `Court ${courtName}.` : '',
@@ -116,7 +116,7 @@ export function icsHrefFromIso(input: {
   url?: string | null;
 }): string {
   const venue = (input.venueName || '').trim();
-  const summary = venue ? `${venue} booking ${input.code}` : `Turfly match ${input.code}`;
+  const summary = venue ? `${venue} booking ${input.code}` : `BookTurfly match ${input.code}`;
   return buildIcs(
     eventLines({
       uid: `${input.code}@turfly`,

@@ -206,7 +206,7 @@ function mapDbError(message: string) {
     venue_setup_incomplete: 'Add at least one court, opening hours and a price before submitting.',
     subdomain_not_reserved: 'Reserve your website subdomain before submitting.',
     slug_not_reserved: 'That subdomain is not reserved for this venue.',
-    slug_change_requires_admin: 'Once your venue is submitted or live, your subdomain is locked. Contact Turfly Support to request a change.',
+    slug_change_requires_admin: 'Once your venue is submitted or live, your subdomain is locked. Contact BookTurfly Support to request a change.',
     phone_not_configured: 'SMS verification is not configured. No code was sent.',
     not_authenticated: 'Sign in again to continue.',
     not_authorized: 'You do not have permission to change this venue.',
@@ -717,10 +717,10 @@ export async function finalizeOnboarding(payload: unknown) {
   const reviewUrl = v.venue.google_review_url ? safeGoogleReviewUrl(v.venue.google_review_url) : null;
   if (v.venue.google_review_url && !reviewUrl) return { error: 'Use a valid Google review link (g.page or Google Maps).' };
   if (!isSafePublicImageUrl(v.assets.cover_image)) {
-    return { error: 'Upload the cover photo through Turfly or use an approved HTTPS image host.' };
+    return { error: 'Upload the cover photo through BookTurfly or use an approved HTTPS image host.' };
   }
   if (v.assets.logo_url && !isSafePublicImageUrl(v.assets.logo_url)) {
-    return { error: 'Upload the logo through Turfly or use an approved HTTPS image host.' };
+    return { error: 'Upload the logo through BookTurfly or use an approved HTTPS image host.' };
   }
   if (v.assets.gallery_images.some((image) => !isSafePublicImageUrl(image))) {
     return { error: 'One or more gallery photos are not from approved storage.' };

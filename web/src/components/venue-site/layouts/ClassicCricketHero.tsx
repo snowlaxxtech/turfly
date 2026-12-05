@@ -113,7 +113,7 @@ export function ClassicCricketHero(context: VenueSectionContext) {
               </div>
             </div>
             <p className="mt-2 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-              {venue.verified ? 'Verified club on Turfly' : 'Club website on Turfly'}
+              {venue.verified ? 'Verified club on BookTurfly' : 'Club website on BookTurfly'}
             </p>
           </div>
         </div>

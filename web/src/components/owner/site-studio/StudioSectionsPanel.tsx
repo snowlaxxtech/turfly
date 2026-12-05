@@ -139,7 +139,7 @@ export function StudioSectionsPanel({
         </ul>
         <div className="flex items-center justify-between border-t border-border bg-muted/50 px-3 py-2">
           <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Footer</span>
-          <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Powered by Turfly</span>
+          <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-muted-foreground">Powered by BookTurfly</span>
         </div>
       </div>
 

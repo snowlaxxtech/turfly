@@ -25,7 +25,7 @@ export interface TurfPricingInput {
   hoursPerDay: number;
   /** Open days in the month, 1-31. */
   daysPerMonth: number;
-  /** The owner's own target occupancy, 0-100. Not a Turfly benchmark. */
+  /** The owner's own target occupancy, 0-100. Not a BookTurfly benchmark. */
   occupancyPercent: number;
   /** Selling price per court-hour in whole rupees. */
   pricePerHourRupees: number;

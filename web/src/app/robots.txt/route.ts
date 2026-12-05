@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 const NO_STORE = 'private, no-store, max-age=0';
 
 function disallowAll(reason: string): Response {
-  const body = ['# Turfly', `# ${reason}`, 'User-agent: *', 'Disallow: /', ''].join('\n');
+  const body = ['# BookTurfly', `# ${reason}`, 'User-agent: *', 'Disallow: /', ''].join('\n');
   return new Response(body, {
     headers: {
       'content-type': 'text/plain; charset=utf-8',
@@ -37,7 +37,7 @@ export async function GET() {
     if (!isVenueIndexable(program)) {
       return disallowAll('This venue is not currently indexable.');
     }
-    const lines = buildRobotsTxt({ siteUrl: context.baseUrl, heading: '# Turfly venue robots' });
+    const lines = buildRobotsTxt({ siteUrl: context.baseUrl, heading: '# BookTurfly venue robots' });
     return new Response(lines + '\n', {
       headers: {
         'content-type': 'text/plain; charset=utf-8',

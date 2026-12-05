@@ -46,7 +46,7 @@ export default async function OwnerOnboardingPage({ searchParams }: { searchPara
               <div>
                 <h1 className="font-display text-xl font-bold text-foreground">We couldn&apos;t load your draft</h1>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Your saved onboarding data is still in Turfly, but this page could not read it just now.
+                  Your saved onboarding data is still in BookTurfly, but this page could not read it just now.
                   Retry the page; if it keeps failing, contact support before starting again so you do not create a duplicate venue.
                 </p>
                 <p className="mt-2 break-all rounded-lg bg-muted px-3 py-2 font-mono text-[10px] text-muted-foreground">

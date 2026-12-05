@@ -54,7 +54,7 @@ export default async function OwnerTermsPage({
             <p className="mt-2 max-w-xl text-xs leading-6 text-muted-foreground">
               {accepted
                 ? `Your account has accepted owner terms version ${status?.version}. A newer published version will require a fresh acceptance.`
-                : `Turfly records the exact version you accept. Read every section, then use the accept button that appears at the end. Current version ${OWNER_TERMS_VERSION}.`}
+                : `BookTurfly records the exact version you accept. Read every section, then use the accept button that appears at the end. Current version ${OWNER_TERMS_VERSION}.`}
             </p>
           </div>
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">

@@ -36,7 +36,7 @@ export async function getGuardContext(): Promise<GuardContext> {
       user: {
         id: userId,
         email: data.user.email || '',
-        full_name: (profileRes.data?.full_name as string | undefined) || 'Turfly User',
+        full_name: (profileRes.data?.full_name as string | undefined) || 'BookTurfly User',
         phone: (profileRes.data?.phone as string | undefined) || '',
       },
       isPlatformAdmin: Boolean(adminRes.data?.some((r: any) => r.role === 'platform_admin')),

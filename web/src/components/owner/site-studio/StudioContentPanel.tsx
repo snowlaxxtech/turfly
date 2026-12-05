@@ -346,7 +346,7 @@ export function StudioContentPanel({
           Media and social
         </h2>
         <p className="mt-0.5 text-[11px] text-muted-foreground">
-          Use image URLs from Turfly storage or an approved image host.
+          Use image URLs from BookTurfly storage or an approved image host.
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div>

@@ -59,7 +59,7 @@ describe('buildRssFeed', () => {
 
   it('falls back to city-less descriptions and created_at timestamps', () => {
     const xml = buildRssFeed({ siteUrl: SITE, venues: venues() });
-    expect(xml).toContain('<description>A public venue site on Turfly.</description>');
+    expect(xml).toContain('<description>A public venue site on BookTurfly.</description>');
     expect(xml).toContain(`<pubDate>${new Date('2026-09-02T10:00:00Z').toUTCString()}</pubDate>`);
   });
 

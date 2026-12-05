@@ -20,7 +20,7 @@ export default function SubmitForReview({ venueId, slug, status }: { venueId: st
     <form action={action as any} className="p-5 rounded-2xl bg-card border border-border space-y-2">
       <input type="hidden" name="venue_id" value={venueId} />
       <h2 className="font-black font-display text-foreground text-sm">Submit for review</h2>
-      <p className="text-xs text-muted-foreground">The Turfly team checks address, photos and schedules. Current status: <strong>{status.replace(/_/g, ' ')}</strong></p>
+      <p className="text-xs text-muted-foreground">The BookTurfly team checks address, photos and schedules. Current status: <strong>{status.replace(/_/g, ' ')}</strong></p>
       {state?.error && <p className="text-xs text-rose-600 font-semibold">{state.error}</p>}
       {state?.ok && <p className="text-xs text-emerald-600 font-bold">Submitted  -  expect a review response by email.</p>}
       <button type="submit" disabled={pending} className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-black flex items-center gap-2 disabled:opacity-50">

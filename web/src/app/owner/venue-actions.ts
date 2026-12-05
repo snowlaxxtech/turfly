@@ -79,7 +79,7 @@ export async function createVenueDraft(prev: unknown, formData: FormData): Promi
   const v = input.data;
   const mapsUrl = v.google_maps_url ? safeGoogleMapsUrl(v.google_maps_url) : null;
   if (v.google_maps_url && !mapsUrl) return { error: 'Use a Google Maps HTTPS link for the venue directions.' };
-  if (v.cover_image && !isSafePublicImageUrl(v.cover_image)) return { error: 'Upload the cover photo through Turfly storage.' };
+  if (v.cover_image && !isSafePublicImageUrl(v.cover_image)) return { error: 'Upload the cover photo through BookTurfly storage.' };
   if ((v.gallery_images || []).some((image) => !isSafePublicImageUrl(image))) return { error: 'One or more gallery photos are not from approved storage.' };
 
   // slug availability (RLS + unique constraint as second line)
@@ -324,7 +324,7 @@ export async function updateVenueSettings(prev: unknown, formData: FormData) {
 
   const rawCover = text('cover_image');
   if (rawCover) {
-    if (!isSafePublicImageUrl(rawCover)) return { error: 'Cover image must be uploaded through Turfly storage.' };
+    if (!isSafePublicImageUrl(rawCover)) return { error: 'Cover image must be uploaded through BookTurfly storage.' };
     updates.cover_image = rawCover;
   } else {
     updates.cover_image = null;
@@ -497,7 +497,7 @@ export async function saveGalleryImages(prev: unknown, formData: FormData) {
   }
   images = images.filter((u) => typeof u === 'string' && isSafePublicImageUrl(u)).slice(0, 12);
   const cover = String(formData.get('cover') || '');
-  if (cover && !isSafePublicImageUrl(cover)) return { error: 'Cover image must be uploaded through Turfly storage.' };
+  if (cover && !isSafePublicImageUrl(cover)) return { error: 'Cover image must be uploaded through BookTurfly storage.' };
   const { error } = await supabase
     .from('venues')
     .update({ gallery_images: images, cover_image: cover || null })
@@ -557,8 +557,8 @@ export async function inviteStaff(prev: unknown, formData: FormData) {
   const base = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
   const mail = await sendTransactionalEmail({
     to: email.data,
-    subject: `Staff invitation  -  ${(venueRow as any)?.name || 'Turfly venue'}`,
-    text: `You have been invited as ${role.data.replace(/_/g, ' ')} for ${(venueRow as any)?.name || 'a Turfly venue'}.\n\nAccept: ${base}${invitePath}\n\nThis link expires in 7 days. If you were not expecting this, ignore it.`,
+    subject: `Staff invitation  -  ${(venueRow as any)?.name || 'BookTurfly venue'}`,
+    text: `You have been invited as ${role.data.replace(/_/g, ' ')} for ${(venueRow as any)?.name || 'a BookTurfly venue'}.\n\nAccept: ${base}${invitePath}\n\nThis link expires in 7 days. If you were not expecting this, ignore it.`,
   });
   if (mail.configured) {
     try {
@@ -567,7 +567,7 @@ export async function inviteStaff(prev: unknown, formData: FormData) {
       await admin.from('notification_outbox').insert({
         channel: 'email',
         recipient: email.data,
-        subject: `Staff invitation  -  ${(venueRow as any)?.name || 'Turfly venue'}`,
+        subject: `Staff invitation  -  ${(venueRow as any)?.name || 'BookTurfly venue'}`,
         status: mail.sent ? 'sent' : 'failed',
         provider: mail.provider,
         error: mail.error || null,
@@ -634,7 +634,7 @@ export async function updateVenueWebsite(prev: unknown, formData: FormData) {
   const color = String(formData.get('theme_color') || '#0B241A');
   if (!/^#[0-9a-fA-F]{6}$/.test(color)) return { error: 'Theme colour must be a hex value.' };
   const rawLogo = String(formData.get('logo_url') || '');
-  if (rawLogo && !isSafePublicImageUrl(rawLogo)) return { error: 'Logo must be uploaded through Turfly storage.' };
+  if (rawLogo && !isSafePublicImageUrl(rawLogo)) return { error: 'Logo must be uploaded through BookTurfly storage.' };
   const instagram = String(formData.get('instagram') || '');
   const facebook = String(formData.get('facebook') || '');
   const website = String(formData.get('website') || '');
@@ -902,8 +902,8 @@ export async function saveWebsiteBranding(prev: unknown, formData: FormData) {
   if (!['field-green', 'midnight-arena', 'clean-court'].includes(theme)) return { error: 'Unknown theme.' };
   const accent = config.accent ? String(config.accent) : null;
   if (accent && !/^#[0-9a-fA-F]{6}$/.test(accent)) return { error: 'Accent must be a 6-digit hex colour.' };
-  if (config.logoUrl && !isSafePublicImageUrl(String(config.logoUrl))) return { error: 'Logo must be uploaded through Turfly storage.' };
-  if (config.heroImage && !isSafePublicImageUrl(String(config.heroImage))) return { error: 'Hero image must be uploaded through Turfly storage.' };
+  if (config.logoUrl && !isSafePublicImageUrl(String(config.logoUrl))) return { error: 'Logo must be uploaded through BookTurfly storage.' };
+  if (config.heroImage && !isSafePublicImageUrl(String(config.heroImage))) return { error: 'Hero image must be uploaded through BookTurfly storage.' };
   if (Array.isArray(config.gallery) && config.gallery.some((image) => !isSafePublicImageUrl(String(image)))) {
     return { error: 'One or more gallery images are not from approved storage.' };
   }

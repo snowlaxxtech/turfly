@@ -602,7 +602,7 @@ export default function OnboardingWizard({ initial }: OnboardingWizardProps) {
         <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <Link href="/owner/dashboard" className="flex min-h-11 items-center gap-2 font-display text-sm font-bold">
             <span className="grid size-7 place-items-center rounded-lg bg-primary text-primary-foreground">T</span>
-            <span className="hidden sm:inline">Turfly owner setup</span>
+            <span className="hidden sm:inline">BookTurfly owner setup</span>
             <span className="sm:hidden">Setup</span>
           </Link>
           <div className="flex items-center gap-2">
@@ -930,7 +930,7 @@ export default function OnboardingWizard({ initial }: OnboardingWizardProps) {
               )}
             >
               {publishReadiness.ok
-                ? 'Submitting sends the venue to the Turfly review queue. It is not public until approved and entitled.'
+                ? 'Submitting sends the venue to the BookTurfly review queue. It is not public until approved and entitled.'
                 : publishReadiness.message}
             </p>
           ) : null}

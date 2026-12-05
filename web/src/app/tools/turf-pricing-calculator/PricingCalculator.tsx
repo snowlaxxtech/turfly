@@ -109,7 +109,7 @@ export default function PricingCalculator() {
           <Field
             id="occupancy"
             label="Target occupancy (%)"
-            hint="Your own goal, not a Turfly benchmark."
+            hint="Your own goal, not a BookTurfly benchmark."
             value={form.occupancyPercent}
             onChange={(value) => setField('occupancyPercent', value)}
             min={TURF_PRICING_LIMITS.occupancyMin}
@@ -212,7 +212,7 @@ export default function PricingCalculator() {
             <li>Gross potential assumes every open court-hour is sold. Real schedules have gaps.</li>
             <li>Revenue at your target is gross potential × the occupancy you typed.</li>
             <li>Break-even compares monthly running costs with revenue. It excludes GST, gateway fees, discounts and per-booking costs unless you include them in running costs.</li>
-            <li>No Turfly data, market average or recommendation is used.</li>
+            <li>No BookTurfly data, market average or recommendation is used.</li>
           </ul>
         </div>
       </div>

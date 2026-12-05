@@ -103,7 +103,7 @@ export function buildUpiQrIntent(input: UpiQrIntentInput): UpiQrIntent {
     throw new UpiQrError('INVALID_REQUEST', 'Invalid UPI reference.', 400);
   }
 
-  const note = (input.note || `Turfly ${reference}`).slice(0, 50);
+  const note = (input.note || `BookTurfly ${reference}`).slice(0, 50);
   const params = new URLSearchParams();
   params.set('pa', input.merchant.vpa);
   params.set('pn', input.merchant.payeeName.trim());
@@ -255,7 +255,7 @@ export async function createDynamicUpiQr(
   const intent = buildUpiQrIntent({
     bookingId: input.bookingId,
     amountPaise,
-    merchant: { vpa, payeeName: payeeName || 'Turfly venue' },
+    merchant: { vpa, payeeName: payeeName || 'BookTurfly venue' },
     reference,
   });
 

@@ -1,7 +1,7 @@
 /**
  * Offline-collection money helpers.
  *
- * Turfly stores money as integer paise. Forms accept rupee text so staff can
+ * BookTurfly stores money as integer paise. Forms accept rupee text so staff can
  * type "500" or "500.50" without floating point drift. Everything here is pure
  * and dependency-free so it can be unit-tested without a database.
  */

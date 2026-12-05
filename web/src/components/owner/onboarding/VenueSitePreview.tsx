@@ -263,7 +263,7 @@ export function VenueSitePreview({ data, domain, templateId, device = 'desktop',
 
             <div className="flex items-center justify-between border-t border-border px-3 py-2 text-[8px] text-muted-foreground">
               <span className="truncate">{slug ? `${slug}.${domain}` : `your-venue.${domain}`}</span>
-              <span className="shrink-0 font-bold">Powered by Turfly</span>
+              <span className="shrink-0 font-bold">Powered by BookTurfly</span>
             </div>
           </div>
         </VenueThemeScope>

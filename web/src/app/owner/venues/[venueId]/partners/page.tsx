@@ -31,7 +31,7 @@ export default async function VenuePartnersPage({ params }: { params: Promise<{ 
       <div>
         <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Partners</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Shares are <strong>calculated allocations</strong> from confirmed bookings. Turfly does not move money or claim a bank transfer here; settle manually outside the app.
+          Shares are <strong>calculated allocations</strong> from confirmed bookings. BookTurfly does not move money or claim a bank transfer here; settle manually outside the app.
         </p>
       </div>
       <PartnerForm venueId={venueId} />

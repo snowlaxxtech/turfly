@@ -603,7 +603,7 @@ export class CashfreeProvider implements PaymentAdapter {
         order_amount: paiseToRupees(req.amountPaise),
         order_currency: req.currency,
         customer_details: customerDetails,
-        order_note: `Turfly booking ${req.bookingId}`,
+        order_note: `BookTurfly booking ${req.bookingId}`,
         order_tags: { booking_id: req.bookingId },
       }),
     });
@@ -679,7 +679,7 @@ export class CashfreeProvider implements PaymentAdapter {
         body: JSON.stringify({
           refund_id: refundId,
           refund_amount: paiseToRupees(req.amountPaise),
-          refund_note: req.reason || 'Turfly refund',
+          refund_note: req.reason || 'BookTurfly refund',
         }),
       }
     );

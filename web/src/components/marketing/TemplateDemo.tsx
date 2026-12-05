@@ -134,7 +134,7 @@ function Shell({
                 <strong>{formatInr(1200)}</strong>
               </div>
               <span className="phone-cta">Book a slot</span>
-              <span className="phone-powered">Powered by Turfly</span>
+              <span className="phone-powered">Powered by BookTurfly</span>
             </div>
             <span className="phone-home" aria-hidden />
             <span className="phone-reflection" aria-hidden />
@@ -149,7 +149,7 @@ function MiniHeader({ dark }: { dark: boolean }) {
   return (
     <div className="flex items-center justify-between px-4 pt-4">
       <span className={cn('font-display text-sm font-bold tracking-[-0.04em]', dark ? 'text-white' : 'text-[#17211b]')}>
-        Turfly
+        BookTurfly
       </span>
       <span className={cn('rounded-full px-2 py-1 text-[8px] font-bold', dark ? 'bg-white/10 text-white/70' : 'bg-[#17211b]/5 text-[#5d685f]')}>
         Book now

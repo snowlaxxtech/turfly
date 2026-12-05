@@ -83,7 +83,7 @@ export const FIVE_STEPS: readonly FiveStepMeta[] = [
     id: 'review',
     label: 'Review & publish',
     title: 'Review the venue and submit it.',
-    body: 'Check each section, accept the declarations and send the venue to the Turfly review queue.',
+    body: 'Check each section, accept the declarations and send the venue to the BookTurfly review queue.',
     legacySteps: [8],
   },
 ] as const;

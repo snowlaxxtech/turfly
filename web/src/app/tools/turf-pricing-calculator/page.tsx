@@ -27,25 +27,25 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
-    siteName: 'Turfly',
+    siteName: 'BookTurfly',
     title: TITLE,
     description: DESCRIPTION,
     url: '/tools/turf-pricing-calculator',
-    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'Turfly' }],
+    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'BookTurfly' }],
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/brand/turfly-og.png'] },
 };
 
 const FAQS = [
   {
-    question: 'Is this Turfly’s recommended turf pricing?',
+    question: 'Is this BookTurfly’s recommended turf pricing?',
     answer:
       'No. The calculator does not contain a recommended rate or a market average. It performs arithmetic on the courts, hours, days, price and occupancy you enter.',
   },
   {
-    question: 'Does it use Turfly booking data or local market statistics?',
+    question: 'Does it use BookTurfly booking data or local market statistics?',
     answer:
-      'No. It does not read live bookings or any Turfly data. Your inputs are the only source of numbers, and nothing is sent to a server.',
+      'No. It does not read live bookings or any BookTurfly data. Your inputs are the only source of numbers, and nothing is sent to a server.',
   },
   {
     question: 'How is the realistic revenue figure calculated?',
@@ -60,7 +60,7 @@ const FAQS = [
   {
     question: 'Is my data saved?',
     answer:
-      'No. The calculation runs in your browser and is not submitted or stored by Turfly.',
+      'No. The calculation runs in your browser and is not submitted or stored by BookTurfly.',
   },
 ];
 
@@ -118,7 +118,7 @@ export default async function TurfPricingCalculatorPage() {
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                 Estimate monthly gross potential, revenue at your own target occupancy and the occupancy
                 needed to cover running costs. Change any field and the result updates. Nothing is saved,
-                and no Turfly benchmark is applied.
+                and no BookTurfly benchmark is applied.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-semibold text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5"><Calculator className="size-3.5 text-primary" /> Arithmetic, not a forecast</span>
@@ -155,7 +155,7 @@ export default async function TurfPricingCalculatorPage() {
                   <li>GST, payment-gateway fees and discounts.</li>
                   <li>Variable costs per booking, such as cleaning, floodlights or extra staff.</li>
                   <li>Rain, maintenance closures, seasonality and holidays.</li>
-                  <li>Demand. Occupancy is an input you set, not a prediction from Turfly.</li>
+                  <li>Demand. Occupancy is an input you set, not a prediction from BookTurfly.</li>
                 </ul>
                 <p className="mt-4 text-[11px] font-semibold leading-relaxed text-foreground">
                   Use the result to test scenarios, then check it against your own booking history and accountant.
@@ -188,7 +188,7 @@ export default async function TurfPricingCalculatorPage() {
               <div>
                 <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Turn the numbers into a booking page.</h2>
                 <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                  Turfly gives your venue a public page, one collision-free calendar and pricing rules you control.
+                  BookTurfly gives your venue a public page, one collision-free calendar and pricing rules you control.
                   Plans are loaded from the database and shown on the owner page.
                 </p>
               </div>

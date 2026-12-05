@@ -1,7 +1,7 @@
 /**
  * Reporting formatting helpers.
  *
- * Turfly stores money as integer paise and instants as timestamptz. Reports
+ * BookTurfly stores money as integer paise and instants as timestamptz. Reports
  * are presented in Asia/Kolkata (UTC+05:30, no DST) with en-IN grouping.
  * These helpers are intentionally dependency-free and pure so they can be
  * unit-tested without a browser or database.

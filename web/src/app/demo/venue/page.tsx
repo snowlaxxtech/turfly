@@ -8,7 +8,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { DEMO_VENUE } from '@/lib/demo-venue';
 
 export const metadata: Metadata = {
-  title: 'Turfly Testing Arena - sample venue preview',
+  title: 'BookTurfly Testing Arena - sample venue preview',
   description: 'A sample venue page for layout review. Sample data only, no live bookings.',
   robots: { index: false, follow: false },
 };
@@ -49,7 +49,7 @@ export default function DemoVenuePage() {
             <div className="overflow-hidden rounded-lg border border-border bg-card">
               <Image
                 src="/demo/arena.svg"
-                alt="Illustration of the Turfly Testing Arena football pitch"
+                alt="Illustration of the BookTurfly Testing Arena football pitch"
                 width={1600}
                 height={1000}
                 priority

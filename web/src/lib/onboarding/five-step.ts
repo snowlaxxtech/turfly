@@ -75,7 +75,7 @@ export const FIVE_STEPS: readonly FiveStepMeta[] = [
     id: 'website',
     label: 'Website & photos',
     title: 'Make your booking page yours.',
-    body: 'Reserve your Turfly address, add real photos and choose a theme. The preview uses the same theme tokens as your public site.',
+    body: 'Reserve your BookTurfly address, add real photos and choose a theme. The preview uses the same theme tokens as your public site.',
     legacySteps: [4, 7],
     dataKeys: ['slug', 'assets', 'branding'],
   },

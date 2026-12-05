@@ -71,7 +71,7 @@ export async function signIn(prev: unknown, formData: FormData) {
   if (error) return { error: error.message };
   if (data.user) {
     // Ensure a profile row exists for brand-new DB users
-    await supabase.from('profiles').upsert({ id: data.user.id, full_name: data.user.email?.split('@')[0] || 'Turfly User' });
+    await supabase.from('profiles').upsert({ id: data.user.id, full_name: data.user.email?.split('@')[0] || 'BookTurfly User' });
   }
   redirect(await safeRedirect(formData.get('next'), '/account'));
 }
@@ -261,7 +261,7 @@ export async function verifyPhoneOtp(prev: unknown, formData: FormData) {
   const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: 'sms' });
   if (error) return { error: error.message };
   if (data.user) {
-    await supabase.from('profiles').upsert({ id: data.user.id, full_name: data.user.phone || 'Turfly player', phone });
+    await supabase.from('profiles').upsert({ id: data.user.id, full_name: data.user.phone || 'BookTurfly player', phone });
   }
   redirect(await safeRedirect(formData.get('next'), '/account'));
 }

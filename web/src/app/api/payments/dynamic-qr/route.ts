@@ -20,7 +20,7 @@ const bodySchema = z.object({
   merchantId: z.string().uuid(),
   bookingId: z.string().uuid().optional(),
   amount: z.number().int().min(100).max(10_000_000).optional(),
-  description: z.string().trim().min(2).max(200).default('Turfly slot booking'),
+  description: z.string().trim().min(2).max(200).default('BookTurfly slot booking'),
   closeByMinutes: z.number().int().min(MIN_QR_CLOSE_BY_MINUTES).max(MAX_QR_CLOSE_BY_MINUTES).optional(),
   internalOrderId: z.string().trim().min(2).max(64).optional(),
 });

@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     venue.venue.seo_description ||
     venue.venue.tagline ||
     venue.venue.about?.slice(0, 160) ||
-    `Book ${venue.venue.name} in ${venue.venue.city} on Turfly.`;
+    `Book ${venue.venue.name} in ${venue.venue.city} on BookTurfly.`;
   const canonical = venueCanonicalUrl(context, slug);
   const indexingReady = isSiteIndexingReady(config);
   const isVerified = venue.venue.verified === true;

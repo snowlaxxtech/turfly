@@ -211,7 +211,7 @@ export function NotificationPreferences({
           <p className="mt-0.5">
             {emailConfigured
               ? 'Email preferences are stored, but actual delivery also depends on the notification worker. In-app updates arrive in this inbox and the bell.'
-              : 'Email choices are saved as preferences only. No email will be sent until Turfly configures an email provider. In-app notifications are unaffected.'}
+              : 'Email choices are saved as preferences only. No email will be sent until BookTurfly configures an email provider. In-app notifications are unaffected.'}
           </p>
         </div>
       </div>

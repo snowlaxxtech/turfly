@@ -31,7 +31,7 @@ export const ONBOARDING_STEPS = [
 ] as const;
 
 export const ANALYTICS_EVENT_NAMES = [
-  // Acquisition (Turfly site)
+  // Acquisition (BookTurfly site)
   'landing_viewed',
   'cta_clicked',
   'pricing_viewed',

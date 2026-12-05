@@ -26,27 +26,28 @@ import { businessEmailHref, businessPhoneHref, SITE_CONFIG, whatsappHref } from 
 import { cn } from '@/lib/utils';
 
 export function TurflyLogo({ className, compact = false, light = false }: { className?: string; compact?: boolean; light?: boolean }) {
-  const logoHeight = compact ? 'h-8' : 'h-9';
+  const markSize = compact ? 'size-7' : 'size-8';
+  const textSize = compact ? 'text-[17px]' : 'text-[19px]';
   return (
-    <Link href="/" className={cn('group inline-flex min-h-11 items-center', className)} aria-label="BookTurfly home">
+    <Link href="/" className={cn('group inline-flex min-h-11 items-center gap-2', className)} aria-label="BookTurfly home">
       <Image
-        src="/brand/turfly-lockup.svg"
+        src="/brand/turfly-mark.svg"
         alt=""
-        width={150}
-        height={41}
+        width={36}
+        height={36}
         priority
         unoptimized
-        className={cn(light ? 'hidden' : 'w-auto dark:hidden', logoHeight)}
+        className={cn(markSize, 'shrink-0')}
       />
-      <Image
-        src="/brand/turfly-lockup-inverse.svg"
-        alt=""
-        width={150}
-        height={41}
-        priority
-        unoptimized
-        className={cn(light ? 'block' : 'hidden dark:block', 'w-auto', logoHeight)}
-      />
+      <span
+        className={cn(
+          'font-display font-bold leading-none tracking-[-0.03em]',
+          textSize,
+          light ? 'text-white' : 'text-[#151817] dark:text-white'
+        )}
+      >
+        Book<span className={light ? 'text-[#DDF0E4]' : 'text-[#14533C] dark:text-[#7CE8B2]'}>Turfly</span>
+      </span>
     </Link>
   );
 }

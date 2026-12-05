@@ -225,7 +225,7 @@ function MatchdayBoard() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d7f23a]">Matchday board</p>
-              <p className="mt-2 text-sm font-semibold text-white">Turfly Testing Arena</p>
+              <p className="mt-2 text-sm font-semibold text-white">BookTurfly Testing Arena</p>
               <p className="mt-0.5 text-[11px] text-white/55">Indiranagar, Bengaluru</p>
             </div>
             <span className="rounded-full border border-white/25 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-white/70">

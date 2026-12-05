@@ -87,7 +87,7 @@ export function PhotosBrandingStep({
             />
           </div>
           <p className="mt-1 text-[10px] text-muted-foreground">
-            Use Turfly uploads or an approved HTTPS image host. SVG and HTML are rejected.
+            Use BookTurfly uploads or an approved HTTPS image host. SVG and HTML are rejected.
           </p>
         </div>
 

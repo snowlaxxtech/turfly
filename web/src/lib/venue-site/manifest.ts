@@ -41,15 +41,15 @@ const FALLBACK_ICONS: VenueManifestIcon[] = [
 
 function shortName(name: string): string {
   const trimmed = name.trim();
-  if (!trimmed) return 'Turfly venue';
+  if (!trimmed) return 'BookTurfly venue';
   return trimmed.length <= 12 ? trimmed : `${trimmed.slice(0, 10).trimEnd()}..`;
 }
 
 export function buildVenueManifestPayload(input: VenueManifestInput): VenueManifestPayload {
-  const name = input.name.trim() || 'Turfly venue';
+  const name = input.name.trim() || 'BookTurfly venue';
   const description =
     input.description?.trim() ||
-    `Book ${name} on Turfly. Live availability, prices and pay-at-venue booking.`;
+    `Book ${name} on BookTurfly. Live availability, prices and pay-at-venue booking.`;
   const logo = input.logoUrl?.trim() || null;
   const icons: VenueManifestIcon[] = logo ? [{ src: logo, sizes: 'any', purpose: 'any' }, ...FALLBACK_ICONS] : [...FALLBACK_ICONS];
   const startUrl = input.startUrl || `/t/${input.slug}`;

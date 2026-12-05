@@ -224,60 +224,75 @@ export async function middleware(req: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
-  if (supabaseUrl && supabaseKey) {
-    const supabase = createServerClient(supabaseUrl, supabaseKey, {
-      cookieOptions: resolveSupabaseCookieOptions({ hostname }),
-      cookies: {
-        getAll() {
-          return req.cookies.getAll();
+  const isAccount = pathname.startsWith('/account');
+  const isAdmin = pathname.startsWith('/admin') || pathname.startsWith('/platform-admin');
+  const isOwnerAuthPage =
+    pathname === '/owner/login' ||
+    pathname === '/owner/register' ||
+    pathname === '/owner/signup' ||
+    pathname === '/owner/forgot-password' ||
+    pathname === '/owner/reset-password' ||
+    pathname === '/owner/verify-email' ||
+    pathname === '/owner/verify-mobile' ||
+    pathname.startsWith('/owner/auth/');
+  const isOwnerProtected = pathname.startsWith('/owner/') && !isOwnerAuthPage;
+  const requiresAuth = isAccount || isAdmin || isOwnerProtected;
+  const hasSupabaseAuthCookie = req.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith('sb-'));
+
+  // Never run auth checks or redirect anonymous/bot requests on public routes
+  // such as `/`, `/privacy`, `/terms`, `/blog`, or public venue pages.
+  if (supabaseUrl && supabaseKey && (requiresAuth || hasSupabaseAuthCookie)) {
+    if (!hasSupabaseAuthCookie) {
+      const loginPath = isAccount ? '/login' : '/owner/login';
+      // Build from the validated host, not req.url/X-Forwarded-Host, to prevent
+      // an attacker-controlled redirect target.
+      urlToRedirect = new URL(
+        `${loginPath}?next=${encodeURIComponent(pathname)}`,
+        requestOrigin || req.url
+      );
+    } else {
+      const supabase = createServerClient(supabaseUrl, supabaseKey, {
+        cookieOptions: resolveSupabaseCookieOptions({ hostname }),
+        cookies: {
+          getAll() {
+            return req.cookies.getAll();
+          },
+          setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
+            for (const { name, value, options } of cookiesToSet) {
+              req.cookies.set(name, value);
+              res.cookies.set(name, value, options as any);
+              refreshedCookies.push({ name, value, options });
+            }
+          },
         },
-        setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
-          for (const { name, value, options } of cookiesToSet) {
-            req.cookies.set(name, value);
-            res.cookies.set(name, value, options as any);
-            refreshedCookies.push({ name, value, options });
-          }
-        },
-      },
-    });
-    // Replaces the previous getUser/getSession split; getUser validates the JWT server-side.
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) {
-      const isAccount = pathname.startsWith('/account');
-      const isAdmin = pathname.startsWith('/admin') || pathname.startsWith('/platform-admin');
-      const isOwnerAuthPage =
-        pathname === '/owner/login' ||
-        pathname === '/owner/register' ||
-        pathname === '/owner/signup' ||
-        pathname === '/owner/forgot-password' ||
-        pathname === '/owner/reset-password' ||
-        pathname === '/owner/verify-email' ||
-        pathname === '/owner/verify-mobile' ||
-        pathname.startsWith('/owner/auth/');
-      const isOwnerProtected = pathname.startsWith('/owner/') && !isOwnerAuthPage;
-      if (isAccount || isAdmin || isOwnerProtected) {
-        const loginPath = isAccount ? '/login' : '/owner/login';
-        // Build from the validated host, not req.url/X-Forwarded-Host, to prevent
-        // an attacker-controlled redirect target.
-        urlToRedirect = new URL(
-          `${loginPath}?next=${encodeURIComponent(pathname)}`,
-          requestOrigin || req.url
-        );
-      }
-    } else if (
-      (pathname.startsWith('/platform-admin') || pathname.startsWith('/admin')) &&
-      !pathname.startsWith('/platform-admin/security')
-    ) {
-      // MFA is a server-side gate, not only a client-side visual gate.
-      const { data: assurance, error: assuranceError } =
-        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (assuranceError || assurance?.currentLevel !== 'aal2') {
-        urlToRedirect = new URL(
-          `/platform-admin/security?required=1&next=${encodeURIComponent(pathname)}`,
-          requestOrigin || req.url
-        );
+      });
+      // Replaces the previous getUser/getSession split; getUser validates the JWT server-side.
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        if (requiresAuth) {
+          const loginPath = isAccount ? '/login' : '/owner/login';
+          urlToRedirect = new URL(
+            `${loginPath}?next=${encodeURIComponent(pathname)}`,
+            requestOrigin || req.url
+          );
+        }
+      } else if (
+        (pathname.startsWith('/platform-admin') || pathname.startsWith('/admin')) &&
+        !pathname.startsWith('/platform-admin/security')
+      ) {
+        // MFA is a server-side gate, not only a client-side visual gate.
+        const { data: assurance, error: assuranceError } =
+          await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (assuranceError || assurance?.currentLevel !== 'aal2') {
+          urlToRedirect = new URL(
+            `/platform-admin/security?required=1&next=${encodeURIComponent(pathname)}`,
+            requestOrigin || req.url
+          );
+        }
       }
     }
   }

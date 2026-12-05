@@ -6,7 +6,7 @@ import { validateGoogleReviewUrl, validatePlaceId } from '@/lib/reviews';
  * console accept the same Google-owned hosts.
  *
  * This function never fetches the URL. Google short links are accepted as-is;
- * the QR points directly at Google with no Turfly redirect or tracking.
+ * the QR points directly at Google with no BookTurfly redirect or tracking.
  */
 export type ReviewQrMode = 'review_url' | 'place_id';
 

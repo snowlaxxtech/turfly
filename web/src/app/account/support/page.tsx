@@ -31,7 +31,7 @@ export default async function SupportPage() {
                 <Badge variant={t.status === 'open' ? 'warn' : t.status === 'resolved' ? 'default' : 'secondary'}>{t.status}</Badge>
               </div>
               <p className="mt-1 whitespace-pre-line text-[11px] text-muted-foreground">{t.message}</p>
-              {t.admin_reply && <p className="mt-2 rounded-lg bg-primary/[0.06] px-2.5 py-1.5 text-[11px] text-foreground">Turfly: {t.admin_reply}</p>}
+              {t.admin_reply && <p className="mt-2 rounded-lg bg-primary/[0.06] px-2.5 py-1.5 text-[11px] text-foreground">BookTurfly: {t.admin_reply}</p>}
             </div>
           ))}
           {tickets?.length === 0 && <p className="rounded-2xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">No tickets yet.</p>}

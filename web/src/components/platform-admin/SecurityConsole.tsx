@@ -310,7 +310,7 @@ function EnrolmentSetup({
             <div className="rounded-2xl border border-border bg-white p-3 shadow-sm">
               <Image
                 src={result.qrDataUrl}
-                alt="QR code for adding the Turfly platform admin account to an authenticator app"
+                alt="QR code for adding the BookTurfly platform admin account to an authenticator app"
                 width={220}
                 height={220}
                 unoptimized
@@ -344,7 +344,7 @@ function EnrolmentSetup({
                   {result.secret}
                 </code>
                 <p className="text-[11px] leading-relaxed text-muted-foreground">
-                  Treat this key like a password. Turfly support will never ask for it. It is
+                  Treat this key like a password. BookTurfly support will never ask for it. It is
                   displayed only after you start setup.
                 </p>
               </div>
@@ -754,7 +754,7 @@ function HowItWorks() {
         <ul className="list-disc space-y-1.5 pl-5">
           <li>Any TOTP-compatible app works; no SMS or email fallback is used here.</li>
           <li>
-            Turfly does not currently issue recovery codes in this console. If you lose the
+            BookTurfly does not currently issue recovery codes in this console. If you lose the
             authenticator device, recovery needs another platform admin or an out-of-band Supabase
             admin action. Keep a second admin enrolled and store any recovery codes outside this
             app if Supabase issues them.
@@ -769,7 +769,7 @@ function HowItWorks() {
           </li>
         </ul>
         <p className="rounded-xl border border-border bg-background/60 p-3 text-[11px]">
-          Never share a TOTP code or setup key. Turfly support will never ask for either. If an
+          Never share a TOTP code or setup key. BookTurfly support will never ask for either. If an
           unexpected enrolment appears, remove it after verifying and tell another platform admin.
         </p>
       </CardContent>

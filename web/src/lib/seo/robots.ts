@@ -44,7 +44,7 @@ function groupLines(userAgents: readonly string[]): string[] {
  */
 export function buildRobotsTxt(input: { siteUrl: string; heading?: string }): string {
   return [
-    input.heading ?? '# Turfly robots',
+    input.heading ?? '# BookTurfly robots',
     `# Canonical host: ${input.siteUrl}`,
     '',
     ...groupLines(['*']),

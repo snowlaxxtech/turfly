@@ -14,7 +14,7 @@
 
 export const ADMIN_OVERVIEW_PATH = '/platform-admin/overview';
 export const ADMIN_SECURITY_PATH = '/platform-admin/security';
-export const MFA_ENROLLMENT_FRIENDLY_NAME = 'Turfly platform admin';
+export const MFA_ENROLLMENT_FRIENDLY_NAME = 'BookTurfly platform admin';
 
 export const MFA_CONFIG_MESSAGE =
   'Authenticator app MFA is not enabled for this Supabase project.';

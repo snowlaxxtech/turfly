@@ -92,7 +92,7 @@ export default function SettingsForm({ venueId, venue }: { venueId: string; venu
         <Field label="About">
           <textarea name="about" defaultValue={venue.about || ''} rows={4} maxLength={3000} className={cls} />
         </Field>
-        <Field label="Cover image URL" hint="Upload through Turfly storage or use an approved image host.">
+        <Field label="Cover image URL" hint="Upload through BookTurfly storage or use an approved image host.">
           <input type="text" name="cover_image" defaultValue={venue.cover_image || ''} className={cls} />
         </Field>
       </Section>
@@ -250,7 +250,7 @@ export default function SettingsForm({ venueId, venue }: { venueId: string; venu
 
       <Section title="Tax (GST)">
         <p className="text-[11px] text-muted-foreground leading-relaxed">
-          GST details are recorded for your accounting. Turfly does not file GST returns for you.
+          GST details are recorded for your accounting. BookTurfly does not file GST returns for you.
         </p>
         <Field label="GSTIN" hint="Optional. 15 characters, letters and numbers.">
           <input

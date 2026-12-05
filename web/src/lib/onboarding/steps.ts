@@ -40,7 +40,7 @@ export const ONBOARDING_STEPS: readonly OnboardingStepMeta[] = [
     id: 'website',
     label: 'Website address',
     title: 'Choose your booking address.',
-    body: 'This becomes your shareable Turfly page. We check availability before you reserve it.',
+    body: 'This becomes your shareable BookTurfly page. We check availability before you reserve it.',
   },
   {
     n: 5,
@@ -460,11 +460,11 @@ function validateBranding(data: UnknownRecord): StepValidationResult {
   const cover = text(assets.cover_image).trim();
   if (!cover) return fail('Upload a cover photo before continuing.', 'assets_cover_image');
   if (!isSafePublicImageUrl(cover)) {
-    return fail('Upload the cover photo through Turfly or use an approved HTTPS image host.', 'assets_cover_image');
+    return fail('Upload the cover photo through BookTurfly or use an approved HTTPS image host.', 'assets_cover_image');
   }
   const logo = text(assets.logo_url).trim();
   if (logo && !isSafePublicImageUrl(logo)) {
-    return fail('Upload the logo through Turfly or use an approved HTTPS image host.', 'assets_logo_url');
+    return fail('Upload the logo through BookTurfly or use an approved HTTPS image host.', 'assets_logo_url');
   }
   const gallery = list(assets.gallery_images).map((image) => text(image).trim()).filter(Boolean);
   if (gallery.length > 12) return fail('Add up to 12 gallery photos.', 'assets_gallery_images');

@@ -51,7 +51,7 @@ export async function submitReview(prev: unknown, formData: FormData) {
     venue_id: (booking as any).venue_id,
     booking_id: (booking as any).id,
     customer_id: auth.user.id,
-    customer_name: (profile as any)?.full_name || 'Turfly player',
+    customer_name: (profile as any)?.full_name || 'BookTurfly player',
     rating: parsed.data.rating,
     comment: parsed.data.comment || null,
     verified_booking: true,

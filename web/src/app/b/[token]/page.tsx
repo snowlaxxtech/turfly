@@ -59,7 +59,7 @@ export default async function BookingPassPage({ params }: { params: Promise<{ to
               href={playersHref}
               className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-4 text-xs font-semibold text-foreground"
             >
-              Back to Turfly
+              Back to BookTurfly
             </Link>
           </div>
         </div>

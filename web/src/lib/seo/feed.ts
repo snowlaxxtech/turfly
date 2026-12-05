@@ -36,7 +36,7 @@ function venueDescription(venue: FeedVenue): string {
   if (typeof venue.starting_price_paise === 'number' && venue.starting_price_paise > 0) {
     parts.push(`from ${formatInr(Math.round(venue.starting_price_paise / 100))}/hr`);
   }
-  return parts.filter(Boolean).join(' - ') || 'A public venue site on Turfly.';
+  return parts.filter(Boolean).join(' - ') || 'A public venue site on BookTurfly.';
 }
 
 function feedItem(input: {

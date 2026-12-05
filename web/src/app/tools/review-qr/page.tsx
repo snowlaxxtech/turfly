@@ -11,7 +11,7 @@ import ReviewQrTool from './ReviewQrTool';
 
 const TITLE = 'Google review QR poster generator';
 const DESCRIPTION =
-  'Turn your Google review link or Place ID into a printable QR poster. Generated locally in your browser with no Turfly redirect, account, upload or stored link.';
+  'Turn your Google review link or Place ID into a printable QR poster. Generated locally in your browser with no BookTurfly redirect, account, upload or stored link.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -27,11 +27,11 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
-    siteName: 'Turfly',
+    siteName: 'BookTurfly',
     title: TITLE,
     description: DESCRIPTION,
     url: '/tools/review-qr',
-    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'Turfly' }],
+    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'BookTurfly' }],
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/brand/turfly-og.png'] },
 };
@@ -43,9 +43,9 @@ const FAQS = [
       'No. It only turns a review link you already have into a QR image. Scanning opens Google’s review form; Google decides whether a review can be posted and how it is published.',
   },
   {
-    question: 'Is the QR generated on a Turfly server?',
+    question: 'Is the QR generated on a BookTurfly server?',
     answer:
-      'No. The link or Place ID stays in your browser and the PNG is generated locally. Turfly does not receive, log or store it.',
+      'No. The link or Place ID stays in your browser and the PNG is generated locally. BookTurfly does not receive, log or store it.',
   },
   {
     question: 'What can I paste?',
@@ -58,9 +58,9 @@ const FAQS = [
       'Yes. Download the PNG and print it on a poster or table card, keeping the white quiet zone around the code. Test the final print with a phone before putting it up.',
   },
   {
-    question: 'Does Turfly track scans or reviews?',
+    question: 'Does BookTurfly track scans or reviews?',
     answer:
-      'No. The QR contains the exact Google URL you supplied, with no Turfly redirect. Turfly cannot see scans, reviews or review ratings from this tool.',
+      'No. The QR contains the exact Google URL you supplied, with no BookTurfly redirect. BookTurfly cannot see scans, reviews or review ratings from this tool.',
   },
 ];
 
@@ -118,7 +118,7 @@ export default async function ReviewQrPage() {
               </h1>
               <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                 Paste your Google review link or Place ID and download a QR that opens Google directly.
-                No Turfly redirect, no account, no uploaded link and no tracking. What players do next is
+                No BookTurfly redirect, no account, no uploaded link and no tracking. What players do next is
                 between them and Google.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-semibold text-muted-foreground">
@@ -158,11 +158,11 @@ export default async function ReviewQrPage() {
                   requests are allowed; manipulation is not.
                 </p>
                 <p className="mt-3 text-[10px] font-semibold leading-relaxed text-muted-foreground">
-                  Turfly&apos;s owner console can open a pre-filled WhatsApp request after an eligible booking.
+                  BookTurfly&apos;s owner console can open a pre-filled WhatsApp request after an eligible booking.
                   It records only that the link was opened  -  never delivery or a review.
                 </p>
                 <Link href="/how-it-works" className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline">
-                  See how Turfly handles reviews <ArrowRight className="size-3" />
+                  See how BookTurfly handles reviews <ArrowRight className="size-3" />
                 </Link>
               </div>
             </Reveal>
@@ -192,7 +192,7 @@ export default async function ReviewQrPage() {
               <div>
                 <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Make the venue easier to find.</h2>
                 <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                  A public Turfly venue page gives players live slots, clear pricing and directions  -  and
+                  A public BookTurfly venue page gives players live slots, clear pricing and directions  -  and
                   gives you a place to send the review QR.
                 </p>
               </div>

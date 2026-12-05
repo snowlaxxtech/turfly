@@ -553,7 +553,7 @@ export function IdentityLocationStep({
         id="identity-slug"
         eyebrow="Your booking address"
         title="Choose the website address"
-        description="This becomes your shareable Turfly page. Availability is checked before you reserve it."
+        description="This becomes your shareable BookTurfly page. Availability is checked before you reserve it."
       >
         <FieldLabel htmlFor="venue_slug" required>
           Your website address

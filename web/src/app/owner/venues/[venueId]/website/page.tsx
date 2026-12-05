@@ -129,7 +129,7 @@ export default async function VenueWebsitePage({ params }: { params: Promise<{ v
               <div className="mt-3 flex items-start gap-2 rounded-lg border border-border bg-muted/40 p-2.5 text-[11px] text-muted-foreground">
                 <Lock className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
                 <p>
-                  <span className="font-semibold text-foreground">Subdomain locked:</span> once your turf is submitted or live, the subdomain address (<span className="font-mono">{(venue as any).slug}{env.ROOT_DOMAIN ? `.${env.ROOT_DOMAIN}` : ''}</span>) cannot be changed here. Contact Turfly Support if you need a subdomain change.
+                  <span className="font-semibold text-foreground">Subdomain locked:</span> once your turf is submitted or live, the subdomain address (<span className="font-mono">{(venue as any).slug}{env.ROOT_DOMAIN ? `.${env.ROOT_DOMAIN}` : ''}</span>) cannot be changed here. Contact BookTurfly Support if you need a subdomain change.
                 </p>
               </div>
             )}

@@ -1,7 +1,7 @@
 /**
  * Asia/Kolkata date helpers for owner cash operations.
  *
- * Turfly is an India-first product; business dates in this UI are IST dates
+ * BookTurfly is an India-first product; business dates in this UI are IST dates
  * without DST. Venue-specific timezone totals are returned by the RPC and
  * labelled separately where relevant.
  */

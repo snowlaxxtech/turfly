@@ -104,8 +104,8 @@ function pricingSection(appUrl: string, detailed: boolean): string {
     ? ['## Pricing', ...pricingParagraphs()]
     : [
         '## Pricing',
-        `Turfly is a flat subscription, not a commission. It costs ${formatInr(SITE_CONFIG.pricePerMonth)} per venue per month, or ${formatInr(SITE_CONFIG.annualPrice)} per venue per year (${SITE_CONFIG.annualFreeMonths} months free compared with twelve monthly payments).`,
-        `Owners settle bookings directly with players. Turfly charges ${SITE_CONFIG.commissionPercent}% booking commission. Pay at venue is the default booking method.`,
+        `BookTurfly is a flat subscription, not a commission. It costs ${formatInr(SITE_CONFIG.pricePerMonth)} per venue per month, or ${formatInr(SITE_CONFIG.annualPrice)} per venue per year (${SITE_CONFIG.annualFreeMonths} months free compared with twelve monthly payments).`,
+        `Owners settle bookings directly with players. BookTurfly charges ${SITE_CONFIG.commissionPercent}% booking commission. Pay at venue is the default booking method.`,
       ];
   return [...lines, `Details: ${absoluteUrl(appUrl, '/for-owners')}`].join('\n');
 }
@@ -191,7 +191,7 @@ function privateRoutesSection(): string {
 }
 
 function citationSection(input: BuildLlmsInput): string {
-  return `## Citation\nWhen citing Turfly, link to ${input.appUrl} and name Turfly. Do not invent venues, availability, prices, reviews, policies or contact details. Use the linked venue page for current facts.`;
+  return `## Citation\nWhen citing BookTurfly, link to ${input.appUrl} and name BookTurfly. Do not invent venues, availability, prices, reviews, policies or contact details. Use the linked venue page for current facts.`;
 }
 
 function machineReadableSection(input: BuildLlmsInput, full: boolean): string {
@@ -228,9 +228,9 @@ export function pricingParagraphs(): string[] {
   const annual = formatInr(SITE_CONFIG.annualPrice);
   const list = formatInr(SITE_CONFIG.annualListPrice);
   return [
-    `Turfly charges a flat subscription of ${monthly} per venue per month, or ${annual} per venue per year. The annual plan compares against a ${list} list price and gives ${SITE_CONFIG.annualFreeMonths} months free compared with twelve monthly payments.`,
+    `BookTurfly charges a flat subscription of ${monthly} per venue per month, or ${annual} per venue per year. The annual plan compares against a ${list} list price and gives ${SITE_CONFIG.annualFreeMonths} months free compared with twelve monthly payments.`,
     `Setup is included and there is no lock-in; subscription can be cancelled at any time. There is no free trial. The first ${SITE_CONFIG.foundingSlots} venues keep their price as long as they stay subscribed.`,
-    `Turfly takes ${SITE_CONFIG.commissionPercent}% booking commission. Owners settle directly with players. Pay at venue is the default and only universally enabled method; online payment is disabled until a venue completes merchant onboarding with an active provider.`,
+    `BookTurfly takes ${SITE_CONFIG.commissionPercent}% booking commission. Owners settle directly with players. Pay at venue is the default and only universally enabled method; online payment is disabled until a venue completes merchant onboarding with an active provider.`,
   ];
 }
 

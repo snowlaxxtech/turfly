@@ -443,7 +443,7 @@ export function DemoBookingSection(context: VenueSectionContext) {
                       Separated Financial Accounting
                     </h3>
                     <p className="mt-1 text-[11px] text-muted-foreground">
-                      Turfly never mixes booking value with cash actually collected:
+                      BookTurfly never mixes booking value with cash actually collected:
                     </p>
                     <div className="mt-3 grid grid-cols-3 gap-2">
                       <div className="rounded-xl border border-border bg-background p-3">

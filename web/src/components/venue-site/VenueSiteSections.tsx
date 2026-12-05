@@ -507,7 +507,7 @@ export function VenueSiteContact({ program, mapsUrl, whatsappHref }: VenueSectio
               href="/contact"
               className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline sm:justify-end"
             >
-              Turfly support <ArrowUpRight className="size-3.5" aria-hidden />
+              BookTurfly support <ArrowUpRight className="size-3.5" aria-hidden />
             </Link>
           </div>
         </div>

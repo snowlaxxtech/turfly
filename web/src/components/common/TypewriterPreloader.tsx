@@ -34,7 +34,7 @@ function brandMonogram(name: string): string {
  * Uses CSS keyframe reveal so typing starts on first HTML paint (no JS wait or
  * blank screen), runs for at least 2.6s while hydration, fonts, and page assets
  * settle in the background, and adapts cleanly to venue subdomains with the
- * turf's own logo, name, tagline, and "Powered by Turfly" footer pill.
+ * turf's own logo, name, tagline, and "Powered by BookTurfly" footer pill.
  */
 export function TypewriterPreloader({
   mode = 'platform',

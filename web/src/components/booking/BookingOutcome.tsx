@@ -230,7 +230,7 @@ export function ConfirmedPanel({
       <div className="mt-4">
         <SquadSplitCard
           mode="confirmed"
-          venueName={booking.venueName || 'Turfly Venue'}
+          venueName={booking.venueName || 'BookTurfly Venue'}
           venueUrl={venuePageUrl(slug)}
           totalPriceRupees={Math.round(booking.amountPaise / 100)}
           courtName={booking.courtName || 'Court 1'}
@@ -411,7 +411,7 @@ export function PendingPanel({
                 : pending.code
             }
             amountPaise={paidNow}
-            description={`${pending.venueName || 'Turfly'} booking ${pending.code}`}
+            description={`${pending.venueName || 'BookTurfly'} booking ${pending.code}`}
             customerEmail={
               typeof pending.payment.config.customer_email === 'string'
                 ? pending.payment.config.customer_email
@@ -497,7 +497,7 @@ export function PendingPanel({
       <div className="mt-4">
         <SquadSplitCard
           mode="held"
-          venueName={pending.venueName || 'Turfly Venue'}
+          venueName={pending.venueName || 'BookTurfly Venue'}
           venueUrl={venuePageUrl(slug)}
           totalPriceRupees={Math.round(pending.amountPaise / 100)}
           courtName={pending.courtName || 'Court 1'}

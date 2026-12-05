@@ -40,7 +40,7 @@ export default async function ReviewRequestsPage({ params }: { params: Promise<{
       <div>
         <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Review requests</h2>
         <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-          After a player has actually played, open a friendly pre-filled WhatsApp message with this venue&apos;s Google review link. Turfly records “link opened”, never delivery or a review itself.
+          After a player has actually played, open a friendly pre-filled WhatsApp message with this venue&apos;s Google review link. BookTurfly records “link opened”, never delivery or a review itself.
         </p>
       </div>
       {!moduleReady && (
