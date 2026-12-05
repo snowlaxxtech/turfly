@@ -1,7 +1,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 
-const INLINE_TOKEN_RE = /(\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*|`[^`]+`)/g;
+const INLINE_TOKEN_SOURCE = '(\\[[^\\]]+\\]\\([^)\\s]+\\)|\\*\\*[^*]+\\*\\*|`[^`]+`)';
 
 function isSafeInternalHref(href: string): boolean {
   return href.startsWith('/') && !href.startsWith('//');
@@ -29,8 +29,10 @@ function renderInlineNodes(
   let match: RegExpExecArray | null;
   let tokenIndex = 0;
 
-  INLINE_TOKEN_RE.lastIndex = 0;
-  while ((match = INLINE_TOKEN_RE.exec(text)) !== null) {
+  // Allocate a fresh RegExp per recursion frame so nested calls never reset
+  // the outer loop's `lastIndex` (which causes an infinite loop & OOM).
+  const tokenRe = new RegExp(INLINE_TOKEN_SOURCE, 'g');
+  while ((match = tokenRe.exec(text)) !== null) {
     if (match.index > lastIndex) {
       nodes.push(text.slice(lastIndex, match.index));
     }

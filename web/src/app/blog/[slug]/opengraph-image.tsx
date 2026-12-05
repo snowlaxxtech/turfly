@@ -2,7 +2,6 @@ import { ImageResponse } from 'next/og';
 import { getBlogArticle, type BlogArticle } from '@/lib/blog/articles';
 import { SITE_CONFIG } from '@/lib/site-config';
 
-export const runtime = 'edge';
 export const size = { width: 1200, height: 675 };
 export const contentType = 'image/png';
 export const alt = 'BookTurfly editorial playbook for Indian turf owners';
