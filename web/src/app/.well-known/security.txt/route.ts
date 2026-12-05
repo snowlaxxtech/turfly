@@ -2,7 +2,7 @@ import { getRequestHostContext } from '@/lib/host';
 
 export const dynamic = 'force-dynamic';
 
-const CONTACT = 'mailto:PLACEHOLDER_SECURITY_CONTACT_EMAIL';
+const CONTACT = 'mailto:founder@bookturfly.in';
 const EXPIRES = '2027-12-31T00:00:00.000Z';
 
 export async function GET() {
@@ -10,7 +10,7 @@ export async function GET() {
   const canonical = `${context.baseUrl}/.well-known/security.txt`;
   const policy = `${context.baseUrl}/privacy`;
   const body = [
-    '# Turfly security contact. Replace the PLACEHOLDER value before launch.',
+    '# BookTurfly security contact.',
     `Contact: ${CONTACT}`,
     `Expires: ${EXPIRES}`,
     'Preferred-Languages: en, hi',

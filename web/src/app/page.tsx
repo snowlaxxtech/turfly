@@ -214,6 +214,19 @@ export default async function HomePage() {
                   Compare all features
                 </Link>
               </div>
+
+              <p className="mt-4 text-xs leading-6 text-[#54645C]">
+                BookTurfly allows venue owners and sports players to sign in with their Google
+                account to manage turf calendars, view booking history, and receive booking
+                confirmations.{' '}
+                <Link
+                  href="/privacy"
+                  className="font-semibold text-[#14533C] underline decoration-[#14533C]/40 underline-offset-4 hover:decoration-[#14533C]"
+                >
+                  Privacy policy
+                </Link>
+                .
+              </p>
             </div>
 
             <div>

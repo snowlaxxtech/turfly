@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     title: 'Cookie notice and preferences',
     description: 'How BookTurfly uses essential, analytics and marketing storage, and how to change your choices.',
     url: '/cookies',
-    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'Turfly' }],
+    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'BookTurfly' }],
   },
   twitter: { card: 'summary_large_image', images: ['/brand/turfly-og.png'] },
   robots: { index: true, follow: true },
@@ -61,7 +61,7 @@ export default async function CookiesPage() {
             <Link href="/contact" className={buttonVariants({ variant: 'ghost' })}>Contact support</Link>
           </div>
         </section>
-        <p className="mt-6 text-[11px] text-muted-foreground">Last updated 11 November 2026. This page is product-ready copy and remains subject to legal review.</p>
+        <p className="mt-6 text-[11px] text-muted-foreground">Last updated 6 December 2026. Published by BookTurfly (bookturfly.in).</p>
       </main>
       <PublicFooter />
     </div>

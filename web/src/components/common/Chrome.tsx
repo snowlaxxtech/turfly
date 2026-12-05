@@ -28,7 +28,7 @@ import { cn } from '@/lib/utils';
 export function TurflyLogo({ className, compact = false, light = false }: { className?: string; compact?: boolean; light?: boolean }) {
   const logoHeight = compact ? 'h-8' : 'h-9';
   return (
-    <Link href="/" className={cn('group inline-flex min-h-11 items-center', className)} aria-label="Turfly home">
+    <Link href="/" className={cn('group inline-flex min-h-11 items-center', className)} aria-label="BookTurfly home">
       <Image
         src="/brand/turfly-lockup.svg"
         alt=""
