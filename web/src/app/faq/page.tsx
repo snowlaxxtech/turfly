@@ -8,7 +8,7 @@ import { SITE_CONFIG } from '@/lib/site-config';
 
 const TITLE = 'Frequently asked questions';
 const DESCRIPTION =
-  'Answers about live availability, 10-minute slot holds, direct PhonePe and Paytm UPI payments, pay at venue, custom domains and owner support on BookTurfly.';
+  'Answers about live availability, 10-minute slot holds, Razorpay direct bank settlement (0% BookTurfly commission, 0.8% standard Razorpay gateway fee), pay at venue, custom domains and owner support on BookTurfly.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -57,9 +57,9 @@ const FAQ_GROUPS: FaqGroup[] = [
     title: 'Payments and zero commission',
     items: [
       {
-        question: 'How does direct PhonePe and Paytm UPI settlement work?',
+        question: 'How does direct bank settlement and the 0.8% Razorpay fee work?',
         answer:
-          'Turf owners can connect their own PhonePe Business or Paytm for Business merchant credentials inside Settings for ₹0 UPI fees and direct settlement into their own bank account. BookTurfly never pools or holds venue revenue.',
+          'Turf owners connect their own Razorpay merchant account via Technology Partner OAuth inside Settings so player UPI, card, and netbanking payments settle directly into their bank (T+1 or Instant). BookTurfly charges 0% booking commission; only the standard 0.8% Razorpay payment gateway fee applies on online transactions. Pay at Venue bookings have ₹0 gateway fee.',
       },
       {
         question: 'How does Pay at Venue work?',

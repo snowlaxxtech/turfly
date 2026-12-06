@@ -43,10 +43,10 @@ export function TurflyLogo({ className, compact = false, light = false }: { clas
         className={cn(
           'font-display font-bold leading-none tracking-[-0.03em]',
           textSize,
-          light ? 'text-white' : 'text-[#151817] dark:text-white'
+          light ? 'text-white' : 'text-[#14533C] dark:text-[#7CE8B2]'
         )}
       >
-        Book<span className={light ? 'text-[#DDF0E4]' : 'text-[#14533C] dark:text-[#7CE8B2]'}>Turfly</span>
+        BookTurfly
       </span>
     </Link>
   );
@@ -90,10 +90,14 @@ export function PublicNavbar({
   user,
   locale,
   showLanguage,
+  isPlatformAdmin = false,
+  hasVenues = false,
 }: {
   user: { full_name: string; email?: string } | null;
   locale?: Locale;
   showLanguage?: boolean;
+  isPlatformAdmin?: boolean;
+  hasVenues?: boolean;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
@@ -171,12 +175,30 @@ export function PublicNavbar({
                   <span className="block truncate text-[11px] font-medium normal-case tracking-normal text-muted-foreground">{user.email}</span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/owner/dashboard"><LayoutDashboard /> {copy.ownerConsole}</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/account/bookings"><CalendarCheck2 /> My bookings</Link>
-                </DropdownMenuItem>
+                {isPlatformAdmin ? (
+                  <DropdownMenuItem asChild>
+                    <Link href="/platform-admin/overview"><LayoutDashboard /> Platform admin</Link>
+                  </DropdownMenuItem>
+                ) : null}
+                {hasVenues ? (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href="/owner/dashboard"><LayoutDashboard /> {copy.ownerConsole}</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/account/bookings"><CalendarCheck2 /> My bookings</Link>
+                    </DropdownMenuItem>
+                  </>
+                ) : (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href="/account/bookings"><CalendarCheck2 /> My bookings</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/owner/dashboard"><LayoutDashboard /> {copy.ownerConsole}</Link>
+                    </DropdownMenuItem>
+                  </>
+                )}
                 <DropdownMenuItem asChild>
                   <Link href="/account/profile"><User2 /> Profile</Link>
                 </DropdownMenuItem>
@@ -267,6 +289,11 @@ export function PublicNavbar({
                   <div className="border-t border-border px-4 py-4">
                     <p className="eyebrow text-muted-foreground">Your account</p>
                     <div className="mt-2 grid grid-cols-2 gap-1">
+                      {isPlatformAdmin ? (
+                        <Link href="/platform-admin/overview" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-lg px-2 text-[13px] font-semibold text-primary transition-colors hover:bg-muted">
+                          Platform admin
+                        </Link>
+                      ) : null}
                       <Link href="/owner/dashboard" onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-lg px-2 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                         {copy.ownerConsole}
                       </Link>

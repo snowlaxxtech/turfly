@@ -170,7 +170,7 @@ export function RazorpayOnboardingCard({
               {optionalBadge ? <Badge variant="secondary">Optional - do now or later</Badge> : null}
             </div>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              Receive player booking payments directly into your turf bank account via UPI Intent &amp; Dynamic QR.
+              0% BookTurfly commission. Receive player UPI, card, and netbanking payouts directly into your bank (T+1 / Instant; standard 0.8% Razorpay gateway fee).
             </p>
           </div>
         </div>
@@ -271,7 +271,7 @@ export function RazorpayOnboardingCard({
             <form onSubmit={handleOnboard} className="space-y-3">
               {!aggregatorConfigured ? (
                 <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
-                  Razorpay partner onboarding is not active on this environment yet. You can skip this step now and connect PhonePe/Paytm UPI or Razorpay later from Payments.
+                  Razorpay partner onboarding is not active on this environment yet. You can skip this step now, launch with Pay at Venue, and connect Razorpay later from Payments.
                 </p>
               ) : null}
 

@@ -25,6 +25,7 @@ interface PaymentGatewaySelectorCardProps {
   canEdit: boolean;
   appUrl: string;
   initialSummary: VenueGatewaySummary;
+  directPgEnabled?: boolean;
 }
 
 const PROVIDERS: {
@@ -36,26 +37,26 @@ const PROVIDERS: {
   portalLabel?: string;
 }[] = [
   {
+    id: 'RAZORPAY',
+    title: 'Razorpay (Primary)',
+    badge: 'Primary · 0.8% PG',
+    subtitle: '0% BookTurfly commission. Standard 0.8% Razorpay gateway fee with direct bank settlement (T+1 / Instant).',
+  },
+  {
     id: 'PHONEPE',
     title: 'PhonePe Business',
-    badge: 'Recommended',
-    subtitle: '₹0 UPI fee, instant S2S webhook, zero dashboard webhook setup required.',
+    badge: 'Paused',
+    subtitle: 'Direct PhonePe merchant integration is currently disabled. Use Razorpay above or Pay at Venue.',
     portalUrl: 'https://business.phonepe.com/',
     portalLabel: 'business.phonepe.com',
   },
   {
     id: 'PAYTM',
     title: 'Paytm for Business',
-    badge: '₹0 UPI fee',
-    subtitle: '₹0 UPI fee, direct bank settlement, works with Paytm Soundbox.',
+    badge: 'Paused',
+    subtitle: 'Direct Paytm merchant integration is currently disabled. Use Razorpay above or Pay at Venue.',
     portalUrl: 'https://dashboard.paytm.com/',
     portalLabel: 'dashboard.paytm.com',
-  },
-  {
-    id: 'RAZORPAY',
-    title: 'BookTurfly Default (Razorpay)',
-    badge: 'Fallback',
-    subtitle: 'Use Razorpay Partner onboarding below if you do not have PhonePe or Paytm API keys yet.',
   },
 ];
 
@@ -64,9 +65,12 @@ export function PaymentGatewaySelectorCard({
   canEdit,
   appUrl,
   initialSummary,
+  directPgEnabled = false,
 }: PaymentGatewaySelectorCardProps) {
   const [summary, setSummary] = React.useState<VenueGatewaySummary>(initialSummary);
-  const [provider, setProvider] = React.useState<VenuePaymentProvider>(initialSummary.provider);
+  const [provider, setProvider] = React.useState<VenuePaymentProvider>(
+    directPgEnabled ? initialSummary.provider : 'RAZORPAY'
+  );
   const [merchantId, setMerchantId] = React.useState('');
   const [secretKey, setSecretKey] = React.useState('');
   const [saltIndex, setSaltIndex] = React.useState(initialSummary.saltIndex || '1');
@@ -146,7 +150,7 @@ export function PaymentGatewaySelectorCard({
     }
   }
 
-  const isDirectProvider = provider === 'PHONEPE' || provider === 'PAYTM';
+  const isDirectProvider = directPgEnabled && (provider === 'PHONEPE' || provider === 'PAYTM');
   const sameSavedProvider = summary.provider === provider && summary.hasSecretKey;
 
   return (
@@ -154,25 +158,25 @@ export function PaymentGatewaySelectorCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
-            <Sparkles className="size-3.5" aria-hidden /> Direct UPI Settlement
+            <Sparkles className="size-3.5" aria-hidden /> Online Payment Gateway
           </p>
           <h2 className="mt-1 font-display text-xl font-bold text-foreground">
-            Payment Gateway Setup
+            Gateway Routing &amp; Fees
           </h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            Connect your own PhonePe Business or Paytm for Business account for ₹0 UPI fees and instant settlement, or keep Razorpay as fallback.
+            Razorpay is BookTurfly&apos;s primary online gateway (0% BookTurfly commission; standard 0.8% Razorpay gateway fee; direct bank settlement T+1 / Instant). Pay at Venue stays free anytime.
           </p>
         </div>
 
-        {summary.isVerified && summary.provider !== 'RAZORPAY' ? (
+        {directPgEnabled && summary.isVerified && summary.provider !== 'RAZORPAY' ? (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
             <CheckCircle2 className="size-3.5" aria-hidden />
             ACTIVE: {summary.provider === 'PHONEPE' ? 'PhonePe Business' : 'Paytm for Business'}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 text-[11px] font-semibold text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/35 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
             <ShieldCheck className="size-3.5" aria-hidden />
-            Fallback: Razorpay
+            Primary: Razorpay (0.8% PG)
           </span>
         )}
       </div>
@@ -181,26 +185,30 @@ export function PaymentGatewaySelectorCard({
         {/* Step 1: Provider selector */}
         <fieldset className="space-y-2.5">
           <legend className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-            Step 1. Select Payment Provider
+            Step 1. Active Payment Provider
           </legend>
           <div className="grid gap-2.5 sm:grid-cols-3">
             {PROVIDERS.map((item) => {
               const selected = provider === item.id;
+              const providerDisabled = !directPgEnabled && item.id !== 'RAZORPAY';
               return (
                 <button
                   key={item.id}
                   type="button"
-                  disabled={!canEdit}
+                  disabled={!canEdit || providerDisabled}
                   aria-pressed={selected}
                   onClick={() => {
+                    if (providerDisabled) return;
                     setProvider(item.id);
                     setFeedback(null);
                   }}
                   className={cn(
                     'flex min-h-[108px] flex-col justify-between rounded-xl border p-3.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    selected
-                      ? 'border-2 border-primary bg-primary/[0.06] shadow-xs'
-                      : 'border-border bg-background hover:border-primary/40'
+                    providerDisabled
+                      ? 'cursor-not-allowed border-border/60 bg-muted/40 opacity-65'
+                      : selected
+                        ? 'border-2 border-primary bg-primary/[0.06] shadow-xs'
+                        : 'border-border bg-background hover:border-primary/40'
                   )}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -208,7 +216,7 @@ export function PaymentGatewaySelectorCard({
                     <span
                       className={cn(
                         'shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider',
-                        item.id === 'PHONEPE'
+                        item.id === 'RAZORPAY'
                           ? 'bg-primary text-primary-foreground'
                           : 'bg-muted text-muted-foreground'
                       )}
@@ -368,7 +376,7 @@ export function PaymentGatewaySelectorCard({
           </div>
         ) : (
           <div className="rounded-xl border border-border bg-background/70 p-4 text-xs leading-5 text-muted-foreground">
-            Razorpay stays wired as your automatic fallback gateway. Complete or manage your Razorpay Partner onboarding in the card directly below.
+            Razorpay is active as your primary online gateway (UPI, cards, and netbanking at 0% BookTurfly commission and 0.8% standard Razorpay gateway fee). Complete or manage your Razorpay connection in the card above.
           </div>
         )}
 
@@ -396,10 +404,10 @@ export function PaymentGatewaySelectorCard({
           <p className="text-[11px] text-muted-foreground">
             {isDirectProvider
               ? 'Step 3: Fires a live ₹1 Dynamic QR test (60s expiry, no payment required) to verify your keys.'
-              : 'Your existing Razorpay Partner setup remains intact.'}
+              : 'Razorpay handles all online UPI and card payouts with automatic Pay at Venue fallback.'}
           </p>
           <Button type="submit" variant="premium" loading={saving} disabled={!canEdit}>
-            {isDirectProvider ? 'Save & Test Connection (₹1 Check)' : 'Use Razorpay Fallback'}
+            {isDirectProvider ? 'Save & Test Connection (₹1 Check)' : 'Keep Razorpay Active'}
           </Button>
         </div>
       </form>

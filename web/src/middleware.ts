@@ -246,10 +246,11 @@ export async function middleware(req: NextRequest) {
   if (supabaseUrl && supabaseKey && (requiresAuth || hasSupabaseAuthCookie)) {
     if (!hasSupabaseAuthCookie) {
       const loginPath = isAccount ? '/login' : '/owner/login';
+      const returnTarget = `${pathname}${req.nextUrl.search}`;
       // Build from the validated host, not req.url/X-Forwarded-Host, to prevent
       // an attacker-controlled redirect target.
       urlToRedirect = new URL(
-        `${loginPath}?next=${encodeURIComponent(pathname)}`,
+        `${loginPath}?next=${encodeURIComponent(returnTarget)}`,
         requestOrigin || req.url
       );
     } else {
@@ -275,8 +276,9 @@ export async function middleware(req: NextRequest) {
       if (!user) {
         if (requiresAuth) {
           const loginPath = isAccount ? '/login' : '/owner/login';
+          const returnTarget = `${pathname}${req.nextUrl.search}`;
           urlToRedirect = new URL(
-            `${loginPath}?next=${encodeURIComponent(pathname)}`,
+            `${loginPath}?next=${encodeURIComponent(returnTarget)}`,
             requestOrigin || req.url
           );
         }

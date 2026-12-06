@@ -23,8 +23,8 @@ const TRAFFIC_SOURCES = [
 ];
 
 const SETTLEMENTS = [
-  { id: 'BT-8491', team: 'Indiranagar FC · 7 PM', provider: 'PhonePe UPI', amount: 1400, status: 'Settled to bank' },
-  { id: 'BT-8492', team: 'Kormangala XI · 8 PM', provider: 'Paytm UPI', amount: 1800, status: 'Settled to bank' },
+  { id: 'BT-8491', team: 'Indiranagar FC · 7 PM', provider: 'Razorpay UPI', amount: 1400, status: 'Settled T+1' },
+  { id: 'BT-8492', team: 'Kormangala XI · 8 PM', provider: 'Razorpay UPI', amount: 1800, status: 'Settled T+1' },
   { id: 'BT-8493', team: 'Walk-in · Desk Counter', provider: 'Pay at Venue', amount: 1200, status: 'Collected cash' },
 ];
 
@@ -195,9 +195,9 @@ export function OwnerConsolePeek() {
             <div className="flex items-center justify-between gap-2 rounded-xl border border-[#14533C]/20 bg-[#EEF6F1] px-3.5 py-2.5 text-xs">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#14533C]">
                 <ShieldCheck className="size-4 shrink-0" aria-hidden />
-                PhonePe Business · Connected
+                Razorpay · Connected
               </span>
-              <span className="font-bold text-[#14533C]">₹0 UPI fee</span>
+              <span className="font-bold text-[#14533C]">0% BookTurfly fee · 0.8% PG</span>
             </div>
 
             <ul className="divide-y divide-[#122019]/10 rounded-xl border border-[#122019]/10 bg-[#FAF9F6]">
@@ -218,8 +218,9 @@ export function OwnerConsolePeek() {
             </ul>
 
             <p className="text-[11px] leading-5 text-[#54645C]">
-              Money goes straight into your own bank account. If your gateway keys ever reset,
-              checkout auto-switches to Pay at Venue so you never lose a booking.
+              Direct bank settlement (T+1 / Instant) via your connected Razorpay merchant account
+              (standard 0.8% Razorpay gateway fee, 0% BookTurfly cut), with automatic Pay at Venue
+              fallback.
             </p>
           </div>
         )}

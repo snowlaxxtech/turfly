@@ -128,7 +128,7 @@ export function CommissionCalculator() {
             <span className="text-sm font-normal text-[#FAF8F4]/70">bookings / month</span>
           </p>
           <p className="mt-2.5 text-[11px] leading-5 text-[#FAF8F4]/65">
-            Direct PhonePe Business / Paytm for Business UPI carries ₹0 UPI merchant fee. BookTurfly always takes 0% booking commission.
+            BookTurfly always takes 0% booking commission. Online UPI and card payments via your connected Razorpay account carry only the standard 0.8% Razorpay gateway fee; Pay at Venue carries ₹0 fee.
           </p>
         </div>
       </div>

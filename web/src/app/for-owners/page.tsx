@@ -44,8 +44,8 @@ const CAPABILITIES = [
     body: 'Set weekday, weekend, floodlight and special-date rates once. The price players see is computed on the server at checkout.',
   },
   {
-    title: 'Direct PhonePe and Paytm UPI',
-    body: 'Connect your own merchant account for ₹0 UPI fees and direct bank settlement, or start immediately with Pay at Venue.',
+    title: 'Direct Bank Settlement via Razorpay',
+    body: 'Connect your Razorpay account for UPI, card, and netbanking payouts straight to your bank (0% BookTurfly commission; standard 0.8% Razorpay gateway fee), or start immediately with Pay at Venue.',
   },
   {
     title: 'Traffic channel tracking built in',

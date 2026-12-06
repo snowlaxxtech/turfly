@@ -10,6 +10,7 @@ import {
 import { testPhonePeCredentials } from '@/lib/payments/merchant-gateways/phonepe';
 import { testPaytmCredentials } from '@/lib/payments/merchant-gateways/paytm';
 import { getVenueGatewaySummary } from '@/lib/payments/merchant-gateways/router';
+import { isDirectMerchantPgEnabled } from '@/lib/payments/merchant-gateways/types';
 import { clientKey, rateLimitAsync, retryAfterHeaders } from '@/lib/ratelimit';
 
 export const dynamic = 'force-dynamic';
@@ -60,7 +61,7 @@ export async function GET(
   if (!auth.ok) return auth.response;
 
   const summary = await getVenueGatewaySummary(venueId);
-  return NextResponse.json({ summary });
+  return NextResponse.json({ summary, directPgEnabled: isDirectMerchantPgEnabled() });
 }
 
 export async function POST(
@@ -89,7 +90,7 @@ export async function POST(
   const admin = supabaseAdminClient();
   const now = new Date().toISOString();
 
-  // Selecting Razorpay keeps existing Razorpay Partner/Aggregator fallback active
+  // Selecting Razorpay keeps Razorpay primary active
   if (provider === 'RAZORPAY') {
     await admin
       .from('venues')
@@ -100,9 +101,23 @@ export async function POST(
     return NextResponse.json({
       ok: true,
       verified: true,
-      message: 'Switched to BookTurfly Default (Razorpay) fallback.',
+      message: 'Razorpay is active as your primary online payment gateway (0% BookTurfly commission; standard 0.8% Razorpay gateway fee).',
       summary,
     });
+  }
+
+  if (!isDirectMerchantPgEnabled()) {
+    const summary = await getVenueGatewaySummary(venueId);
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'provider_disabled',
+        error:
+          'PhonePe Business and Paytm for Business direct setup is currently disabled. Use Razorpay (0% BookTurfly commission; standard 0.8% Razorpay gateway fee) or Pay at Venue.',
+        summary,
+      },
+      { status: 503 }
+    );
   }
 
   // Load any previously saved credentials so owner can re-test without retyping the secret

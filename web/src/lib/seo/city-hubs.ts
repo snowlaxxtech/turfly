@@ -160,7 +160,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Publish your monsoon rain policy and direct UPI gateway',
         detail:
-          'Connect PhonePe Business, Paytm for Business, or Razorpay via Technology Partner OAuth so booking money settles straight into your bank, with automatic Pay-at-Venue fallback.',
+          'Connect your Razorpay merchant account via Technology Partner OAuth so booking money settles straight into your bank (T+1 / Instant) at 0% BookTurfly commission (0.8% standard Razorpay gateway fee), with automatic Pay-at-Venue fallback.',
       },
       {
         title: 'Place your link on Google Maps, Instagram, and regular groups',
@@ -225,9 +225,9 @@ export const CITY_HUBS: readonly CityHub[] = [
           'Add each court with separate weekday daytime, weeknight corporate prime, and weekend morning rate rules so players see live availability without calling your caretaker.',
       },
       {
-        title: 'Link direct UPI settlement via Razorpay, PhonePe, or Paytm',
+        title: 'Link direct bank settlement via Razorpay OAuth',
         detail:
-          'Connect your venue merchant account using Razorpay Technology Partner OAuth or PhonePe/Paytm Business UPI so booking payouts land straight in your bank with Pay-at-Venue fallback.',
+          'Connect your venue merchant account using Razorpay Technology Partner OAuth so booking payouts land straight in your bank (0% BookTurfly cut; 0.8% standard Razorpay gateway fee) with Pay-at-Venue fallback.',
       },
       {
         title: 'Share your direct booking link with corporate office captains',
@@ -249,7 +249,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'How fast do online UPI payments settle for Bengaluru bookings?',
         answer:
-          'BookTurfly never holds your slot revenue in an intermediary wallet. Payments settle directly through your own connected PhonePe Business, Paytm for Business, or Razorpay merchant account on your provider settlement schedule.',
+          'BookTurfly never holds your slot revenue in an intermediary wallet. Payments settle directly through your own connected Razorpay merchant account on your T+1 or instant settlement schedule.',
       },
     ],
   },
@@ -294,7 +294,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Enable 10-minute UPI slot holds with direct bank settlement',
         detail:
-          'Connect PhonePe Business, Paytm for Business, or Razorpay OAuth so players lock slots cleanly while splitting payments over UPI, with Pay-at-Venue ready for walk-ins.',
+          'Connect Razorpay OAuth so players lock slots cleanly while paying via GPay, PhonePe, or Paytm UPI, with Pay-at-Venue ready for walk-ins.',
       },
       {
         title: 'Give your ground caretaker a single live desk view',
@@ -359,7 +359,7 @@ export const CITY_HUBS: readonly CityHub[] = [
           'List your box cricket cages and football pitches with separate morning, afternoon, and night floodlight tariffs so peak slots always price accurately.',
       },
       {
-        title: 'Connect direct UPI via Razorpay OAuth, PhonePe, or Paytm',
+        title: 'Connect direct bank payouts via Razorpay OAuth',
         detail:
           'Accept instant GPay, PhonePe, and Paytm transfers straight into your business bank account with 0% BookTurfly booking commission and automatic Pay-at-Venue fallback.',
       },
@@ -421,7 +421,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Set up direct UPI payouts and northeast monsoon policies',
         detail:
-          'Connect PhonePe Business, Paytm for Business, or Razorpay OAuth straight to your bank and publish your clear rain-reschedule terms on your venue policies page.',
+          'Connect Razorpay OAuth straight to your bank and publish your clear rain-reschedule terms on your venue policies page.',
       },
       {
         title: 'Link Google Business Profile and WhatsApp repeat groups',
@@ -488,7 +488,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Connect direct UPI and card settlement to your own merchant account',
         detail:
-          'Link Razorpay Technology Partner OAuth or PhonePe/Paytm Business UPI so ₹2,000+ prime football bookings settle straight into your bank without 10% to 15% aggregator deductions.',
+          'Link Razorpay Technology Partner OAuth so ₹2,000+ prime football bookings settle straight into your bank without 10% to 15% aggregator deductions (only the standard 0.8% Razorpay gateway fee applies).',
       },
       {
         title: 'Sync multi-shift front-desk staff on one conflict-free calendar',
@@ -553,7 +553,7 @@ export const CITY_HUBS: readonly CityHub[] = [
           'Separate hot afternoon budget hours from high-demand post-dinner floodlight slots so every player sees exact rates before booking.',
       },
       {
-        title: 'Turn on 10-minute UPI holds with Paytm, PhonePe, or Razorpay',
+        title: 'Turn on 10-minute UPI holds with Razorpay',
         detail:
           'Stop double bookings when two friend groups send advance screenshots at the same time. Funds go directly to your merchant bank account at 0% BookTurfly commission.',
       },
@@ -572,7 +572,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'How does BookTurfly stop payment screenshot confusion on WhatsApp?',
         answer:
-          'When a player chooses a slot on your site, Postgres locks it for 10 minutes while they pay via your connected PhonePe Business, Paytm for Business, or Razorpay checkout. Confirmed slots update live automatically and issue a digital booking pass.',
+          'When a player chooses a slot on your site, Postgres locks it for 10 minutes while they pay via your connected Razorpay checkout (GPay, PhonePe, Paytm, or cards). Confirmed slots update live automatically and issue a digital booking pass.',
       },
       {
         question: 'Can regular groups still reserve with Pay at Venue when needed?',
@@ -620,9 +620,9 @@ export const CITY_HUBS: readonly CityHub[] = [
           'Add photos, court dimensions, parking notes, and distinct daytime versus night floodlight prices on your branded Surat turf website.',
       },
       {
-        title: 'Connect Paytm for Business, PhonePe Business, or Razorpay UPI',
+        title: 'Connect your Razorpay account for direct bank payouts',
         detail:
-          'Receive advance slot payments straight into your own bank with ₹0 BookTurfly booking commission and automatic Pay-at-Venue fallback.',
+          'Receive advance or full slot payments straight into your own bank (T+1 / Instant) with 0% BookTurfly booking commission (standard 0.8% Razorpay gateway fee) and automatic Pay-at-Venue fallback.',
       },
       {
         title: 'Pin your booking link in Surat WhatsApp groups and Google Maps',
@@ -642,9 +642,9 @@ export const CITY_HUBS: readonly CityHub[] = [
           'Yes. Players can pick consecutive open hours in one checkout flow, see the server-calculated total immediately, and receive a shareable pass for their entire squad.',
       },
       {
-        question: 'Are there any hidden per-booking deductions on Paytm or PhonePe UPI?',
+        question: 'Are there any hidden per-booking deductions on online UPI bookings?',
         answer:
-          'BookTurfly takes 0% commission per booking. With your own Paytm for Business or PhonePe Business UPI merchant account, Indian UPI merchant fees are ₹0 and money settles directly to your bank.',
+          'BookTurfly takes 0% commission per booking. Online UPI and card payments processed through your connected Razorpay merchant account carry only the standard 0.8% Razorpay gateway fee and settle directly into your bank. Pay-at-Venue bookings carry zero fee.',
       },
     ],
   },
@@ -689,7 +689,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Enable direct UPI payments and monsoon rain-policy clarity',
         detail:
-          'Connect PhonePe Business, Paytm for Business, or Razorpay OAuth straight to your bank and display your rain-reschedule policy clearly on your venue site.',
+          'Connect Razorpay OAuth straight to your bank and display your rain-reschedule policy clearly on your venue site.',
       },
       {
         title: 'Move weekly neighborhood football clubs onto your own link',
@@ -711,7 +711,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Can Sector V corporate teams book and pay online via UPI or cards?',
         answer:
-          'Yes. Connect PhonePe Business or Paytm for Business for direct UPI, or link your Razorpay merchant account via Technology Partner OAuth to accept UPI, cards, and netbanking directly.',
+          'Yes. Connect your Razorpay merchant account via Technology Partner OAuth to accept UPI (GPay, PhonePe, Paytm), cards, and netbanking directly at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee).',
       },
     ],
   },
@@ -756,7 +756,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Reduce verbal no-shows with 10-minute advance UPI holds',
         detail:
-          'Require instant UPI confirmation via your own PhonePe, Paytm, or Razorpay merchant account during peak hours while keeping Pay-at-Venue available when you choose.',
+          'Require instant UPI confirmation via your connected Razorpay merchant account during peak hours while keeping Pay-at-Venue available when you choose.',
       },
       {
         title: 'Convert Instagram Reels and Google Maps searches directly',
@@ -823,7 +823,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Enable direct UPI settlement with Pay-at-Venue fallback',
         detail:
-          'Connect PhonePe Business, Paytm for Business, or Razorpay OAuth so booking amounts land straight into your bank at 0% BookTurfly commission.',
+          'Connect Razorpay OAuth so booking amounts land straight into your bank at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee).',
       },
       {
         title: 'Move Infopark and neighborhood clubs onto direct weekly booking',
@@ -888,7 +888,7 @@ export const CITY_HUBS: readonly CityHub[] = [
           'Set distinct afternoon pricing for Bhawarkua and Rau student squads alongside evening floodlight rates for Vijay Nagar and Bypass Road prime play.',
       },
       {
-        title: 'Link PhonePe, Paytm, or Razorpay UPI with 10-minute holds',
+        title: 'Link Razorpay UPI with 10-minute holds',
         detail:
           'Collect advance slot bookings directly in your bank account at 0% BookTurfly commission so verbal bookings stop turning into empty evening courts.',
       },
@@ -907,7 +907,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Can we launch our Indore turf website even before connecting an online payment gateway?',
         answer:
-          'Yes. You can publish your branded website and live slot calendar immediately using Pay at Venue, then connect PhonePe Business, Paytm for Business, or Razorpay OAuth whenever your merchant KYC is ready.',
+          'Yes. You can publish your branded website and live slot calendar immediately using Pay at Venue, then connect Razorpay OAuth whenever your merchant KYC is ready.',
       },
       {
         question: 'Does BookTurfly help track whether bookings came from Google Maps, Instagram, or WhatsApp?',

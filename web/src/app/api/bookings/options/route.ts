@@ -4,6 +4,7 @@ import { supabaseAdminClient, isServiceRoleConfigured } from '@/lib/supabase/adm
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import { paymentProvider } from '@/lib/payments/adapter';
 import { getVenueUpiMerchant } from '@/lib/payments/venue-merchant';
+import { isDirectMerchantPgEnabled } from '@/lib/payments/merchant-gateways/types';
 import { validateVerificationConfig } from '@/lib/verification/config';
 import {
   allowedPaymentMethods,
@@ -113,7 +114,7 @@ export async function GET(req: Request) {
           .maybeSingle(),
       ]);
       razorpayConnected = Boolean(rzpRes.data);
-      directPgConnected = Boolean(pgRes.data);
+      directPgConnected = isDirectMerchantPgEnabled() && Boolean(pgRes.data);
     } catch {
       razorpayConnected = false;
       directPgConnected = false;

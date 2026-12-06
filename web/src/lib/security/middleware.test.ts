@@ -278,15 +278,41 @@ describe('middleware browser/API hardening', () => {
       expect(res.headers.get('x-middleware-rewrite')).toBeNull();
     }
 
-    // Protected routes still redirect unauthenticated visitors to sign in.
+    // Free owner tools must remain 100% public with zero login redirect.
+    for (const toolUrl of [
+      'https://bookturfly.in/tools',
+      'https://bookturfly.in/tools/review-qr',
+      'https://bookturfly.in/tools/whatsapp-slot-generator',
+      'https://bookturfly.in/tools/turf-pricing-calculator',
+    ]) {
+      const toolRes = await middleware(
+        request(toolUrl, {
+          headers: { host: 'bookturfly.in' },
+        })
+      );
+      expect(toolRes.status).toBe(200);
+      expect(toolRes.headers.get('location')).toBeNull();
+    }
+
+    // Protected routes still redirect unauthenticated visitors and preserve query params.
     const protectedRes = await middleware(
-      request('https://bookturfly.in/owner/dashboard', {
+      request('https://bookturfly.in/owner/onboarding?new=1', {
         headers: { host: 'bookturfly.in' },
       })
     );
     expect(protectedRes.status).toBe(307);
     expect(protectedRes.headers.get('location')).toBe(
-      'https://bookturfly.in/owner/login?next=%2Fowner%2Fdashboard'
+      'https://bookturfly.in/owner/login?next=%2Fowner%2Fonboarding%3Fnew%3D1'
+    );
+
+    const playerProtectedRes = await middleware(
+      request('https://bookturfly.in/account/bookings?tab=upcoming', {
+        headers: { host: 'bookturfly.in' },
+      })
+    );
+    expect(playerProtectedRes.status).toBe(307);
+    expect(playerProtectedRes.headers.get('location')).toBe(
+      'https://bookturfly.in/login?next=%2Faccount%2Fbookings%3Ftab%3Dupcoming'
     );
   });
 });

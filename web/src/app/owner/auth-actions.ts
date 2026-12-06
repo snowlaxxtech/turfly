@@ -64,6 +64,18 @@ export async function ownerSignInAction(prev: unknown, formData: FormData) {
   if (data.user) {
     await supabase.from('profiles').upsert({ id: data.user.id, full_name: data.user.email?.split('@')[0] || 'Turf Owner' });
     await recordTermsFromMetadata(supabase, data.user.user_metadata as Record<string, unknown> | undefined);
+    const explicitNext = typeof formData.get('next') === 'string' ? String(formData.get('next')).trim() : '';
+    if (explicitNext) {
+      redirect(safeNext(explicitNext, '/owner/dashboard'));
+    }
+    const [adminRes, memberRes] = await Promise.all([
+      supabase.from('platform_roles').select('role').eq('user_id', data.user.id),
+      supabase.from('venue_members').select('venue_id').eq('user_id', data.user.id).limit(1),
+    ]);
+    const isAdmin = Boolean(adminRes.data?.some((r: { role?: string }) => r.role === 'platform_admin'));
+    const hasVenue = Boolean(memberRes.data && memberRes.data.length > 0);
+    if (isAdmin && !hasVenue) redirect('/platform-admin/overview');
+    redirect(hasVenue ? '/owner/dashboard' : '/owner/onboarding');
   }
   redirect(safeNext(formData.get('next'), '/owner/dashboard'));
 }

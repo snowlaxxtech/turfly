@@ -16,13 +16,28 @@ export async function GET(request: Request) {
   const code = url.searchParams.get('code');
   const tokenHash = url.searchParams.get('token_hash');
   const otpType = url.searchParams.get('type');
-  const next = safeNext(url.searchParams.get('next'), '/owner/onboarding');
+  const rawNext = url.searchParams.get('next');
+  const explicitNext = rawNext ? safeNext(rawNext, '') : '';
+  const defaultNext = safeNext(rawNext, '/owner/onboarding');
 
   if (oauthError) {
     return NextResponse.redirect(new URL('/owner/login?error=oauth_cancelled', origin));
   }
 
   const supabase = await supabaseServerActionClient();
+
+  async function resolveOwnerLanding(userId: string): Promise<string> {
+    if (explicitNext && explicitNext !== '/owner/dashboard') return explicitNext;
+    const [adminRes, memberRes] = await Promise.all([
+      supabase.from('platform_roles').select('role').eq('user_id', userId),
+      supabase.from('venue_members').select('venue_id').eq('user_id', userId).limit(1),
+    ]);
+    const isAdmin = Boolean(adminRes.data?.some((r: { role?: string }) => r.role === 'platform_admin'));
+    const hasVenue = Boolean(memberRes.data && memberRes.data.length > 0);
+    if (isAdmin && !hasVenue) return '/platform-admin/overview';
+    if (hasVenue) return '/owner/dashboard';
+    return '/owner/onboarding';
+  }
 
   if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
@@ -52,7 +67,8 @@ export async function GET(request: Request) {
       });
     }
 
-    const response = NextResponse.redirect(new URL(next, origin));
+    const landing = data.user ? await resolveOwnerLanding(data.user.id) : defaultNext;
+    const response = NextResponse.redirect(new URL(landing, origin));
     response.cookies.delete(OWNER_TERMS_COOKIE);
     return response;
   }
@@ -78,7 +94,8 @@ export async function GET(request: Request) {
         }
       }
     }
-    return NextResponse.redirect(new URL(next, origin));
+    const landing = data.user ? await resolveOwnerLanding(data.user.id) : defaultNext;
+    return NextResponse.redirect(new URL(landing, origin));
   }
 
   return NextResponse.redirect(new URL('/owner/login?error=oauth_cancelled', origin));

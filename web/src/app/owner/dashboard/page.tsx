@@ -324,6 +324,12 @@ export default async function OwnerDashboard({
     timeZone: 'Asia/Kolkata',
   });
 
+  const pendingReviewVenues = venues.filter((venue) => venue.status === 'pending_review');
+  const unpaidVenues = venues.filter((venue) => {
+    const status = String(subByVenue[venue.id]?.status || '').toLowerCase();
+    return status !== 'active' && status !== 'trialing';
+  });
+
   return (
     <DashboardShell
       user={{ full_name: user.full_name, email: user.email }}
@@ -348,6 +354,62 @@ export default async function OwnerDashboard({
             You do not have access to that venue.
           </div>
         )}
+
+        {venues.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/25 bg-primary/[0.05] p-5">
+            <div className="max-w-xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                Welcome to BookTurfly
+              </p>
+              <h2 className="mt-1 font-display text-lg font-bold text-foreground">
+                Create your venue to launch your booking site
+              </h2>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                Add your courts, weekday/weekend pricing, and photos in minutes. Once submitted, our team reviews and approves your live booking page.
+              </p>
+            </div>
+            <ButtonLink href="/owner/onboarding?new=1" variant="premium" className="h-11 shrink-0">
+              <Plus className="size-4" /> Set up my turf
+            </ButtonLink>
+          </div>
+        ) : null}
+
+        {pendingReviewVenues.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/[0.08] px-4 py-3.5 text-xs text-amber-950 dark:text-amber-200">
+            <div className="min-w-0">
+              <p className="font-bold">
+                Venue under review ({pendingReviewVenues.map((v) => v.name).join(', ')})
+              </p>
+              <p className="mt-0.5 leading-5 opacity-90">
+                Your venue is currently under review and will be accepted by the BookTurfly team shortly. You can continue configuring courts, pricing, photos, and Razorpay payouts right now.
+              </p>
+            </div>
+            <ButtonLink
+              href={`/owner/venues/${pendingReviewVenues[0].id}/payments/setup`}
+              variant="outline"
+              size="sm"
+              className="h-10 shrink-0"
+            >
+              Connect Razorpay payouts
+            </ButtonLink>
+          </div>
+        ) : null}
+
+        {unpaidVenues.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-card px-4 py-3.5 text-xs shadow-xs">
+            <div className="min-w-0">
+              <p className="font-bold text-foreground">
+                Activate your BookTurfly plan ({unpaidVenues.map((v) => v.name).join(', ')})
+              </p>
+              <p className="mt-0.5 leading-5 text-muted-foreground">
+                Pay via Razorpay to enable live public bookings as soon as our team approves your venue.
+              </p>
+            </div>
+            <ButtonLink href="/owner/subscription" variant="premium" size="sm" className="h-10 shrink-0">
+              Activate subscription <ArrowRight className="size-3.5" />
+            </ButtonLink>
+          </div>
+        ) : null}
 
         <nav aria-label="Venue filter" className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">

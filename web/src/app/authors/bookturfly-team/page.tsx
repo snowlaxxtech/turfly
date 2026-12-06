@@ -78,8 +78,8 @@ const EXPERTISE_AREAS = [
   },
   {
     icon: Wallet,
-    title: 'Indian UPI Settlement',
-    body: 'Structuring venue-scoped PhonePe Business, Paytm for Business, Razorpay, and Pay-at-Venue flows where slot revenue settles straight into the turf owner bank account at 0% booking commission.',
+    title: 'Direct Bank Settlement via Razorpay',
+    body: 'Structuring venue-scoped Razorpay Technology Partner OAuth and Pay-at-Venue flows where slot revenue settles straight into the turf owner bank account at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee).',
   },
   {
     icon: Globe,

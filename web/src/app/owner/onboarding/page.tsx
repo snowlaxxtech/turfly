@@ -20,7 +20,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function OwnerOnboardingPage({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
   const { new: startNew } = await searchParams;
-  const { user } = await requireOwner();
+  const { user } = await requireOwner(startNew ? '/owner/onboarding?new=1' : '/owner/onboarding');
   const supabase = await supabaseServerReadClient();
   const { data: authData } = await supabase.auth.getUser();
   const emailVerified = Boolean(authData.user?.email_confirmed_at);

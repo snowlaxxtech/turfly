@@ -129,8 +129,24 @@ export default async function TurfPricingCalculatorPage() {
           </div>
         </section>
 
-        <section className="container-wide py-10 sm:py-12">
+        <section className="container-wide py-10 sm:py-12 space-y-6">
           <PricingCalculator />
+          <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#14533C]/25 bg-[#14533C] p-5 text-white sm:flex-row sm:items-center sm:p-6">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B7DFCB]">
+                0% BookTurfly Commission · Direct Bank Settlement
+              </p>
+              <p className="mt-1 font-display text-lg font-semibold leading-snug text-white sm:text-xl">
+                Want these slot rates live with automated UPI slot booking? Launch your turf in 48 hours.
+              </p>
+            </div>
+            <Link
+              href="/owner/signup"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-xs font-bold text-[#122019] transition-colors hover:bg-[#F7F5F0]"
+            >
+              Launch my turf <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
         </section>
 
         <section className="border-y border-border bg-card/40">
@@ -193,7 +209,7 @@ export default async function TurfPricingCalculatorPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <ButtonLink href="/owner/register" variant="premium" size="lg">Register your turf <ArrowRight /></ButtonLink>
+                <ButtonLink href="/owner/signup" variant="premium" size="lg">Launch your turf in 48 hours <ArrowRight /></ButtonLink>
                 <Link href="/tools/review-qr" className="inline-flex h-12 items-center gap-2 rounded-2xl border border-border px-5 text-[13px] font-bold text-foreground transition-colors hover:border-primary/50 hover:text-primary">
                   <QrCode className="size-4" /> Review QR tool
                 </Link>

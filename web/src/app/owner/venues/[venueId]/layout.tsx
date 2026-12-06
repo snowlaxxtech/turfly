@@ -76,10 +76,18 @@ export default async function VenueOwnerLayout({
       }
     >
       {venue.status !== 'approved' && (
-        <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-4 py-3 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+        <div className="mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] px-4 py-3 text-xs font-semibold text-amber-900 dark:text-amber-200">
           <Badge variant="warn">{venue.status.replace(/_/g, ' ')}</Badge>
-          {venue.status === 'pending_review' ? 'Your listing is in the review queue.' : venue.status === 'draft' ? 'Finish your details and submit for review to go public.' : 'This venue is not publicly bookable right now.'}
-          <Link href={`/owner/venues/${venueId}/settings`} className="ml-auto inline-flex min-h-11 items-center font-black underline underline-offset-2">Manage</Link>
+          <span>
+            {venue.status === 'pending_review'
+              ? 'Your venue is under review and will be accepted by the BookTurfly team shortly. You can keep managing courts, pricing, photos, and payouts right now.'
+              : venue.status === 'draft'
+                ? 'Finish your venue details and submit for review so the BookTurfly team can approve and publish your booking page.'
+                : 'This venue is not publicly bookable right now.'}
+          </span>
+          <Link href={`/owner/venues/${venueId}/settings`} className="ml-auto inline-flex min-h-11 items-center font-black underline underline-offset-2">
+            {venue.status === 'pending_review' ? 'Review status' : 'Submit for review'}
+          </Link>
         </div>
       )}
       {children}

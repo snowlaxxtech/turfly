@@ -54,8 +54,8 @@ const PRINCIPLES = [
     body: 'Every public venue website belongs to a real operator who controls its photos, pricing, cancellation rules and customer list.',
   },
   {
-    title: 'Your booking money goes straight to you',
-    body: 'Connect your own PhonePe Business or Paytm for Business account for direct settlement, or run with Pay at Venue anytime.',
+    title: '0% BookTurfly Commission · Direct Bank Settlement',
+    body: 'Connect your own Razorpay merchant account for direct bank payouts (standard 0.8% Razorpay gateway fee, 0% BookTurfly markup), or run with Pay at Venue anytime.',
   },
   {
     title: 'Private player data stays private',

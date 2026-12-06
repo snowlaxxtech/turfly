@@ -67,8 +67,8 @@ const CORE_PILLARS = [
   },
   {
     icon: ShieldCheck,
-    title: 'Direct UPI settlement + Pay-at-Venue fallback',
-    body: 'Connect your Razorpay merchant account via Technology Partner OAuth or link PhonePe Business / Paytm for Business UPI so funds settle straight to your bank, with automatic Pay-at-Venue fallback.',
+    title: 'Direct Bank Settlement (T+1 / Instant) + Pay-at-Venue fallback',
+    body: 'Connect your Razorpay merchant account via Technology Partner OAuth so online UPI and card funds settle straight to your bank at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee), with automatic Pay-at-Venue fallback.',
   },
   {
     icon: Clock3,

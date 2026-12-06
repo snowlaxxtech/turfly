@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
+import { safeRedirectPath } from '@/lib/url-safety';
 
 export interface SessionUser {
   id: string;
@@ -66,9 +67,40 @@ export async function requireVenueAccess(
   return { user: ctx.user, role: membership.role };
 }
 
-export async function requireOwner(): Promise<{ user: SessionUser; memberships: GuardContext['memberships'] }> {
+const AUTH_ENTRY_PATHS = ['/login', '/signup', '/owner/login', '/owner/signup', '/owner/register', '/auth/login', '/auth/signup'];
+
+/**
+ * Resolve the safest post-auth destination for a signed-in user across
+ * player, owner, and platform-admin roles without ever creating redirect loops.
+ */
+export function resolveAuthenticatedHome(input: {
+  isPlatformAdmin: boolean;
+  membershipsCount: number;
+  surface: 'player' | 'owner';
+  requestedNext?: string | null;
+}): string {
+  const defaultDest =
+    input.surface === 'owner'
+      ? input.isPlatformAdmin && input.membershipsCount === 0
+        ? '/platform-admin/overview'
+        : input.membershipsCount > 0
+          ? '/owner/dashboard'
+          : '/owner/onboarding'
+      : '/account/upcoming';
+
+  if (!input.requestedNext) return defaultDest;
+  const candidate = safeRedirectPath(input.requestedNext, '');
+  if (!candidate) return defaultDest;
+  const candidatePath = candidate.split(/[?#]/, 1)[0] || '';
+  if (AUTH_ENTRY_PATHS.includes(candidatePath)) return defaultDest;
+  return candidate;
+}
+
+export async function requireOwner(
+  nextPath = '/owner/dashboard'
+): Promise<{ user: SessionUser; memberships: GuardContext['memberships'] }> {
   const ctx = await getGuardContext();
-  if (!ctx.user) redirect('/owner/login?next=/owner/dashboard');
+  if (!ctx.user) redirect(`/owner/login?next=${encodeURIComponent(nextPath)}`);
   if (!ctx.ownerActive) redirect('/owner/login?error=account_suspended');
   return { user: ctx.user, memberships: ctx.memberships };
 }

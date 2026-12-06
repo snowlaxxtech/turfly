@@ -70,7 +70,8 @@ export function RazorpayConnectCard({
           </h2>
           <p className="mt-1.5 max-w-xl text-xs leading-5 text-muted-foreground">
             Connect your own Razorpay account via OAuth. Every slot booking (30-40% advance or full amount)
-            collects via UPI Intent or Dynamic UPI QR and settles directly into your account.
+            collects via UPI Intent, Dynamic UPI QR, or cards and settles directly into your bank (T+1 / Instant)
+            at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee).
           </p>
         </div>
 
@@ -128,7 +129,7 @@ export function RazorpayConnectCard({
 
       {!oauthConfigured ? (
         <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-3 text-xs text-amber-800 dark:text-amber-300">
-          Razorpay Partner OAuth is not enabled on this environment yet. You can continue with Pay-at-Venue or connect PhonePe/Paytm UPI in Payments.
+          Razorpay Partner OAuth is not enabled on this environment yet. You can continue with Pay at Venue right away and connect Razorpay anytime from Payments.
         </p>
       ) : null}
 

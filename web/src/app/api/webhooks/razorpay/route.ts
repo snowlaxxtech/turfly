@@ -7,6 +7,10 @@ import {
   isSafeRazorpayId,
   syncRazorpayRefundState,
 } from '@/lib/payments/razorpay-partner';
+import {
+  activateVenueSubscriptionFromRazorpay,
+  getPlatformSubscriptionRazorpayConfig,
+} from '@/lib/payments/platform-subscription';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -39,8 +43,12 @@ function buildSafeTxOrFilter(paymentId?: unknown, orderId?: unknown): string | n
  * plus QR (`qr_code.credited`, `qr_code.closed`) and Aggregator KYC lifecycle events.
  */
 export async function POST(request: Request) {
-  const cfg = getRazorpayPartnerConfig();
-  if (!cfg.webhookSecret) {
+  const partnerCfg = getRazorpayPartnerConfig();
+  const platformCfg = getPlatformSubscriptionRazorpayConfig();
+  const webhookSecrets = Array.from(
+    new Set([partnerCfg.webhookSecret, platformCfg.webhookSecret].filter(Boolean))
+  );
+  if (webhookSecrets.length === 0) {
     return NextResponse.json({ error: 'Razorpay webhook secret is not configured.' }, { status: 501 });
   }
 
@@ -58,7 +66,10 @@ export async function POST(request: Request) {
   }
 
   const signature = request.headers.get('x-razorpay-signature') || '';
-  if (!verifyRazorpayHmacSignature(rawBody, signature, cfg.webhookSecret)) {
+  const signatureValid = webhookSecrets.some((secret) =>
+    verifyRazorpayHmacSignature(rawBody, signature, secret)
+  );
+  if (!signatureValid) {
     return NextResponse.json({ error: 'Invalid webhook signature.' }, { status: 401 });
   }
 
@@ -121,6 +132,37 @@ export async function POST(request: Request) {
         .in('status', ['created']);
     }
   } else if (eventType === 'payment.captured' && isSafeRazorpayId(paymentEntity?.id)) {
+    // Platform subscription payments settled directly to BookTurfly's Razorpay account
+    if (
+      paymentEntity.notes?.kind === 'platform_subscription' &&
+      typeof paymentEntity.notes?.venue_id === 'string' &&
+      /^[0-9a-f-]{36}$/i.test(paymentEntity.notes.venue_id)
+    ) {
+      const cycle =
+        paymentEntity.notes.billing_cycle === 'annual' ? 'annual' : 'monthly';
+      const planCode =
+        paymentEntity.notes.plan_code === 'starter' ? 'starter' : 'growth';
+      try {
+        await activateVenueSubscriptionFromRazorpay({
+          venueId: paymentEntity.notes.venue_id,
+          billingCycle: cycle,
+          planCode,
+          razorpayOrderId: String(paymentEntity.order_id || paymentEntity.id),
+          razorpayPaymentId: paymentEntity.id,
+          amountPaise: typeof paymentEntity.amount === 'number' ? paymentEntity.amount : 0,
+          actorUserId:
+            typeof paymentEntity.notes.user_id === 'string'
+              ? paymentEntity.notes.user_id
+              : null,
+          source: 'webhook',
+        });
+      } catch {
+        // Logged inside activateVenueSubscriptionFromRazorpay; return 500 so Razorpay retries
+        return NextResponse.json({ error: 'Could not activate subscription.' }, { status: 500 });
+      }
+      return NextResponse.json({ ok: true, event: eventType, kind: 'platform_subscription' });
+    }
+
     const filter = buildSafeTxOrFilter(paymentEntity.id, paymentEntity.order_id);
     let bookingId: string | null = null;
     if (filter) {

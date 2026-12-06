@@ -59,8 +59,8 @@ const PILLARS = [
     body: 'Every checkout holds the slot for 10 minutes at the database level. Online bookings, phone calls and walk-ins stay synced on one calm calendar built for mobile and desktop.',
   },
   {
-    title: 'Payments settle straight into your own bank',
-    body: 'Connect PhonePe Business or Paytm for Business for ₹0 UPI fees and direct settlement, or start immediately with Pay at Venue before you complete merchant KYC.',
+    title: '0% BookTurfly Commission · Direct Bank Settlement (T+1 / Instant)',
+    body: 'Connect your Razorpay account for direct UPI, card, and netbanking payouts straight to your bank (standard 0.8% Razorpay gateway fee, 0% BookTurfly markup), or start immediately with Pay at Venue at ₹0 online fee.',
   },
 ];
 
@@ -77,8 +77,8 @@ const FAQS = [
     a: 'Yes. BookTurfly charges a flat monthly or annual subscription per venue. We never take a percentage cut from your bookings.',
   },
   {
-    q: 'Who receives the booking money?',
-    a: 'Your venue receives it directly. When you connect your own PhonePe Business or Paytm for Business account, UPI payments go straight to your bank. Pay at Venue is always available too.',
+    q: 'Who receives the booking money and what are the gateway fees?',
+    a: 'Your venue receives it directly into your bank on a T+1 or instant settlement schedule. BookTurfly takes 0% booking commission. Online UPI and card payments processed through your connected Razorpay merchant account carry the standard 0.8% Razorpay gateway fee (0% BookTurfly markup). Pay at Venue bookings carry zero gateway fee.',
   },
   {
     q: 'Do I need payment gateway KYC before going live?',
@@ -114,7 +114,12 @@ export default async function HomePage() {
         locale !== 'en' && 'lang-devanagari'
       )}
     >
-      <PublicNavbar user={ctx.user} locale={locale} />
+      <PublicNavbar
+        user={ctx.user}
+        locale={locale}
+        isPlatformAdmin={ctx.isPlatformAdmin}
+        hasVenues={ctx.memberships.length > 0}
+      />
       {faqJsonLd ? (
         <script
           type="application/ld+json"
@@ -135,8 +140,9 @@ export default async function HomePage() {
               </h1>
 
               <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#4D5E55] sm:text-lg sm:leading-8">
-                A branded mobile booking site on your own domain, direct PhonePe and Paytm UPI
-                payments to your bank, and one calm calendar for online and walk-in slots.
+                A branded mobile booking site on your own domain, Razorpay UPI payments straight to
+                your bank with 0% BookTurfly commission, and one calm calendar for online and
+                walk-in slots.
               </p>
 
               <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
@@ -160,9 +166,9 @@ export default async function HomePage() {
               <p className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs font-medium text-[#54645C] sm:text-sm">
                 <span className="font-semibold text-[#122019] tabular-nums">{monthlyPrice}/mo flat</span>
                 <span aria-hidden>·</span>
-                <span>0% commission</span>
+                <span>0% BookTurfly Commission</span>
                 <span aria-hidden>·</span>
-                <span>Direct UPI settlement</span>
+                <span>Direct Bank Settlement (T+1 / Instant)</span>
                 <span aria-hidden>·</span>
                 <span>Live in 48 hours</span>
               </p>
@@ -174,12 +180,16 @@ export default async function HomePage() {
         <section id="live-preview" className="scroll-mt-20 border-b border-[#122019]/10 bg-white py-14 sm:py-20">
           <div className="container-wide">
             <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
-              <h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-[#122019] sm:text-4xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#14533C]">
+                Interactive Demo Preview · Onboarding Founding Turfs Across MMR &amp; India
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-[#122019] sm:text-4xl">
                 See how your turf&apos;s website looks to players.
               </h2>
               <p className="mt-2.5 text-sm leading-6 text-[#54645C] sm:text-base">
-                Type your turf name, choose your sport and switch templates. Everything updates live
-                in a real mobile view.
+                Replace the sample turf name with your own venue, choose your sport and switch
+                templates. Founding pilot onboarding is open for turfs in Bhiwandi, Thane, Kalyan,
+                Mumbai, and across India.
               </p>
             </div>
 

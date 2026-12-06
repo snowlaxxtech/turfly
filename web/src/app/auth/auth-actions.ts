@@ -171,9 +171,21 @@ export async function ownerSignUp(prev: unknown, formData: FormData) {
 }
 
 export async function ownerSignIn(prev: unknown, formData: FormData) {
-  const res = await signIn(prev, formData);
-  if (res && 'error' in res && res.error) return res;
-  redirect('/owner/dashboard');
+  if (!isSupabaseConfigured()) {
+    return { error: 'Authentication is not configured yet. Ask the operator to complete Supabase setup (see docs/LAUNCH_CHECKLIST.md).' };
+  }
+  const email = emailSchema.safeParse(String(formData.get('email') || ''));
+  const password = passwordSchema.safeParse(String(formData.get('password') || ''));
+  if (!email.success || !password.success) {
+    return { error: 'Enter a valid email and a password of at least 8 characters.' };
+  }
+  const supabase = await supabaseServerActionClient();
+  const { data, error } = await supabase.auth.signInWithPassword({ email: email.data, password: password.data });
+  if (error) return { error: error.message };
+  if (data.user) {
+    await supabase.from('profiles').upsert({ id: data.user.id, full_name: data.user.email?.split('@')[0] || 'Turf Owner' });
+  }
+  redirect(await safeRedirect(formData.get('next'), '/owner/dashboard'));
 }
 
 export async function guestBookingLookup(prev: unknown, formData: FormData) {

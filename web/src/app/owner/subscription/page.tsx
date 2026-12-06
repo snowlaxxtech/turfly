@@ -3,9 +3,12 @@ import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import { DashboardShell, type ShellNavItem } from '@/components/shell/DashboardShell';
 import { Badge } from '@/components/ui/badge';
 import { UpgradeRequestForm } from '@/components/owner/OwnerForms';
+import { SubscriptionCheckoutCard } from '@/components/owner/SubscriptionCheckoutCard';
+import { getPlatformSubscriptionRazorpayConfig } from '@/lib/payments/platform-subscription';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 import { SITE_CONFIG, formatInr } from '@/lib/site-config';
-import { AlertTriangle, Check, Clock } from 'lucide-react';
+import { AlertTriangle, Check, Clock, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
 
 export const metadata = { title: 'Subscription' };
 export const dynamic = 'force-dynamic';
@@ -24,9 +27,10 @@ function subscriptionStatusLabel(status: string | null | undefined): string {
 }
 
 export default async function OwnerSubscriptionPage() {
-  const { user, memberships } = await requireOwner();
+  const { user, memberships } = await requireOwner('/owner/subscription');
   const supabase = await supabaseServerReadClient();
   const ids = memberships.map((m) => m.venue_id);
+  const platformRazorpay = getPlatformSubscriptionRazorpayConfig();
 
   const [{ data: plans }, { data: venues }, { data: subscriptions }, entitlements] = await Promise.all([
     supabase.from('subscription_plans').select('code, name, monthly_price_paise, max_courts, max_active_venues, features').eq('is_active', true).order('sort_order'),
@@ -54,7 +58,7 @@ export default async function OwnerSubscriptionPage() {
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Subscription &amp; entitlements</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            Prices and limits come from the database. Billing collection is manual during beta; plan changes create a support request.
+            Flat per-venue software pricing with 0% BookTurfly booking commission. Activate immediately via Razorpay; once your venue is submitted, our team reviews and approves your public booking page.
           </p>
         </div>
 
@@ -138,11 +142,35 @@ export default async function OwnerSubscriptionPage() {
                         {ent?.is_public ? 'public' : v.status === 'approved' ? 'hidden  -  entitlement' : v.status.replace(/_/g, ' ')}
                       </Badge>
                     </div>
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Request plan change</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Need a custom plan?</p>
                     <UpgradeRequestForm venueId={v.id} plans={planOptions} />
-                    <p className="text-[10px] text-muted-foreground">Billing is activated by the BookTurfly team during beta.</p>
                   </div>
                 </div>
+                <SubscriptionCheckoutCard
+                  venueId={v.id}
+                  venueName={v.name}
+                  venueStatus={v.status}
+                  currentStatus={sub?.status ?? ent?.status ?? null}
+                  currentCycle={sub?.billing_cycle === 'annual' ? 'annual' : 'monthly'}
+                  checkoutConfigured={platformRazorpay.configured}
+                  isTestMode={platformRazorpay.isTestMode}
+                />
+                {v.status === 'pending_review' && (
+                  <p className="mt-2.5 flex items-start gap-2 rounded-xl border border-primary/25 bg-primary/[0.06] px-3 py-2.5 text-xs font-medium text-foreground">
+                    <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                    <span>
+                      <strong>Venue under review:</strong> Your venue has been submitted and will be accepted by the BookTurfly team shortly. You can continue configuring courts, pricing, photos, and Razorpay payouts right now.
+                    </span>
+                  </p>
+                )}
+                {v.status === 'draft' && (
+                  <p className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2.5 text-xs text-muted-foreground">
+                    <span>Finish your venue setup and submit for review so our team can publish your booking link.</span>
+                    <Link href={`/owner/venues/${v.id}/settings`} className="font-bold text-primary hover:underline">
+                      Open venue settings
+                    </Link>
+                  </p>
+                )}
                 {needsFix && (
                   <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-500/10 px-2.5 py-2 text-[10px] font-semibold text-amber-700 dark:text-amber-400">
                     <AlertTriangle className="mt-0.5 size-3 shrink-0" />
@@ -161,7 +189,7 @@ export default async function OwnerSubscriptionPage() {
         </section>
 
         <p className="rounded-xl border border-border bg-card px-4 py-3 text-[10px] leading-relaxed text-muted-foreground">
-          Automated recurring billing, invoicing and GST documents are not configured. Nothing here charges a card. Requests are reviewed by the platform team.
+          Subscription payments are processed via BookTurfly&apos;s Razorpay merchant account and verified server-side via HMAC signature and Razorpay webhook before activating your venue plan. Player booking payouts settle directly to your venue&apos;s connected Razorpay account at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee).
         </p>
       </div>
     </DashboardShell>

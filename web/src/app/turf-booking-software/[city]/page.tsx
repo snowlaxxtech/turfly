@@ -447,10 +447,10 @@ export default async function CityTurfBookingSoftwarePage({
                 <Landmark className="size-5" aria-hidden />
               </span>
               <h3 className="mt-4 font-display text-lg font-bold text-[#151817]">
-                Razorpay OAuth + PhonePe &amp; Paytm UPI
+                Razorpay Direct Bank Settlement
               </h3>
               <p className="mt-2 text-sm leading-6 text-[#525C57]">
-                Connect your own merchant credentials via Razorpay Technology Partner OAuth or PhonePe Business / Paytm for Business. Booking payments settle directly to your bank, never an intermediary wallet.
+                Connect your own Razorpay merchant account via Technology Partner OAuth for UPI, cards, and netbanking (0% BookTurfly commission; standard 0.8% Razorpay gateway fee). Booking payments settle directly to your bank (T+1 / Instant), never an intermediary wallet.
               </p>
             </div>
 

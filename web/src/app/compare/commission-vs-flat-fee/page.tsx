@@ -46,7 +46,7 @@ const COMPARISON_ROWS = [
   {
     feature: 'Who receives the UPI money',
     commission: 'Marketplace collects first and settles on a payout cycle',
-    flatFee: 'Direct UPI settlement to your own bank via PhonePe Business, Paytm for Business, or Razorpay',
+    flatFee: 'Direct bank settlement (T+1 / Instant) via your connected Razorpay merchant account',
   },
   {
     feature: 'Your website & custom domain',
@@ -79,7 +79,7 @@ const COMPARE_FAQS = [
   {
     question: 'Are UPI or payment gateway fees included in the flat subscription?',
     answer:
-      'BookTurfly takes 0% booking commission on every slot. With PhonePe Business or Paytm for Business UPI, Indian UPI merchant fees are ₹0 and money settles directly into your bank. If you enable Razorpay cards or netbanking, standard Razorpay fees apply. Pay-at-venue bookings carry zero fee.',
+      'BookTurfly takes 0% booking commission on every slot. Online UPI and card payments processed through your connected Razorpay merchant account carry the standard 0.8% Razorpay gateway fee (0% BookTurfly markup), settling directly to your bank on T+1 or instant settlement. Pay-at-venue bookings carry zero gateway fee.',
   },
 ];
 

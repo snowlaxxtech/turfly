@@ -140,8 +140,24 @@ export default async function WhatsAppSlotGeneratorPage() {
           </div>
         </section>
 
-        <section className="container-wide py-10 sm:py-12">
+        <section className="container-wide py-10 sm:py-12 space-y-6">
           <WhatsAppSlotGenerator />
+          <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#14533C]/25 bg-[#14533C] p-5 text-white sm:flex-row sm:items-center sm:p-6">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B7DFCB]">
+                0% BookTurfly Commission · 10-Minute UPI Holds
+              </p>
+              <p className="mt-1 font-display text-lg font-semibold leading-snug text-white sm:text-xl">
+                Want this WhatsApp slot list linked to live UPI slot booking? Launch your turf in 48 hours.
+              </p>
+            </div>
+            <Link
+              href="/owner/signup"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-xs font-bold text-[#122019] transition-colors hover:bg-[#F7F5F0]"
+            >
+              Launch my turf <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
         </section>
 
         <section className="border-y border-border bg-card/40 py-12">

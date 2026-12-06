@@ -22,9 +22,17 @@ export function BookingAuthGate({ slug, venueName, onBeforeAuth }: BookingAuthGa
 
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
-    const currentPath = `${window.location.pathname || '/'}#book`;
-    setReturnPath(currentPath);
-  }, []);
+    const rawPath = window.location.pathname || '/';
+    // On custom turf subdomains (`greenlaneturf.bookturfly.in/`), `/login` redirects to
+    // the main app origin (`bookturfly.in/login`). Always anchor `next` to `/t/<slug>`
+    // so post-login lands right back on this venue's booking widget instead of `/`.
+    const canonicalVenuePath = rawPath.startsWith(`/t/${slug}`)
+      ? rawPath
+      : rawPath === '/'
+        ? `/t/${slug}`
+        : `/t/${slug}${rawPath}`;
+    setReturnPath(`${canonicalVenuePath}#book`);
+  }, [slug]);
 
   const encodedNext = encodeURIComponent(returnPath);
 

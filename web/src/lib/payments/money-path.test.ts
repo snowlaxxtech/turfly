@@ -172,6 +172,7 @@ function mockJsonResponse(body: unknown, status = 200): Response {
 describe('BookTurfly Money Path (5 production reliability invariants)', () => {
   beforeEach(() => {
     process.env.RAZORPAY_TOKEN_ENCRYPTION_KEY = ENC_KEY;
+    process.env.DIRECT_MERCHANT_PG_ENABLED = 'true';
     mockDb.credentialRow = makePhonePeCredRow();
     mockDb.txRow = null;
     mockDb.venueRow = { name: 'Greenlane Turf', public_email: 'owner@greenlane.in' };
