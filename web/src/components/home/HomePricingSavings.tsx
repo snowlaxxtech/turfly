@@ -12,7 +12,7 @@ const SLOT_RATES = [1000, 1200, 1500] as const;
 const PLAN_FEATURES = [
   'Branded booking website on your own domain',
   'Unlimited courts with 10-minute UPI slot holds',
-  'Direct settlement to your PhonePe, Paytm or bank',
+  'Direct bank settlement via Razorpay (0.8% PG fee) or Pay at Venue',
   'Online, phone and walk-in bookings in one calendar',
   'Setup included, export your data anytime',
 ];
@@ -68,16 +68,16 @@ export function HomePricingSavings() {
             <span>300 / mo</span>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#122019]/8 pt-4">
+          <div className="mt-5 flex flex-col gap-2.5 border-t border-[#122019]/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-xs font-medium text-[#54645C]">Average hourly rate</span>
-            <div className="inline-flex rounded-lg border border-[#122019]/12 bg-[#FAF8F4] p-0.5">
+            <div className="grid w-full grid-cols-3 rounded-lg border border-[#122019]/12 bg-[#FAF8F4] p-0.5 sm:inline-flex sm:w-auto">
               {SLOT_RATES.map((rate) => (
                 <button
                   key={rate}
                   type="button"
                   onClick={() => setSlotRate(rate)}
                   className={cn(
-                    'min-h-9 rounded-md px-3 text-xs font-semibold tabular-nums transition-colors',
+                    'min-h-11 rounded-md px-3 text-xs font-semibold tabular-nums transition-colors sm:min-h-9',
                     slotRate === rate
                       ? 'bg-white text-[#122019] shadow-sm'
                       : 'text-[#54645C] hover:text-[#122019]'
@@ -130,12 +130,12 @@ export function HomePricingSavings() {
 
       {/* Right: Single clean pricing card with Monthly / Annual toggle */}
       <div className="rounded-2xl border border-[#122019]/12 bg-white p-6 shadow-[0_18px_48px_-28px_rgba(18,32,25,0.2)] sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <h3 className="font-display text-xl font-semibold text-[#122019]">One simple plan</h3>
           <div
             role="tablist"
             aria-label="Billing interval"
-            className="inline-flex rounded-xl border border-[#122019]/12 bg-[#FAF8F4] p-1"
+            className="grid w-full grid-cols-2 rounded-xl border border-[#122019]/12 bg-[#FAF8F4] p-1 sm:inline-flex sm:w-auto"
           >
             <button
               type="button"
@@ -143,7 +143,7 @@ export function HomePricingSavings() {
               aria-selected={!isAnnual}
               onClick={() => setBilling('monthly')}
               className={cn(
-                'min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors',
+                'min-h-11 rounded-lg px-3 text-xs font-semibold transition-colors sm:min-h-9',
                 !isAnnual ? 'bg-white text-[#122019] shadow-sm' : 'text-[#54645C] hover:text-[#122019]'
               )}
             >
@@ -155,7 +155,7 @@ export function HomePricingSavings() {
               aria-selected={isAnnual}
               onClick={() => setBilling('annual')}
               className={cn(
-                'min-h-9 rounded-lg px-3 text-xs font-semibold transition-colors',
+                'min-h-11 rounded-lg px-3 text-xs font-semibold transition-colors sm:min-h-9',
                 isAnnual ? 'bg-[#14533C] text-white shadow-sm' : 'text-[#54645C] hover:text-[#122019]'
               )}
             >
@@ -206,7 +206,7 @@ export function HomePricingSavings() {
 
         <p className="mt-5 text-xs leading-5 text-[#6B7B73]">
           {SITE_CONFIG.showGstNote ? 'GST extra where applicable. ' : ''}
-          Payment gateway charges (if any) are set by your own provider.
+          0% BookTurfly commission. Standard 0.8% Razorpay gateway fee applies on online payments; Pay at Venue is free.
         </p>
       </div>
     </div>

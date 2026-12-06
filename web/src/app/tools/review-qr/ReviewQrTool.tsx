@@ -77,7 +77,7 @@ export default function ReviewQrTool() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm min-[375px]:p-5 sm:p-6">
         <h2 className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
           <QrCode className="size-4 text-primary" /> Paste your Google review target
         </h2>
@@ -110,13 +110,13 @@ export default function ReviewQrTool() {
           </p>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button type="button" onClick={() => void generate()} disabled={busy || !input.trim()}>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <Button type="button" onClick={() => void generate()} disabled={busy || !input.trim()} className="min-h-11 w-full sm:w-auto">
             {busy ? <Loader2 className="animate-spin" /> : <QrCode />}
             {busy ? 'Generating' : 'Generate QR'}
           </Button>
           {dataUrl && (
-            <Button type="button" variant="outline" onClick={download}>
+            <Button type="button" variant="outline" onClick={download} className="min-h-11 w-full sm:w-auto">
               <Download /> Download PNG
             </Button>
           )}
@@ -151,7 +151,7 @@ export default function ReviewQrTool() {
               />
               <p className="mt-3 break-all font-mono text-[10px] leading-relaxed text-muted-foreground">{target?.url}</p>
               <div className="mt-3 flex flex-wrap justify-center gap-2">
-                <Button type="button" size="sm" variant="outline" onClick={() => void copyLink()}>
+                <Button type="button" size="sm" variant="outline" onClick={() => void copyLink()} className="min-h-11 sm:min-h-9">
                   {copied ? <Check /> : <Copy />} {copied ? 'Copied' : 'Copy link'}
                 </Button>
                 {target && (
@@ -159,7 +159,7 @@ export default function ReviewQrTool() {
                     href={target.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-bold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3.5 text-xs font-bold text-foreground transition-colors hover:border-primary/50 hover:text-primary sm:min-h-9"
                   >
                     <ExternalLink className="size-3.5" /> Test link
                   </a>

@@ -714,7 +714,7 @@ function WeekView({
 }) {
   return (
     <>
-      <div className="hidden overflow-x-auto pb-2 sm:block">
+      <div className="mobile-scroll-x hidden pb-2 sm:block">
         <div className="min-w-[760px]">
           <div className="grid gap-2" style={{ gridTemplateColumns: '7rem repeat(7, minmax(0, 1fr))' }}>
             <div aria-hidden="true" />

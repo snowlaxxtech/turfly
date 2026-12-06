@@ -24,7 +24,7 @@ export default function VenueBookingDock({ fromPricePaise }: { fromPricePaise: n
 
   if (dock.phase === 'browse') {
     return (
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 shadow-[0_-10px_28px_-14px_rgba(0,0,0,0.2)] backdrop-blur-md lg:hidden">
         <div className="container-wide flex items-center justify-between gap-3 pt-3" style={safeArea}>
           <div className="min-w-0">
             <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Slots from</p>
@@ -50,7 +50,7 @@ export default function VenueBookingDock({ fromPricePaise }: { fromPricePaise: n
     <div
       role="region"
       aria-label="Selected slot"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 shadow-[0_-10px_28px_-14px_rgba(0,0,0,0.2)] backdrop-blur-md lg:hidden"
     >
       <div className="container-wide pt-3" style={safeArea}>
         <div className="flex items-end justify-between gap-3">

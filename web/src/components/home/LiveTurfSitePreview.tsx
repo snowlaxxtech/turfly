@@ -315,7 +315,7 @@ export function LiveTurfSitePreview() {
         <ul className="mt-6 space-y-2 rounded-2xl border border-[#14533C]/15 bg-[#EEF6F1] p-4 text-xs font-medium text-[#184B37] sm:text-[13px]">
           <li className="flex items-center gap-2.5">
             <Check className="size-4 shrink-0 text-[#14533C]" aria-hidden />
-            <span>0% Booking Commission (Direct PhonePe / Paytm UPI)</span>
+            <span>0% BookTurfly Commission · Direct Bank Settlement (Razorpay 0.8% PG)</span>
           </li>
           <li className="flex items-center gap-2.5">
             <Check className="size-4 shrink-0 text-[#14533C]" aria-hidden />
@@ -348,20 +348,20 @@ export function LiveTurfSitePreview() {
           {/* Live Preview Top Status Strip */}
           <div
             className={cn(
-              'flex items-center justify-between gap-2 border-b px-5 py-3 text-[11px] font-semibold',
+              'flex items-center justify-between gap-2 border-b px-3.5 py-3 text-[11px] font-semibold min-[375px]:px-5',
               theme.topBarBg
             )}
           >
-            <span className={cn('inline-flex items-center gap-1.5', theme.mutedText)}>
+            <span className={cn('inline-flex shrink-0 items-center gap-1.5', theme.mutedText)}>
               <span className="size-2 rounded-full bg-emerald-500" aria-hidden />
-              Live Preview Mode
+              Live Preview
             </span>
             <span className="truncate font-mono text-[10px] font-bold uppercase tracking-wider text-[#14533C] dark:text-emerald-400">
               {subdomain}
             </span>
           </div>
 
-          <div className="p-4 sm:p-5">
+          <div className="p-3.5 min-[375px]:p-4 sm:p-5">
             {/* Venue Header Row */}
             <div className="flex items-center justify-between gap-3 pb-4">
               <div className="flex min-w-0 items-center gap-3">
@@ -451,7 +451,7 @@ export function LiveTurfSitePreview() {
                   type="button"
                   onClick={() => setHeldSlot(null)}
                   className={cn(
-                    'mt-4 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-colors',
+                    'mt-4 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-colors',
                     theme.cardBorder,
                     theme.headerText
                   )}
@@ -498,7 +498,7 @@ export function LiveTurfSitePreview() {
                         type="button"
                         onClick={() => setHeldSlot(slot)}
                         className={cn(
-                          'inline-flex min-h-9 items-center gap-1 rounded-lg px-3 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14533C]',
+                          'inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14533C] sm:min-h-9 sm:text-[11px]',
                           theme.ctaBg,
                           theme.ctaText
                         )}

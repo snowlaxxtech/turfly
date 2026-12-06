@@ -63,7 +63,7 @@ export default function PricingCalculator() {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm min-[375px]:p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="flex items-center gap-2 font-display text-lg font-bold text-foreground">
@@ -284,7 +284,7 @@ function ResultCard({
   return (
     <div className={`rounded-2xl border p-4 ${highlight ? 'border-primary/30 bg-primary/[0.05]' : 'border-border bg-card'}`}>
       <p className="text-[9px] font-black uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
-      <p className="mt-1.5 font-display text-xl font-bold tabular-nums text-foreground">{value}</p>
+      <p className="mt-1.5 break-words font-display text-xl font-bold tabular-nums text-foreground">{value}</p>
       <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">{detail}</p>
     </div>
   );

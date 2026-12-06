@@ -366,7 +366,7 @@ export function PaymentGatewaySelectorCard({
                 <button
                   type="button"
                   onClick={handleCopyWebhook}
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-[11px] font-semibold text-foreground hover:border-primary/50"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground hover:border-primary/50"
                 >
                   {copiedWebhook ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
                   {copiedWebhook ? 'Copied' : 'Copy URL'}

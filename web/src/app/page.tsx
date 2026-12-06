@@ -132,7 +132,7 @@ export default async function HomePage() {
         <section className="border-b border-[#122019]/10 bg-[#F7F5F0]">
           <div className="container-wide py-12 sm:py-16 lg:py-20">
             <div className="mx-auto max-w-3xl text-center">
-              <h1 className="font-display text-4xl font-semibold leading-[1.04] tracking-[-0.035em] text-[#122019] sm:text-5xl lg:text-[3.75rem]">
+              <h1 className="font-display text-[2rem] font-semibold leading-[1.06] tracking-[-0.035em] text-[#122019] min-[375px]:text-[2.35rem] sm:text-5xl lg:text-[3.75rem]">
                 {copy.hero.titleLine1} {copy.hero.titleLine2}
                 <span className="mt-1.5 block font-serif font-normal italic text-[#14533C]">
                   {copy.hero.titleAccent}

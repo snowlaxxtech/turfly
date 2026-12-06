@@ -370,13 +370,13 @@ export function RazorpayUpiCheckout({
             {formatPaiseToRupees(amountPaise)}
           </p>
         </div>
-        <div role="tablist" className="inline-flex shrink-0 rounded-xl border border-border bg-card p-1">
+        <div role="tablist" className="grid w-full grid-cols-2 rounded-xl border border-border bg-card p-1 sm:inline-flex sm:w-auto sm:shrink-0">
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'intent'}
             onClick={() => setMode('intent')}
-            className={`inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-colors ${
+            className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-colors sm:min-h-10 ${
               mode === 'intent' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -387,7 +387,7 @@ export function RazorpayUpiCheckout({
             role="tab"
             aria-selected={mode === 'qr'}
             onClick={() => setMode('qr')}
-            className={`inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-colors ${
+            className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-colors sm:min-h-10 ${
               mode === 'qr' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -437,7 +437,7 @@ export function RazorpayUpiCheckout({
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <a
                   href={intentUri}
-                  className="inline-flex min-h-10 items-center rounded-lg border border-primary/40 bg-primary/5 px-3 font-bold text-primary"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 bg-primary/5 px-3 font-bold text-primary"
                 >
                   Re-open UPI app
                 </a>
@@ -447,7 +447,7 @@ export function RazorpayUpiCheckout({
                     setMode('qr');
                     void generateDynamicQr();
                   }}
-                  className="inline-flex min-h-10 items-center rounded-lg border border-border px-3 font-semibold text-muted-foreground hover:text-foreground"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 font-semibold text-muted-foreground hover:text-foreground"
                 >
                   Show QR instead
                 </button>

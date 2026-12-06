@@ -72,7 +72,7 @@ export function DateRail({
                 type="button"
                 onClick={() => onSelect(pick.key)}
                 className={cn(
-                  'min-h-9 rounded-full border px-3 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'min-h-11 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9 sm:text-[11px]',
                   isPicked
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
@@ -108,7 +108,7 @@ export function DateRail({
         key={weekOffset}
         role="group"
         aria-labelledby="booking-date-label"
-        className="no-scrollbar -mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 sm:grid sm:grid-cols-7 sm:overflow-visible"
+        className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-1.5 overflow-x-auto px-1 pb-1 min-[375px]:gap-2 sm:grid sm:grid-cols-7 sm:overflow-visible"
       >
         {days.map((day) => {
           const active = day.key === date;
@@ -140,7 +140,7 @@ export function DateRail({
               aria-pressed={active}
               aria-label={`${label}, ${statusLabel}`}
               className={cn(
-                'flex min-h-[86px] min-w-[78px] flex-1 snap-start flex-col items-center justify-center rounded-md border px-1.5 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:min-w-0',
+                'flex min-h-[86px] min-w-[70px] flex-1 snap-start flex-col items-center justify-center rounded-md border px-1 py-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card min-[375px]:min-w-[78px] min-[375px]:px-1.5 sm:min-w-0',
                 active
                   ? 'border-primary bg-primary text-primary-foreground'
                   : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'

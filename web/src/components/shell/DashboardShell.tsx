@@ -282,6 +282,10 @@ export function DashboardShell({
       </div>
 
       <div className="border-t border-border p-3">
+        <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-background/60 px-2.5 py-1.5 sm:hidden">
+          <OwnerPreferences />
+          <ThemeToggle />
+        </div>
         <div className="flex items-center gap-3 rounded-lg p-2">
           <Avatar className="size-9">
             <AvatarFallback className="bg-primary/10 text-[11px] font-semibold text-primary">{user.full_name.slice(0, 1).toUpperCase()}</AvatarFallback>
@@ -321,21 +325,21 @@ export function DashboardShell({
 
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-          <div className="flex min-h-16 items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-10">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <div className="flex min-h-16 items-center justify-between gap-2 px-3.5 py-2 sm:px-6 lg:px-10">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               {activeVenue ? (
                 <>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button className={cn('flex min-h-11 min-w-0 max-w-[210px] items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 text-left transition-colors hover:border-primary/40 sm:max-w-[280px] sm:gap-2.5 sm:px-3', focusRing)}>
+                      <button className={cn('flex min-h-11 min-w-0 max-w-[180px] items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 text-left transition-colors hover:border-primary/40 min-[390px]:max-w-[220px] sm:max-w-[280px] sm:gap-2.5 sm:px-3', focusRing)}>
                         <span className="grid size-7 shrink-0 place-items-center rounded-md bg-primary/10 text-[11px] font-semibold text-primary">
                           {activeVenue.name.slice(0, 1)}
                         </span>
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold text-foreground">{activeVenue.name}</span>
-                          <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{venueStatus?.replace(/_/g, ' ') || 'venue'}</span>
+                          <span className="block truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{venueStatus?.replace(/_/g, ' ') || 'venue'}</span>
                         </span>
-                        <ChevronDown className="ml-1 size-4 shrink-0 text-muted-foreground" />
+                        <ChevronDown className="ml-0.5 size-4 shrink-0 text-muted-foreground" />
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="w-64">
@@ -355,33 +359,42 @@ export function DashboardShell({
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                  <h1 className="min-w-0 flex-1 truncate font-display text-sm font-semibold leading-tight text-foreground lg:hidden">
+                  <h1 className="hidden min-w-0 flex-1 truncate font-display text-sm font-semibold leading-tight text-foreground sm:block lg:hidden">
                     {resolvedTitle}
                   </h1>
                 </>
               ) : (
                 <div className="min-w-0 lg:hidden">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">{eyebrow}</p>
+                  <p className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">{eyebrow}</p>
                   <h1 className="truncate font-display text-base font-semibold leading-tight text-foreground">{resolvedTitle}</h1>
                 </div>
               )}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               {pathname.startsWith('/owner') && <NotificationBell />}
-              <OwnerPreferences />
-              <ThemeToggle />
+              <div className="hidden items-center gap-1.5 sm:flex">
+                <OwnerPreferences />
+                <ThemeToggle />
+              </div>
               {actions}
             </div>
           </div>
         </header>
 
         <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-          <div className="mx-auto w-full max-w-7xl px-4 py-6 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-10 lg:py-10 lg:pb-0">
+          <div className="mx-auto w-full max-w-7xl px-3.5 py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6 lg:px-10 lg:py-10 lg:pb-10">
+            {activeVenue && resolvedTitle ? (
+              <div className="mb-4 flex items-center justify-between gap-2 sm:hidden">
+                <h1 className="truncate font-display text-lg font-bold tracking-tight text-foreground">
+                  {resolvedTitle}
+                </h1>
+              </div>
+            ) : null}
             {isFinanceRoute && financeNav.length > 0 && (
               <nav
                 aria-label="Finance sections"
-                className="mb-5 -mx-4 overflow-x-auto border-b border-border px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+                className="no-scrollbar mb-5 -mx-3.5 flex snap-x overflow-x-auto border-b border-border px-3.5 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
               >
                 <ul className="flex w-max items-stretch gap-1 pb-px">
                   {financeNav.map((item) => {
@@ -422,52 +435,54 @@ export function DashboardShell({
 
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-[0_-8px_24px_-14px_rgba(0,0,0,0.2)] lg:hidden"
       >
         <ul className="grid grid-cols-5">
           {bottomNav.map((item) => {
             const Icon = ICONS[item.icon];
             const active = isActive(item);
             return (
-              <li key={item.label}>
+              <li key={item.label} className="min-w-0">
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-semibold transition-colors',
+                    'flex min-h-14 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] font-semibold transition-transform active:scale-95',
                     focusRing,
                     active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
                   <span
                     className={cn(
-                      'grid h-7 w-11 place-items-center rounded-full transition-colors',
+                      'grid h-7 w-10 place-items-center rounded-full transition-colors min-[375px]:w-11',
                       active ? 'bg-primary/12 text-primary' : 'bg-transparent'
                     )}
                   >
                     <Icon className="size-4" aria-hidden />
                   </span>
-                  <span className="truncate">{item.label}</span>
+                  <span className="max-w-full truncate px-0.5">{item.label}</span>
                 </Link>
               </li>
             );
           })}
-          <li>
+          <li className="min-w-0">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
                 <button
                   type="button"
                   className={cn(
-                    'flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-semibold text-muted-foreground transition-colors hover:text-foreground',
+                    'flex min-h-14 w-full flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] font-semibold text-muted-foreground transition-transform hover:text-foreground active:scale-95',
                     focusRing
                   )}
                   aria-label="Open full menu"
                 >
-                  <Menu className="size-5" aria-hidden />
-                  <span>More</span>
+                  <span className="grid h-7 w-10 place-items-center rounded-full min-[375px]:w-11">
+                    <Menu className="size-4" aria-hidden />
+                  </span>
+                  <span className="max-w-full truncate px-0.5">More</span>
                 </button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[300px] max-w-[86vw] p-0 pb-[env(safe-area-inset-bottom)]">
+              <SheetContent side="right" className="w-[min(88vw,320px)] max-w-[88vw] p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
                 <SheetHeader className="sr-only"><SheetTitle>Navigation</SheetTitle></SheetHeader>
                 {SidebarBody}
               </SheetContent>

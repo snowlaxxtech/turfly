@@ -145,7 +145,7 @@ export default function WhatsAppSlotGenerator() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
       {/* Left: Form & Slot Picker */}
-      <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
+      <div className="rounded-3xl border border-border bg-card p-4 shadow-sm min-[375px]:p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-xl font-semibold tracking-tight text-foreground">
@@ -218,6 +218,7 @@ export default function WhatsAppSlotGenerator() {
             <span className="text-xs font-semibold text-foreground">Day rate (6 AM - 6 PM, INR/hr)</span>
             <input
               type="number"
+              inputMode="numeric"
               min="0"
               step="50"
               value={dayPrice}
@@ -230,6 +231,7 @@ export default function WhatsAppSlotGenerator() {
             <span className="text-xs font-semibold text-foreground">Floodlight rate (6 PM - 11 PM, INR/hr)</span>
             <input
               type="number"
+              inputMode="numeric"
               min="0"
               step="50"
               value={nightPrice}
@@ -251,7 +253,7 @@ export default function WhatsAppSlotGenerator() {
                   type="button"
                   onClick={() => setDateLabel(preset)}
                   className={cn(
-                    'min-h-9 rounded-full border px-3 text-xs font-semibold transition-colors',
+                    'min-h-11 rounded-full border px-3 text-xs font-semibold transition-colors sm:min-h-9',
                     dateLabel === preset
                       ? 'border-[#042016] bg-[#042016] text-[#C8F169]'
                       : 'border-border bg-background text-muted-foreground hover:text-foreground'
@@ -287,28 +289,28 @@ export default function WhatsAppSlotGenerator() {
               <button
                 type="button"
                 onClick={() => setSelectedHours([6, 7, 8, 9])}
-                className="min-h-9 rounded-lg border border-border px-2.5 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="min-h-11 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground sm:min-h-9 sm:px-2.5"
               >
                 Morning
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedHours([18, 19, 20, 21, 22])}
-                className="min-h-9 rounded-lg border border-border px-2.5 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="min-h-11 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground sm:min-h-9 sm:px-2.5"
               >
                 Evening prime
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedHours(SLOTS.map((s) => s.hour))}
-                className="min-h-9 rounded-lg border border-border px-2.5 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="min-h-11 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground sm:min-h-9 sm:px-2.5"
               >
                 All
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedHours([])}
-                className="min-h-9 rounded-lg border border-border px-2.5 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground"
+                className="min-h-11 rounded-lg border border-border px-3 text-xs font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground sm:min-h-9 sm:px-2.5"
               >
                 Clear
               </button>
@@ -345,7 +347,7 @@ export default function WhatsAppSlotGenerator() {
       </div>
 
       {/* Right: Live WhatsApp Preview */}
-      <div className="rounded-3xl border border-border bg-[#042016] p-6 text-[#FAF8F4] shadow-sm sm:p-7 lg:sticky lg:top-24">
+      <div className="rounded-3xl border border-border bg-[#042016] p-4 text-[#FAF8F4] shadow-sm min-[375px]:p-6 sm:p-7 lg:sticky lg:top-24">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="grid size-9 place-items-center rounded-xl bg-[#C8F169] text-[#042016]">

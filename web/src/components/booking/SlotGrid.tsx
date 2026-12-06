@@ -78,7 +78,7 @@ export function SlotGrid({
         <div
           role="tablist"
           aria-label="Filter slots by time of day"
-          className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5"
+          className="no-scrollbar -mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-0.5"
         >
           <button
             type="button"
@@ -86,7 +86,7 @@ export function SlotGrid({
             aria-selected={effectivePeriod === 'all'}
             onClick={() => setActivePeriod('all')}
             className={cn(
-              'inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'inline-flex min-h-11 shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               effectivePeriod === 'all'
                 ? 'border-primary bg-primary text-primary-foreground shadow-sm'
                 : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
@@ -116,7 +116,7 @@ export function SlotGrid({
                 aria-selected={isSelected}
                 onClick={() => setActivePeriod(period.key)}
                 className={cn(
-                  'inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'inline-flex min-h-11 shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   isSelected
                     ? 'border-primary bg-primary text-primary-foreground shadow-sm'
                     : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
@@ -160,7 +160,7 @@ export function SlotGrid({
             <div
               role="group"
               aria-labelledby={`booking-period-${period.key}`}
-              className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4"
+              className="grid grid-cols-2 gap-2 min-[375px]:gap-2.5 sm:grid-cols-3 lg:grid-cols-4"
             >
               {list.map((slot) => {
                 const active = selectedIds.has(slot.slot_id);
@@ -192,7 +192,7 @@ export function SlotGrid({
                       active ? 'selected' : unavailable ? statusText : 'available'
                     }${slot.is_peak_hour ? ', peak rate' : ''}`}
                     className={cn(
-                      'relative flex min-h-[78px] flex-col justify-between rounded-2xl px-3 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
+                      'relative flex min-h-[78px] flex-col justify-between rounded-2xl px-2.5 py-2.5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card min-[375px]:px-3',
                       cardClasses
                     )}
                   >

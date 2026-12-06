@@ -146,8 +146,8 @@ export function VenueSubdomainHeader({
         borderColor: archetype.border,
       }}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link href={homeHref} className="flex min-w-0 items-center gap-3">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3.5 sm:gap-3 sm:px-6">
+        <Link href={homeHref} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           {data.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -364,10 +364,10 @@ export function VenueSubdomainFooter({
 
   return (
     <footer
-      className="mt-10 border-t pt-8 pb-28 lg:pb-10"
+      className="mt-10 border-t pt-8 pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:pb-10"
       style={{ borderColor: archetype.border, backgroundColor: archetype.surface }}
     >
-      <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-3.5 sm:flex-row sm:items-center sm:px-6">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-sm font-bold" style={{ fontFamily: archetype.headingFont }}>

@@ -124,9 +124,9 @@ export function PublicNavbar({
       >
         Skip to content
       </a>
-      <div className="container-wide flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-8">
-          <TurflyLogo />
+      <div className="container-wide flex h-16 items-center justify-between gap-2 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-4 lg:gap-8">
+          <TurflyLogo className="min-w-0 shrink" />
           <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
             {NAV.map((item) => (
               <Link
@@ -146,7 +146,7 @@ export function PublicNavbar({
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {languageVisible ? (
             <LanguageSwitcher
               variant="inline"
@@ -219,7 +219,7 @@ export function PublicNavbar({
                 href="/owner/signup"
                 variant="default"
                 size="sm"
-                className="min-h-10 rounded-xl bg-[#14533C] px-3.5 text-xs font-semibold text-white hover:bg-[#104431] sm:px-4 sm:text-[13px]"
+                className="min-h-11 rounded-xl bg-[#14533C] px-3 text-xs font-semibold text-white hover:bg-[#104431] sm:min-h-10 sm:px-4 sm:text-[13px]"
               >
                 <span className="sm:hidden">Get online</span>
                 <span className="hidden sm:inline">Get my turf online</span>
@@ -229,11 +229,11 @@ export function PublicNavbar({
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon-sm" className="lg:hidden" aria-label={copy.menu}>
+              <Button variant="ghost" size="icon" className="size-11 lg:hidden" aria-label={copy.menu}>
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="flex max-w-[86vw] flex-col pb-[env(safe-area-inset-bottom)]">
+            <SheetContent side="right" className="flex w-[min(88vw,340px)] max-w-[88vw] flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
               <SheetHeader className="border-b border-border">
                 <SheetTitle><TurflyLogo /></SheetTitle>
               </SheetHeader>
@@ -423,7 +423,7 @@ export function PublicFooter({ locale = 'en' }: { locale?: Locale }) {
           </nav>
         ))}
       </div>
-      <div className="container-wide relative z-10 flex flex-col items-start justify-between gap-2 border-t border-border bg-card py-5 sm:flex-row sm:items-center">
+      <div className="container-wide relative z-10 flex flex-col items-start justify-between gap-2 border-t border-border bg-card py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:flex-row sm:items-center">
         <p className="text-[11px] font-medium text-muted-foreground">&copy; {new Date().getFullYear()} {copy.rights}</p>
         <p className="text-[11px] font-medium text-muted-foreground">Conflict-checked slots / Secure holds / Pay at venue</p>
       </div>

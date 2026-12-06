@@ -121,7 +121,7 @@ export function BookingPass({ pass, venueUrl }: { pass: BookingPassData; venueUr
   return (
     <div className="mx-auto w-full max-w-md print:max-w-none">
       <article className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm print:rounded-none print:border-0 print:bg-white print:text-black print:shadow-none">
-        <header className="border-b border-border px-5 py-5 sm:px-6">
+        <header className="border-b border-border px-4 py-4 min-[375px]:px-5 min-[375px]:py-5 sm:px-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
               {venue.logo_url ? (
@@ -158,17 +158,17 @@ export function BookingPass({ pass, venueUrl }: { pass: BookingPassData; venueUr
             </p>
           )}
           {venue.phone && phoneHref && (
-            <a href={phoneHref} className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
-              <Phone className="size-3" aria-hidden /> {venue.phone}
+            <a href={phoneHref} className="mt-1 inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-primary">
+              <Phone className="size-3.5" aria-hidden /> {venue.phone}
             </a>
           )}
         </header>
 
-        <div className="space-y-4 px-5 py-5 sm:px-6">
-          <div className="flex items-center justify-between gap-4">
+        <div className="space-y-4 px-4 py-4 min-[375px]:px-5 min-[375px]:py-5 sm:px-6">
+          <div className="flex flex-col-reverse items-start gap-3 min-[360px]:flex-row min-[360px]:items-center min-[360px]:justify-between sm:gap-4">
             <div className="min-w-0">
               <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Booking code</p>
-              <p className="mt-1 font-mono text-xl font-black tracking-[0.22em] text-primary">{pass.code}</p>
+              <p className="mt-1 break-all font-mono text-lg font-black tracking-[0.14em] text-primary min-[375px]:text-xl min-[375px]:tracking-[0.22em]">{pass.code}</p>
               <p className="mt-2 text-[10px] leading-4 text-muted-foreground">
                 Show this booking reference at the venue. It is not a check-in QR code.
               </p>

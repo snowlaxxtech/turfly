@@ -1327,8 +1327,8 @@ export default function BookingWidget({
   ) : null;
 
   return (
-    <section id="book" aria-labelledby="booking-title" className={cn('rounded-lg border border-border bg-card pb-24 lg:pb-0', standalone && 'pb-28 lg:pb-0')}>
-      <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-4 sm:px-5 sm:py-5">
+    <section id="book" aria-labelledby="booking-title" className={cn('rounded-lg border border-border bg-card pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0', standalone && 'pb-[calc(8rem+env(safe-area-inset-bottom))] lg:pb-0')}>
+      <div className="flex items-start justify-between gap-2.5 border-b border-border px-3.5 py-4 min-[375px]:px-4 sm:px-5 sm:py-5">
         <div className="min-w-0">
           <h2 id="booking-title" className="font-display text-xl font-semibold text-foreground">Book a slot</h2>
           <p className="mt-1 text-[11px] font-medium leading-4 text-muted-foreground">
@@ -1364,7 +1364,7 @@ export default function BookingWidget({
 
       <p className="sr-only" role="status" aria-live="polite">{liveMessage}</p>
 
-      <div className={cn('grid gap-5 p-4 sm:p-5', step !== 'court' && 'lg:grid-cols-[minmax(0,1fr)_18rem]')}>
+      <div className={cn('grid gap-5 p-3.5 min-[375px]:p-4 sm:p-5', step !== 'court' && 'lg:grid-cols-[minmax(0,1fr)_18rem]')}>
         <div key={step} className="min-w-0 space-y-5 motion-safe:animate-fade-up">
           {step === 'court' && (
             <div className="space-y-5">
@@ -1440,7 +1440,7 @@ export default function BookingWidget({
                       <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                         Court
                       </p>
-                      <div role="group" aria-label="Courts" className="no-scrollbar -mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5">
+                      <div role="group" aria-label="Courts" className="no-scrollbar -mx-0.5 flex snap-x gap-1.5 overflow-x-auto px-0.5 pb-0.5">
                         {courts.map((item) => (
                           <button
                             key={item.id}
@@ -1448,7 +1448,7 @@ export default function BookingWidget({
                             aria-pressed={courtId === item.id}
                             onClick={() => selectCourt(item.id, item.supported_sports)}
                             className={cn(
-                              'min-h-10 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              'min-h-11 shrink-0 snap-start rounded-full border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                               courtId === item.id
                                 ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                                 : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
@@ -1466,7 +1466,7 @@ export default function BookingWidget({
                       <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                         Sport
                       </p>
-                      <div role="group" aria-label="Sports" className="no-scrollbar -mx-0.5 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5">
+                      <div role="group" aria-label="Sports" className="no-scrollbar -mx-0.5 flex snap-x gap-1.5 overflow-x-auto px-0.5 pb-0.5">
                         {court.supported_sports.map((sportKey) => (
                           <button
                             key={sportKey}
@@ -1474,7 +1474,7 @@ export default function BookingWidget({
                             aria-pressed={sport === sportKey}
                             onClick={() => setSport(sportKey)}
                             className={cn(
-                              'min-h-10 shrink-0 rounded-full border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              'min-h-11 shrink-0 snap-start rounded-full border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                               sport === sportKey
                                 ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                                 : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
