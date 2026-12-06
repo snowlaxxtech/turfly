@@ -11,7 +11,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { OWNER_TERMS_VERSION } from '@/lib/legal/owner-terms';
 import { formatInr, SITE_CONFIG } from '@/lib/site-config';
+import { formatVenueSubdomain } from '@/lib/venues/subdomain-slug';
 import { validateEmailStrict, validateMeaningfulText } from '@/lib/validation/inputs';
+import { cn } from '@/lib/utils';
 import { AlertCircle, Check, Eye, EyeOff, Globe, Mail, ShieldCheck } from 'lucide-react';
 
 export interface OwnerSignupFormProps {
@@ -22,11 +24,7 @@ export interface OwnerSignupFormProps {
 }
 
 function toSubdomainPreview(name: string): string {
-  const slug = name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '')
-    .slice(0, 22);
-  return slug ? `${slug}.bookturfly.in` : '';
+  return name.trim() ? formatVenueSubdomain(name) : '';
 }
 
 export default function OwnerSignupForm({
@@ -86,19 +84,19 @@ export default function OwnerSignupForm({
 
   if (state?.pendingConfirmation) {
     return (
-      <main className="grid min-h-dvh place-items-center bg-[#F7F5F0] px-4 py-8 text-[#122019]">
-        <div className="w-full max-w-md rounded-3xl border border-[#122019]/10 bg-white p-6 text-center shadow-sm sm:p-8">
-          <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-[#EEF6F1] text-[#14533C]">
+      <main className="grid min-h-dvh place-items-center bg-background px-4 py-8 text-foreground">
+        <div className="w-full max-w-md rounded-3xl border border-border bg-card p-6 text-center shadow-sm sm:p-8">
+          <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
             <Mail className="size-5" />
           </div>
-          <h1 className="mt-4 font-display text-2xl font-semibold text-[#122019]">Verify your email</h1>
-          <p className="mt-2 text-xs leading-relaxed text-[#54645C]">
+          <h1 className="mt-4 font-display text-2xl font-semibold text-foreground">Verify your email</h1>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             We sent a confirmation link to your email. Open it to activate your owner account, then sign in to finish setting up {initialVenue || 'your venue'}.
           </p>
-          <p className="mt-3 rounded-xl border border-[#122019]/10 bg-[#FAF9F6] px-3 py-2 text-[11px] font-medium text-[#54645C]">
+          <p className="mt-3 rounded-xl border border-border bg-secondary/50 px-3 py-2 text-[11px] font-medium text-muted-foreground">
             Owner terms version {OWNER_TERMS_VERSION} was recorded with this signup.
           </p>
-          <Button asChild className="mt-5 min-h-11 rounded-xl bg-[#14533C] text-white hover:bg-[#104431]">
+          <Button asChild className="mt-5 min-h-11 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90">
             <Link href="/owner/login">Back to sign in</Link>
           </Button>
         </div>
@@ -107,24 +105,24 @@ export default function OwnerSignupForm({
   }
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-start overflow-x-clip bg-[#F7F5F0] px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))] text-[#122019] sm:justify-center sm:py-10">
-      <div className="w-full max-w-md">
+    <main className="flex min-h-dvh flex-col items-center justify-start overflow-x-clip bg-background px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))] text-foreground sm:justify-center sm:py-10">
+      <div className={cn('w-full transition-[max-width] duration-200', termsAccepted ? 'max-w-md' : 'max-w-2xl')}>
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
           <TurflyLogo />
           <div>
-            <h1 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#122019] sm:text-3xl">
+            <h1 className="font-display text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
               {initialVenue ? `Set up ${initialVenue}` : "Let's get your venue online."}
             </h1>
-            <p className="mt-1.5 max-w-sm text-sm leading-6 text-[#54645C]">
+            <p className="mx-auto mt-1.5 max-w-md text-sm leading-6 text-muted-foreground">
               Create your owner account to launch your booking site and manage courts from one calendar.
             </p>
           </div>
 
           {(previewHost || planBadge) ? (
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#14533C]/20 bg-[#EEF6F1] px-3.5 py-1.5 text-xs font-semibold text-[#14533C]">
+            <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary">
               {previewHost ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <Globe className="size-3.5" aria-hidden />
+                <span className="inline-flex min-w-0 items-center gap-1.5 break-all">
+                  <Globe className="size-3.5 shrink-0" aria-hidden />
                   {previewHost}
                 </span>
               ) : null}
@@ -137,16 +135,16 @@ export default function OwnerSignupForm({
         {!termsAccepted ? (
           <>
             <OwnerTermsGate onAccept={() => setTermsAccepted(true)} />
-            <p className="mt-4 text-center text-xs leading-5 text-[#617169]">
+            <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
               Already have an owner account?{' '}
-              <Link href="/owner/login" className="font-semibold text-[#14533C] underline-offset-2 hover:underline">
+              <Link href="/owner/login" className="font-semibold text-primary underline-offset-2 hover:underline">
                 Sign in
               </Link>
             </p>
           </>
         ) : (
-          <div className="space-y-4 rounded-3xl border border-[#122019]/10 bg-white p-5 shadow-[0_18px_50px_-28px_rgba(18,32,25,0.2)] sm:p-7">
-            <div className="flex items-start gap-2.5 rounded-xl border border-[#14533C]/20 bg-[#EEF6F1] px-3.5 py-2.5 text-xs leading-5 text-[#14533C]">
+          <div className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7">
+            <div className="flex items-start gap-2.5 rounded-xl border border-primary/25 bg-primary/10 px-3.5 py-2.5 text-xs leading-5 text-primary">
               <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
               <p>
                 Owner terms version {OWNER_TERMS_VERSION} accepted and ready to record on your account.
@@ -161,7 +159,7 @@ export default function OwnerSignupForm({
                   <button
                     type="submit"
                     disabled={googlePending}
-                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#122019]/15 bg-white px-4 text-sm font-semibold text-[#122019] shadow-sm transition-colors hover:bg-[#FAF9F6] disabled:opacity-60"
+                    className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-secondary disabled:opacity-60"
                   >
                     <GoogleMark />
                     {googlePending ? 'Opening Google…' : 'Continue with Google'}
@@ -170,8 +168,8 @@ export default function OwnerSignupForm({
                 {googleState?.error && (
                   <p className="text-xs font-semibold text-destructive">{googleState.error}</p>
                 )}
-                <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B7B73]">
-                  <span className="h-px flex-1 bg-[#122019]/10" /> or email <span className="h-px flex-1 bg-[#122019]/10" />
+                <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <span className="h-px flex-1 bg-border" /> or email <span className="h-px flex-1 bg-border" />
                 </div>
               </>
             )}
@@ -185,38 +183,38 @@ export default function OwnerSignupForm({
                 </p>
               )}
               <div>
-                <Label htmlFor="name" className="text-xs font-semibold text-[#122019]">Full name</Label>
-                <Input id="name" name="name" required autoComplete="name" placeholder="Ravi Shankar" className="mt-1.5 h-12 rounded-xl border-[#122019]/15 bg-white text-base text-[#122019] sm:text-sm" />
+                <Label htmlFor="name" className="text-xs font-semibold text-foreground">Full name</Label>
+                <Input id="name" name="name" required autoComplete="name" placeholder="Ravi Shankar" className="mt-1.5 h-12 rounded-xl border-input bg-background text-base text-foreground sm:text-sm" />
               </div>
               <div>
-                <Label htmlFor="email" className="text-xs font-semibold text-[#122019]">Work email</Label>
-                <Input id="email" name="email" type="email" required autoComplete="email" placeholder="you@venue.in" className="mt-1.5 h-12 rounded-xl border-[#122019]/15 bg-white text-base text-[#122019] sm:text-sm" />
+                <Label htmlFor="email" className="text-xs font-semibold text-foreground">Work email</Label>
+                <Input id="email" name="email" type="email" required autoComplete="email" placeholder="you@venue.in" className="mt-1.5 h-12 rounded-xl border-input bg-background text-base text-foreground sm:text-sm" />
               </div>
               <div>
-                <Label htmlFor="password" className="text-xs font-semibold text-[#122019]">Password</Label>
+                <Label htmlFor="password" className="text-xs font-semibold text-foreground">Password</Label>
                 <div className="relative mt-1.5">
-                  <Input id="password" name="password" type={showPassword ? 'text' : 'password'} required minLength={8} autoComplete="new-password" placeholder="8+ characters" className="h-12 rounded-xl border-[#122019]/15 bg-white pr-12 text-base text-[#122019] sm:text-sm" />
+                  <Input id="password" name="password" type={showPassword ? 'text' : 'password'} required minLength={8} autoComplete="new-password" placeholder="8+ characters" className="h-12 rounded-xl border-input bg-background pr-12 text-base text-foreground sm:text-sm" />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-[#617169] transition-colors hover:text-[#122019]"
+                    className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
                 </div>
               </div>
               <div>
-                <Label htmlFor="confirm_password" className="text-xs font-semibold text-[#122019]">Confirm password</Label>
-                <Input id="confirm_password" name="confirm_password" type={showPassword ? 'text' : 'password'} required autoComplete="new-password" placeholder="Repeat password" className="mt-1.5 h-12 rounded-xl border-[#122019]/15 bg-white text-base text-[#122019] sm:text-sm" />
+                <Label htmlFor="confirm_password" className="text-xs font-semibold text-foreground">Confirm password</Label>
+                <Input id="confirm_password" name="confirm_password" type={showPassword ? 'text' : 'password'} required autoComplete="new-password" placeholder="Repeat password" className="mt-1.5 h-12 rounded-xl border-input bg-background text-base text-foreground sm:text-sm" />
               </div>
-              <label className="flex items-start gap-2.5 text-xs leading-5 text-[#54645C]">
-                <input type="checkbox" name="authority" required className="mt-0.5 size-4 shrink-0 accent-[#14533C]" />
+              <label className="flex items-start gap-2.5 text-xs leading-5 text-muted-foreground">
+                <input type="checkbox" name="authority" required className="mt-0.5 size-4 shrink-0 accent-primary" />
                 <span>I confirm I am authorised to list this venue business and accept the owner terms.</span>
               </label>
               <Button
                 type="submit"
-                className="h-12 w-full rounded-xl bg-[#14533C] text-sm font-semibold text-white hover:bg-[#104431]"
+                className="h-12 w-full rounded-xl bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                 loading={pending}
               >
                 {pending
@@ -228,19 +226,19 @@ export default function OwnerSignupForm({
               <button
                 type="button"
                 onClick={() => setTermsAccepted(false)}
-                className="mx-auto block min-h-11 px-3 text-center text-xs font-semibold text-[#617169] underline-offset-2 hover:text-[#122019] hover:underline"
+                className="mx-auto block min-h-11 px-3 text-center text-xs font-semibold text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
               >
                 Read the owner terms again
               </button>
-              <Link href="/owner/login" className="block text-center text-xs font-semibold text-[#14533C] hover:underline">
+              <Link href="/owner/login" className="block text-center text-xs font-semibold text-primary hover:underline">
                 Already have an owner account? Sign in
               </Link>
             </form>
           </div>
         )}
 
-        <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-[#617169]">
-          <Check className="size-3.5 text-[#14533C]" aria-hidden /> Mobile verification is required before publishing.
+        <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+          <Check className="size-3.5 text-primary" aria-hidden /> Mobile verification is required before publishing.
         </p>
       </div>
     </main>

@@ -77,7 +77,7 @@ export default async function ToolsPage() {
   const ctx = await getGuardContext();
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#F7F5F0] text-[#151817]">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -87,22 +87,22 @@ export default async function ToolsPage() {
       <PublicNavbar user={ctx.user} />
 
       <main id="main-content" className="flex-1">
-        <section className="border-b border-[#E4DFD5] bg-[#F7F5F0] py-14 sm:py-20">
+        <section className="border-b border-border bg-background py-14 sm:py-20">
           <div className="container-wide max-w-5xl">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
               Free owner tools
             </p>
-            <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-[#151817] sm:text-5xl">
+            <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
               Three practical tools for{' '}
-              <span className="font-serif font-normal italic text-[#14533C]">turf owners.</span>
+              <span className="font-serif font-normal italic text-primary">turf owners.</span>
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-[#525C57]">
+            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
               No signup, no watermarks, and nothing stored on our servers. Pick a tool below and run it directly in your browser.
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-[#3C4641]">
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-foreground/80">
               {['No account required', 'Runs locally in browser', 'Free forever'].map((item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
-                  <Check className="size-3.5 text-[#14533C]" aria-hidden />
+                  <Check className="size-3.5 text-primary" aria-hidden />
                   {item}
                 </span>
               ))}
@@ -115,37 +115,37 @@ export default async function ToolsPage() {
             {TOOLS.map((tool) => (
               <article
                 key={tool.href}
-                className="flex flex-col rounded-3xl border border-[#E4DFD5] bg-white p-6 shadow-[0_12px_32px_-24px_rgba(20,30,24,0.18)] transition-colors hover:border-[#14533C]/40"
+                className="flex flex-col rounded-3xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-primary/40"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <span className="grid size-11 place-items-center rounded-xl bg-[#EEF4F0] text-[#14533C]">
+                  <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
                     <tool.icon className="size-5" aria-hidden />
                   </span>
-                  <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#14533C]">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
                     Free tool
                   </span>
                 </div>
 
-                <h2 className="mt-5 font-display text-xl font-bold leading-snug tracking-[-0.02em] text-[#151817]">
+                <h2 className="mt-5 font-display text-xl font-bold leading-snug tracking-[-0.02em] text-foreground">
                   {tool.title}
                 </h2>
-                <p className="mt-2.5 text-sm leading-6 text-[#525C57]">{tool.summary}</p>
+                <p className="mt-2.5 text-sm leading-6 text-muted-foreground">{tool.summary}</p>
 
-                <ul className="mt-5 space-y-2 border-t border-[#EFEBE2] pt-4">
+                <ul className="mt-5 space-y-2 border-t border-border pt-4">
                   {tool.highlights.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-xs leading-5 text-[#2E3632]">
-                      <Check className="mt-0.5 size-3.5 shrink-0 text-[#14533C]" aria-hidden />
+                    <li key={item} className="flex items-start gap-2 text-xs leading-5 text-foreground/85">
+                      <Check className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
 
-                <p className="mt-4 text-[11px] leading-5 text-[#66706A]">{tool.note}</p>
+                <p className="mt-4 text-[11px] leading-5 text-muted-foreground">{tool.note}</p>
 
                 <div className="mt-auto pt-6">
                   <Link
                     href={tool.href}
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#14533C] px-4 text-sm font-bold text-[#FAF8F4] transition-colors hover:bg-[#0F3F2D]"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                   >
                     {tool.cta} <ArrowRight className="size-4" aria-hidden />
                   </Link>
@@ -154,19 +154,19 @@ export default async function ToolsPage() {
             ))}
           </div>
 
-          <div className="mt-12 rounded-3xl bg-[#14533C] p-7 text-[#FAF8F4] sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-9">
+          <div className="mt-12 rounded-3xl bg-[#0F172A] p-7 text-white sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-9">
             <div className="max-w-xl">
-              <h2 className="font-display text-2xl font-bold tracking-[-0.02em] sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
                 Ready for live 24/7 bookings instead of manual WhatsApp replies?
               </h2>
-              <p className="mt-2 text-sm leading-6 text-[#FAF8F4]/80">
+              <p className="mt-2 text-sm leading-6 text-slate-300">
                 Launch your branded booking website with 10-minute UPI holds, walk-in calendar, and 0% booking commission.
               </p>
             </div>
             <div className="mt-6 flex flex-wrap gap-3 sm:mt-0 sm:shrink-0">
               <Link
                 href="/owner/signup"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#14533C] transition-colors hover:bg-[#FAF8F4]"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Get my turf online <ArrowRight className="size-4" aria-hidden />
               </Link>

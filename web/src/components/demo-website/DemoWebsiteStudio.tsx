@@ -47,6 +47,8 @@ import { buildVenueSectionContext } from '@/components/venue-site/venue-section-
 import { formatInr, SITE_CONFIG } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 import { buildVenueFooterNav } from '@/lib/venue-site/pages';
+import { MAX_TURF_NAME_LENGTH, toVenueSubdomainSlug } from '@/lib/venues/subdomain-slug';
+import { useTheme } from 'next-themes';
 import { DemoBookingSection } from './DemoBookingSection';
 import {
   buildDemoProgramAndConfig,
@@ -74,12 +76,7 @@ const QUICK_PAGES: DemoSubPageId[] = [
 ];
 
 function slugifyName(value: string): string {
-  return (
-    value
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '')
-      .slice(0, 24) || 'yourturf'
-  );
+  return toVenueSubdomainSlug(value, 'your-turf');
 }
 
 export function DemoWebsiteStudio({
@@ -101,6 +98,14 @@ export function DemoWebsiteStudio({
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [viewport, setViewport] = React.useState<DeviceViewport>('desktop');
   const [activePage, setActivePage] = React.useState<DemoSubPageId>(initialPage);
+  const { resolvedTheme, setTheme } = useTheme();
+  const [themeMounted, setThemeMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setThemeMounted(true);
+  }, []);
+
+  const isAppDark = themeMounted ? resolvedTheme === 'dark' : false;
 
   React.useEffect(() => {
     setActivePage(initialPage);
@@ -401,72 +406,50 @@ export function DemoWebsiteStudio({
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Sleek 56px Studio Bar - never crowds the website */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#041d14]/95 text-[#f7f5f0] backdrop-blur-xl">
-        <div className="container-wide flex h-14 items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2.5">
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
+      {/* Matchday Navy Studio Bar: Row 1 controls + Row 2 full-width 8-template strip */}
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0F172A]/95 text-slate-100 backdrop-blur-xl">
+        <div className="container-wide flex h-14 items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <TurflyLogo light compact />
-            <span className="rounded-full bg-[#c8f169] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#10210e]">
-              Sample
+            <span className="hidden truncate rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 font-mono text-[11px] font-medium text-slate-300 md:inline-block">
+              {state.slug}.bookturfly.in
             </span>
           </div>
 
-          {/* 1-Click 8-Archetype Switcher on Desktop */}
-          <nav aria-label="Switch website template" className="no-scrollbar hidden max-w-3xl items-center gap-1 overflow-x-auto lg:flex">
-            {VENUE_ARCHETYPE_IDS.map((id) => {
-              const tpl = VENUE_ARCHETYPES[id];
-              const active = archetypeId === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setArchetypeId(id);
-                    setArchetypeAccent(tpl.defaultAccent);
-                    if (activePage !== 'home') navigateToSubPage('home');
-                  }}
-                  aria-pressed={active}
-                  className={cn(
-                    'min-h-9 shrink-0 rounded-full px-3 text-xs font-semibold transition-all',
-                    active
-                      ? 'bg-[#c8f169] text-[#0b2016]'
-                      : 'text-white/75 hover:bg-white/10 hover:text-white',
-                  )}
-                >
-                  {tpl.name}
-                </button>
-              );
-            })}
-          </nav>
-
           {/* Compact Right Controls + Slide-Over Customize Drawer */}
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => setState((s) => ({ ...s, mode: s.mode === 'dark' ? 'light' : 'dark' }))}
-              aria-label={state.mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="grid size-10 place-items-center rounded-xl border border-white/15 bg-white/[0.05] text-white/85 transition-colors hover:bg-white/10"
+              onClick={() => {
+                const nextMode = isAppDark ? 'light' : 'dark';
+                setTheme(nextMode);
+                setState((s) => ({ ...s, mode: nextMode }));
+              }}
+              aria-label={isAppDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={isAppDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="grid size-10 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-slate-200 transition-colors hover:bg-white/15 hover:text-white"
             >
-              {state.mode === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
+              {isAppDark ? <Sun className="size-4" aria-hidden /> : <Moon className="size-4" aria-hidden />}
             </button>
 
             <button
               type="button"
               onClick={() => setViewport((v) => (v === 'desktop' ? 'mobile' : 'desktop'))}
               aria-label={viewport === 'desktop' ? 'Preview mobile view' : 'Preview desktop view'}
-              className="hidden size-10 place-items-center rounded-xl border border-white/15 bg-white/[0.05] text-white/85 transition-colors hover:bg-white/10 md:grid"
+              title={viewport === 'desktop' ? 'Preview mobile view' : 'Preview desktop view'}
+              className="hidden size-10 place-items-center rounded-xl border border-white/15 bg-white/[0.06] text-slate-200 transition-colors hover:bg-white/15 hover:text-white md:grid"
             >
-              {viewport === 'desktop' ? <Smartphone className="size-4" /> : <Monitor className="size-4" />}
+              {viewport === 'desktop' ? <Smartphone className="size-4" aria-hidden /> : <Monitor className="size-4" aria-hidden />}
             </button>
 
             <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
               <SheetTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 text-xs font-bold text-white transition-colors hover:bg-white/15"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-bold text-white transition-colors hover:bg-white/15 sm:px-3.5"
                 >
-                  <SlidersHorizontal className="size-3.5 text-[#c8f169]" aria-hidden />
+                  <SlidersHorizontal className="size-3.5 text-[#24C760]" aria-hidden />
                   Customize
                 </button>
               </SheetTrigger>
@@ -487,13 +470,15 @@ export function DemoWebsiteStudio({
                       <Input
                         id="drawer-turf-name"
                         value={state.venueName}
+                        maxLength={MAX_TURF_NAME_LENGTH}
                         onChange={(e) => {
                           const val = e.target.value;
+                          const nextSlug = slugifyName(val);
                           setState((s) => ({
                             ...s,
                             venueName: val,
-                            slug: slugifyName(val),
-                            customDomain: `book.${slugifyName(val)}.in`,
+                            slug: nextSlug,
+                            customDomain: `book.${nextSlug}.in`,
                           }));
                         }}
                         placeholder="Green Lane Arena"
@@ -662,8 +647,44 @@ export function DemoWebsiteStudio({
           </div>
         </div>
 
-        {/* Clean Mobile 8-Archetype Thumb Strip */}
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-white/10 px-4 py-2 lg:hidden">
+        {/* Dedicated Full-Width 8-Template Single-Line Switcher on Desktop (zero clipping) */}
+        <nav
+          aria-label="Switch website template"
+          className="hidden border-t border-white/10 bg-[#0B1120] lg:block"
+        >
+          <div className="container-wide grid grid-cols-8 gap-1.5 py-2">
+            {VENUE_ARCHETYPE_IDS.map((id) => {
+              const tpl = VENUE_ARCHETYPES[id];
+              const active = archetypeId === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setArchetypeId(id);
+                    setArchetypeAccent(tpl.defaultAccent);
+                    if (activePage !== 'home') navigateToSubPage('home');
+                  }}
+                  aria-pressed={active}
+                  className={cn(
+                    'flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-full px-2 text-center text-xs font-semibold transition-all',
+                    active
+                      ? 'bg-[#16A34A] text-white shadow-sm'
+                      : 'bg-white/[0.06] text-slate-200 hover:bg-white/[0.12] hover:text-white',
+                  )}
+                >
+                  {tpl.name}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* Smooth Touch-Scroll 8-Template Strip on Mobile & Tablet */}
+        <nav
+          aria-label="Switch website template on mobile"
+          className="no-scrollbar flex snap-x items-center gap-1.5 overflow-x-auto border-t border-white/10 bg-[#0B1120] px-3.5 py-2 lg:hidden"
+        >
           {VENUE_ARCHETYPE_IDS.map((id) => {
             const tpl = VENUE_ARCHETYPES[id];
             const active = archetypeId === id;
@@ -678,28 +699,30 @@ export function DemoWebsiteStudio({
                 }}
                 aria-pressed={active}
                 className={cn(
-                  'shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
-                  active ? 'bg-[#c8f169] text-[#0b2016]' : 'bg-white/[0.07] text-white/80',
+                  'min-h-10 shrink-0 snap-start whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-colors',
+                  active
+                    ? 'bg-[#16A34A] text-white shadow-sm'
+                    : 'bg-white/[0.07] text-slate-200 hover:bg-white/[0.14]',
                 )}
               >
                 {tpl.name}
               </button>
             );
           })}
-        </div>
+        </nav>
       </header>
 
       {/* Live Website Canvas */}
       <div
         onClick={handlePreviewClick}
         className={cn(
-          'transition-all duration-300',
-          viewport === 'mobile' && 'bg-muted/40 px-3 py-6',
+          'w-full overflow-x-clip transition-all duration-300',
+          viewport === 'mobile' && 'bg-secondary/60 px-3 py-6',
         )}
       >
         <div
           className={cn(
-            'mx-auto overflow-hidden bg-background transition-[max-width] duration-300',
+            'mx-auto w-full overflow-x-clip bg-background transition-[max-width] duration-300',
             viewport === 'mobile' && 'max-w-[390px] rounded-[2.25rem] border-[6px] border-foreground/20 shadow-2xl',
           )}
         >
@@ -794,24 +817,24 @@ export function DemoWebsiteStudio({
       </div>
 
       {/* Clean Launch Footer CTA */}
-      <section className="border-t border-[#E4DFD5] bg-[#14533C] py-12 text-[#FAF8F4]">
+      <section className="border-t border-border bg-[#0F172A] py-12 text-white">
         <div className="container-wide flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#B7DFCB]">
-              Ready to launch?
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4ADE80]">
+              Ready to go live?
             </p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              Get this booking website for {state.venueName || 'your turf'}.
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Launch this booking website for {state.venueName || 'your turf'}.
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#FAF8F4]/80">
-              0% booking commission. {formatInr(SITE_CONFIG.pricePerMonth)}/month or{' '}
-              {formatInr(SITE_CONFIG.annualPrice)}/year (2 months free). Direct UPI settlement.
+            <p className="mt-2 text-sm leading-6 text-slate-300">
+              {formatInr(SITE_CONFIG.pricePerMonth)}/month or{' '}
+              {formatInr(SITE_CONFIG.annualPrice)}/year (2 months free). Zero booking commissions and direct bank payouts.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link
               href={`/owner/signup?venue=${encodeURIComponent(state.venueName || '')}&style=${encodeURIComponent(archetypeId)}&plan=annual`}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#14533C] transition-colors hover:bg-[#FAF8F4]"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Launch My Turf Site <ArrowRight className="size-4" aria-hidden />
             </Link>

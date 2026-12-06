@@ -1,9 +1,28 @@
 'use client';
 
 import * as React from 'react';
-import { ArrowRight, Check, FileText, ScrollText } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, FileText, ShieldCheck } from 'lucide-react';
 import { OWNER_TERMS_SECTIONS, OWNER_TERMS_VERSION } from '@/lib/legal/owner-terms';
 import { cn } from '@/lib/utils';
+
+const PART_ONE_COUNT = Math.ceil(OWNER_TERMS_SECTIONS.length / 2);
+
+const PARTS = [
+  {
+    step: 1 as const,
+    kicker: `Step 1 of 2 · Sections 1 to ${PART_ONE_COUNT}`,
+    title: 'Your booking website, fees & cancellations',
+    summary: 'How BookTurfly hosts your site, your flat venue plan, and your control over pricing and policies.',
+    sections: OWNER_TERMS_SECTIONS.slice(0, PART_ONE_COUNT),
+  },
+  {
+    step: 2 as const,
+    kicker: `Step 2 of 2 · Sections ${PART_ONE_COUNT + 1} to ${OWNER_TERMS_SECTIONS.length}`,
+    title: 'Direct payouts, player data & ground rules',
+    summary: 'How payments settle to your bank, ownership of your player list, uptime, and Indian governing law.',
+    sections: OWNER_TERMS_SECTIONS.slice(PART_ONE_COUNT),
+  },
+];
 
 export function OwnerTermsGate({
   onAccept,
@@ -14,157 +33,178 @@ export function OwnerTermsGate({
   busy?: boolean;
   error?: string | null;
 }) {
-  const scrollRef = React.useRef<HTMLDivElement>(null);
-  const [progress, setProgress] = React.useState(0);
-  const [atBottom, setAtBottom] = React.useState(false);
+  const [step, setStep] = React.useState<1 | 2>(1);
+  const topRef = React.useRef<HTMLDivElement>(null);
 
-  const measure = React.useCallback(() => {
-    const element = scrollRef.current;
-    if (!element) return;
-    const max = element.scrollHeight - element.clientHeight;
-    if (max <= 8) {
-      setProgress(100);
-      setAtBottom(true);
-      return;
-    }
-    const ratio = Math.min(1, Math.max(0, element.scrollTop / max));
-    setProgress(Math.round(ratio * 100));
-    setAtBottom(element.scrollTop >= max - 8);
-  }, []);
+  const activePart = step === 1 ? PARTS[0] : PARTS[1];
 
-  React.useEffect(() => {
-    measure();
-    const element = scrollRef.current;
-    if (!element) return;
-    const onResize = () => measure();
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, [measure]);
+  const goToStep = (next: 1 | 2) => {
+    setStep(next);
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-sm">
-      <header className="border-b border-border p-4 sm:p-5">
-        <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-            <FileText className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <h2 className="font-display text-lg font-bold text-foreground">Owner terms of service</h2>
-            <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
-              Version {OWNER_TERMS_VERSION}. Read all {OWNER_TERMS_SECTIONS.length} sections. The accept
-              button appears only after you reach the end of the document.
-            </p>
+    <div
+      ref={topRef}
+      className="scroll-mt-20 overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm"
+    >
+      {/* Header & 2-Step Progress */}
+      <header className="border-b border-border bg-secondary/50 p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary">
+              <FileText className="size-5" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <span className="inline-flex items-center rounded-full bg-accent/12 px-2.5 py-0.5 text-[11px] font-bold text-accent dark:bg-accent/20">
+                {activePart.kicker}
+              </span>
+              <h2 className="mt-1.5 font-display text-lg font-bold leading-snug text-foreground sm:text-xl">
+                {activePart.title}
+              </h2>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground sm:text-[13px]">
+                {activePart.summary}
+              </p>
+            </div>
           </div>
+          <span className="shrink-0 rounded-lg border border-border bg-card px-2.5 py-1 font-mono text-[11px] font-semibold text-muted-foreground">
+            v{OWNER_TERMS_VERSION}
+          </span>
         </div>
 
-        <nav aria-label="Terms contents" className="mt-4">
-          <p className="text-[9px] font-black uppercase tracking-[0.16em] text-muted-foreground">Contents</p>
-          <ol className="mt-1.5 grid grid-cols-1 gap-1 min-[380px]:grid-cols-2">
-            {OWNER_TERMS_SECTIONS.map((section, index) => (
-              <li key={section.id}>
-                <a
-                  href={`#owner-terms-${section.id}`}
-                  className="flex min-h-9 items-center gap-2 rounded-lg px-2 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        {/* 2-Part Interactive Step Bar */}
+        <div className="mt-4 grid grid-cols-2 gap-2" role="tablist" aria-label="Owner terms parts">
+          {PARTS.map((part) => {
+            const active = step === part.step;
+            const completed = step > part.step;
+            return (
+              <button
+                key={part.step}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => goToStep(part.step)}
+                className={cn(
+                  'flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  active
+                    ? 'border-primary bg-card text-foreground shadow-xs'
+                    : completed
+                      ? 'border-primary/35 bg-primary/10 text-primary'
+                      : 'border-border bg-card/60 text-muted-foreground hover:border-primary/40 hover:text-foreground',
+                )}
+              >
+                <span
+                  className={cn(
+                    'grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-bold',
+                    active
+                      ? 'bg-primary text-primary-foreground'
+                      : completed
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground',
+                  )}
                 >
-                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-muted text-[9px] font-black text-muted-foreground">
-                    {index + 1}
-                  </span>
-                  <span className="truncate">{section.heading.replace(/^\d+\.\s*/, '')}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
+                  {completed ? <Check className="size-3.5" aria-hidden /> : part.step}
+                </span>
+                <span className="min-w-0 truncate">
+                  Part {part.step}: {part.step === 1 ? 'Site & Fees' : 'Payouts & Data'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </header>
 
-      <div
-        ref={scrollRef}
-        onScroll={measure}
-        tabIndex={0}
-        role="region"
-        aria-label="Owner terms of service, scroll to the end to accept"
-        className="max-h-[48vh] min-h-[16rem] overflow-y-auto overscroll-contain scroll-smooth bg-background px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:max-h-[52vh] sm:px-5"
-      >
-        <div className="space-y-6 pb-6">
-          {OWNER_TERMS_SECTIONS.map((section) => (
-            <section
-              key={section.id}
-              id={`owner-terms-${section.id}`}
-              className="scroll-mt-3 border-t border-border pt-5 first:border-0 first:pt-0"
-            >
-              <h3 className="font-display text-sm font-bold text-foreground">{section.heading}</h3>
-              <div className="mt-2 space-y-2">
-                {section.body.map((paragraph) => (
-                  <p key={paragraph} className="text-[12px] leading-6 text-muted-foreground">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+      {/* Readable Card Sections (Zero cramped scroll-trap) */}
+      <div className="space-y-3 bg-background/60 p-4 sm:space-y-3.5 sm:p-6">
+        {activePart.sections.map((section) => (
+          <section
+            key={section.id}
+            id={`owner-terms-${section.id}`}
+            className="rounded-xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:p-5"
+          >
+            <h3 className="font-display text-sm font-bold text-foreground sm:text-[15px]">
+              {section.heading}
+            </h3>
+            <div className="mt-2 space-y-2">
+              {section.body.map((paragraph) => (
+                <p key={paragraph} className="text-[13px] leading-6 text-muted-foreground sm:text-sm sm:leading-6">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
 
-      <footer className="border-t border-border p-4 sm:p-5">
-        <div className="flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            <ScrollText className="size-3.5" aria-hidden /> Reading progress
-          </span>
-          <span className={cn('tabular-nums', atBottom ? 'text-primary' : 'text-muted-foreground')}>
-            {progress}%
-          </span>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-          <div
-            className="h-full rounded-full bg-primary transition-[width] duration-200"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-
+      {/* Clear Next / Back / Accept Action Footer */}
+      <footer className="border-t border-border bg-card p-4 sm:p-6">
         {error ? (
-          <p role="alert" className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-[11px] font-semibold text-destructive">
+          <p
+            role="alert"
+            className="mb-3 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs font-semibold text-destructive"
+          >
             {error}
           </p>
         ) : null}
 
-        <div className="mt-3" aria-live="polite">
-          {atBottom ? (
+        {step === 1 ? (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs leading-5 text-muted-foreground">
+              Finished Part 1? Continue to Part 2 to review payouts, data ownership and accept.
+            </p>
+            <button
+              type="button"
+              onClick={() => goToStep(2)}
+              className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:w-auto"
+            >
+              Next: Part 2 of 2 <ArrowRight className="size-4" aria-hidden />
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <button
+              type="button"
+              onClick={() => goToStep(1)}
+              disabled={busy}
+              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-border bg-secondary px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-60"
+            >
+              <ArrowLeft className="size-4" aria-hidden /> Back to Part 1
+            </button>
+
             <button
               type="button"
               onClick={() => void onAccept()}
               disabled={busy}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:flex-initial"
             >
               {busy ? (
-                <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+                <span
+                  className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                  aria-hidden
+                />
               ) : (
                 <Check className="size-4" aria-hidden />
               )}
-              I have read all {OWNER_TERMS_SECTIONS.length} sections. Accept owner terms
+              Accept owner terms &amp; continue
               <ArrowRight className="size-4" aria-hidden />
             </button>
-          ) : (
-            <p className="rounded-xl border border-dashed border-border bg-muted/40 px-3 py-3 text-center text-[11px] font-semibold text-muted-foreground">
-              Scroll to the end of the terms to make the accept button available. It is not available yet.
-            </p>
-          )}
-        </div>
+          </div>
+        )}
 
-        <p className="mt-2 text-center text-[10px] leading-4 text-muted-foreground">
-          Accepting records the terms version and a timestamp on your owner account. You can read the
-          public legal pages at{' '}
+        <p className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center text-[11px] leading-5 text-muted-foreground">
+          <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden />
+          <span>Accepting saves version {OWNER_TERMS_VERSION} on your owner account. Public links:</span>
           <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold text-primary underline underline-offset-2">
             Terms
           </a>
-          ,{' '}
+          <span>·</span>
           <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold text-primary underline underline-offset-2">
             Privacy
-          </a>{' '}
-          and{' '}
+          </a>
+          <span>·</span>
           <a href="/refund" target="_blank" rel="noreferrer" className="font-semibold text-primary underline underline-offset-2">
             Refunds
           </a>
-          .
         </p>
       </footer>
     </div>

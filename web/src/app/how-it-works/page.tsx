@@ -43,7 +43,7 @@ export default async function HowItWorksPage() {
   const ctx = await getGuardContext();
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#F7F5F0] text-[#122019]">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -53,16 +53,16 @@ export default async function HowItWorksPage() {
       <PublicNavbar user={ctx.user} />
 
       <main id="main-content" className="flex-1">
-        {/* Daylight Editorial Hero */}
-        <section className="border-b border-[#122019]/10 bg-[#F7F5F0] py-12 sm:py-16 lg:py-20">
+        {/* Editorial Hero */}
+        <section className="border-b border-border bg-background py-12 sm:py-16 lg:py-20">
           <div className="container-wide max-w-3xl">
-            <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-[#122019] sm:text-5xl">
+            <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-foreground sm:text-5xl">
               From a venue link to first whistle,
-              <span className="mt-1.5 block font-serif font-normal italic text-[#14533C]">
+              <span className="mt-1.5 block font-serif font-normal italic text-primary">
                 without a single phone call.
               </span>
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-[#4D5E55]">
+            <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">
               BookTurfly gives every turf its own mobile booking website and one live calendar. Here
               is exactly how it runs from setup to kickoff.
             </p>
@@ -70,13 +70,13 @@ export default async function HowItWorksPage() {
         </section>
 
         {/* Interactive Walkthrough Film */}
-        <section className="border-b border-[#122019]/10 bg-white py-14 sm:py-20">
+        <section className="border-b border-border bg-card py-14 sm:py-20">
           <div className="container-wide">
             <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#122019] sm:text-3xl">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
                 Interactive owner walkthrough
               </h2>
-              <p className="mt-2 text-sm leading-6 text-[#54645C]">
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Play the sequence, jump between steps, or pause on the part that matters to your
                 front desk.
               </p>
@@ -88,37 +88,37 @@ export default async function HowItWorksPage() {
         </section>
 
         {/* Player Booking Flow */}
-        <section className="bg-[#F7F5F0] py-16 sm:py-20">
+        <section className="bg-background py-16 sm:py-20">
           <div className="container-wide">
             <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-[#122019] sm:text-3xl">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
                 What happens when a player taps your link
               </h2>
-              <p className="mt-2 text-sm leading-6 text-[#54645C]">
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 No app download required. Fast on mobile data in Chrome, Safari and Instagram
                 in-app browsers.
               </p>
             </div>
 
-            <div className="mt-10 grid gap-8 border-t border-[#122019]/10 pt-10 md:grid-cols-3">
+            <div className="mt-10 grid gap-8 border-t border-border pt-10 md:grid-cols-3">
               {PLAYER_STEPS.map((item) => (
                 <div key={item.title}>
-                  <p className="text-xs font-semibold text-[#14533C]">{item.step}</p>
-                  <h3 className="mt-2 font-display text-lg font-semibold tracking-[-0.02em] text-[#122019]">
+                  <p className="text-xs font-semibold text-primary">{item.step}</p>
+                  <h3 className="mt-2 font-display text-lg font-semibold tracking-[-0.02em] text-foreground">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-[#4D5E55]">{item.body}</p>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.body}</p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-12 flex items-start gap-3.5 rounded-2xl border border-[#14533C]/20 bg-white p-6">
-              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#14533C]" aria-hidden />
+            <div className="mt-12 flex items-start gap-3.5 rounded-2xl border border-primary/25 bg-card p-6">
+              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
               <div>
-                <h3 className="font-display text-base font-semibold text-[#122019]">
+                <h3 className="font-display text-base font-semibold text-foreground">
                   Why double-booking is blocked at the database level
                 </h3>
-                <p className="mt-1.5 text-sm leading-6 text-[#4D5E55]">
+                <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
                   Every hold and confirmed booking lives in Postgres with a time-range exclusion
                   constraint per physical court. If two teams tap the 8:00 PM Friday slot at the
                   exact same millisecond, one succeeds and the other sees a clear slot-taken notice.
@@ -126,19 +126,19 @@ export default async function HowItWorksPage() {
               </div>
             </div>
 
-            <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#14533C] p-7 text-white sm:flex-row sm:items-center sm:p-9">
+            <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#0F172A] p-7 text-white sm:flex-row sm:items-center sm:p-9">
               <div>
                 <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">
                   Ready to try it for your turf?
                 </h2>
-                <p className="mt-1.5 text-sm text-white/80">
+                <p className="mt-1.5 text-sm text-slate-300">
                   Test your turf name live or open your owner account in a couple of minutes.
                 </p>
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
                 <Link
                   href="/owner/signup"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-[#122019] hover:bg-[#F7F5F0]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                 >
                   Get your turf online <ArrowRight className="size-4" aria-hidden />
                 </Link>

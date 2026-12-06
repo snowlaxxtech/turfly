@@ -82,29 +82,29 @@ export default function AuthForm({ variant, next }: { variant: Variant; next?: s
   }
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-start overflow-x-clip bg-[#F7F5F0] px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))] text-[#122019] sm:justify-center sm:py-10">
+    <main className="flex min-h-dvh flex-col items-center justify-start overflow-x-clip bg-background px-4 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))] text-foreground sm:justify-center sm:py-10">
       <div className="w-full max-w-[26rem]">
         <div className="mb-6 flex items-center justify-between gap-3">
           <TurflyLogo />
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#54645C] transition-colors hover:text-[#122019]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="size-3.5" aria-hidden /> Home
           </Link>
         </div>
 
         <div className="mb-6 text-center">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#14533C]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
             {isOwner ? 'Venue owners' : 'Player account'}
           </p>
-          <h1 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-[#122019] sm:text-3xl">
+          <h1 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
             {copy.title}
           </h1>
-          <p className="mx-auto mt-1.5 max-w-xs text-sm leading-6 text-[#54645C]">{copy.sub}</p>
+          <p className="mx-auto mt-1.5 max-w-xs text-sm leading-6 text-muted-foreground">{copy.sub}</p>
         </div>
 
-        <div className="space-y-4 rounded-3xl border border-[#122019]/10 bg-white p-5 shadow-[0_18px_50px_-28px_rgba(18,32,25,0.2)] sm:p-7">
+        <div className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7">
           {googleEnabled && (
             <div className="space-y-3">
               <form action={googleFormAction}>
@@ -112,7 +112,7 @@ export default function AuthForm({ variant, next }: { variant: Variant; next?: s
                 <button
                   type="submit"
                   disabled={googlePending}
-                  className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-[#122019]/15 bg-white px-4 text-sm font-semibold text-[#122019] shadow-sm transition-colors hover:bg-[#FAF9F6] active:scale-[0.99] disabled:opacity-60"
+                  className="flex min-h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-secondary active:scale-[0.99] disabled:opacity-60"
                 >
                   <GoogleMark />
                   {googlePending ? 'Opening Google...' : 'Continue with Google'}
@@ -124,8 +124,8 @@ export default function AuthForm({ variant, next }: { variant: Variant; next?: s
                   <span>{googleState.error}</span>
                 </div>
               ) : null}
-              <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6B7B73]">
-                <span className="h-px flex-1 bg-[#122019]/10" /> or with email <span className="h-px flex-1 bg-[#122019]/10" />
+              <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <span className="h-px flex-1 bg-border" /> or with email <span className="h-px flex-1 bg-border" />
               </div>
             </div>
           )}
@@ -138,7 +138,7 @@ export default function AuthForm({ variant, next }: { variant: Variant; next?: s
               </div>
             ) : null}
             {state?.pendingConfirmation ? (
-              <div aria-live="polite" className="rounded-xl border border-[#14533C]/25 bg-[#EEF6F1] p-3 text-xs font-semibold text-[#14533C]">
+              <div aria-live="polite" className="rounded-xl border border-primary/25 bg-primary/10 p-3 text-xs font-semibold text-primary">
                 Confirmation email sent. Open the link to activate your account.
               </div>
             ) : null}
@@ -191,15 +191,15 @@ export default function AuthForm({ variant, next }: { variant: Variant; next?: s
             />
 
             {isSignup ? (
-              <label className="flex items-start gap-2.5 text-xs leading-5 text-[#54645C]">
-                <input type="checkbox" name="terms" required className="mt-0.5 size-4 shrink-0 accent-[#14533C]" />
+              <label className="flex items-start gap-2.5 text-xs leading-5 text-muted-foreground">
+                <input type="checkbox" name="terms" required className="mt-0.5 size-4 shrink-0 accent-primary" />
                 <span>
                   I accept the{' '}
-                  <Link href="/terms" target="_blank" className="font-semibold text-[#14533C] underline underline-offset-2">
+                  <Link href="/terms" target="_blank" className="font-semibold text-primary underline underline-offset-2">
                     terms
                   </Link>{' '}
                   and{' '}
-                  <Link href="/privacy" target="_blank" className="font-semibold text-[#14533C] underline underline-offset-2">
+                  <Link href="/privacy" target="_blank" className="font-semibold text-primary underline underline-offset-2">
                     privacy notice
                   </Link>
                   .
@@ -211,7 +211,7 @@ export default function AuthForm({ variant, next }: { variant: Variant; next?: s
               <div className="flex justify-end">
                 <Link
                   href={isOwner ? '/owner/forgot-password' : '/auth/forgot-password'}
-                  className="inline-flex min-h-10 items-center text-xs font-semibold text-[#54645C] underline-offset-2 transition-colors hover:text-[#122019] hover:underline"
+                  className="inline-flex min-h-10 items-center text-xs font-semibold text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
                 >
                   Forgot password?
                 </Link>
@@ -223,7 +223,7 @@ export default function AuthForm({ variant, next }: { variant: Variant; next?: s
             <button
               type="submit"
               disabled={pending}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#14533C] text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#104431] active:scale-[0.99] disabled:opacity-50"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 active:scale-[0.99] disabled:opacity-50"
             >
               {pending ? (
                 <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
@@ -233,26 +233,26 @@ export default function AuthForm({ variant, next }: { variant: Variant; next?: s
             </button>
 
             {process.env.NEXT_PUBLIC_ENABLE_PHONE_OTP === 'true' ? (
-              <p className="text-center text-xs text-[#617169]">
-                <Link href="/auth/otp" className="inline-flex min-h-10 items-center font-semibold text-[#14533C] underline-offset-2 hover:underline">
+              <p className="text-center text-xs text-muted-foreground">
+                <Link href="/auth/otp" className="inline-flex min-h-10 items-center font-semibold text-primary underline-offset-2 hover:underline">
                   Use mobile OTP instead
                 </Link>
               </p>
             ) : null}
 
-            <p className="border-t border-[#122019]/10 pt-4 text-center text-xs text-[#617169]">
+            <p className="border-t border-border pt-4 text-center text-xs text-muted-foreground">
               {variant.endsWith('login') ? (
                 isOwner ? (
                   <>
                     New turf owner?{' '}
-                    <Link href="/owner/signup" className="inline-flex min-h-10 items-center font-semibold text-[#14533C] underline-offset-2 hover:underline">
+                    <Link href="/owner/signup" className="inline-flex min-h-10 items-center font-semibold text-primary underline-offset-2 hover:underline">
                       Register your venue
                     </Link>
                   </>
                 ) : (
                   <>
                     New here?{' '}
-                    <Link href="/signup" className="inline-flex min-h-10 items-center font-semibold text-[#14533C] underline-offset-2 hover:underline">
+                    <Link href="/signup" className="inline-flex min-h-10 items-center font-semibold text-primary underline-offset-2 hover:underline">
                       Create an account
                     </Link>
                   </>
@@ -260,14 +260,14 @@ export default function AuthForm({ variant, next }: { variant: Variant; next?: s
               ) : isOwner ? (
                 <>
                   Already listed?{' '}
-                  <Link href="/owner/login" className="inline-flex min-h-10 items-center font-semibold text-[#14533C] underline-offset-2 hover:underline">
+                  <Link href="/owner/login" className="inline-flex min-h-10 items-center font-semibold text-primary underline-offset-2 hover:underline">
                     Sign in
                   </Link>
                 </>
               ) : (
                 <>
                   Already have an account?{' '}
-                  <Link href="/login" className="inline-flex min-h-10 items-center font-semibold text-[#14533C] underline-offset-2 hover:underline">
+                  <Link href="/login" className="inline-flex min-h-10 items-center font-semibold text-primary underline-offset-2 hover:underline">
                     Log in
                   </Link>
                 </>
@@ -276,18 +276,18 @@ export default function AuthForm({ variant, next }: { variant: Variant; next?: s
           </form>
         </div>
 
-        <p className="mt-5 text-center text-xs leading-5 text-[#617169]">
+        <p className="mt-5 text-center text-xs leading-5 text-muted-foreground">
           {isOwner ? (
             <>
               Booking as a player?{' '}
-              <Link href="/login" className="font-semibold text-[#122019] underline underline-offset-2 hover:text-[#14533C]">
+              <Link href="/login" className="font-semibold text-foreground underline underline-offset-2 hover:text-primary">
                 Player login
               </Link>
             </>
           ) : (
             <>
               Running a venue?{' '}
-              <Link href="/owner/login" className="font-semibold text-[#122019] underline underline-offset-2 hover:text-[#14533C]">
+              <Link href="/owner/login" className="font-semibold text-foreground underline underline-offset-2 hover:text-primary">
                 Owner console
               </Link>
             </>
@@ -329,9 +329,9 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold text-[#122019]">{label}</span>
+      <span className="mb-1.5 block text-xs font-semibold text-foreground">{label}</span>
       <div className="relative">
-        <Icon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#6B7B73]" aria-hidden />
+        <Icon className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <input
           id={name}
           name={name}
@@ -345,10 +345,10 @@ function Field({
           maxLength={maxLength}
           pattern={pattern}
           aria-describedby={hint ? `${name}-hint` : undefined}
-          className="h-12 w-full rounded-xl border border-[#122019]/15 bg-white pl-10 pr-3.5 text-base text-[#122019] placeholder:text-[#8E9B94] transition-colors focus:border-[#14533C] focus:outline-none focus:ring-2 focus:ring-[#14533C]/15 sm:text-sm"
+          className="h-12 w-full rounded-xl border border-input bg-background pl-10 pr-3.5 text-base text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm"
         />
       </div>
-      {hint ? <span id={`${name}-hint`} className="mt-1 block text-[11px] leading-4 text-[#617169]">{hint}</span> : null}
+      {hint ? <span id={`${name}-hint`} className="mt-1 block text-[11px] leading-4 text-muted-foreground">{hint}</span> : null}
     </label>
   );
 }
@@ -372,9 +372,9 @@ function PasswordField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold text-[#122019]">{label}</span>
+      <span className="mb-1.5 block text-xs font-semibold text-foreground">{label}</span>
       <div className="relative">
-        <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#6B7B73]" aria-hidden />
+        <Lock className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <input
           id={name}
           name={name}
@@ -383,14 +383,14 @@ function PasswordField({
           minLength={minLength}
           autoComplete={autoComplete}
           placeholder={placeholder}
-          className="h-12 w-full rounded-xl border border-[#122019]/15 bg-white pl-10 pr-12 text-base text-[#122019] placeholder:text-[#8E9B94] transition-colors focus:border-[#14533C] focus:outline-none focus:ring-2 focus:ring-[#14533C]/15 sm:text-sm"
+          className="h-12 w-full rounded-xl border border-input bg-background pl-10 pr-12 text-base text-foreground placeholder:text-muted-foreground/70 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm"
         />
         <button
           type="button"
           onClick={onToggle}
           aria-label={show ? 'Hide password' : 'Show password'}
           aria-pressed={show}
-          className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-[#617169] transition-colors hover:text-[#122019] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14533C]"
+          className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {show ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
         </button>

@@ -67,8 +67,8 @@ const CORE_PILLARS = [
   },
   {
     icon: ShieldCheck,
-    title: 'Direct Bank Settlement (T+1 / Instant) + Pay-at-Venue fallback',
-    body: 'Connect your Razorpay merchant account via Technology Partner OAuth so online UPI and card funds settle straight to your bank at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee), with automatic Pay-at-Venue fallback.',
+    title: 'Direct Razorpay bank payouts + Pay-at-Venue fallback',
+    body: 'Connect your Razorpay merchant account so online UPI and card funds settle straight to your bank at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee), with automatic Pay-at-Venue fallback.',
   },
   {
     icon: Clock3,
@@ -158,7 +158,7 @@ export default async function TurfBookingSoftwarePillarPage() {
   })).filter((group) => group.hubs.length > 0);
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#F7F5F0] text-[#151817]">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <PublicNavbar user={ctx.user} />
       <script
         type="application/ld+json"
@@ -181,56 +181,56 @@ export default async function TurfBookingSoftwarePillarPage() {
 
       <main id="main-content" className="flex-1">
         {/* Editorial Hero */}
-        <section className="border-b border-[#E4DFD5] bg-[#F7F5F0] py-12 sm:py-18">
+        <section className="border-b border-border bg-background py-12 sm:py-18">
           <div className="container-wide max-w-6xl">
-            <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#525C57]">
-              <Link href="/" className="inline-flex min-h-11 items-center hover:text-[#14533C]">
+            <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <Link href="/" className="inline-flex min-h-11 items-center hover:text-primary">
                 Home
               </Link>
-              <ChevronRight className="size-3.5 text-[#8A948E]" aria-hidden />
-              <span aria-current="page" className="text-[#151817]">
+              <ChevronRight className="size-3.5 text-muted-foreground/70" aria-hidden />
+              <span aria-current="page" className="text-foreground">
                 Turf Booking Software
               </span>
             </nav>
 
             <div className="max-w-4xl">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
                 12 Indian turf markets / {SITE_CONFIG.commissionPercent}% booking commission
               </p>
-              <h1 className="mt-3 font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-[#151817] sm:text-5xl">
+              <h1 className="mt-3 font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-foreground sm:text-5xl">
                 Turf booking software built for{' '}
-                <span className="font-serif font-normal italic text-[#14533C]">
+                <span className="font-serif font-normal italic text-primary">
                   India&apos;s top turf cities.
                 </span>
               </h1>
-              <p className="mt-4 max-w-2xl text-base leading-7 text-[#525C57]">
+              <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
                 Launch a branded box cricket, football, or pickleball booking website with live 10-minute UPI slot holds and direct bank settlement for a flat {formatInr(SITE_CONFIG.pricePerMonth)}/month ({formatInr(SITE_CONFIG.annualPrice)}/year with {SITE_CONFIG.annualFreeMonths} months free). Pick your city below for local micro-market pricing ranges, peak-hour notes, and commission savings math.
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
                   href="/owner/signup"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#14533C] px-6 text-sm font-bold text-[#FAF8F4] transition-colors hover:bg-[#0F3F2D]"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   Launch your turf website <ArrowRight className="size-4" aria-hidden />
                 </Link>
                 <Link
                   href="/#live-preview"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#D8D2C6] bg-white px-5 text-sm font-semibold text-[#151817] transition-colors hover:border-[#14533C]/40"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40"
                 >
                   Preview your turf site
                 </Link>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-[#3C4641]">
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-foreground/80">
                 {[
                   `${formatInr(SITE_CONFIG.pricePerMonth)}/month flat`,
                   '0% BookTurfly booking commission',
-                  'Razorpay OAuth + PhonePe / Paytm UPI',
+                  'Direct Razorpay UPI & card payouts',
                   'Automatic Pay-at-Venue fallback',
                 ].map((fact) => (
                   <span key={fact} className="inline-flex items-center gap-1.5">
-                    <Check className="size-3.5 text-[#14533C]" aria-hidden />
+                    <Check className="size-3.5 text-primary" aria-hidden />
                     {fact}
                   </span>
                 ))}
@@ -246,9 +246,9 @@ export default async function TurfBookingSoftwarePillarPage() {
                 <Link
                   key={hub.slug}
                   href={`/turf-booking-software/${hub.slug}`}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-[#E4DFD5] bg-white px-4 text-xs font-semibold text-[#151817] transition-colors hover:border-[#14533C] hover:bg-[#EEF4F0] hover:text-[#14533C]"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary"
                 >
-                  <MapPin className="size-3.5 text-[#14533C]" aria-hidden />
+                  <MapPin className="size-3.5 text-primary" aria-hidden />
                   {hub.name}
                 </Link>
               ))}
@@ -260,17 +260,17 @@ export default async function TurfBookingSoftwarePillarPage() {
         <section className="container-wide max-w-6xl py-12 sm:py-16">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
                 Local market guides
               </p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-[#151817] sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
                 Explore turf booking software by Indian city
               </h2>
-              <p className="mt-2 text-sm leading-6 text-[#525C57]">
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Each city guide covers local turf clusters, indicative daytime versus prime floodlight market ranges, seasonal peak patterns, and 100-slot monthly commission savings.
               </p>
             </div>
-            <p className="text-xs text-[#525C57]">
+            <p className="text-xs text-muted-foreground">
               Rates shown are typical indicative market ranges per hour.
             </p>
           </div>
@@ -278,11 +278,11 @@ export default async function TurfBookingSoftwarePillarPage() {
           <div className="mt-10 space-y-12">
             {hubsByRegion.map(({ region, hubs }) => (
               <div key={region}>
-                <div className="flex items-center justify-between border-b border-[#E4DFD5] pb-3">
-                  <h3 className="font-display text-lg font-bold tracking-[-0.015em] text-[#151817] sm:text-xl">
+                <div className="flex items-center justify-between border-b border-border pb-3">
+                  <h3 className="font-display text-lg font-bold tracking-[-0.015em] text-foreground sm:text-xl">
                     {region} India
                   </h3>
-                  <span className="rounded-full bg-[#EEF4F0] px-3 py-1 text-xs font-bold text-[#14533C]">
+                  <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
                     {hubs.length} {hubs.length === 1 ? 'market' : 'markets'}
                   </span>
                 </div>
@@ -291,49 +291,49 @@ export default async function TurfBookingSoftwarePillarPage() {
                   {hubs.map((hub) => (
                     <article
                       key={hub.slug}
-                      className="flex flex-col rounded-3xl border border-[#E4DFD5] bg-white p-6 transition-colors hover:border-[#14533C]/45"
+                      className="flex flex-col rounded-3xl border border-border bg-card p-6 transition-colors hover:border-primary/45"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <h4 className="font-display text-xl font-bold tracking-[-0.02em] text-[#151817]">
+                          <h4 className="font-display text-xl font-bold tracking-[-0.02em] text-foreground">
                             <Link
                               href={`/turf-booking-software/${hub.slug}`}
-                              className="hover:text-[#14533C]"
+                              className="hover:text-primary"
                             >
                               {hub.name}
                             </Link>
                           </h4>
-                          <p className="mt-0.5 text-xs font-medium text-[#525C57]">{hub.state}</p>
+                          <p className="mt-0.5 text-xs font-medium text-muted-foreground">{hub.state}</p>
                         </div>
-                        <span className="rounded-full bg-[#EEF4F0] px-2.5 py-1 text-[11px] font-bold text-[#14533C]">
+                        <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">
                           0% commission
                         </span>
                       </div>
 
-                      <div className="mt-4 rounded-2xl border border-[#EFEBE2] bg-[#FAF8F4] p-3.5">
+                      <div className="mt-4 rounded-2xl border border-border bg-secondary/50 p-3.5">
                         <div className="flex items-baseline justify-between gap-2 text-xs">
-                          <span className="font-semibold text-[#525C57]">Typical prime range</span>
-                          <span className="font-display text-sm font-bold text-[#151817]">
+                          <span className="font-semibold text-muted-foreground">Typical prime range</span>
+                          <span className="font-display text-sm font-bold text-foreground">
                             {hub.typicalPrimeRateInr}
                           </span>
                         </div>
                         <div className="mt-1.5 flex items-baseline justify-between gap-2 text-xs">
-                          <span className="text-[#525C57]">Typical day range</span>
-                          <span className="font-semibold text-[#525C57]">
+                          <span className="text-muted-foreground">Typical day range</span>
+                          <span className="font-semibold text-muted-foreground">
                             {hub.typicalDayRateInr}
                           </span>
                         </div>
                       </div>
 
                       <div className="mt-4">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#525C57]">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
                           Key turf clusters
                         </p>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {hub.microMarkets.map((area) => (
                             <span
                               key={area}
-                              className="rounded-full border border-[#E4DFD5] bg-[#F7F5F0] px-2.5 py-1 text-[11px] font-medium text-[#2E3632]"
+                              className="rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[11px] font-medium text-foreground/85"
                             >
                               {area}
                             </span>
@@ -345,7 +345,7 @@ export default async function TurfBookingSoftwarePillarPage() {
                         {hub.topSports.slice(0, 3).map((sport) => (
                           <span
                             key={sport}
-                            className="rounded-full bg-[#EEF4F0] px-2.5 py-0.5 text-[11px] font-semibold text-[#14533C]"
+                            className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary"
                           >
                             {sport}
                           </span>
@@ -355,7 +355,7 @@ export default async function TurfBookingSoftwarePillarPage() {
                       <div className="mt-auto pt-5">
                         <Link
                           href={`/turf-booking-software/${hub.slug}`}
-                          className="inline-flex min-h-11 w-full items-center justify-between rounded-full border border-[#E4DFD5] bg-[#F7F5F0] px-4 text-xs font-bold text-[#14533C] transition-colors hover:border-[#14533C] hover:bg-[#14533C] hover:text-[#FAF8F4]"
+                          className="inline-flex min-h-11 w-full items-center justify-between rounded-full border border-border bg-secondary/60 px-4 text-xs font-bold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground"
                         >
                           <span>{hub.name} turf software guide</span>
                           <ArrowRight className="size-4" aria-hidden />
@@ -370,16 +370,16 @@ export default async function TurfBookingSoftwarePillarPage() {
         </section>
 
         {/* 0% Commission Value Summary */}
-        <section className="border-y border-[#E4DFD5] bg-white py-12 sm:py-16">
+        <section className="border-y border-border bg-card py-12 sm:py-16">
           <div className="container-wide max-w-6xl">
             <div className="max-w-3xl">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
                 Built for direct revenue
               </p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-[#151817] sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
                 Keep 100% of direct bookings in every Indian city
               </h2>
-              <p className="mt-2 text-sm leading-6 text-[#525C57]">
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 Every arena gets the same flat pricing and direct UPI infrastructure regardless of slot volume or city rent.
               </p>
             </div>
@@ -388,15 +388,15 @@ export default async function TurfBookingSoftwarePillarPage() {
               {CORE_PILLARS.map((pillar) => (
                 <div
                   key={pillar.title}
-                  className="rounded-3xl border border-[#E4DFD5] bg-[#F7F5F0] p-6"
+                  className="rounded-3xl border border-border bg-background p-6"
                 >
-                  <span className="grid size-11 place-items-center rounded-xl bg-[#EEF4F0] text-[#14533C]">
+                  <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
                     <pillar.icon className="size-5" aria-hidden />
                   </span>
-                  <h3 className="mt-4 font-display text-lg font-bold tracking-[-0.015em] text-[#151817]">
+                  <h3 className="mt-4 font-display text-lg font-bold tracking-[-0.015em] text-foreground">
                     {pillar.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-[#525C57]">{pillar.body}</p>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{pillar.body}</p>
                 </div>
               ))}
             </div>
@@ -406,10 +406,10 @@ export default async function TurfBookingSoftwarePillarPage() {
         {/* Helpful Resources & Internal Links */}
         <section className="container-wide max-w-6xl py-12 sm:py-16">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
               Owner tools &amp; playbooks
             </p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-[#151817] sm:text-3xl">
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
               Compare commission math and test your turf setup
             </h2>
           </div>
@@ -419,43 +419,43 @@ export default async function TurfBookingSoftwarePillarPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="group flex flex-col rounded-3xl border border-[#E4DFD5] bg-white p-5 transition-colors hover:border-[#14533C]/45"
+                className="group flex flex-col rounded-3xl border border-border bg-card p-5 transition-colors hover:border-primary/45"
               >
-                <span className="grid size-10 place-items-center rounded-xl bg-[#EEF4F0] text-[#14533C]">
+                <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
                   <item.icon className="size-4" aria-hidden />
                 </span>
-                <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.1em] text-[#14533C]">
+                <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
                   {item.label}
                 </p>
-                <h3 className="mt-1.5 font-display text-base font-bold leading-snug text-[#151817] group-hover:text-[#14533C]">
+                <h3 className="mt-1.5 font-display text-base font-bold leading-snug text-foreground group-hover:text-primary">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-xs leading-5 text-[#525C57]">{item.description}</p>
-                <span className="mt-auto inline-flex min-h-11 items-center gap-1 pt-3 text-xs font-bold text-[#14533C]">
+                <p className="mt-2 text-xs leading-5 text-muted-foreground">{item.description}</p>
+                <span className="mt-auto inline-flex min-h-11 items-center gap-1 pt-3 text-xs font-bold text-primary">
                   Open <ArrowRight className="size-3.5" aria-hidden />
                 </span>
               </Link>
             ))}
           </div>
 
-          {/* High-CTR Turf Green CTA */}
-          <div className="mt-12 rounded-3xl bg-[#14533C] p-7 text-[#FAF8F4] sm:p-10">
+          {/* Stadium Navy CTA */}
+          <div className="mt-12 rounded-3xl bg-[#0F172A] p-7 text-white sm:p-10">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#B7DFCB]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4ADE80]">
                   {formatInr(SITE_CONFIG.pricePerMonth)}/month flat / {formatInr(SITE_CONFIG.annualPrice)}/year ({SITE_CONFIG.annualFreeMonths} months free)
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] sm:text-3xl">
+                <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
                   Put your turf online at 0% commission in 48 hours.
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-[#FAF8F4]/85">
+                <p className="mt-2 text-sm leading-6 text-slate-300">
                   Start with an unlimited free venue draft, configure your live courts and floodlight rates, and publish with direct UPI or Pay-at-Venue when ready.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="/owner/signup"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#14533C] transition-colors hover:bg-[#FAF8F4]"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   Start free venue draft <ArrowRight className="size-4" aria-hidden />
                 </Link>

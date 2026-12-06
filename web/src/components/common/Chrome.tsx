@@ -43,7 +43,7 @@ export function TurflyLogo({ className, compact = false, light = false }: { clas
         className={cn(
           'font-display font-bold leading-none tracking-[-0.03em]',
           textSize,
-          light ? 'text-white' : 'text-[#14533C] dark:text-[#7CE8B2]'
+          light ? 'text-white' : 'text-foreground'
         )}
       >
         BookTurfly
@@ -117,7 +117,7 @@ export function PublicNavbar({
   }, [locale]);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[70] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
@@ -137,7 +137,7 @@ export function PublicNavbar({
                   'relative inline-flex h-9 items-center rounded-full px-3.5 text-[13px] font-semibold transition-colors',
                   isActive(pathname, item.href)
                     ? 'bg-primary/10 text-primary'
-                    : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
+                    : 'text-foreground/80 hover:bg-muted hover:text-foreground'
                 )}
               >
                 {copy[item.key]}
@@ -156,6 +156,9 @@ export function PublicNavbar({
               className="hidden xl:inline-flex"
             />
           ) : null}
+          <div className="hidden lg:inline-flex">
+            <ThemeToggle />
+          </div>
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -219,7 +222,7 @@ export function PublicNavbar({
                 href="/owner/signup"
                 variant="default"
                 size="sm"
-                className="min-h-11 rounded-xl bg-[#14533C] px-3 text-xs font-semibold text-white hover:bg-[#104431] sm:min-h-10 sm:px-4 sm:text-[13px]"
+                className="min-h-11 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 sm:min-h-10 sm:px-4 sm:text-[13px]"
               >
                 <span className="sm:hidden">Get online</span>
                 <span className="hidden sm:inline">Get my turf online</span>
@@ -307,7 +310,7 @@ export function PublicNavbar({
               <div className="mt-auto space-y-2 border-t border-border p-4">
                 {!user && (
                   <>
-                    <ButtonLink href="/owner/signup" className="w-full rounded-xl bg-[#14533C] text-white hover:bg-[#104431]" onClick={() => setOpen(false)}>
+                    <ButtonLink href="/owner/signup" className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90" onClick={() => setOpen(false)}>
                       Get my turf online
                     </ButtonLink>
                     <div className="grid grid-cols-2 gap-2">

@@ -334,7 +334,7 @@ export default async function BlogArticlePage({
   );
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#F7F5F0] text-[#151817]">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <ArticleReadingProgress />
       <PublicNavbar user={ctx.user} />
 
@@ -373,25 +373,25 @@ export default async function BlogArticlePage({
           <header className="mx-auto max-w-4xl">
             <nav
               aria-label="Breadcrumb"
-              className="flex flex-wrap items-center gap-1 text-xs font-medium text-[#525C57]"
+              className="flex flex-wrap items-center gap-1 text-xs font-medium text-muted-foreground"
             >
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center rounded-md px-1 hover:text-[#14533C]"
+                className="inline-flex min-h-11 items-center rounded-md px-1 hover:text-primary"
               >
                 Home
               </Link>
-              <ChevronRight className="size-3.5 shrink-0 text-[#99A19C]" aria-hidden />
+              <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden />
               <Link
                 href="/blog"
-                className="inline-flex min-h-11 items-center rounded-md px-1 hover:text-[#14533C]"
+                className="inline-flex min-h-11 items-center rounded-md px-1 hover:text-primary"
               >
                 Blog
               </Link>
-              <ChevronRight className="size-3.5 shrink-0 text-[#99A19C]" aria-hidden />
+              <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden />
               <Link
                 href={`/blog?category=${encodeURIComponent(article.category)}`}
-                className="inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-[#14533C] hover:underline"
+                className="inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-primary hover:underline"
               >
                 {article.category}
               </Link>
@@ -400,56 +400,56 @@ export default async function BlogArticlePage({
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Link
                 href={`/blog?category=${encodeURIComponent(article.category)}`}
-                className="inline-flex min-h-9 items-center rounded-full border border-[#CFE0D6] bg-[#EEF4F0] px-3.5 text-xs font-bold text-[#14533C] transition-colors hover:border-[#14533C]/40"
+                className="inline-flex min-h-9 items-center rounded-full border border-primary/25 bg-primary/10 px-3.5 text-xs font-bold text-primary transition-colors hover:border-primary/40"
               >
                 {article.category}
               </Link>
               {article.trendTag ? (
-                <span className="inline-flex min-h-9 items-center rounded-full border border-[#E4DFD5] bg-white px-3.5 text-xs font-semibold text-[#525C57]">
+                <span className="inline-flex min-h-9 items-center rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground">
                   {article.trendTag}
                 </span>
               ) : null}
             </div>
 
-            <h1 className="mt-4 font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-[#151817] sm:text-4xl lg:text-[2.75rem]">
+            <h1 className="mt-4 font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] text-foreground sm:text-4xl lg:text-[2.75rem]">
               {article.title}
             </h1>
 
-            <p className="mt-4 text-base leading-7 text-[#525C57] sm:text-lg sm:leading-8">
+            <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
               {article.excerpt}
             </p>
 
             {/* Author Byline + Date + Share Bar */}
-            <div className="mt-6 flex flex-col gap-4 border-y border-[#E4DFD5] py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-6 flex flex-col gap-4 border-y border-border py-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Link
                   href={`/authors/${authorSlug}`}
                   className="group inline-flex min-h-11 items-center gap-3"
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#14533C] text-xs font-bold tracking-wide text-[#F7F5F0]">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold tracking-wide text-primary-foreground">
                     BT
                   </span>
                   <span className="flex flex-col leading-tight">
-                    <span className="text-sm font-bold text-[#151817] group-hover:text-[#14533C]">
+                    <span className="text-sm font-bold text-foreground group-hover:text-primary">
                       {authorName}
                     </span>
-                    <span className="text-xs text-[#525C57]">{authorRole}</span>
+                    <span className="text-xs text-muted-foreground">{authorRole}</span>
                   </span>
                 </Link>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#525C57]">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="size-3.5 text-[#14533C]" aria-hidden />
+                    <Calendar className="size-3.5 text-primary" aria-hidden />
                     Updated{' '}
                     <time dateTime={article.updatedAt}>
                       {formatEditorialDate(article.updatedAt)}
                     </time>
                   </span>
-                  <span aria-hidden="true" className="text-[#C8C1B4]">
+                  <span aria-hidden="true" className="text-border">
                     |
                   </span>
                   <span className="inline-flex items-center gap-1.5 tabular-nums">
-                    <Clock3 className="size-3.5 text-[#14533C]" aria-hidden />
+                    <Clock3 className="size-3.5 text-primary" aria-hidden />
                     {article.readMinutes} min read
                   </span>
                 </div>
@@ -481,16 +481,16 @@ export default async function BlogArticlePage({
             {/* Desktop Sticky Table of Contents */}
             <aside className="hidden lg:sticky lg:top-24 lg:block">
               <TableOfContents items={tocItems} variant="sidebar" />
-              <div className="mt-4 rounded-2xl border border-[#E4DFD5] bg-white p-4">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#14533C]">
+              <div className="mt-4 rounded-2xl border border-border bg-card p-4">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
                   0% Commission
                 </p>
-                <p className="mt-1.5 text-xs leading-5 text-[#525C57]">
+                <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
                   Get your turf website, live slot holds, and direct UPI desk live in 48 hours.
                 </p>
                 <Link
                   href="/owner/signup"
-                  className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#14533C] px-3 text-xs font-bold text-white transition-colors hover:bg-[#0F412F]"
+                  className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   Start your turf site
                   <ArrowRight className="size-3.5" aria-hidden />
@@ -500,24 +500,24 @@ export default async function BlogArticlePage({
 
             {/* Right Column: Main Prose */}
             <div className="min-w-0 max-w-3xl">
-              {/* Warm Sage Quick Answer / Key Takeaway Box (AEO target) */}
+              {/* Quick Answer / Key Takeaway Box (AEO target) */}
               <section
                 aria-label="Quick Answer and Key Takeaway"
-                className="rounded-2xl border border-[#CFE0D6] bg-[#EEF4F0] p-5 sm:p-7"
+                className="rounded-2xl border border-primary/25 bg-primary/[0.07] p-5 sm:p-7"
               >
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
-                  <Lightbulb className="size-4 shrink-0 text-[#14533C]" aria-hidden />
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">
+                  <Lightbulb className="size-4 shrink-0 text-primary" aria-hidden />
                   Quick Answer / Key Takeaway
                 </div>
-                <p className="mt-3 text-[0.98rem] font-medium leading-7 text-[#151817] sm:text-base sm:leading-7">
+                <p className="mt-3 text-[0.98rem] font-medium leading-7 text-foreground sm:text-base sm:leading-7">
                   <InlineMarkdown text={article.keyTakeaway} />
                 </p>
                 {article.takeaways.length > 0 ? (
-                  <ul className="mt-4 space-y-2.5 border-t border-[#CFE0D6] pt-4 text-sm leading-6 text-[#151817]">
+                  <ul className="mt-4 space-y-2.5 border-t border-primary/20 pt-4 text-sm leading-6 text-foreground">
                     {article.takeaways.map((point) => (
                       <li key={point} className="flex gap-2.5">
                         <Check
-                          className="mt-1 size-4 shrink-0 text-[#14533C]"
+                          className="mt-1 size-4 shrink-0 text-primary"
                           aria-hidden
                         />
                         <span>
@@ -543,12 +543,12 @@ export default async function BlogArticlePage({
                   >
                     <h2
                       id={section.resolvedId}
-                      className="scroll-mt-24 font-display text-2xl font-bold leading-snug tracking-[-0.025em] text-[#151817] sm:text-[1.75rem]"
+                      className="scroll-mt-24 font-display text-2xl font-bold leading-snug tracking-[-0.025em] text-foreground sm:text-[1.75rem]"
                     >
                       {section.heading}
                     </h2>
 
-                    <div className="mt-4 space-y-4 text-[0.98rem] leading-[1.8] text-[#2C3330] sm:text-[1.05rem]">
+                    <div className="mt-4 space-y-4 text-[0.98rem] leading-[1.8] text-foreground/85 sm:text-[1.05rem]">
                       {section.paragraphs.map((paragraph, pIdx) => (
                         <p key={`${section.resolvedId}-p-${pIdx}`}>
                           <InlineMarkdown text={paragraph} />
@@ -562,17 +562,17 @@ export default async function BlogArticlePage({
                         {section.steps.map((step, sIdx) => (
                           <li
                             key={`${section.resolvedId}-step-${sIdx}`}
-                            className="rounded-2xl border border-[#E4DFD5] bg-white p-5 sm:p-6"
+                            className="rounded-2xl border border-border bg-card p-5 sm:p-6"
                           >
                             <div className="flex items-start gap-4">
-                              <span className="inline-flex h-8 shrink-0 items-center justify-center rounded-full bg-[#14533C] px-3 text-xs font-bold tabular-nums text-white">
+                              <span className="inline-flex h-8 shrink-0 items-center justify-center rounded-full bg-primary px-3 text-xs font-bold tabular-nums text-primary-foreground">
                                 Step {sIdx + 1}
                               </span>
                               <div className="min-w-0 flex-1">
-                                <h3 className="font-display text-base font-bold leading-snug text-[#151817] sm:text-lg">
+                                <h3 className="font-display text-base font-bold leading-snug text-foreground sm:text-lg">
                                   <InlineMarkdown text={step.title} />
                                 </h3>
-                                <p className="mt-1.5 text-sm leading-7 text-[#525C57] sm:text-[0.96rem]">
+                                <p className="mt-1.5 text-sm leading-7 text-muted-foreground sm:text-[0.96rem]">
                                   <InlineMarkdown text={step.detail} />
                                 </p>
                               </div>
@@ -587,32 +587,32 @@ export default async function BlogArticlePage({
                     section.table.headers.length > 0 &&
                     section.table.rows.length > 0 ? (
                       <figure className="mt-6">
-                        <div className="overflow-x-auto rounded-2xl border border-[#E4DFD5] bg-white">
+                        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
                           <table className="w-full min-w-[480px] border-collapse text-left text-sm">
                             {section.table.caption ? (
-                              <caption className="border-b border-[#EFEBE2] bg-[#FAF8F4] px-4 py-3 text-left text-xs font-semibold text-[#525C57]">
+                              <caption className="border-b border-border bg-secondary/50 px-4 py-3 text-left text-xs font-semibold text-muted-foreground">
                                 {section.table.caption}
                               </caption>
                             ) : null}
                             <thead>
-                              <tr className="border-b border-[#E4DFD5] bg-[#EEF4F0]">
+                              <tr className="border-b border-border bg-primary/10">
                                 {section.table.headers.map((header, hIdx) => (
                                   <th
                                     key={`${section.resolvedId}-th-${hIdx}`}
                                     scope="col"
-                                    className="px-4 py-3 text-xs font-bold uppercase tracking-[0.06em] text-[#14533C]"
+                                    className="px-4 py-3 text-xs font-bold uppercase tracking-[0.06em] text-primary"
                                   >
                                     {header}
                                   </th>
                                 ))}
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-[#EFEBE2]">
+                            <tbody className="divide-y divide-border">
                               {section.table.rows.map((row, rIdx) => (
                                 <tr
                                   key={`${section.resolvedId}-tr-${rIdx}`}
                                   className={
-                                    rIdx % 2 === 1 ? 'bg-[#FAF8F4]/70' : 'bg-white'
+                                    rIdx % 2 === 1 ? 'bg-secondary/35' : 'bg-card'
                                   }
                                 >
                                   {row.map((cell, cIdx) => (
@@ -620,8 +620,8 @@ export default async function BlogArticlePage({
                                       key={`${section.resolvedId}-td-${rIdx}-${cIdx}`}
                                       className={`px-4 py-3.5 align-top leading-6 tabular-nums ${
                                         cIdx === 0
-                                          ? 'font-semibold text-[#151817]'
-                                          : 'text-[#525C57]'
+                                          ? 'font-semibold text-foreground'
+                                          : 'text-muted-foreground'
                                       }`}
                                     >
                                       <InlineMarkdown text={cell} />
@@ -644,22 +644,22 @@ export default async function BlogArticlePage({
                             body={section.callout.body}
                           />
                         ) : section.callout.variant === 'math' ? (
-                          <div className="rounded-2xl border border-[#E4DFD5] border-l-4 border-l-[#14533C] bg-white p-5 sm:p-6">
-                            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
+                          <div className="rounded-2xl border border-border border-l-4 border-l-primary bg-card p-5 sm:p-6">
+                            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                               <Calculator className="size-4 shrink-0" aria-hidden />
                               <span>{section.callout.title}</span>
                             </div>
-                            <p className="mt-3 text-sm leading-7 text-[#151817] tabular-nums whitespace-pre-line sm:text-[0.96rem]">
+                            <p className="mt-3 whitespace-pre-line text-sm leading-7 tabular-nums text-foreground sm:text-[0.96rem]">
                               <InlineMarkdown text={section.callout.body} />
                             </p>
                           </div>
                         ) : (
-                          <div className="rounded-2xl border border-[#CFE0D6] bg-[#EEF4F0] p-5 sm:p-6">
-                            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
+                          <div className="rounded-2xl border border-primary/25 bg-primary/[0.07] p-5 sm:p-6">
+                            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                               <Lightbulb className="size-4 shrink-0" aria-hidden />
                               <span>{section.callout.title}</span>
                             </div>
-                            <p className="mt-3 text-sm leading-7 text-[#151817] whitespace-pre-line sm:text-[0.96rem]">
+                            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-foreground sm:text-[0.96rem]">
                               <InlineMarkdown text={section.callout.body} />
                             </p>
                           </div>
@@ -669,14 +669,14 @@ export default async function BlogArticlePage({
 
                     {/* Bullets */}
                     {section.bullets && section.bullets.length > 0 ? (
-                      <ul className="mt-5 space-y-3 rounded-2xl border border-[#E4DFD5] bg-white p-5 text-sm leading-7 text-[#151817] sm:p-6 sm:text-[0.96rem]">
+                      <ul className="mt-5 space-y-3 rounded-2xl border border-border bg-card p-5 text-sm leading-7 text-foreground sm:p-6 sm:text-[0.96rem]">
                         {section.bullets.map((bullet, bIdx) => (
                           <li
                             key={`${section.resolvedId}-b-${bIdx}`}
                             className="flex gap-3"
                           >
                             <Check
-                              className="mt-1.5 size-4 shrink-0 text-[#14533C]"
+                              className="mt-1.5 size-4 shrink-0 text-primary"
                               aria-hidden
                             />
                             <span>
@@ -694,15 +694,15 @@ export default async function BlogArticlePage({
               {article.faqs.length > 0 ? (
                 <section
                   id="article-faq"
-                  className="mt-14 scroll-mt-24 border-t border-[#E4DFD5] pt-10"
+                  className="mt-14 scroll-mt-24 border-t border-border pt-10"
                   aria-labelledby="article-faq-heading"
                 >
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
                     Quick answers
                   </p>
                   <h2
                     id="article-faq-heading"
-                    className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[#151817]"
+                    className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-foreground"
                   >
                     Frequently asked questions
                   </h2>
@@ -711,16 +711,16 @@ export default async function BlogArticlePage({
                       <details
                         key={faq.question}
                         open={idx === 0}
-                        className="group rounded-2xl border border-[#E4DFD5] bg-white px-5 py-4 transition-colors open:border-[#14533C]/40"
+                        className="group rounded-2xl border border-border bg-card px-5 py-4 transition-colors open:border-primary/40"
                       >
-                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-[#151817] sm:text-base">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-foreground sm:text-base">
                           <span>{faq.question}</span>
                           <ChevronDown
-                            className="size-4 shrink-0 text-[#525C57] transition-transform duration-200 group-open:rotate-180"
+                            className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
                             aria-hidden
                           />
                         </summary>
-                        <p className="mt-2.5 pb-1 text-sm leading-7 text-[#525C57] sm:text-[0.95rem]">
+                        <p className="mt-2.5 pb-1 text-sm leading-7 text-muted-foreground sm:text-[0.95rem]">
                           <InlineMarkdown text={faq.answer} />
                         </p>
                       </details>
@@ -732,38 +732,38 @@ export default async function BlogArticlePage({
               {/* About the Author E-E-A-T Bio Card */}
               <section
                 aria-label="About the author"
-                className="mt-12 rounded-2xl border border-[#E4DFD5] bg-white p-6 sm:p-7"
+                className="mt-12 rounded-2xl border border-border bg-card p-6 sm:p-7"
               >
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
                   <Link
                     href={`/authors/${authorSlug}`}
                     aria-label={`View profile for ${authorName}`}
-                    className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#14533C] font-display text-lg font-bold text-[#F7F5F0]"
+                    className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary font-display text-lg font-bold text-primary-foreground"
                   >
                     BT
                   </Link>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#14533C]">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
                       About the author
                     </p>
-                    <h2 className="mt-1 font-display text-xl font-bold text-[#151817]">
+                    <h2 className="mt-1 font-display text-xl font-bold text-foreground">
                       <Link
                         href={`/authors/${authorSlug}`}
-                        className="hover:text-[#14533C]"
+                        className="hover:text-primary"
                       >
                         {authorName}
                       </Link>
                     </h2>
-                    <p className="text-xs font-semibold text-[#525C57]">
+                    <p className="text-xs font-semibold text-muted-foreground">
                       {authorRole}, {SITE_CONFIG.brandName} ({SITE_CONFIG.brandDomain})
                     </p>
-                    <p className="mt-3 text-sm leading-6 text-[#525C57]">
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
                       The BookTurfly product and editorial team works directly with Indian box cricket, football, badminton, and pickleball venue operators on 0% commission direct booking sites, Postgres slot-hold calendars, venue-scoped UPI settlement, and local Google Maps growth.
                     </p>
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                       <Link
                         href={`/authors/${authorSlug}`}
-                        className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-[#14533C] hover:underline"
+                        className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-primary hover:underline"
                       >
                         View author profile &amp; all playbooks
                         <ArrowRight className="size-3.5" aria-hidden />
@@ -773,28 +773,28 @@ export default async function BlogArticlePage({
                 </div>
               </section>
 
-              {/* Closing Deep Turf Green CTA */}
+              {/* Closing Stadium Navy CTA */}
               <section
                 aria-label="Get started with BookTurfly"
-                className="mt-10 rounded-3xl bg-[#14533C] p-6 text-[#F7F5F0] sm:p-8"
+                className="mt-10 rounded-3xl bg-[#0F172A] p-6 text-white sm:p-8"
               >
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#CFE0D6]">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4ADE80]">
                   0% booking commission - ₹1,499/month flat
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold leading-snug tracking-[-0.02em] text-white sm:text-[1.75rem]">
                   Put this playbook to work on your{' '}
-                  <span className="font-serif font-normal italic text-[#DDF0E4]">
+                  <span className="font-serif font-normal italic text-[#86EFAC]">
                     own turf website.
                   </span>
                 </h2>
-                <p className="mt-2.5 text-sm leading-6 text-[#F7F5F0]/85">
+                <p className="mt-2.5 text-sm leading-6 text-slate-300">
                   Launch your branded booking link, live slot calendar, 10-minute UPI holds, and walk-in caretaker desk in 48 hours.
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
                     href="/owner/signup"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-[#14533C] transition-colors hover:bg-[#F7F5F0]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                   >
                     Get my turf online
                     <ArrowRight className="size-4" aria-hidden />
@@ -807,7 +807,7 @@ export default async function BlogArticlePage({
                   </Link>
                 </div>
 
-                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1 border-t border-white/15 pt-4 text-xs font-medium text-[#F7F5F0]/85">
+                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1 border-t border-white/15 pt-4 text-xs font-medium text-slate-300">
                   <Link
                     href="/turf-booking-software"
                     className="inline-flex min-h-11 items-center hover:text-white hover:underline"
@@ -843,19 +843,19 @@ export default async function BlogArticlePage({
               {/* Related Guides Grid */}
               {related.length > 0 ? (
                 <section
-                  className="mt-14 border-t border-[#E4DFD5] pt-10"
+                  className="mt-14 border-t border-border pt-10"
                   aria-labelledby="related-guides-heading"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <h2
                       id="related-guides-heading"
-                      className="font-display text-xl font-bold text-[#151817] sm:text-2xl"
+                      className="font-display text-xl font-bold text-foreground sm:text-2xl"
                     >
                       Related playbooks for turf owners
                     </h2>
                     <Link
                       href="/blog"
-                      className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[#14533C] hover:underline"
+                      className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-primary hover:underline"
                     >
                       View all {BLOG_ARTICLES.length} playbooks
                       <ArrowRight className="size-3.5" aria-hidden />
@@ -866,7 +866,7 @@ export default async function BlogArticlePage({
                       <Link
                         key={entry.slug}
                         href={`/blog/${entry.slug}`}
-                        className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4DFD5] bg-white transition-colors hover:border-[#14533C]/40"
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/40"
                       >
                         <BlogCoverArt
                           theme={entry.coverTheme}
@@ -879,19 +879,19 @@ export default async function BlogArticlePage({
                         />
                         <div className="flex flex-1 flex-col justify-between p-5">
                           <div>
-                            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#525C57]">
-                              <span className="rounded-full bg-[#EEF4F0] px-2.5 py-0.5 text-[#14533C]">
+                            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground">
+                              <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-primary">
                                 {entry.category}
                               </span>
                               <span className="tabular-nums">
                                 {entry.readMinutes} min read
                               </span>
                             </div>
-                            <h3 className="mt-3 font-display text-base font-bold leading-snug text-[#151817] group-hover:text-[#14533C]">
+                            <h3 className="mt-3 font-display text-base font-bold leading-snug text-foreground group-hover:text-primary">
                               {entry.title}
                             </h3>
                           </div>
-                          <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#14533C]">
+                          <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary">
                             Read playbook
                             <ArrowRight className="size-3.5" aria-hidden />
                           </span>

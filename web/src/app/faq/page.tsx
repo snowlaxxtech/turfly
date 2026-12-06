@@ -142,7 +142,7 @@ export default async function FaqPage() {
   const ctx = await getGuardContext();
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#F7F5F0] text-[#122019]">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -158,28 +158,28 @@ export default async function FaqPage() {
       <PublicNavbar user={ctx.user} />
 
       <main id="main-content" className="flex-1">
-        <section className="border-b border-[#122019]/10 bg-[#F7F5F0] py-12 sm:py-16">
+        <section className="border-b border-border bg-background py-12 sm:py-16">
           <div className="container-wide max-w-3xl">
-            <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-[#122019] sm:text-5xl">
+            <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-foreground sm:text-5xl">
               Questions,{' '}
-              <span className="font-serif font-normal italic text-[#14533C]">
+              <span className="font-serif font-normal italic text-primary">
                 answered plainly.
               </span>
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-[#4D5E55]">
-              Straight answers on slot holds, direct PhonePe and Paytm UPI payments, custom domains,
+            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
+              Straight answers on slot holds, direct Razorpay UPI payouts, custom domains,
               cancellations and support.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 href="/owner/signup"
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#14533C] px-6 text-sm font-semibold text-white hover:bg-[#104431]"
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
               >
                 Get your turf online <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex min-h-12 items-center rounded-xl border border-[#122019]/15 bg-white px-5 text-sm font-semibold text-[#122019] hover:bg-[#FAF8F4]"
+                className="inline-flex min-h-12 items-center rounded-xl border border-border bg-card px-5 text-sm font-semibold text-foreground hover:bg-secondary"
               >
                 Contact us
               </Link>
@@ -187,10 +187,10 @@ export default async function FaqPage() {
           </div>
         </section>
 
-        <section className="bg-white py-14 sm:py-20">
+        <section className="bg-card py-14 sm:py-20">
           <div className="container-wide grid gap-10 lg:grid-cols-[0.3fr_0.7fr] lg:gap-16">
             <div className="lg:sticky lg:top-24 lg:self-start">
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#14533C]">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-primary">
                 Topics
               </p>
               <nav
@@ -201,7 +201,7 @@ export default async function FaqPage() {
                   <a
                     key={group.title}
                     href={`#${sectionId(group.title)}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-[#122019]/12 bg-[#FAF9F6] px-3.5 text-xs font-semibold text-[#4D5E55] transition-colors hover:border-[#14533C]/40 hover:text-[#14533C] lg:min-h-10 lg:rounded-none lg:border-0 lg:border-l lg:border-[#122019]/15 lg:bg-transparent lg:px-3"
+                    className="inline-flex min-h-11 items-center rounded-full border border-border bg-secondary/50 px-3.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary lg:min-h-10 lg:rounded-none lg:border-0 lg:border-l lg:border-border lg:bg-transparent lg:px-3"
                   >
                     {group.title}
                   </a>
@@ -212,20 +212,20 @@ export default async function FaqPage() {
             <div className="space-y-12">
               {FAQ_GROUPS.map((group) => (
                 <section key={group.title} id={sectionId(group.title)} className="scroll-mt-24">
-                  <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#122019]">
+                  <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
                     {group.title}
                   </h2>
-                  <div className="mt-4 divide-y divide-[#122019]/10 border-y border-[#122019]/10">
+                  <div className="mt-4 divide-y divide-border border-y border-border">
                     {group.items.map((item) => (
                       <details key={item.question} className="group py-4">
-                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-[#122019] [&::-webkit-details-marker]:hidden">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-foreground [&::-webkit-details-marker]:hidden">
                           <span>{item.question}</span>
                           <ChevronDown
-                            className="size-4 shrink-0 text-[#617169] transition-transform duration-200 group-open:rotate-180"
+                            className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
                             aria-hidden
                           />
                         </summary>
-                        <p className="pb-1 pt-2.5 text-sm leading-6 text-[#4D5E55]">{item.answer}</p>
+                        <p className="pb-1 pt-2.5 text-sm leading-6 text-muted-foreground">{item.answer}</p>
                       </details>
                     ))}
                   </div>
@@ -235,20 +235,20 @@ export default async function FaqPage() {
           </div>
         </section>
 
-        <section className="border-t border-[#122019]/10 bg-[#F7F5F0] py-14">
+        <section className="border-t border-border bg-background py-14">
           <div className="container-wide flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#122019]">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">
                 Still have a question?
               </h2>
-              <p className="mt-1 text-sm text-[#54645C]">
+              <p className="mt-1 text-sm text-muted-foreground">
                 Call or WhatsApp {SITE_CONFIG.businessPhoneDisplay}, or email{' '}
                 {SITE_CONFIG.businessEmail}.
               </p>
             </div>
             <Link
               href="/contact"
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#14533C] px-6 text-sm font-semibold text-white hover:bg-[#104431]"
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
             >
               Go to Contact <ArrowRight className="size-4" aria-hidden />
             </Link>

@@ -7,7 +7,7 @@ export const DEMO_VENUE_CARD = {
   rating: 0,
   review_count: 0,
   verified: false,
-  cover_image: '/demo/arena.svg',
+  cover_image: '/blog/local-seo-maps-turf.jpg',
   sports: ['football-5', 'box-cricket', 'badminton'],
   starting_price_paise: 50000,
 };

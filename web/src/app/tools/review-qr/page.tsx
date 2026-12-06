@@ -132,10 +132,10 @@ export default async function ReviewQrPage() {
 
         <section className="container-wide py-10 sm:py-12 space-y-6">
           <ReviewQrTool />
-          <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#14533C]/25 bg-[#14533C] p-5 text-white sm:flex-row sm:items-center sm:p-6">
+          <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-[#0F172A] p-5 text-white sm:flex-row sm:items-center sm:p-6">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B7DFCB]">
-                0% BookTurfly Commission · Direct Bank Settlement
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#4ADE80]">
+                Direct Venue Booking · Zero Commission
               </p>
               <p className="mt-1 font-display text-lg font-semibold leading-snug text-white sm:text-xl">
                 Want this QR poster linked to live UPI slot booking? Launch your turf in 48 hours.
@@ -143,7 +143,7 @@ export default async function ReviewQrPage() {
             </div>
             <Link
               href="/owner/signup"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 text-xs font-bold text-[#122019] transition-colors hover:bg-[#F7F5F0]"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               Launch my turf <ArrowRight className="size-4" aria-hidden />
             </Link>

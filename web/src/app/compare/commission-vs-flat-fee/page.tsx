@@ -91,7 +91,7 @@ export default async function CommissionVsFlatFeePage() {
   const faqJsonLd = buildFaqJsonLd(COMPARE_FAQS);
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#F7F5F0] text-[#151817]">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <PublicNavbar user={ctx.user} />
       <script
         type="application/ld+json"
@@ -109,28 +109,28 @@ export default async function CommissionVsFlatFeePage() {
       ) : null}
 
       <main id="main-content" className="flex-1">
-        <section className="border-b border-[#E4DFD5] bg-[#F7F5F0] py-14 sm:py-20">
+        <section className="border-b border-border bg-background py-14 sm:py-20">
           <div className="container-wide max-w-4xl">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
               Pricing comparison
             </p>
-            <h1 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-[#151817] sm:text-5xl">
+            <h1 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
               Commission apps vs a flat-fee{' '}
-              <span className="font-serif font-normal italic text-[#14533C]">booking website.</span>
+              <span className="font-serif font-normal italic text-primary">booking website.</span>
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-[#525C57]">
-              Marketplaces take 8% to 15% on every slot, even when your own regular Friday-night captains rebook. BookTurfly gives you a branded booking site, live calendar, and direct UPI settlement for a flat {formatInr(SITE_CONFIG.pricePerMonth)}/month.
+            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
+              Marketplaces take 8% to 15% on every slot, even when your own regular Friday-night captains rebook. BookTurfly gives you a branded booking site, live calendar, and direct UPI payouts for a flat {formatInr(SITE_CONFIG.pricePerMonth)}/month.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 href="/owner/signup"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#14533C] px-6 text-sm font-bold text-[#FAF8F4] transition-colors hover:bg-[#0F3F2D]"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Start at 0% commission <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
                 href="/#live-preview"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#D8D2C6] bg-white px-5 text-sm font-semibold text-[#151817] transition-colors hover:border-[#14533C]/40"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:border-primary/40"
               >
                 Preview your turf site
               </Link>
@@ -140,10 +140,10 @@ export default async function CommissionVsFlatFeePage() {
 
         <section className="container-wide max-w-5xl py-12 sm:py-16">
           <div className="max-w-2xl">
-            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#151817] sm:text-3xl">
+            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
               Calculate your 15-booking break-even point
             </h2>
-            <p className="mt-2 text-sm leading-6 text-[#525C57]">
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Adjust your monthly bookings, average slot price, and current commission rate to see what stays in your bank account.
             </p>
           </div>
@@ -152,10 +152,10 @@ export default async function CommissionVsFlatFeePage() {
           </div>
         </section>
 
-        <section className="border-y border-[#E4DFD5] bg-white py-12 sm:py-16">
+        <section className="border-y border-border bg-card py-12 sm:py-16">
           <div className="container-wide max-w-5xl">
             <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#151817] sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
                 Side-by-side comparison for Indian turf owners
               </h2>
             </div>
@@ -163,19 +163,19 @@ export default async function CommissionVsFlatFeePage() {
             {/* Mobile stacked cards for clean phone reading */}
             <div className="mt-6 grid gap-3 md:hidden">
               {COMPARISON_ROWS.map((row) => (
-                <div key={row.feature} className="rounded-2xl border border-[#E4DFD5] bg-[#FAF8F4] p-4">
-                  <p className="text-sm font-bold text-[#151817]">{row.feature}</p>
+                <div key={row.feature} className="rounded-2xl border border-border bg-secondary/45 p-4">
+                  <p className="text-sm font-bold text-foreground">{row.feature}</p>
                   <div className="mt-3 space-y-2.5 text-xs leading-5">
-                    <div className="flex items-start gap-2 text-[#525C57]">
-                      <Minus className="mt-0.5 size-3.5 shrink-0 text-[#8A948E]" aria-hidden />
+                    <div className="flex items-start gap-2 text-muted-foreground">
+                      <Minus className="mt-0.5 size-3.5 shrink-0 text-muted-foreground/70" aria-hidden />
                       <span>
-                        <strong className="font-semibold text-[#151817]">Commission apps:</strong> {row.commission}
+                        <strong className="font-semibold text-foreground">Commission apps:</strong> {row.commission}
                       </span>
                     </div>
-                    <div className="flex items-start gap-2 rounded-xl bg-[#EEF4F0] p-2.5 font-medium text-[#151817]">
-                      <Check className="mt-0.5 size-4 shrink-0 text-[#14533C]" aria-hidden />
+                    <div className="flex items-start gap-2 rounded-xl bg-primary/10 p-2.5 font-medium text-foreground">
+                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                       <span>
-                        <strong className="font-bold text-[#14533C]">BookTurfly:</strong> {row.flatFee}
+                        <strong className="font-bold text-primary">BookTurfly:</strong> {row.flatFee}
                       </span>
                     </div>
                   </div>
@@ -184,36 +184,36 @@ export default async function CommissionVsFlatFeePage() {
             </div>
 
             {/* Desktop table */}
-            <div className="mt-7 hidden overflow-hidden rounded-3xl border border-[#E4DFD5] bg-white md:block">
+            <div className="mt-7 hidden overflow-hidden rounded-3xl border border-border bg-card md:block">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#E4DFD5] bg-[#FAF8F4]">
-                    <th className="p-4 text-xs font-bold uppercase tracking-[0.08em] text-[#525C57]">
+                  <tr className="border-b border-border bg-secondary/50">
+                    <th className="p-4 text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
                       What matters
                     </th>
-                    <th className="p-4 text-xs font-bold uppercase tracking-[0.08em] text-[#525C57]">
+                    <th className="p-4 text-xs font-bold uppercase tracking-[0.08em] text-muted-foreground">
                       Commission marketplaces
                     </th>
-                    <th className="p-4 text-xs font-bold uppercase tracking-[0.08em] text-[#14533C]">
+                    <th className="p-4 text-xs font-bold uppercase tracking-[0.08em] text-primary">
                       BookTurfly (Flat fee)
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EBE6DC]">
+                <tbody className="divide-y divide-border">
                   {COMPARISON_ROWS.map((row) => (
                     <tr key={row.feature}>
-                      <th scope="row" className="p-4 font-semibold text-[#151817]">
+                      <th scope="row" className="p-4 font-semibold text-foreground">
                         {row.feature}
                       </th>
-                      <td className="p-4 text-[#525C57]">
+                      <td className="p-4 text-muted-foreground">
                         <span className="inline-flex items-start gap-2">
-                          <Minus className="mt-1 size-3.5 shrink-0 text-[#8A948E]" aria-hidden />
+                          <Minus className="mt-1 size-3.5 shrink-0 text-muted-foreground/70" aria-hidden />
                           <span>{row.commission}</span>
                         </span>
                       </td>
-                      <td className="bg-[#EEF4F0]/60 p-4 font-medium text-[#151817]">
+                      <td className="bg-primary/[0.06] p-4 font-medium text-foreground">
                         <span className="inline-flex items-start gap-2">
-                          <Check className="mt-1 size-4 shrink-0 text-[#14533C]" aria-hidden />
+                          <Check className="mt-1 size-4 shrink-0 text-primary" aria-hidden />
                           <span>{row.flatFee}</span>
                         </span>
                       </td>
@@ -226,35 +226,35 @@ export default async function CommissionVsFlatFeePage() {
         </section>
 
         <section className="container-wide max-w-4xl py-12 sm:py-16">
-          <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-[#151817] sm:text-3xl">
+          <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
             Common questions about switching to a flat fee
           </h2>
-          <div className="mt-6 divide-y divide-[#E4DFD5] rounded-3xl border border-[#E4DFD5] bg-white px-5 sm:px-7">
+          <div className="mt-6 divide-y divide-border rounded-3xl border border-border bg-card px-5 sm:px-7">
             {COMPARE_FAQS.map((faq, idx) => (
               <details key={faq.question} className="group py-4" open={idx === 0}>
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-left text-sm font-bold text-[#151817] sm:text-base [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-left text-sm font-bold text-foreground sm:text-base [&::-webkit-details-marker]:hidden">
                   <span>{faq.question}</span>
                   <ChevronDown
-                    className="size-4 shrink-0 text-[#525C57] transition-transform group-open:rotate-180"
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
                     aria-hidden
                   />
                 </summary>
-                <p className="pb-1 pt-2 text-sm leading-7 text-[#525C57]">{faq.answer}</p>
+                <p className="pb-1 pt-2 text-sm leading-7 text-muted-foreground">{faq.answer}</p>
               </details>
             ))}
           </div>
 
-          <div className="mt-10 rounded-3xl bg-[#14533C] p-7 text-[#FAF8F4] sm:p-9">
-            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] sm:text-3xl">
+          <div className="mt-10 rounded-3xl bg-[#0F172A] p-7 text-white sm:p-9">
+            <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
               Keep 100% of your repeat team bookings.
             </h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-[#FAF8F4]/80">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">
               Start free with your venue draft and go live on your own link in under 48 hours at {formatInr(SITE_CONFIG.pricePerMonth)}/month.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/owner/signup"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-[#14533C] transition-colors hover:bg-[#FAF8F4]"
+                className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 Get my turf online <ArrowRight className="size-4" aria-hidden />
               </Link>

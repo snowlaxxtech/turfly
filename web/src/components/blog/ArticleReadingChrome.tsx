@@ -56,7 +56,7 @@ export function ArticleReadingProgress() {
       aria-hidden="true"
     >
       <div
-        className="h-full bg-[#14533C] transition-[width] duration-75 ease-out"
+        className="h-full bg-primary transition-[width] duration-75 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>
@@ -131,24 +131,24 @@ export function TableOfContents({
     <details
       ref={detailsRef}
       className={cn(
-        'group rounded-2xl border border-[#E4DFD5] bg-white open:border-[#14533C]/35',
+        'group rounded-2xl border border-border bg-card open:border-primary/35',
         variant === 'responsive' ? 'lg:hidden' : '',
         className
       )}
     >
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[#151817]">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-foreground">
         <span className="inline-flex items-center gap-2">
-          <List className="size-4 text-[#14533C]" aria-hidden />
+          <List className="size-4 text-primary" aria-hidden />
           In this playbook ({items.length})
         </span>
         <ChevronDown
-          className="size-4 shrink-0 text-[#525C57] transition-transform duration-200 group-open:rotate-180"
+          className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
           aria-hidden
         />
       </summary>
       <nav
         aria-label="Table of contents"
-        className="border-t border-[#EFEBE2] px-3 py-2"
+        className="border-t border-border px-3 py-2"
       >
         <ol className="space-y-0.5">
           {items.map((item, idx) => {
@@ -161,11 +161,11 @@ export function TableOfContents({
                   className={cn(
                     'flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-sm leading-snug transition-colors',
                     isActive
-                      ? 'bg-[#EEF4F0] font-semibold text-[#14533C]'
-                      : 'text-[#525C57] hover:bg-[#F7F5F0] hover:text-[#151817]'
+                      ? 'bg-primary/10 font-semibold text-primary'
+                      : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                   )}
                 >
-                  <span className="w-5 shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[#14533C]/70">
+                  <span className="w-5 shrink-0 font-mono text-[11px] font-semibold tabular-nums text-primary/70">
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                   <span>{item.title}</span>
@@ -182,16 +182,16 @@ export function TableOfContents({
     <nav
       aria-label="Table of contents"
       className={cn(
-        'rounded-2xl border border-[#E4DFD5] bg-white p-5',
+        'rounded-2xl border border-border bg-card p-5',
         variant === 'responsive' ? 'hidden lg:sticky lg:top-24 lg:block' : '',
         className
       )}
     >
-      <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#14533C]">
+      <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
         <List className="size-3.5" aria-hidden />
         On this page
       </p>
-      <ol className="mt-3.5 space-y-1 border-l border-[#E4DFD5]">
+      <ol className="mt-3.5 space-y-1 border-l border-border">
         {items.map((item) => {
           const isActive = activeId === item.id;
           return (
@@ -203,8 +203,8 @@ export function TableOfContents({
                 className={cn(
                   'block border-l-2 py-2 pl-3.5 pr-1 text-[13px] leading-snug transition-colors',
                   isActive
-                    ? 'border-[#14533C] font-semibold text-[#14533C]'
-                    : 'border-transparent text-[#525C57] hover:border-[#C9C2B5] hover:text-[#151817]'
+                    ? 'border-primary font-semibold text-primary'
+                    : 'border-transparent text-muted-foreground hover:border-foreground/30 hover:text-foreground'
                 )}
               >
                 {item.title}
@@ -288,7 +288,7 @@ export function ShareArticleBar({
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#14533C]/25 bg-[#EEF4F0] px-4 text-xs font-semibold text-[#14533C] transition-colors hover:border-[#14533C]/50 hover:bg-[#E2EDE6]"
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 text-xs font-semibold text-primary transition-colors hover:border-primary/50 hover:bg-primary/15"
       >
         <MessageCircle className="size-3.5 shrink-0" aria-hidden />
         Share on WhatsApp
@@ -301,8 +301,8 @@ export function ShareArticleBar({
         className={cn(
           'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors',
           copied
-            ? 'border-[#14533C] bg-[#14533C] text-white'
-            : 'border-[#E4DFD5] bg-white text-[#151817] hover:border-[#14533C]/40 hover:text-[#14533C]'
+            ? 'border-primary bg-primary text-primary-foreground'
+            : 'border-border bg-card text-foreground hover:border-primary/40 hover:text-primary'
         )}
       >
         {copied ? (
@@ -355,12 +355,12 @@ export function CopyableCallout({ title, body, className }: CopyableCalloutProps
   return (
     <div
       className={cn(
-        'rounded-2xl border border-[#CFE0D6] bg-[#EEF4F0] p-5 sm:p-6',
+        'rounded-2xl border border-primary/25 bg-primary/[0.07] p-5 sm:p-6',
         className
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#14533C]">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">
           <MessageSquareText className="size-4 shrink-0" aria-hidden />
           <span>{title}</span>
         </div>
@@ -371,8 +371,8 @@ export function CopyableCallout({ title, body, className }: CopyableCalloutProps
           className={cn(
             'inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors',
             copied
-              ? 'bg-[#0F412F] text-white'
-              : 'bg-[#14533C] text-white hover:bg-[#0F412F]'
+              ? 'bg-primary/90 text-primary-foreground'
+              : 'bg-primary text-primary-foreground hover:bg-primary/90'
           )}
         >
           {copied ? (
@@ -389,7 +389,7 @@ export function CopyableCallout({ title, body, className }: CopyableCalloutProps
         </button>
       </div>
 
-      <div className="mt-4 rounded-xl border border-[#E4DFD5] bg-white p-4 text-sm leading-7 text-[#151817] whitespace-pre-line">
+      <div className="mt-4 whitespace-pre-line rounded-xl border border-border bg-card p-4 text-sm leading-7 text-foreground">
         {cleanCopyText}
       </div>
     </div>

@@ -15,6 +15,7 @@ import {
 import { trackHomeEvent } from '@/components/home/HomeTrackers';
 import { formatInr } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
+import { formatVenueSubdomain, MAX_TURF_NAME_LENGTH } from '@/lib/venues/subdomain-slug';
 
 type SportCategoryId = 'football' | 'cricket' | 'pickleball' | 'badminton';
 type TemplateStyleId = 'daylight' | 'floodlight' | 'minimal' | 'heritage';
@@ -98,45 +99,45 @@ const TEMPLATE_STYLES: Record<
   }
 > = {
   daylight: {
-    name: 'Daylight Club',
-    swatch: '#14533C',
+    name: 'Matchday Light',
+    swatch: '#137737',
     frameBg: 'bg-white',
-    topBarBg: 'bg-[#FAF9F6] border-[#122019]/8',
-    headerText: 'text-[#122019]',
-    mutedText: 'text-[#5A6B63]',
-    bannerBg: 'bg-[#EDF6F1]',
-    bannerBorder: 'border-[#14533C]/15',
+    topBarBg: 'bg-[#F8FAFC] border-slate-200',
+    headerText: 'text-[#0F172A]',
+    mutedText: 'text-slate-500',
+    bannerBg: 'bg-[#ECFDF3]',
+    bannerBorder: 'border-[#137737]/20',
     bannerTagBg: 'bg-white',
-    bannerTagText: 'text-[#14533C]',
+    bannerTagText: 'text-[#137737]',
     cardBg: 'bg-white',
-    cardBorder: 'border-[#122019]/10',
-    iconBg: 'bg-[#EEF5F1]',
-    iconText: 'text-[#14533C]',
-    ctaBg: 'bg-[#14533C] hover:bg-[#104431]',
+    cardBorder: 'border-slate-200',
+    iconBg: 'bg-[#ECFDF3]',
+    iconText: 'text-[#137737]',
+    ctaBg: 'bg-[#137737] hover:bg-[#0F612D]',
     ctaText: 'text-white',
-    badgeBg: 'bg-[#EAF5EF] border-[#14533C]/20',
-    badgeText: 'text-[#14533C]',
+    badgeBg: 'bg-[#ECFDF3] border-[#137737]/25',
+    badgeText: 'text-[#137737]',
     titleClass: 'font-display font-semibold',
   },
   floodlight: {
-    name: 'Floodlight Night',
-    swatch: '#111D18',
-    frameBg: 'bg-[#0F1915]',
-    topBarBg: 'bg-[#14221C] border-white/10',
-    headerText: 'text-white',
-    mutedText: 'text-white/65',
-    bannerBg: 'bg-[#162820]',
-    bannerBorder: 'border-white/12',
-    bannerTagBg: 'bg-[#1F3A2E]',
-    bannerTagText: 'text-[#A6E8B8]',
-    cardBg: 'bg-[#15241E]',
+    name: 'Stadium Night',
+    swatch: '#0F172A',
+    frameBg: 'bg-[#0A101B]',
+    topBarBg: 'bg-[#121B2D] border-white/10',
+    headerText: 'text-slate-50',
+    mutedText: 'text-slate-400',
+    bannerBg: 'bg-[#121B2D]',
+    bannerBorder: 'border-white/10',
+    bannerTagBg: 'bg-[#19263E]',
+    bannerTagText: 'text-[#4ADE80]',
+    cardBg: 'bg-[#121B2D]',
     cardBorder: 'border-white/10',
     iconBg: 'bg-white/10',
-    iconText: 'text-[#A6E8B8]',
-    ctaBg: 'bg-[#2B8A5E] hover:bg-[#247750]',
+    iconText: 'text-[#4ADE80]',
+    ctaBg: 'bg-[#16A34A] hover:bg-[#15803D]',
     ctaText: 'text-white',
-    badgeBg: 'bg-[#1A3328] border-[#2B8A5E]/40',
-    badgeText: 'text-[#A6E8B8]',
+    badgeBg: 'bg-[#132A1F] border-[#24C760]/40',
+    badgeText: 'text-[#4ADE80]',
     titleClass: 'font-display font-semibold',
   },
   minimal: {
@@ -186,14 +187,6 @@ const TEMPLATE_STYLES: Record<
 const SPORT_KEYS: SportCategoryId[] = ['football', 'cricket', 'pickleball', 'badminton'];
 const STYLE_KEYS: TemplateStyleId[] = ['daylight', 'floodlight', 'minimal', 'heritage'];
 
-function toSubdomainSlug(raw: string): string {
-  const cleaned = raw
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '')
-    .slice(0, 22);
-  return cleaned || 'greenlaneturf';
-}
-
 function getInitials(raw: string): string {
   const words = raw.trim().split(/\s+/).filter(Boolean);
   if (words.length >= 2) return `${words[0][0]}${words[1][0]}`.toUpperCase();
@@ -207,7 +200,7 @@ export function LiveTurfSitePreview() {
   const [heldSlot, setHeldSlot] = React.useState<PreviewSlot | null>(null);
 
   const displayName = turfName.trim() || 'Greenlane Turf';
-  const subdomain = `${toSubdomainSlug(displayName)}.bookturfly.in`;
+  const subdomain = formatVenueSubdomain(displayName, 'greenlane-turf');
   const initials = getInitials(displayName);
   const activeSport = SPORT_CATEGORIES[sport];
   const theme = TEMPLATE_STYLES[styleId];
@@ -217,33 +210,42 @@ export function LiveTurfSitePreview() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-12">
       {/* Left: Personalize your turf website controls */}
-      <div className="rounded-3xl border border-[#122019]/10 bg-[#FAF9F6] p-5 shadow-[0_12px_36px_-24px_rgba(18,32,25,0.16)] sm:p-8">
+      <div className="min-w-0 rounded-3xl border border-border bg-secondary/45 p-4 shadow-sm min-[375px]:p-5 sm:p-8">
         <div>
-          <label
-            htmlFor="preview-turf-name"
-            className="block text-[11px] font-bold uppercase tracking-[0.12em] text-[#54645C]"
-          >
-            1. Enter your turf name
-          </label>
+          <div className="flex items-baseline justify-between gap-2">
+            <label
+              htmlFor="preview-turf-name"
+              className="block text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
+            >
+              1. Enter your turf name
+            </label>
+            <span className="text-[11px] tabular-nums text-muted-foreground">
+              {turfName.length}/{MAX_TURF_NAME_LENGTH}
+            </span>
+          </div>
           <input
             id="preview-turf-name"
             type="text"
             value={turfName}
-            maxLength={40}
+            maxLength={MAX_TURF_NAME_LENGTH}
             onChange={(event) => {
               setTurfName(event.target.value);
               setHeldSlot(null);
             }}
-            placeholder="e.g. Arena 7 Football Turf"
-            className="mt-2.5 h-12 w-full rounded-xl border border-[#122019]/15 bg-white px-4 text-base font-medium text-[#122019] shadow-sm outline-none transition-colors placeholder:text-[#8E9B94] focus:border-[#14533C] focus:ring-2 focus:ring-[#14533C]/15 sm:text-sm"
+            placeholder="e.g. Royal Arena Football & Box Cricket"
+            className="mt-2.5 h-12 w-full rounded-xl border border-input bg-card px-4 text-base font-medium text-foreground shadow-sm outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm"
           />
+          <p className="mt-2 break-all text-xs text-muted-foreground">
+            Your link:{' '}
+            <span className="font-mono font-semibold text-primary">{subdomain}</span>
+          </p>
         </div>
 
         <div className="mt-6">
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#54645C]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
             2. Select your primary sport
           </p>
-          <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+          <div className="mt-2.5 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:gap-2.5">
             {SPORT_KEYS.map((key) => {
               const active = sport === key;
               return (
@@ -256,10 +258,10 @@ export function LiveTurfSitePreview() {
                     setHeldSlot(null);
                   }}
                   className={cn(
-                    'min-h-12 rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14533C] sm:text-[13px]',
+                    'min-h-12 rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:text-[13px]',
                     active
-                      ? 'border-[#14533C] bg-[#14533C] text-white shadow-sm'
-                      : 'border-[#122019]/12 bg-white text-[#122019] hover:border-[#14533C]/45 hover:bg-white'
+                      ? 'border-primary bg-primary text-primary-foreground shadow-sm'
+                      : 'border-border bg-card text-foreground hover:border-primary/45'
                   )}
                 >
                   {SPORT_CATEGORIES[key].label}
@@ -271,13 +273,13 @@ export function LiveTurfSitePreview() {
 
         <div className="mt-6">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#54645C]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
               3. Pick a template style
             </p>
             <Link
               href="/demo-website"
               onClick={() => trackHomeEvent('demo_website_opened', 'preview_studio_link')}
-              className="text-xs font-semibold text-[#14533C] hover:underline"
+              className="text-xs font-semibold text-primary hover:underline"
             >
               See all 8 themes
             </Link>
@@ -293,10 +295,10 @@ export function LiveTurfSitePreview() {
                   aria-pressed={active}
                   onClick={() => setStyleId(key)}
                   className={cn(
-                    'flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14533C]',
+                    'flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                     active
-                      ? 'border-[#14533C] bg-white text-[#122019] ring-1 ring-[#14533C]/20'
-                      : 'border-[#122019]/10 bg-white/70 text-[#54645C] hover:border-[#122019]/25 hover:text-[#122019]'
+                      ? 'border-primary bg-card text-foreground ring-1 ring-primary/25'
+                      : 'border-border bg-card/70 text-muted-foreground hover:border-foreground/25 hover:text-foreground'
                   )}
                 >
                   <span
@@ -311,26 +313,29 @@ export function LiveTurfSitePreview() {
           </div>
         </div>
 
-        {/* Calm 3-check summary box */}
-        <ul className="mt-6 space-y-2 rounded-2xl border border-[#14533C]/15 bg-[#EEF6F1] p-4 text-xs font-medium text-[#184B37] sm:text-[13px]">
-          <li className="flex items-center gap-2.5">
-            <Check className="size-4 shrink-0 text-[#14533C]" aria-hidden />
-            <span>0% BookTurfly Commission · Direct Bank Settlement (Razorpay 0.8% PG)</span>
+        {/* Plain 3-point summary box */}
+        <ul className="mt-6 space-y-2 rounded-2xl border border-primary/20 bg-primary/[0.07] p-4 text-xs font-medium text-foreground sm:text-[13px]">
+          <li className="flex items-start gap-2.5">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            <span className="min-w-0 break-words">
+              Included booking address:{' '}
+              <span className="break-all font-mono text-xs font-semibold text-primary">{subdomain}</span>
+            </span>
           </li>
-          <li className="flex items-center gap-2.5">
-            <Check className="size-4 shrink-0 text-[#14533C]" aria-hidden />
-            <span>Instant Mobile & WhatsApp Booking Link</span>
+          <li className="flex items-start gap-2.5">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            <span>Players pay online via UPI or pay at your venue counter</span>
           </li>
-          <li className="flex items-center gap-2.5">
-            <Check className="size-4 shrink-0 text-[#14533C]" aria-hidden />
-            <span>Your Own Domain or {subdomain}</span>
+          <li className="flex items-start gap-2.5">
+            <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            <span>No app download needed - works smoothly on iOS and Android browsers</span>
           </li>
         </ul>
 
         <Link
           href={signupHref}
           onClick={() => trackHomeEvent('cta_get_turf_online', 'live_preview_cta')}
-          className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#14533C] px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#104431] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14533C] focus-visible:ring-offset-2"
+          className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <span className="truncate">Launch &ldquo;{displayName}&rdquo;</span>
           <ArrowRight className="size-4 shrink-0" aria-hidden />
@@ -338,10 +343,10 @@ export function LiveTurfSitePreview() {
       </div>
 
       {/* Right: Crisp Mobile Phone Live Preview */}
-      <div className="mx-auto w-full max-w-[420px]">
+      <div className="mx-auto w-full min-w-0 max-w-[420px]">
         <div
           className={cn(
-            'overflow-hidden rounded-[28px] border border-[#122019]/12 shadow-[0_28px_70px_-30px_rgba(18,32,25,0.28)] transition-colors duration-200',
+            'overflow-hidden rounded-[26px] border border-border shadow-xl transition-colors duration-200',
             theme.frameBg
           )}
         >
@@ -356,15 +361,18 @@ export function LiveTurfSitePreview() {
               <span className="size-2 rounded-full bg-emerald-500" aria-hidden />
               Live Preview
             </span>
-            <span className="truncate font-mono text-[10px] font-bold uppercase tracking-wider text-[#14533C] dark:text-emerald-400">
+            <span
+              title={subdomain}
+              className="min-w-0 truncate font-mono text-[10px] font-bold tracking-tight text-primary"
+            >
               {subdomain}
             </span>
           </div>
 
           <div className="p-3.5 min-[375px]:p-4 sm:p-5">
             {/* Venue Header Row */}
-            <div className="flex items-center justify-between gap-3 pb-4">
-              <div className="flex min-w-0 items-center gap-3">
+            <div className="flex items-center justify-between gap-2.5 pb-4">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <span
                   className={cn(
                     'grid size-10 shrink-0 place-items-center rounded-xl text-xs font-bold tracking-wide',
@@ -397,7 +405,7 @@ export function LiveTurfSitePreview() {
             {/* Welcome Banner Card */}
             <div
               className={cn(
-                'rounded-2xl border px-4 py-5 text-center transition-colors duration-200',
+                'rounded-2xl border px-3.5 py-4 text-center transition-colors duration-200 sm:px-4 sm:py-5',
                 theme.bannerBg,
                 theme.bannerBorder
               )}
@@ -411,11 +419,11 @@ export function LiveTurfSitePreview() {
               >
                 <Zap className="size-3" aria-hidden /> {activeSport.shortTag}
               </span>
-              <h3 className={cn('mt-3 text-xl leading-snug', theme.titleClass, theme.headerText)}>
+              <h3 className={cn('mt-3 break-words text-lg leading-snug sm:text-xl', theme.titleClass, theme.headerText)}>
                 Welcome to {displayName}
               </h3>
               <p className={cn('mt-1.5 text-xs leading-5', theme.mutedText)}>
-                Reserve live slots &amp; pay instantly via GPay, PhonePe, Paytm or at venue.
+                Reserve live slots and pay via GPay, PhonePe, Paytm or at the venue.
               </p>
             </div>
 
@@ -439,10 +447,10 @@ export function LiveTurfSitePreview() {
                     </p>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-500/10 px-3 py-2 text-xs">
                       <span className={cn('font-semibold tabular-nums', theme.headerText)}>
-                        {formatInr(heldSlot.price)} via Direct UPI
+                        {formatInr(heldSlot.price)} via UPI
                       </span>
                       <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                        ₹0 commission
+                        Direct venue booking
                       </span>
                     </div>
                   </div>
@@ -465,15 +473,15 @@ export function LiveTurfSitePreview() {
                   <div
                     key={slot.id}
                     className={cn(
-                      'flex items-center justify-between gap-3 rounded-2xl border p-3.5 shadow-[0_2px_10px_-6px_rgba(18,32,25,0.12)] transition-colors',
+                      'flex flex-col gap-2.5 rounded-2xl border p-3.5 shadow-sm transition-colors min-[360px]:flex-row min-[360px]:items-center min-[360px]:justify-between',
                       theme.cardBg,
                       theme.cardBorder
                     )}
                   >
-                    <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       <span
                         className={cn(
-                          'grid size-10 shrink-0 place-items-center rounded-xl',
+                          'grid size-9 shrink-0 place-items-center rounded-xl sm:size-10',
                           theme.iconBg,
                           theme.iconText
                         )}
@@ -490,7 +498,7 @@ export function LiveTurfSitePreview() {
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 flex-col items-end gap-1">
+                    <div className="flex shrink-0 items-center justify-between gap-2 min-[360px]:flex-col min-[360px]:items-end min-[360px]:gap-1">
                       <span className={cn('text-xs font-bold tabular-nums sm:text-[13px]', theme.headerText)}>
                         {formatInr(slot.price)}
                       </span>
@@ -498,12 +506,12 @@ export function LiveTurfSitePreview() {
                         type="button"
                         onClick={() => setHeldSlot(slot)}
                         className={cn(
-                          'inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14533C] sm:min-h-9 sm:text-[11px]',
+                          'inline-flex min-h-11 items-center gap-1 rounded-lg px-3.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:min-h-9 sm:px-3 sm:text-[11px]',
                           theme.ctaBg,
                           theme.ctaText
                         )}
                       >
-                        Book UPI
+                        Book slot
                       </button>
                     </div>
                   </div>
@@ -511,7 +519,7 @@ export function LiveTurfSitePreview() {
               </div>
             )}
 
-            <div className="mt-4 flex items-center justify-center gap-1.5 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] opacity-55">
+            <div className="mt-4 flex items-center justify-center gap-1.5 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] opacity-60">
               <Clock className="size-3" aria-hidden />
               <span className={theme.headerText}>Powered by bookturfly.in</span>
             </div>
