@@ -3,6 +3,7 @@ import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import { WebsiteForm } from '@/components/owner/OwnerForms';
 import { DomainForm } from '@/components/owner/OwnerExtras';
 import { BrandingAssetsForm } from '@/components/owner/website/BrandingAssetsForm';
+import { VenueMediaAndTourForm } from '@/components/owner/website/VenueMediaAndTourForm';
 import { PromoBannerEditor } from '@/components/owner/website/PromoBannerEditor';
 import { SitePagesEditor } from '@/components/owner/website/SitePagesEditor';
 import { DomainSetupList, type VenueDomainRow } from '@/components/owner/website/DomainSetupList';
@@ -31,13 +32,21 @@ export default async function VenueWebsitePage({ params }: { params: Promise<{ v
     .select('id, domain, status, verification_token, verified_at, created_at')
     .eq('venue_id', venueId)
     .order('created_at', { ascending: false });
-  const { data: venue } = await supabase
+  const baseSelect =
+    'id, name, slug, tagline, cover_image, gallery_images, directions_url, google_maps_url, logo_url, logo_light_url, logo_dark_url, favicon_url, promotional_banner, site_pages, theme_color, seo_title, seo_description, social_links, whatsapp_greeting, status, timezone';
+  const primaryVenueRes = await supabase
     .from('venues')
-    .select(
-      'id, name, slug, tagline, cover_image, logo_url, logo_light_url, logo_dark_url, favicon_url, promotional_banner, site_pages, theme_color, seo_title, seo_description, social_links, whatsapp_greeting, status, timezone',
-    )
+    .select(`${baseSelect}, gallery_urls, panorama_360_url, google_maps_embed_url, google_maps_directions_url`)
     .eq('id', venueId)
     .maybeSingle();
+  let venue = primaryVenueRes.data;
+  if (
+    primaryVenueRes.error &&
+    (primaryVenueRes.error.code === '42703' || /column .* does not exist/i.test(primaryVenueRes.error.message || ''))
+  ) {
+    const fallback = await supabase.from('venues').select(baseSelect).eq('id', venueId).maybeSingle();
+    venue = fallback.data as any;
+  }
   if (!venue) return <p className="text-sm text-muted-foreground">Venue not found.</p>;
 
   const { env } = getEnv();
@@ -81,6 +90,26 @@ export default async function VenueWebsitePage({ params }: { params: Promise<{ v
           />
 
           <WebsiteForm venueId={venueId} venue={venue} />
+
+          <VenueMediaAndTourForm
+            venueId={venueId}
+            coverImage={(venue as any).cover_image || null}
+            galleryUrls={
+              Array.isArray((venue as any).gallery_urls) && (venue as any).gallery_urls.length > 0
+                ? (venue as any).gallery_urls
+                : Array.isArray((venue as any).gallery_images)
+                  ? (venue as any).gallery_images
+                  : []
+            }
+            panorama360Url={(venue as any).panorama_360_url || null}
+            googleMapsEmbedUrl={(venue as any).google_maps_embed_url || null}
+            googleMapsDirectionsUrl={
+              (venue as any).google_maps_directions_url ||
+              (venue as any).directions_url ||
+              (venue as any).google_maps_url ||
+              null
+            }
+          />
 
           <BrandingAssetsForm
             venueId={venueId}

@@ -26,35 +26,61 @@ export interface PublicVenueSummaryRow {
   site_pages: PublicVenue['site_pages'];
 }
 
-const PUBLIC_COLUMNS =
+const LEGACY_PUBLIC_COLUMNS =
   'id, slug, name, status, tagline, about, locality, city, state, address, google_maps_url, lat, lng, rating, review_count, starting_price_paise, cover_image, gallery_images, public_phone, public_email, amenities, whatsapp_greeting, sports, cancellation_hours, refund_percentage, rain_policy, timezone, verified, featured, theme_color, logo_url, logo_light_url, logo_dark_url, favicon_url, social_links, seo_title, seo_description, pincode, landmark, google_place_id, directions_url, parking_instructions, payment_policy, advance_percent, reschedule_hours, promotional_banner, site_pages, published_at, created_at';
+
+const PUBLIC_COLUMNS = `${LEGACY_PUBLIC_COLUMNS}, gallery_urls, panorama_360_url, google_maps_embed_url, google_maps_directions_url`;
+
+function isMissingColumnError(error: { code?: string; message?: string } | null): boolean {
+  if (!error) return false;
+  return error.code === '42703' || /column .* does not exist/i.test(error.message || '');
+}
 
 /**
  * Public venue fetch. Uses the safe `public_venues` view (no internal notes,
  * owner ids or membership data). Members may additionally preview their own
- * non-public venue; everyone else gets null → 404.
+ * non-public venue; everyone else gets null -> 404.
  */
 export const getPublicVenueBySlug = cache(async function getPublicVenueBySlug(
   slug: string
 ): Promise<VenueWithProgram | null> {
   const supabase = await supabaseServerReadClient();
 
-  const { data: publicVenue } = await supabase
+  let { data: publicVenue, error: publicErr } = await supabase
     .from('public_venues')
     .select(PUBLIC_COLUMNS)
     .eq('slug', slug)
     .maybeSingle();
+
+  if (isMissingColumnError(publicErr)) {
+    const fallback = await supabase
+      .from('public_venues')
+      .select(LEGACY_PUBLIC_COLUMNS)
+      .eq('slug', slug)
+      .maybeSingle();
+    publicVenue = fallback.data as any;
+    publicErr = fallback.error;
+  }
 
   let venue = publicVenue as unknown as PublicVenue | null;
   let preview = false;
 
   if (!venue) {
     // RLS only returns this row to a member/admin of the venue.
-    const { data: privateVenue } = await supabase
+    const privateRes = await supabase
       .from('venues')
       .select(PUBLIC_COLUMNS)
       .eq('slug', slug)
       .maybeSingle();
+    let privateVenue = privateRes.data;
+    if (isMissingColumnError(privateRes.error)) {
+      const fallback = await supabase
+        .from('venues')
+        .select(LEGACY_PUBLIC_COLUMNS)
+        .eq('slug', slug)
+        .maybeSingle();
+      privateVenue = fallback.data as any;
+    }
     if (!privateVenue) return null;
     venue = privateVenue as unknown as PublicVenue;
     preview = true;
@@ -77,32 +103,40 @@ export interface VenueListFilters {
 
 export async function listPublicVenues(filter?: VenueListFilters): Promise<PublicVenue[]> {
   const supabase = await supabaseServerReadClient();
-  let q = supabase.from('public_venues').select(PUBLIC_COLUMNS);
-  if (filter?.city) q = q.eq('city', filter.city);
-  if (filter?.sport) q = q.contains('sports', [filter.sport]);
-  if (filter?.maxPrice) q = q.lte('starting_price_paise', filter.maxPrice);
-  if (filter?.minPrice) q = q.gte('starting_price_paise', filter.minPrice);
-  if (filter?.minRating) q = q.gte('rating', filter.minRating);
-  if (filter?.q) q = q.or(`name.ilike.%${filter.q}%,locality.ilike.%${filter.q}%`);
+  const buildQuery = (columns: string) => {
+    let q = supabase.from('public_venues').select(columns);
+    if (filter?.city) q = q.eq('city', filter.city);
+    if (filter?.sport) q = q.contains('sports', [filter.sport]);
+    if (filter?.maxPrice) q = q.lte('starting_price_paise', filter.maxPrice);
+    if (filter?.minPrice) q = q.gte('starting_price_paise', filter.minPrice);
+    if (filter?.minRating) q = q.gte('rating', filter.minRating);
+    if (filter?.q) q = q.or(`name.ilike.%${filter.q}%,locality.ilike.%${filter.q}%`);
 
-  switch (filter?.sort) {
-    case 'price_asc':
-      q = q.order('starting_price_paise', { ascending: true });
-      break;
-    case 'price_desc':
-      q = q.order('starting_price_paise', { ascending: false });
-      break;
-    case 'rating_desc':
-      q = q.order('rating', { ascending: false });
-      break;
-    case 'newest':
-      q = q.order('created_at', { ascending: false });
-      break;
-    default:
-      q = q.order('featured', { ascending: false }).order('review_count', { ascending: false }).order('rating', { ascending: false });
+    switch (filter?.sort) {
+      case 'price_asc':
+        q = q.order('starting_price_paise', { ascending: true });
+        break;
+      case 'price_desc':
+        q = q.order('starting_price_paise', { ascending: false });
+        break;
+      case 'rating_desc':
+        q = q.order('rating', { ascending: false });
+        break;
+      case 'newest':
+        q = q.order('created_at', { ascending: false });
+        break;
+      default:
+        q = q.order('featured', { ascending: false }).order('review_count', { ascending: false }).order('rating', { ascending: false });
+    }
+    return q.limit(filter?.limit ?? 48);
+  };
+
+  const primaryList = await buildQuery(PUBLIC_COLUMNS);
+  let data = primaryList.data;
+  if (isMissingColumnError(primaryList.error)) {
+    const fallback = await buildQuery(LEGACY_PUBLIC_COLUMNS);
+    data = fallback.data;
   }
-
-  const { data } = await q.limit(filter?.limit ?? 48);
   return (data as unknown as PublicVenue[]) || [];
 }
 

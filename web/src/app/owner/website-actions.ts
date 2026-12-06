@@ -3,7 +3,13 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { supabaseServerActionClient, type SupabaseClient } from '@/lib/supabase/clients';
-import { safeExternalUrl, safeSocialUrl } from '@/lib/url-safety';
+import {
+  isSafePublicImageUrl,
+  safeExternalUrl,
+  safeGoogleMapsEmbedUrl,
+  safeGoogleMapsUrl,
+  safeSocialUrl,
+} from '@/lib/url-safety';
 import {
   VENUE_SITE_PAGE_IDS,
   isVenueSitePageId,
@@ -353,4 +359,130 @@ export async function verifyVenueDomain(
   const result = await verifyVenueDomainForManager(supabase, domainId);
   if (!result.ok) return { error: result.detail };
   return { ok: true, detail: result.detail };
+}
+
+export async function saveVenueMediaAndTour(
+  _prev: unknown,
+  formData: FormData,
+): Promise<WebsiteActionState> {
+  const venueId = readVenueId(formData);
+  if (!venueId) return { error: 'Invalid venue.' };
+
+  const supabase = await supabaseServerActionClient();
+  const context = await loadVenueContext(supabase, venueId);
+  if ('error' in context) return { error: context.error };
+
+  const rawCover = String(formData.get('cover_image') || '').trim();
+  if (rawCover && !isSafePublicImageUrl(rawCover)) {
+    return { error: 'Cover photo must come from BookTurfly / Cloudflare R2 or an approved image host.' };
+  }
+
+  const parsedGallery: string[] = [];
+  const rawGalleryJson = String(formData.get('gallery_urls_json') || '[]');
+  try {
+    const arr = JSON.parse(rawGalleryJson);
+    if (!Array.isArray(arr)) return { error: 'Invalid gallery list.' };
+    for (const item of arr.slice(0, 8)) {
+      const url = typeof item === 'string' ? item.trim() : '';
+      if (!url) continue;
+      if (!isSafePublicImageUrl(url)) {
+        return { error: 'Every gallery photo must come from BookTurfly / Cloudflare R2 or an approved image host.' };
+      }
+      if (!parsedGallery.includes(url)) parsedGallery.push(url);
+    }
+  } catch {
+    return { error: 'Could not read gallery photos.' };
+  }
+
+  const rawPanorama = String(formData.get('panorama_360_url') || '').trim();
+  let safePanorama: string | null = null;
+  if (rawPanorama) {
+    const streetViewEmbed = safeGoogleMapsEmbedUrl(rawPanorama);
+    if (streetViewEmbed) {
+      safePanorama = streetViewEmbed;
+    } else if (isSafePublicImageUrl(rawPanorama)) {
+      safePanorama = rawPanorama;
+    } else {
+      return {
+        error:
+          '360 view must be an uploaded panorama photo (R2 / BookTurfly storage) or a Google Street View embed link.',
+      };
+    }
+  }
+
+  const rawMapEmbed = String(formData.get('google_maps_embed_url') || '').trim();
+  let safeMapEmbed: string | null = null;
+  if (rawMapEmbed) {
+    safeMapEmbed = safeGoogleMapsEmbedUrl(rawMapEmbed);
+    if (!safeMapEmbed) {
+      return {
+        error:
+          'Paste a Google Maps Embed HTTPS URL or the iframe snippet from Google Maps Share -> Embed a map.',
+      };
+    }
+  }
+
+  const rawDirections = String(formData.get('google_maps_directions_url') || '').trim();
+  let safeDirections: string | null = null;
+  if (rawDirections) {
+    safeDirections = safeGoogleMapsUrl(rawDirections);
+    if (!safeDirections) {
+      return { error: 'Directions URL must be an HTTPS Google Maps link.' };
+    }
+  }
+
+  const coverUrl = rawCover || parsedGallery[0] || null;
+
+  const fullUpdate: Record<string, unknown> = {
+    cover_image: coverUrl,
+    gallery_images: parsedGallery,
+    gallery_urls: parsedGallery,
+    panorama_360_url: safePanorama,
+    google_maps_embed_url: safeMapEmbed,
+    google_maps_directions_url: safeDirections,
+    directions_url: safeDirections,
+    updated_at: new Date().toISOString(),
+  };
+
+  let { error } = await supabase.from('venues').update(fullUpdate).eq('id', venueId);
+
+  if (error && (error.code === '42703' || /column .* does not exist/i.test(error.message || ''))) {
+    // Graceful fallback if the latest SQL migration has not yet been applied to Supabase.
+    const legacy = await supabase
+      .from('venues')
+      .update({
+        cover_image: coverUrl,
+        gallery_images: parsedGallery,
+        directions_url: safeDirections,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', venueId);
+    error = legacy.error;
+    if (!error) {
+      revalidateWebsite(venueId, context.slug);
+      return {
+        ok: true,
+        detail:
+          'Cover and gallery saved. Run the latest Supabase migration (20260404000000_venue_media_r2_360_maps.sql) to persist 360 panorama and map embed URLs.',
+      };
+    }
+  }
+
+  if (error) {
+    return { error: 'Could not save venue media and tour settings. Try again.' };
+  }
+
+  await writeAudit(supabase, {
+    actor: context.userId,
+    action: 'venue.media_and_tour_updated',
+    venueId,
+    metadata: {
+      gallery_count: parsedGallery.length,
+      has_panorama_360: Boolean(safePanorama),
+      has_map_embed: Boolean(safeMapEmbed),
+    },
+  });
+
+  revalidateWebsite(venueId, context.slug);
+  return { ok: true, detail: 'Gallery, 360 pitch view, and Google Maps settings saved.' };
 }

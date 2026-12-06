@@ -15,6 +15,7 @@ import {
 import { VenueSiteThemeScope } from '@/components/venue-site/VenueSiteThemeScope';
 import { VenueSiteHeader } from '@/components/venue-site/VenueSiteHeader';
 import { VenueTemplateShell } from '@/components/venue-templates/shared/TemplateChrome';
+import { VenueSubpageView } from '@/components/venue-templates/shared/VenueSubpageView';
 import { resolveArchetypeFromBranding, VENUE_ARCHETYPES } from '@/lib/venue-templates/archetypes';
 import { buildVenueTemplateData } from '@/lib/venue-templates/program-adapter';
 import {
@@ -68,7 +69,7 @@ export async function generateMetadata({
 
   const enabledPages = normalizeEnabledSitePages(program.venue.site_pages?.enabled);
   const { archetypeId } = resolveArchetypeFromBranding(program.branding);
-  const coreDefaultPages: VenueSitePageId[] = ['about', 'courts', 'pricing', 'location', 'contact'];
+  const coreDefaultPages: VenueSitePageId[] = ['about', 'courts', 'pricing', 'gallery', 'location', 'contact'];
   const effectiveEnabledPages =
     enabledPages.length > 0 ? enabledPages : archetypeId ? coreDefaultPages : [];
   if (!effectiveEnabledPages.includes(pageId)) {
@@ -124,7 +125,7 @@ export default async function VenueContentPage({
 
   const rawEnabledPages = normalizeEnabledSitePages(program.venue.site_pages?.enabled);
   const { archetypeId } = resolveArchetypeFromBranding(program.branding);
-  const coreDefaultPages: VenueSitePageId[] = ['about', 'courts', 'pricing', 'location', 'contact'];
+  const coreDefaultPages: VenueSitePageId[] = ['about', 'courts', 'pricing', 'gallery', 'location', 'contact'];
   const enabledPages =
     rawEnabledPages.length > 0 ? rawEnabledPages : archetypeId ? coreDefaultPages : [];
   if (!enabledPages.includes(pageId)) notFound();
@@ -230,13 +231,16 @@ export default async function VenueContentPage({
   if (archetypeId) {
     const templateData = buildVenueTemplateData({
       program,
-      venueUrl: homeHref,
+      venueUrl: venueCanonicalUrl(context, slug),
       archetypeId,
       baseHref,
     });
+    const archetype = VENUE_ARCHETYPES[archetypeId];
     return (
-      <VenueTemplateShell data={templateData} archetype={VENUE_ARCHETYPES[archetypeId]}>
-        <main className="flex-1">{mainBody}</main>
+      <VenueTemplateShell data={templateData} archetype={archetype} activePageId={pageId}>
+        <main className="flex-1">
+          <VenueSubpageView pageId={pageId} data={templateData} archetype={archetype} />
+        </main>
       </VenueTemplateShell>
     );
   }

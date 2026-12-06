@@ -1,20 +1,24 @@
 'use client';
 
 import * as React from 'react';
-import { Coffee, MapPin, ShieldCheck, Sun } from 'lucide-react';
+import { Coffee, MapPin, ShieldCheck, Star, Sun } from 'lucide-react';
 import { sportName } from '@/lib/domain';
 import { SquadSplitCard } from '@/components/booking/SquadSplitCard';
 import { VENUE_ARCHETYPES, contrastTextForHex } from '@/lib/venue-templates/archetypes';
 import { formatShortTime, useVenueBooking } from '@/lib/venue-templates/hooks';
 import {
   buildTemplateAutoAbout,
+  TemplateStickySlotBar,
+  VenueCourtCards,
+  VenueExplorePagesStrip,
   VenueOptionalSections,
   VenueSubdomainFooter,
   VenueSubdomainHeader,
   type VenueTemplateData,
 } from '../shared/TemplateChrome';
+import { VenueMediaShowcase } from '../shared/VenueMediaShowcase';
 
-/** 7. Sunset Social - Resort Editorial Lifestyle Club with rounded-full pills, arch hero photo, lifestyle tags. */
+/** 7. Sunset Social - Warm Terracotta & Sand Resort Club with rounded pill cards & interactive Photos/360/Map stage. */
 export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
   const archetype = VENUE_ARCHETYPES['sunset-social'];
   const accent = data.accentColor || archetype.defaultAccent;
@@ -29,7 +33,8 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
   });
 
   const lifestyleTags =
-    data.facilities.length > 0 ? data.facilities : ['Paddle Rental Available', 'Coolers & Cafe', 'Shaded Lounge'];
+    data.facilities.length > 0 ? data.facilities : ['Paddle Rental Available', 'Coolers & Cafe', 'Shaded Lounge', 'Parking'];
+  const activePrice = booking.selectedSlot?.priceRupees ?? data.startingPriceRupees;
 
   return (
     <div
@@ -43,10 +48,10 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
       }
       className="min-h-screen"
     >
-      <VenueSubdomainHeader data={data} archetype={archetype} accent={accent} />
+      <VenueSubdomainHeader data={data} archetype={archetype} accent={accent} activePageId="home" />
 
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+      <section className="mx-auto max-w-6xl px-3.5 py-7 sm:px-6 sm:py-11">
+        <div className="grid gap-7 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <span
@@ -61,12 +66,18 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
                   className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold"
                   style={{ backgroundColor: accent, color: accentFg }}
                 >
-                  <ShieldCheck className="size-3.5" aria-hidden /> Verified Venue
+                  <ShieldCheck className="size-3.5" aria-hidden /> Verified Club
+                </span>
+              ) : null}
+              {Number(data.rating || 0) > 0 ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#E8DBD2] bg-[#F7EFEA] px-3 py-1 text-xs font-bold">
+                  <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />
+                  {Number(data.rating).toFixed(1)}
                 </span>
               ) : null}
             </div>
 
-            <h1 className="text-4xl font-bold leading-tight sm:text-5xl" style={{ fontFamily: archetype.headingFont }}>
+            <h1 className="text-3xl font-bold leading-tight sm:text-5xl" style={{ fontFamily: archetype.headingFont }}>
               {data.name}
             </h1>
             <p className="flex items-center gap-1.5 text-sm text-[#78716C]">
@@ -79,7 +90,7 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
               {lifestyleTags.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E8DBD2] bg-[#F7EFEA] px-3.5 py-1.5 text-xs font-semibold"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#E8DBD2] bg-[#F7EFEA] px-3.5 py-1.5 text-xs font-semibold"
                 >
                   <Coffee className="size-3.5" style={{ color: accent }} aria-hidden />
                   {tag}
@@ -87,7 +98,7 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
               ))}
             </div>
 
-            <div className="pt-2">
+            <div className="pt-1">
               <a
                 href="#slots"
                 className="inline-flex min-h-12 items-center justify-center rounded-full px-7 text-xs font-bold"
@@ -98,46 +109,29 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
             </div>
           </div>
 
-          <div className="mx-auto w-full max-w-md space-y-3">
-            <div className="overflow-hidden rounded-t-[180px] rounded-b-3xl border border-[#E8DBD2] bg-[#F7EFEA] p-3">
-              {data.coverImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={data.coverImage}
-                  alt={data.name}
-                  className="aspect-[4/5] w-full rounded-t-[168px] rounded-b-2xl object-cover"
-                />
-              ) : (
-                <div
-                  className="flex aspect-[4/5] flex-col justify-end rounded-t-[168px] rounded-b-2xl p-8"
-                  style={{ background: `linear-gradient(160deg, ${accent}28 0%, ${olive}28 100%)` }}
-                >
-                  <p className="text-xs font-bold uppercase tracking-widest" style={{ color: olive }}>
-                    Social Courts &amp; Coffee
-                  </p>
-                  <p className="mt-1 text-2xl font-bold" style={{ fontFamily: archetype.headingFont }}>
-                    Golden hour sessions every day
-                  </p>
-                </div>
-              )}
-            </div>
-            {data.galleryImages.length > 0 ? (
-              <div className="grid grid-cols-3 gap-2">
-                {data.galleryImages.slice(0, 3).map((src, idx) => (
-                  <div key={src + idx} className="aspect-[4/3] overflow-hidden rounded-2xl border border-[#E8DBD2] bg-white p-1">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt="" className="h-full w-full rounded-xl object-cover" />
-                  </div>
-                ))}
-              </div>
-            ) : null}
+          <div className="rounded-[28px] border border-[#E8DBD2] bg-[#F7EFEA] p-2.5 sm:p-3">
+            <VenueMediaShowcase
+              data={data}
+              archetype={archetype}
+              accent={accent}
+              heightClass="min-h-[310px] sm:min-h-[410px]"
+              showOverlayHeader={false}
+            />
           </div>
         </div>
       </section>
 
-      <section id="slots" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <VenueCourtCards
+        data={data}
+        archetype={archetype}
+        accent={accent}
+        selectedCourtId={booking.selectedCourtId}
+        onSelectCourt={booking.setSelectedCourtId}
+      />
+
+      <section id="slots" className="mx-auto max-w-6xl px-3.5 py-7 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div className="rounded-3xl border border-[#E8DBD2] bg-[#F7EFEA] p-5 sm:p-6">
+          <div className="rounded-3xl border border-[#E8DBD2] bg-[#F7EFEA] p-4 sm:p-6">
             {data.bookingSlot ? (
               data.bookingSlot
             ) : (
@@ -145,7 +139,7 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
                 <h2 className="text-xl font-bold" style={{ fontFamily: archetype.headingFont }}>
                   Open court hours
                 </h2>
-                <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+                <div className="mt-4 grid grid-cols-2 gap-2 min-[375px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6">
                   {booking.courtSlots.map((slot) => {
                     const selected = booking.selectedSlot?.slotId === slot.slotId;
                     const disabled = slot.status !== 'available';
@@ -178,16 +172,26 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
             mode="preview"
             venueName={data.name}
             venueUrl={data.venueUrl}
-            totalPriceRupees={booking.selectedSlot?.priceRupees ?? data.startingPriceRupees}
+            totalPriceRupees={activePrice}
             slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '6:00 PM'}
+            googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
             defaultPlayers={4}
             className="rounded-3xl bg-[#F7EFEA]"
           />
         </div>
       </section>
 
+      <VenueExplorePagesStrip data={data} archetype={archetype} accent={accent} />
       <VenueOptionalSections data={data} archetype={archetype} accent={accent} />
       <VenueSubdomainFooter data={data} archetype={archetype} accent={accent} />
+
+      {!data.bookingSlot ? (
+        <TemplateStickySlotBar
+          selectedTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : null}
+          priceRupees={activePrice}
+          accent={accent}
+        />
+      ) : null}
     </div>
   );
 }

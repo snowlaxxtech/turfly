@@ -33,7 +33,9 @@ export function buildVenueTemplateData(input: {
   const weekendRule = program.price_rules.find((r) => r.rule_type === 'weekend' && r.is_active);
   const startPaise = venue.starting_price_paise || 80000;
   const enabledPages = normalizeEnabledSitePages(venue.site_pages?.enabled);
-  const ownerNavPages = buildVenuePageNav(enabledPages, baseHref);
+  const coreDefaultPages = ['about', 'courts', 'pricing', 'gallery', 'location', 'contact'] as const;
+  const effectivePages = enabledPages.length > 0 ? enabledPages : [...coreDefaultPages];
+  const ownerNavPages = buildVenuePageNav(effectivePages, baseHref);
   const navPages =
     ownerNavPages.length > 0
       ? [
@@ -41,6 +43,24 @@ export function buildVenueTemplateData(input: {
           ...ownerNavPages.map((p) => ({ id: p.id, label: VENUE_SITE_PAGE_LABELS[p.id], href: venuePageHref(baseHref, p.id) })),
         ]
       : buildDefaultTemplateNavPages(baseHref);
+
+  const mergedGallery = (() => {
+    const list: string[] = [];
+    const sources = [
+      ...(Array.isArray(venue.gallery_urls) ? venue.gallery_urls : []),
+      ...siteConfig.media.gallery,
+      ...(Array.isArray(venue.gallery_images) ? venue.gallery_images : []),
+    ];
+    for (const item of sources) {
+      if (typeof item === 'string' && item.trim() && !list.includes(item.trim())) {
+        list.push(item.trim());
+      }
+    }
+    return list;
+  })();
+
+  const todayHour =
+    program.hours.find((h) => !h.is_closed) ?? program.hours[0] ?? null;
 
   return {
     id: venue.id,
@@ -52,10 +72,31 @@ export function buildVenueTemplateData(input: {
     city: venue.city || '',
     address: venue.address || '',
     googleMapsUrl: venue.google_maps_url || null,
+    googleMapsEmbedUrl: venue.google_maps_embed_url || null,
+    googleMapsDirectionsUrl:
+      venue.google_maps_directions_url || venue.directions_url || venue.google_maps_url || null,
+    panorama360Url: venue.panorama_360_url || null,
+    lat: typeof venue.lat === 'number' && Number.isFinite(venue.lat) ? venue.lat : null,
+    lng: typeof venue.lng === 'number' && Number.isFinite(venue.lng) ? venue.lng : null,
+    rating: Number(venue.rating || 0),
+    reviewCount: Number(venue.review_count || 0),
+    parkingInstructions: venue.parking_instructions || null,
+    cancellationHours: typeof venue.cancellation_hours === 'number' ? venue.cancellation_hours : 4,
+    refundPercentage: typeof venue.refund_percentage === 'number' ? venue.refund_percentage : 100,
+    rainPolicy: venue.rain_policy || null,
+    openTime: todayHour?.open_time || '06:00',
+    closeTime: todayHour?.close_time || '23:00',
+    operatingHours: program.hours.map((h) => ({
+      weekday: h.weekday,
+      openTime: h.open_time,
+      closeTime: h.close_time,
+      isClosed: Boolean(h.is_closed),
+    })),
     publicPhone: venue.public_phone || null,
+    publicEmail: venue.public_email || null,
     logoUrl: siteConfig.media.logoUrl || venue.logo_light_url || venue.logo_url || null,
-    coverImage: siteConfig.media.heroImageUrl || venue.cover_image || null,
-    galleryImages: siteConfig.media.gallery.length > 0 ? siteConfig.media.gallery : venue.gallery_images || [],
+    coverImage: siteConfig.media.heroImageUrl || venue.cover_image || mergedGallery[0] || null,
+    galleryImages: mergedGallery,
     sports: venue.sports || [],
     facilities:
       siteConfig.content.facilities.length > 0
@@ -66,6 +107,7 @@ export function buildVenueTemplateData(input: {
     courts: program.courts.map((c) => ({
       id: c.id,
       name: c.name,
+      description: c.description || undefined,
       sports: c.supported_sports || [],
       durationMinutes: c.default_duration_minutes || 60,
     })),

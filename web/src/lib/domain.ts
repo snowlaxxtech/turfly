@@ -92,6 +92,10 @@ export interface PublicVenue {
   starting_price_paise: number;
   cover_image: string;
   gallery_images: string[];
+  gallery_urls?: string[] | null;
+  panorama_360_url?: string | null;
+  google_maps_embed_url?: string | null;
+  google_maps_directions_url?: string | null;
   public_phone: string;
   public_email: string;
   amenities: { key: string; label: string; icon: string; available: boolean }[];

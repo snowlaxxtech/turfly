@@ -1,20 +1,25 @@
 'use client';
 
 import * as React from 'react';
-import { Award, MapPin, ShieldCheck } from 'lucide-react';
+import { Award, MapPin, ShieldCheck, Star } from 'lucide-react';
 import { sportName } from '@/lib/domain';
 import { SquadSplitCard } from '@/components/booking/SquadSplitCard';
 import { VENUE_ARCHETYPES, contrastTextForHex } from '@/lib/venue-templates/archetypes';
 import { formatShortTime, useVenueBooking } from '@/lib/venue-templates/hooks';
 import {
   buildTemplateAutoAbout,
+  TemplateStickySlotBar,
+  VenueCourtCards,
+  VenueExplorePagesStrip,
   VenueOptionalSections,
+  VenueQuickSpecStrip,
   VenueSubdomainFooter,
   VenueSubdomainHeader,
   type VenueTemplateData,
 } from '../shared/TemplateChrome';
+import { VenueMediaShowcase } from '../shared/VenueMediaShowcase';
 
-/** 2. Pavilion Club - Editorial Heritage Serif with centered crest, 1px rules, 2-col About + Tabular Rate Card. */
+/** 2. Pavilion Club - Daylight Editorial Heritage Club with jersey-crest framing, interactive Photos/360/Map stage & Tabular Rate Card. */
 export function PavilionClubTemplate({ data }: { data: VenueTemplateData }) {
   const archetype = VENUE_ARCHETYPES['pavilion-club'];
   const accent = data.accentColor || archetype.defaultAccent;
@@ -31,6 +36,7 @@ export function PavilionClubTemplate({ data }: { data: VenueTemplateData }) {
   const aboutText = buildTemplateAutoAbout(data);
   const weekdayRate = data.startingPriceRupees;
   const weekendRate = data.weekendPriceRupees || Math.round(weekdayRate * 1.25);
+  const activePrice = booking.selectedSlot?.priceRupees ?? weekdayRate;
 
   return (
     <div
@@ -44,39 +50,82 @@ export function PavilionClubTemplate({ data }: { data: VenueTemplateData }) {
       }
       className="min-h-screen"
     >
-      <VenueSubdomainHeader data={data} archetype={archetype} accent={accent} />
+      <VenueSubdomainHeader data={data} archetype={archetype} accent={accent} activePageId="home" />
 
-      <section className="mx-auto max-w-5xl border-b px-4 py-10 text-center sm:px-6 sm:py-14" style={{ borderColor: archetype.border }}>
-        <div className="mx-auto max-w-2xl border border-double px-5 py-8 sm:px-10 sm:py-10" style={{ borderColor: `${gold}55`, backgroundColor: '#FFFFFF' }}>
-          <div className="mx-auto inline-flex items-center gap-2 border px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em]" style={{ borderColor: gold, color: gold }}>
-            <Award className="size-3.5" aria-hidden />
-            {data.sports.slice(0, 2).map((s) => sportName(s)).join(' & ')}
+      <section className="mx-auto max-w-6xl border-b px-3.5 py-7 sm:px-6 sm:py-10" style={{ borderColor: archetype.border }}>
+        <div className="grid gap-6 lg:grid-cols-[0.92fr_1.08fr] lg:items-stretch">
+          <div
+            className="flex flex-col justify-between border border-double bg-white px-5 py-7 text-center sm:px-8 sm:py-9"
+            style={{ borderColor: `${gold}66`, borderRadius: archetype.radius }}
+          >
+            <div>
+              <div
+                className="mx-auto inline-flex items-center gap-2 border px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em]"
+                style={{ borderColor: gold, color: gold }}
+              >
+                <Award className="size-3.5" aria-hidden />
+                {data.sports.slice(0, 2).map((s) => sportName(s)).join(' & ') || 'Sports Club'}
+              </div>
+
+              <h1
+                className="mt-5 text-3xl font-semibold tracking-tight sm:text-5xl"
+                style={{ fontFamily: archetype.headingFont }}
+              >
+                {data.name}
+              </h1>
+
+              <div className="mx-auto my-4 h-px w-20" style={{ backgroundColor: gold }} aria-hidden />
+
+              <p className="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm" style={{ color: archetype.muted }}>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="size-3.5" style={{ color: accent }} aria-hidden />
+                  {[data.locality, data.city].filter(Boolean).join(', ')}
+                </span>
+                {data.isVerified ? (
+                  <span className="inline-flex items-center gap-1 font-bold" style={{ color: accent }}>
+                    <ShieldCheck className="size-3.5" aria-hidden /> Verified Club
+                  </span>
+                ) : null}
+                {Number(data.rating || 0) > 0 ? (
+                  <span className="inline-flex items-center gap-1 font-bold">
+                    <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />
+                    {Number(data.rating).toFixed(1)}
+                  </span>
+                ) : null}
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+              <a
+                href="#slots"
+                className="inline-flex min-h-12 items-center justify-center px-6 text-xs font-bold transition-opacity hover:opacity-90"
+                style={{ backgroundColor: accent, color: accentFg, borderRadius: '8px' }}
+              >
+                Reserve court from ₹{weekdayRate}/hr
+              </a>
+              <a
+                href="#pricing"
+                className="inline-flex min-h-12 items-center justify-center border px-5 text-xs font-bold transition-colors hover:bg-[#FAF8F5]"
+                style={{ borderColor: archetype.border, color: archetype.text, borderRadius: '8px' }}
+              >
+                View rate card
+              </a>
+            </div>
           </div>
 
-          <h1
-            className="mt-5 text-4xl font-semibold tracking-tight sm:text-6xl"
-            style={{ fontFamily: archetype.headingFont }}
-          >
-            {data.name}
-          </h1>
-
-          <div className="mx-auto my-4 h-px w-20" style={{ backgroundColor: gold }} aria-hidden />
-
-          <p className="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm" style={{ color: archetype.muted }}>
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="size-3.5" style={{ color: accent }} aria-hidden />
-              {[data.locality, data.city].filter(Boolean).join(', ')}
-            </span>
-            {data.isVerified ? (
-              <span className="inline-flex items-center gap-1 font-bold" style={{ color: accent }}>
-                <ShieldCheck className="size-3.5" aria-hidden /> Verified Venue
-              </span>
-            ) : null}
-          </p>
+          <VenueMediaShowcase
+            data={data}
+            archetype={archetype}
+            accent={accent}
+            heightClass="min-h-[300px] sm:min-h-[380px]"
+            showOverlayHeader={false}
+          />
         </div>
+
+        <VenueQuickSpecStrip data={data} archetype={archetype} accent={accent} className="mt-5" />
       </section>
 
-      <section id="about" className="mx-auto max-w-5xl border-b px-4 py-10 sm:px-6" style={{ borderColor: archetype.border }}>
+      <section id="pricing" className="mx-auto max-w-6xl border-b px-3.5 py-8 sm:px-6" style={{ borderColor: archetype.border }}>
         <div className="grid gap-8 md:grid-cols-2">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: gold }}>
@@ -88,19 +137,6 @@ export function PavilionClubTemplate({ data }: { data: VenueTemplateData }) {
             <p className="mt-3 text-sm leading-7" style={{ color: archetype.muted }}>
               {aboutText}
             </p>
-            {data.facilities.length > 0 ? (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {data.facilities.map((facility) => (
-                  <span
-                    key={facility}
-                    className="border px-2.5 py-1 text-xs font-medium"
-                    style={{ borderColor: archetype.border, backgroundColor: archetype.surface }}
-                  >
-                    {facility}
-                  </span>
-                ))}
-              </div>
-            ) : null}
           </div>
 
           <div className="border bg-white p-5 sm:p-6" style={{ borderColor: archetype.border, borderRadius: archetype.radius }}>
@@ -143,9 +179,17 @@ export function PavilionClubTemplate({ data }: { data: VenueTemplateData }) {
         </div>
       </section>
 
-      <section id="slots" className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      <VenueCourtCards
+        data={data}
+        archetype={archetype}
+        accent={accent}
+        selectedCourtId={booking.selectedCourtId}
+        onSelectCourt={booking.setSelectedCourtId}
+      />
+
+      <section id="slots" className="mx-auto max-w-6xl px-3.5 py-8 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
-          <div className="border bg-white p-5 sm:p-6" style={{ borderColor: archetype.border, borderRadius: archetype.radius }}>
+          <div className="border bg-white p-4 sm:p-6" style={{ borderColor: archetype.border, borderRadius: archetype.radius }}>
             {data.bookingSlot ? (
               data.bookingSlot
             ) : (
@@ -153,7 +197,7 @@ export function PavilionClubTemplate({ data }: { data: VenueTemplateData }) {
                 <h2 className="text-xl font-semibold" style={{ fontFamily: archetype.headingFont }}>
                   Court tee-sheet
                 </h2>
-                <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
+                <div className="mt-4 grid grid-cols-2 gap-2 min-[375px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-6">
                   {booking.courtSlots.map((slot) => {
                     const selected = booking.selectedSlot?.slotId === slot.slotId;
                     const disabled = slot.status !== 'available';
@@ -187,14 +231,24 @@ export function PavilionClubTemplate({ data }: { data: VenueTemplateData }) {
             mode="preview"
             venueName={data.name}
             venueUrl={data.venueUrl}
-            totalPriceRupees={booking.selectedSlot?.priceRupees ?? weekdayRate}
+            totalPriceRupees={activePrice}
             slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '7:00 PM'}
+            googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
           />
         </div>
       </section>
 
+      <VenueExplorePagesStrip data={data} archetype={archetype} accent={accent} />
       <VenueOptionalSections data={data} archetype={archetype} accent={accent} />
       <VenueSubdomainFooter data={data} archetype={archetype} accent={accent} />
+
+      {!data.bookingSlot ? (
+        <TemplateStickySlotBar
+          selectedTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : null}
+          priceRupees={activePrice}
+          accent={accent}
+        />
+      ) : null}
     </div>
   );
 }

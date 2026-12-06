@@ -24,6 +24,7 @@ import { buildSecurityHeaders } from '@/lib/security/headers.js';
 const SECURITY_HEADERS = buildSecurityHeaders({
   NODE_ENV: process.env.NODE_ENV,
   NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  NEXT_PUBLIC_R2_PUBLIC_URL: process.env.NEXT_PUBLIC_R2_PUBLIC_URL,
   CSP_REPORT_URI: process.env.CSP_REPORT_URI,
 });
 
@@ -378,6 +379,7 @@ export async function middleware(req: NextRequest) {
           '/checkout',
           '/tenant-admin',
           '/b',
+          '/pass',
           '/demo-website',
         ];
         const isSeoPath =
@@ -433,6 +435,7 @@ export async function middleware(req: NextRequest) {
       '/checkout',
       '/tenant-admin',
       '/b',
+      '/pass',
       '/demo-website',
     ];
     const isSeoPath =

@@ -1,20 +1,25 @@
 'use client';
 
 import * as React from 'react';
-import { CalendarDays, MapPin, ShieldCheck } from 'lucide-react';
+import { CalendarDays, MapPin, ShieldCheck, Star } from 'lucide-react';
 import { sportName } from '@/lib/domain';
 import { SquadSplitCard } from '@/components/booking/SquadSplitCard';
 import { VENUE_ARCHETYPES, contrastTextForHex } from '@/lib/venue-templates/archetypes';
 import { formatShortTime, useVenueBooking } from '@/lib/venue-templates/hooks';
 import {
   buildTemplateAutoAbout,
+  TemplateStickySlotBar,
+  VenueCourtCards,
+  VenueExplorePagesStrip,
   VenueOptionalSections,
+  VenueQuickSpecStrip,
   VenueSubdomainFooter,
   VenueSubdomainHeader,
   type VenueTemplateData,
 } from '../shared/TemplateChrome';
+import { VenueMediaShowcase } from '../shared/VenueMediaShowcase';
 
-/** 4. Court Precision - Swiss Minimal Grid skipping hero imagery to place Multi-Court Time Matrix immediately above fold. */
+/** 4. Court Precision - Swiss Minimal Grid placing Multi-Court Time Matrix above fold, paired with interactive 360/Map stage. */
 export function CourtPrecisionTemplate({ data }: { data: VenueTemplateData }) {
   const archetype = VENUE_ARCHETYPES['court-precision'];
   const accent = data.accentColor || archetype.defaultAccent;
@@ -29,12 +34,13 @@ export function CourtPrecisionTemplate({ data }: { data: VenueTemplateData }) {
 
   const courtsToShow = React.useMemo(
     () => (data.courts.length > 0 ? data.courts : [{ id: 'court-1', name: 'Court 1', sports: data.sports, durationMinutes: 60 }]),
-    [data.courts, data.sports]
+    [data.courts, data.sports],
   );
   const uniqueTimes = React.useMemo(
     () => Array.from(new Set(booking.slots.map((s) => s.startTime))).slice(0, 8),
-    [booking.slots]
+    [booking.slots],
   );
+  const activePrice = booking.selectedSlot?.priceRupees ?? data.startingPriceRupees;
 
   return (
     <div
@@ -48,15 +54,21 @@ export function CourtPrecisionTemplate({ data }: { data: VenueTemplateData }) {
       }
       className="min-h-screen"
     >
-      <VenueSubdomainHeader data={data} archetype={archetype} accent={accent} compact />
+      <VenueSubdomainHeader data={data} archetype={archetype} accent={accent} compact activePageId="home" />
 
-      <section className="mx-auto max-w-6xl border-b px-4 py-6 sm:px-6" style={{ borderColor: archetype.border }}>
+      <section className="mx-auto max-w-6xl border-b px-3.5 py-6 sm:px-6" style={{ borderColor: archetype.border }}>
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: archetype.muted }}>
               {data.isVerified ? (
                 <span className="inline-flex items-center gap-1 font-bold" style={{ color: accent }}>
-                  <ShieldCheck className="size-3.5" aria-hidden /> Verified Venue
+                  <ShieldCheck className="size-3.5" aria-hidden /> Verified Arena
+                </span>
+              ) : null}
+              {Number(data.rating || 0) > 0 ? (
+                <span className="inline-flex items-center gap-1 font-bold text-[#0F172A]">
+                  <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />
+                  {Number(data.rating).toFixed(1)}
                 </span>
               ) : null}
               <span>{data.sports.slice(0, 3).map((s) => sportName(s)).join(' / ')}</span>
@@ -68,15 +80,16 @@ export function CourtPrecisionTemplate({ data }: { data: VenueTemplateData }) {
               {data.name}
             </h1>
           </div>
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-2 text-xs">
             <span className="border px-3 py-2 font-bold tabular-nums" style={{ borderColor: archetype.border, fontFamily: archetype.monoFont }}>
               FROM ₹{data.startingPriceRupees}/HR
             </span>
           </div>
         </div>
+        <VenueQuickSpecStrip data={data} archetype={archetype} accent={accent} className="mt-4" />
       </section>
 
-      <section id="slots" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <section id="slots" className="mx-auto max-w-6xl px-3.5 py-7 sm:px-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" style={{ color: accent }}>
             <CalendarDays className="size-4" aria-hidden /> Multi-Court Time Matrix
@@ -86,8 +99,8 @@ export function CourtPrecisionTemplate({ data }: { data: VenueTemplateData }) {
           </span>
         </div>
 
-        <div className="overflow-x-auto border bg-[#F8FAFC]" style={{ borderColor: archetype.border, borderRadius: archetype.radius }}>
-          <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+        <div className="mobile-scroll-x border bg-[#F8FAFC]" style={{ borderColor: archetype.border, borderRadius: archetype.radius }}>
+          <table className="w-full min-w-[540px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b bg-white" style={{ borderColor: archetype.border }}>
                 <th className="p-3 font-bold text-[#64748B]" style={{ fontFamily: archetype.monoFont }}>TIME</th>
@@ -115,7 +128,7 @@ export function CourtPrecisionTemplate({ data }: { data: VenueTemplateData }) {
                             type="button"
                             disabled={!available}
                             onClick={() => booking.setSelectedSlotId(slot.slotId)}
-                            className="flex min-h-10 w-full items-center justify-between rounded border px-3 text-xs font-semibold tabular-nums transition-colors disabled:opacity-35"
+                            className="flex min-h-11 w-full items-center justify-between rounded border px-3 text-xs font-semibold tabular-nums transition-colors disabled:opacity-35"
                             style={{
                               borderColor: selected ? accent : archetype.border,
                               backgroundColor: selected ? accent : '#FFFFFF',
@@ -138,41 +151,61 @@ export function CourtPrecisionTemplate({ data }: { data: VenueTemplateData }) {
           </table>
         </div>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div className="border bg-[#F8FAFC] p-4 sm:p-6" style={{ borderColor: archetype.border, borderRadius: archetype.radius }}>
-            {data.bookingSlot ? (
-              data.bookingSlot
-            ) : (
-              <div>
-                <h2 className="text-base font-bold">Venue overview &amp; court specs</h2>
-                <p className="mt-2 text-sm leading-6" style={{ color: archetype.muted }}>
-                  {buildTemplateAutoAbout(data)}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {data.facilities.map((facility) => (
-                    <span key={facility} className="border bg-white px-3 py-1 text-xs font-medium" style={{ borderColor: archetype.border }}>
-                      {facility}
-                    </span>
-                  ))}
+        <div className="mt-7 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
+          <div className="space-y-6">
+            <div className="border bg-[#F8FAFC] p-4 sm:p-6" style={{ borderColor: archetype.border, borderRadius: archetype.radius }}>
+              {data.bookingSlot ? (
+                data.bookingSlot
+              ) : (
+                <div>
+                  <h2 className="text-base font-bold">Venue overview &amp; court specs</h2>
+                  <p className="mt-2 text-sm leading-6" style={{ color: archetype.muted }}>
+                    {buildTemplateAutoAbout(data)}
+                  </p>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
+
+            <VenueMediaShowcase
+              data={data}
+              archetype={archetype}
+              accent={accent}
+              heightClass="min-h-[280px] sm:min-h-[340px]"
+              showOverlayHeader={false}
+            />
           </div>
 
           <SquadSplitCard
             mode="preview"
             venueName={data.name}
             venueUrl={data.venueUrl}
-            totalPriceRupees={booking.selectedSlot?.priceRupees ?? data.startingPriceRupees}
+            totalPriceRupees={activePrice}
             courtName={booking.selectedSlot?.courtName || courtsToShow[0]?.name || 'Court 1'}
             slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '7:00 PM'}
+            googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
             defaultPlayers={4}
           />
         </div>
       </section>
 
+      <VenueCourtCards
+        data={data}
+        archetype={archetype}
+        accent={accent}
+        selectedCourtId={booking.selectedCourtId}
+        onSelectCourt={booking.setSelectedCourtId}
+      />
+      <VenueExplorePagesStrip data={data} archetype={archetype} accent={accent} />
       <VenueOptionalSections data={data} archetype={archetype} accent={accent} />
       <VenueSubdomainFooter data={data} archetype={archetype} accent={accent} />
+
+      {!data.bookingSlot ? (
+        <TemplateStickySlotBar
+          selectedTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : null}
+          priceRupees={activePrice}
+          accent={accent}
+        />
+      ) : null}
     </div>
   );
 }

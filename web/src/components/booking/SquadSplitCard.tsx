@@ -5,18 +5,22 @@ import { Check, Copy, MessageCircle, Minus, Plus, Smartphone, Users } from 'luci
 import {
   buildAskSquadWhatsAppUrl,
   buildCaptainUpiDeepLink,
-  buildSquadInviteWhatsAppUrl,
   CAPTAIN_UPI_STORAGE_KEY,
   usePriceSplit,
 } from '@/lib/venue-templates/hooks';
+import { buildMatchInviteWhatsAppUrl } from '@/lib/booking/match-invite';
 import { cn } from '@/lib/utils';
 
 export interface SquadSplitCardProps {
   mode: 'preview' | 'confirmed' | 'held';
   venueName: string;
   venueUrl: string;
+  passUrl?: string | null;
+  bookingCode?: string | null;
   totalPriceRupees: number;
   courtName?: string;
+  sportLabel?: string;
+  statusLabel?: string;
   formattedDate?: string;
   slotTime?: string;
   googleMapsUrl?: string | null;
@@ -30,10 +34,14 @@ export function SquadSplitCard({
   mode,
   venueName,
   venueUrl,
+  passUrl,
+  bookingCode,
   totalPriceRupees,
   courtName = 'Court 1',
+  sportLabel,
+  statusLabel,
   formattedDate = 'Today',
-  slotTime = '7:00 PM to 8:00 PM',
+  slotTime = '7:00 PM - 8:00 PM',
   googleMapsUrl,
   slotOptionsLabel,
   defaultPlayers = 10,
@@ -71,17 +79,21 @@ export function SquadSplitCard({
     venueName,
   });
 
-  const matchInviteHref = buildSquadInviteWhatsAppUrl({
+  const matchInviteHref = buildMatchInviteWhatsAppUrl({
     venueName,
     formattedDate,
     slotTime,
     courtName,
+    sportLabel,
+    statusLabel: statusLabel || (mode === 'held' ? 'Slot Held (10-min window)' : 'Slot Confirmed'),
+    bookingCode,
     googleMapsUrl,
-    perPlayerAmount: split.perPlayerAmount,
-    playerCount: split.playerCount,
-    totalPrice: split.totalPrice,
+    totalPriceRupees: split.totalPrice,
+    selectedPlayerCount: split.playerCount,
     captainUpi: mode !== 'preview' ? captainUpi : null,
+    passUrl,
     venueUrl,
+    includeSquadRsvpList: true,
   });
 
   const askSquadHref = buildAskSquadWhatsAppUrl({

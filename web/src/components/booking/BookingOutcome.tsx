@@ -47,7 +47,8 @@ function venuePageUrl(slug: string): string {
     !path.startsWith('/t/') &&
     !path.startsWith('/booking') &&
     !path.startsWith('/account') &&
-    !path.startsWith('/b');
+    !path.startsWith('/b') &&
+    !path.startsWith('/pass');
   return new URL(onTenantSite ? '/' : `/t/${slug}`, window.location.origin).toString();
 }
 
@@ -77,10 +78,10 @@ export function ConfirmedPanel({
       setPassHref(null);
       return;
     }
-    setPassHref(new URL(`/b/${encodeURIComponent(booking.lookupToken)}`, window.location.origin).toString());
+    setPassHref(new URL(`/pass/${encodeURIComponent(booking.lookupToken)}`, window.location.origin).toString());
   }, [booking.lookupToken]);
 
-  const passPath = booking.lookupToken ? `/b/${encodeURIComponent(booking.lookupToken)}` : null;
+  const passPath = booking.lookupToken ? `/pass/${encodeURIComponent(booking.lookupToken)}` : null;
   const mapsUrl = isHttpUrl(booking.mapsUrl) ? booking.mapsUrl : null;
   const addressLine = [booking.address, booking.locality, booking.city].filter(Boolean).join(', ');
   const qrValue = passHref || booking.code;
@@ -232,10 +233,13 @@ export function ConfirmedPanel({
           mode="confirmed"
           venueName={booking.venueName || 'BookTurfly Venue'}
           venueUrl={venuePageUrl(slug)}
+          passUrl={passHref}
+          bookingCode={booking.code}
           totalPriceRupees={Math.round(booking.amountPaise / 100)}
           courtName={booking.courtName || 'Court 1'}
+          statusLabel={booking.status === 'checked_in' ? 'Checked In' : 'Slot Confirmed'}
           formattedDate={dateText}
-          slotTime={timeText}
+          slotTime={`${timeLabel(booking.startTime)} - ${timeLabel(booking.endTime)}`}
           googleMapsUrl={mapsUrl}
         />
       </div>
@@ -475,10 +479,10 @@ export function PendingPanel({
         </Button>
         {pending.lookupToken && (
           <a
-            href={`/b/${encodeURIComponent(pending.lookupToken)}`}
+            href={`/pass/${encodeURIComponent(pending.lookupToken)}`}
             className="inline-flex h-11 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-4 text-xs font-semibold text-primary"
           >
-            <Lock className="size-3.5" aria-hidden /> Open secure pass
+            <Lock className="size-3.5" aria-hidden /> Open match pass
           </a>
         )}
         {pending.lookupToken && (

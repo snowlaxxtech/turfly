@@ -8,13 +8,18 @@ import { VENUE_ARCHETYPES, contrastTextForHex } from '@/lib/venue-templates/arch
 import { formatShortTime, useVenueBooking } from '@/lib/venue-templates/hooks';
 import {
   buildTemplateAutoAbout,
+  TemplateStickySlotBar,
+  VenueCourtCards,
+  VenueExplorePagesStrip,
   VenueOptionalSections,
+  VenueQuickSpecStrip,
   VenueSubdomainFooter,
   VenueSubdomainHeader,
   type VenueTemplateData,
 } from '../shared/TemplateChrome';
+import { VenueMediaShowcase } from '../shared/VenueMediaShowcase';
 
-/** 6. Arena Ticket - Broadcast & Match-Pass UI with scoreboard badges & perforated match-ticket slot cards. */
+/** 6. Arena Ticket - Broadcast & Match-Pass Stadium UI with interactive Photos/360/Map stage, scoreboard telemetry & perforated match tickets. */
 export function ArenaTicketTemplate({ data }: { data: VenueTemplateData }) {
   const archetype = VENUE_ARCHETYPES['arena-ticket'];
   const accent = data.accentColor || archetype.defaultAccent;
@@ -30,6 +35,7 @@ export function ArenaTicketTemplate({ data }: { data: VenueTemplateData }) {
   const groundSize = data.proSpecs?.groundSize || '90x50 ft';
   const roofHeight = data.proSpecs?.roofHeight || '35 ft';
   const turfSurface = data.proSpecs?.turfSurface || 'FIFA 50mm';
+  const activePrice = booking.selectedSlot?.priceRupees ?? data.startingPriceRupees;
 
   return (
     <div
@@ -43,11 +49,11 @@ export function ArenaTicketTemplate({ data }: { data: VenueTemplateData }) {
       }
       className="min-h-screen"
     >
-      <VenueSubdomainHeader data={data} archetype={archetype} accent={accent} />
+      <VenueSubdomainHeader data={data} archetype={archetype} accent={accent} activePageId="home" />
 
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <section className="mx-auto max-w-6xl space-y-5 px-3.5 py-7 sm:px-6">
         <div
-          className="overflow-hidden border p-6 sm:p-8"
+          className="overflow-hidden border p-5 sm:p-7"
           style={{
             backgroundColor: archetype.surface,
             borderColor: archetype.border,
@@ -65,7 +71,7 @@ export function ArenaTicketTemplate({ data }: { data: VenueTemplateData }) {
                 </span>
                 {data.isVerified ? (
                   <span className="inline-flex items-center gap-1 rounded border border-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase">
-                    <ShieldCheck className="size-3" style={{ color: accent }} aria-hidden /> Verified Venue
+                    <ShieldCheck className="size-3" style={{ color: accent }} aria-hidden /> Verified Arena
                   </span>
                 ) : null}
               </div>
@@ -98,13 +104,30 @@ export function ArenaTicketTemplate({ data }: { data: VenueTemplateData }) {
           </div>
 
           <p className="mt-4 max-w-3xl text-sm leading-6 text-[#9CA3AF]">{buildTemplateAutoAbout(data)}</p>
+          <VenueQuickSpecStrip data={data} archetype={archetype} accent={accent} className="mt-4" />
         </div>
+
+        <VenueMediaShowcase
+          data={data}
+          archetype={archetype}
+          accent={accent}
+          heightClass="min-h-[290px] sm:min-h-[380px]"
+          showOverlayHeader={false}
+        />
       </section>
 
-      <section id="slots" className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+      <VenueCourtCards
+        data={data}
+        archetype={archetype}
+        accent={accent}
+        selectedCourtId={booking.selectedCourtId}
+        onSelectCourt={booking.setSelectedCourtId}
+      />
+
+      <section id="slots" className="mx-auto max-w-6xl px-3.5 py-5 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
           <div
-            className="border p-5 sm:p-6"
+            className="border p-4 sm:p-6"
             style={{
               backgroundColor: archetype.surface,
               borderColor: archetype.border,
@@ -181,15 +204,25 @@ export function ArenaTicketTemplate({ data }: { data: VenueTemplateData }) {
             mode="preview"
             venueName={data.name}
             venueUrl={data.venueUrl}
-            totalPriceRupees={booking.selectedSlot?.priceRupees ?? data.startingPriceRupees}
+            totalPriceRupees={activePrice}
             slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '8:00 PM'}
+            googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
             className="border-white/15 bg-[#1F2937] text-white"
           />
         </div>
       </section>
 
+      <VenueExplorePagesStrip data={data} archetype={archetype} accent={accent} />
       <VenueOptionalSections data={data} archetype={archetype} accent={accent} />
       <VenueSubdomainFooter data={data} archetype={archetype} accent={accent} />
+
+      {!data.bookingSlot ? (
+        <TemplateStickySlotBar
+          selectedTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : null}
+          priceRupees={activePrice}
+          accent={accent}
+        />
+      ) : null}
     </div>
   );
 }

@@ -22,6 +22,11 @@ const GA_ORIGIN = 'https://www.google-analytics.com';
 const CLARITY_ORIGIN = 'https://www.clarity.ms';
 const CLARITY_SCRIPTS = 'https://scripts.clarity.ms';
 const CLARITY_WILDCARD = 'https://*.clarity.ms';
+const R2_PUBLIC_WILDCARD = 'https://*.r2.dev';
+const R2_MEDIA_HOST = 'https://media.bookturfly.in';
+const R2_STORAGE_API = 'https://*.r2.cloudflarestorage.com';
+const GOOGLE_MAPS_EMBED = 'https://www.google.com';
+const GOOGLE_MAPS_ALT = 'https://maps.google.com';
 
 /**
  * @param {string | null | undefined} value
@@ -72,6 +77,7 @@ export function buildContentSecurityPolicy(env = process.env) {
   const isDev = env.NODE_ENV !== 'production';
   const supabase = supabaseOrigin(env.NEXT_PUBLIC_SUPABASE_URL);
   const supabaseSocket = supabase ? websocketOrigin(supabase) : null;
+  const r2PublicOrigin = supabaseOrigin(env.NEXT_PUBLIC_R2_PUBLIC_URL);
   const reportUri = safeReportUri(env.CSP_REPORT_URI);
 
   /** @type {string[]} */
@@ -79,6 +85,9 @@ export function buildContentSecurityPolicy(env = process.env) {
     "'self'",
     'https://*.supabase.co',
     'wss://*.supabase.co',
+    R2_STORAGE_API,
+    R2_PUBLIC_WILDCARD,
+    R2_MEDIA_HOST,
     RAZORPAY_API,
     RAZORPAY_LUMBERJACK,
     RAZORPAY_SCRIPT,
@@ -91,10 +100,30 @@ export function buildContentSecurityPolicy(env = process.env) {
   ];
   if (supabase) connectSrc.push(supabase);
   if (supabaseSocket) connectSrc.push(supabaseSocket);
+  if (r2PublicOrigin) connectSrc.push(r2PublicOrigin);
   if (isDev) {
     // Next's HMR socket and local dev API endpoints.
     connectSrc.push('ws:', 'wss:', 'http://localhost:*', 'http://127.0.0.1:*');
   }
+
+  /** @type {string[]} */
+  const imgSrc = [
+    "'self'",
+    'data:',
+    'blob:',
+    'https://*.supabase.co',
+    R2_PUBLIC_WILDCARD,
+    R2_MEDIA_HOST,
+    'https://images.unsplash.com',
+    'https://*.tile.openstreetmap.org',
+    'https://*.razorpay.com',
+    'https://rzp.io',
+    GTM_ORIGIN,
+    GA_ORIGIN,
+    CLARITY_ORIGIN,
+    CLARITY_WILDCARD,
+  ];
+  if (r2PublicOrigin) imgSrc.push(r2PublicOrigin);
 
   /** @type {string[]} */
   const directives = [
@@ -104,13 +133,13 @@ export function buildContentSecurityPolicy(env = process.env) {
     `script-src 'self' 'unsafe-inline' ${RAZORPAY_SCRIPT} ${VERCEL_SCRIPTS} ${GTM_ORIGIN} ${CLARITY_ORIGIN} ${CLARITY_SCRIPTS}${isDev ? " 'unsafe-eval'" : ''}`,
     // Tailwind and animation/runtime styles remain inline-compatible.
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://*.tile.openstreetmap.org https://*.razorpay.com https://rzp.io ${GTM_ORIGIN} ${GA_ORIGIN} ${CLARITY_ORIGIN} ${CLARITY_WILDCARD}`,
+    `img-src ${Array.from(new Set(imgSrc)).join(' ')}`,
     "font-src 'self' data:",
     `connect-src ${Array.from(new Set(connectSrc)).join(' ')}`,
     "media-src 'self'",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
-    `frame-src ${RAZORPAY_API} ${RAZORPAY_SCRIPT}`,
+    `frame-src ${RAZORPAY_API} ${RAZORPAY_SCRIPT} ${GOOGLE_MAPS_EMBED} ${GOOGLE_MAPS_ALT}`,
     "object-src 'none'",
     "base-uri 'self'",
     `form-action 'self' ${RAZORPAY_API} ${RAZORPAY_SCRIPT}`,

@@ -16,7 +16,7 @@ const MULTIPART_OVERHEAD_BYTES = 1024 * 1024;
 
 const fieldsSchema = z.object({
   venue_id: z.string().uuid(),
-  kind: z.enum(['cover', 'gallery', 'logo', 'receipt']).default('gallery'),
+  kind: z.enum(['cover', 'gallery', 'panorama', 'logo', 'receipt']).default('gallery'),
 });
 
 const RECEIPT_PDF_MIME = 'application/pdf';
