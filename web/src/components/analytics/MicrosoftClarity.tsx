@@ -1,10 +1,14 @@
 'use client';
 
 import * as React from 'react';
+import Clarity from '@microsoft/clarity';
 import { usePathname } from 'next/navigation';
+import { useConsent } from '@/components/consent/ConsentProvider';
 import {
+  buildClarityConsentOptions,
   buildClaritySessionTags,
-  CLARITY_SCRIPT_URL,
+  buildClaritySmartEvents,
+  resolveClarityProjectId,
   shouldEnableClarity,
 } from '@/lib/analytics/clarity';
 import {
@@ -12,67 +16,74 @@ import {
   readSessionVisitAttribution,
 } from '@/lib/analytics/booking-channels';
 
-type ClarityQueueFn = ((...args: unknown[]) => void) & { q?: unknown[][] };
-
-declare global {
-  interface Window {
-    clarity?: ClarityQueueFn;
-  }
-}
-
-const SCRIPT_ID = 'bookturfly-ms-clarity';
-
 /**
- * Privacy-hardened Microsoft Clarity loader (`zop3wpxfrx`).
+ * Privacy-hardened Microsoft Clarity integration using `@microsoft/clarity`.
  *
- * - Never mounts on auth, OTP, payment, checkout, booking-pass, owner, or admin
- *   routes (zero capture of passwords, OTPs, guest passes, or private consoles).
- * - Tags public sessions with non-PII traffic attribution (Google Maps, ChatGPT,
- *   Gemini, Perplexity, Claude, Instagram, WhatsApp, subdomain vs platform).
+ * - Initializes via `Clarity.init(projectId)` strictly on allowed public routes
+ *   (never on auth, OTP, payment, checkout, booking-pass, owner, or admin routes).
+ * - Synchronizes user cookie preferences with `Clarity.consentV2(...)`.
+ * - Tags public sessions via `Clarity.setTag(...)` with non-PII attribution
+ *   (subdomain slug, AI engines, Google Business Profile/Maps, UTM campaign IDs).
+ * - Emits smart events (`Clarity.event`) and upgrades AI-referred sessions
+ *   (`Clarity.upgrade`) without ever sending PII to `Clarity.identify`.
  */
 export function MicrosoftClarity() {
   const pathname = usePathname();
+  const { ready, consent, analytics, marketing } = useConsent();
+  const initializedRef = React.useRef(false);
+  const firedEventsRef = React.useRef(new Set<string>());
 
   React.useEffect(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
     if (!shouldEnableClarity(pathname)) return;
 
-    if (typeof window.clarity !== 'function') {
-      const clarityStub: ClarityQueueFn = (...args: unknown[]) => {
-        clarityStub.q = clarityStub.q || [];
-        clarityStub.q.push(args);
-      };
-      window.clarity = clarityStub;
-    }
-
-    if (!document.getElementById(SCRIPT_ID)) {
-      const script = document.createElement('script');
-      script.id = SCRIPT_ID;
-      script.async = true;
-      script.src = CLARITY_SCRIPT_URL;
-      const firstScript = document.getElementsByTagName('script')[0];
-      if (firstScript?.parentNode) {
-        firstScript.parentNode.insertBefore(script, firstScript);
-      } else {
-        document.head.appendChild(script);
-      }
-    }
-
-    const attribution =
-      captureSessionVisitAttribution() ?? readSessionVisitAttribution();
-    const tags = buildClaritySessionTags({
-      hostname: window.location.hostname,
-      attribution,
-    });
-
     try {
+      if (!initializedRef.current) {
+        Clarity.init(resolveClarityProjectId());
+        initializedRef.current = true;
+      }
+
+      if (typeof (window as Window & { clarity?: unknown }).clarity !== 'function') {
+        return;
+      }
+
+      const attribution =
+        captureSessionVisitAttribution() ?? readSessionVisitAttribution();
+      const hostname = window.location.hostname;
+
+      const tags = buildClaritySessionTags({ hostname, attribution });
       for (const [key, value] of Object.entries(tags)) {
-        window.clarity?.('set', key, value);
+        Clarity.setTag(key, value);
+      }
+
+      const plan = buildClaritySmartEvents({ hostname, attribution });
+      for (const eventName of plan.events) {
+        if (!firedEventsRef.current.has(eventName)) {
+          Clarity.event(eventName);
+          firedEventsRef.current.add(eventName);
+        }
+      }
+      if (plan.upgradeReason && !firedEventsRef.current.has(`upgrade:${plan.upgradeReason}`)) {
+        Clarity.upgrade(plan.upgradeReason);
+        firedEventsRef.current.add(`upgrade:${plan.upgradeReason}`);
       }
     } catch {
       // Analytics must never interrupt user navigation.
     }
   }, [pathname]);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !initializedRef.current) return;
+    if (!shouldEnableClarity(pathname)) return;
+    if (!ready || !consent) return;
+    if (typeof (window as Window & { clarity?: unknown }).clarity !== 'function') return;
+
+    try {
+      Clarity.consentV2(buildClarityConsentOptions({ analytics, marketing }));
+    } catch {
+      // Ignore consent sync errors in restricted browsers.
+    }
+  }, [pathname, ready, consent, analytics, marketing]);
 
   return null;
 }
