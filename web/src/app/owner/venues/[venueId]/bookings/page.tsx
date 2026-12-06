@@ -11,6 +11,7 @@ import { StatusBadge } from '@/components/shell/StatusBadge';
 import { BookingChannelBadge, BookingSourcesCard } from '@/components/owner/BookingSourcesCard';
 import { aggregateBookingChannels } from '@/lib/analytics/booking-channels';
 import { resolveAppUrl } from '@/lib/app-url';
+import { venueSubdomainUrl } from '@/lib/brand';
 import { ButtonLink } from '@/components/ui/Button';
 import { formatInr } from '@/lib/cash/money';
 import { formatDate } from '@/lib/utils';
@@ -70,7 +71,7 @@ export default async function OwnerBookingsPage({
     venueSlug && rootDomain
       ? `https://${venueSlug}.${rootDomain}`
       : venueSlug
-        ? `${appUrl.replace(/\/+$/, '')}/t/${venueSlug}`
+        ? venueSubdomainUrl(venueSlug)
         : appUrl;
   const permissionError = manageRes.error?.message || cancelRes.error?.message || collectRes.error?.message || null;
   const canManage = manageRes.data === true;
@@ -235,6 +236,7 @@ export default async function OwnerBookingsPage({
                       </p>
                       <p className="mt-1 text-[11px] text-muted-foreground">
                         Channel: {booking.referrer_host ? `via ${booking.referrer_host}` : String(booking.utm_source || booking.booking_source || 'direct').replace(/_/g, ' ')}
+                        {booking.utm_campaign ? ` | Campaign ID: ${booking.utm_campaign}` : ''}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">

@@ -28,7 +28,7 @@ export default async function CookiesPage() {
         <p className="eyebrow text-primary">Platform policy</p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Cookies, storage and your choices</h1>
         <p className="mt-3 text-sm leading-7 text-muted-foreground">
-          BookTurfly keeps the minimum needed to sign you in, hold a slot and protect the platform. Analytics is optional. We do not sell personal data or run session replay.
+          BookTurfly keeps the minimum needed to sign you in, hold a slot, and protect the platform. We do not sell personal data, and UX analytics never runs on login, OTP, payment, checkout, booking-pass, owner, or admin screens.
         </p>
 
         <div className="mt-8">
@@ -44,7 +44,7 @@ export default async function CookiesPage() {
                 <tr><td className="py-3 pr-3 font-bold">Supabase session cookies</td><td className="py-3 pr-3 text-muted-foreground">Sign-in, refresh tokens and callback verification</td><td className="py-3 pr-3 text-muted-foreground">Session / refresh window</td><td className="py-3 text-muted-foreground">Essential</td></tr>
                 <tr><td className="py-3 pr-3 font-bold"><code>tf_consent</code></td><td className="py-3 pr-3 text-muted-foreground">Remembers these preferences</td><td className="py-3 pr-3 text-muted-foreground">180 days</td><td className="py-3 text-muted-foreground">Essential</td></tr>
                 <tr><td className="py-3 pr-3 font-bold"><code>tf_attr</code></td><td className="py-3 pr-3 text-muted-foreground">Campaign source / referrer host, when marketing is allowed</td><td className="py-3 pr-3 text-muted-foreground">30 days</td><td className="py-3 text-muted-foreground">Optional</td></tr>
-                <tr><td className="py-3 pr-3 font-bold">Privacy-first RUM</td><td className="py-3 pr-3 text-muted-foreground">Aggregate Core Web Vitals and route health, when analytics is allowed</td><td className="py-3 pr-3 text-muted-foreground">Request only</td><td className="py-3 text-muted-foreground">Optional</td></tr>
+                <tr><td className="py-3 pr-3 font-bold">Privacy-first RUM &amp; Clarity</td><td className="py-3 pr-3 text-muted-foreground">Aggregate Core Web Vitals and public landing-page usability insights (never loaded on auth, OTP, checkout, booking-pass, owner, or admin screens)</td><td className="py-3 pr-3 text-muted-foreground">Session / request</td><td className="py-3 text-muted-foreground">Public pages only</td></tr>
                 <tr><td className="py-3 pr-3 font-bold">PWA cache</td><td className="py-3 pr-3 text-muted-foreground">Offline shell and public assets; never private dashboards</td><td className="py-3 pr-3 text-muted-foreground">Versioned</td><td className="py-3 text-muted-foreground">Functional</td></tr>
               </tbody>
             </table>

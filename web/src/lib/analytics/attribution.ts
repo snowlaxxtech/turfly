@@ -116,7 +116,11 @@ function normaliseReferrerHost(value: string): string | null {
   return host;
 }
 
-/** Parse UTM/referrer. Returns null when there is nothing worth storing. */
+const SOURCE_ALIAS_KEYS = ['source', 'src', 'platform', 'channel', 'ref'] as const;
+const MEDIUM_ALIAS_KEYS = ['medium', 'med'] as const;
+const CAMPAIGN_ALIAS_KEYS = ['cid', 'campaign_id', 'ref_id', 'promo_id'] as const;
+
+/** Parse UTM/platform/click-ID/referrer attribution. Returns null when nothing is worth storing. */
 export function parseAttribution(input: ParseAttributionInput): Attribution | null {
   const params = new URLSearchParams(normaliseSearch(input.search));
   const attribution: Attribution = {
@@ -128,6 +132,61 @@ export function parseAttribution(input: ParseAttributionInput): Attribution | nu
     if (!raw) continue;
     const value = sanitizeAttributionValue(raw);
     if (value) attribution[key] = value;
+  }
+
+  // Fallback platform/source query params (e.g. ?platform=gemini, ?ref=chatgpt.com, ?src=gbp)
+  if (!attribution.utm_source) {
+    for (const alias of SOURCE_ALIAS_KEYS) {
+      const raw = params.get(alias);
+      if (!raw) continue;
+      const value = sanitizeAttributionValue(raw);
+      if (value) {
+        attribution.utm_source = value;
+        break;
+      }
+    }
+  }
+
+  if (!attribution.utm_medium) {
+    for (const alias of MEDIUM_ALIAS_KEYS) {
+      const raw = params.get(alias);
+      if (!raw) continue;
+      const value = sanitizeAttributionValue(raw);
+      if (value) {
+        attribution.utm_medium = value;
+        break;
+      }
+    }
+  }
+
+  // Redirect / campaign / partner IDs (never storing PII-shaped values)
+  if (!attribution.utm_campaign) {
+    for (const alias of CAMPAIGN_ALIAS_KEYS) {
+      const raw = params.get(alias);
+      if (!raw) continue;
+      const value = sanitizeAttributionValue(raw);
+      if (value) {
+        attribution.utm_campaign = value;
+        break;
+      }
+    }
+  }
+
+  // Auto-detect standard ad/social click identifiers without storing raw click IDs
+  if (!attribution.utm_source) {
+    if (params.has('gclid') || params.has('gbraid') || params.has('wbraid')) {
+      attribution.utm_source = 'google_ads';
+      if (!attribution.utm_medium) attribution.utm_medium = 'cpc';
+    } else if (params.has('igshid')) {
+      attribution.utm_source = 'instagram';
+      if (!attribution.utm_medium) attribution.utm_medium = 'social';
+    } else if (params.has('fbclid')) {
+      attribution.utm_source = 'facebook';
+      if (!attribution.utm_medium) attribution.utm_medium = 'social';
+    } else if (params.has('msclkid')) {
+      attribution.utm_source = 'bing';
+      if (!attribution.utm_medium) attribution.utm_medium = 'cpc';
+    }
   }
 
   const referrerHost = extractReferrerHost(input.referrer, input.siteHost);

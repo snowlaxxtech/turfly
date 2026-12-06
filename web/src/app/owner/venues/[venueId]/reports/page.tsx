@@ -6,6 +6,10 @@ import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import { ButtonLink } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DateRangeControls } from '@/components/reports/DateRangeControls';
+import { BookingSourcesCard } from '@/components/owner/BookingSourcesCard';
+import { aggregateBookingChannels } from '@/lib/analytics/booking-channels';
+import { resolveAppUrl } from '@/lib/app-url';
+import { venueSubdomainUrl } from '@/lib/brand';
 import { TrendChart, UtilisationTable, PeakHoursHeatmap, MixTable } from '@/components/reports/charts';
 import { BookingDetailTable, ExpenseBreakdownTable, RefundBreakdownTable, StatusBreakdownTable } from '@/components/reports/owner-report-tables';
 import { Definitions, EmptyState, ReportCard, ReportError, ReportKpi, ReportWarning } from '@/components/reports/report-ui';
@@ -99,7 +103,16 @@ async function ReportsBody({ venueId, range }: { venueId: string; range: ReportD
   const toExclusiveIso = `${addDaysIso(range.to, 1)}T00:00:00+05:30`;
   const specialFrom = addDaysIso(range.from, -1);
 
-  const [courtsResult, hoursResult, specialResult, bookingsResult, expensesResult] = await Promise.all([
+  type ReportBookingWithAttribution = ReportBooking & {
+    traffic_channel?: string | null;
+    utm_source?: string | null;
+    utm_medium?: string | null;
+    utm_campaign?: string | null;
+    referrer_host?: string | null;
+  };
+
+  const [venueRes, courtsResult, hoursResult, specialResult, initialBookingsResult, expensesResult] = await Promise.all([
+    supabase.from('venues').select('slug').eq('id', venueId).maybeSingle(),
     fetchAllRows<ReportCourt>((offset, limit) =>
       supabase
         .from('courts')
@@ -124,10 +137,10 @@ async function ReportsBody({ venueId, range }: { venueId: string; range: ReportD
         .lte('date', range.to)
         .range(offset, offset + limit - 1)
     ),
-    fetchAllRows<ReportBooking>((offset, limit) =>
+    fetchAllRows<ReportBookingWithAttribution>((offset, limit) =>
       supabase
         .from('bookings')
-        .select('id, public_code, court_id, sport_slug, starts_at, ends_at, status, payment_status, payment_method, booking_source, total_amount_paise, amount_paise, created_at, cancelled_at')
+        .select('id, public_code, court_id, sport_slug, starts_at, ends_at, status, payment_status, payment_method, booking_source, traffic_channel, utm_source, utm_medium, utm_campaign, referrer_host, total_amount_paise, amount_paise, created_at, cancelled_at')
         .eq('venue_id', venueId)
         .gte('starts_at', fromIso)
         .lt('starts_at', toExclusiveIso)
@@ -144,6 +157,34 @@ async function ReportsBody({ venueId, range }: { venueId: string; range: ReportD
         .range(offset, offset + limit - 1)
     ),
   ]);
+
+  let bookingsResult = initialBookingsResult;
+  if (
+    bookingsResult.error &&
+    /traffic_channel|utm_source|utm_medium|utm_campaign|referrer_host/i.test(
+      bookingsResult.error.message || ''
+    )
+  ) {
+    bookingsResult = await fetchAllRows<ReportBookingWithAttribution>((offset, limit) =>
+      supabase
+        .from('bookings')
+        .select('id, public_code, court_id, sport_slug, starts_at, ends_at, status, payment_status, payment_method, booking_source, total_amount_paise, amount_paise, created_at, cancelled_at')
+        .eq('venue_id', venueId)
+        .gte('starts_at', fromIso)
+        .lt('starts_at', toExclusiveIso)
+        .order('starts_at', { ascending: false })
+        .range(offset, offset + limit - 1)
+    );
+  }
+
+  const venueSlug = (venueRes.data as { slug?: string | null } | null)?.slug || '';
+  const rootDomain = (process.env.ROOT_DOMAIN || process.env.NEXT_PUBLIC_ROOT_DOMAIN || '').trim();
+  const venueBaseUrl =
+    venueSlug && rootDomain
+      ? `https://${venueSlug}.${rootDomain}`
+      : venueSlug
+        ? venueSubdomainUrl(venueSlug)
+        : resolveAppUrl();
 
   if (bookingsResult.error) {
     return (
@@ -169,6 +210,7 @@ async function ReportsBody({ venueId, range }: { venueId: string; range: ReportD
   }
 
   const bookings = bookingsResult.rows;
+  const sourceSummary = aggregateBookingChannels(bookings);
   const bookingIds = bookings.map((booking) => booking.id);
   type PaymentRow = { id: string; booking_id: string; amount_paise: number | string | null; status: string };
   const paymentRows: PaymentRow[] = [];
@@ -349,6 +391,13 @@ async function ReportsBody({ venueId, range }: { venueId: string; range: ReportD
         />
       ) : (
         <>
+          <BookingSourcesCard
+            venueBaseUrl={venueBaseUrl}
+            totalBookings={sourceSummary.totalBookings}
+            totalRevenuePaise={sourceSummary.totalRevenuePaise}
+            rows={sourceSummary.rows}
+          />
+
           <ReportCard
             title="Bookings & revenue trend"
             description="Bars show live bookings and gross booked value in IST. The exact bucket table sits beneath the chart; the bucket size adapts to the range."

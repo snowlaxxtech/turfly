@@ -25,12 +25,28 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },
   openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    siteName: 'BookTurfly',
     url: '/',
     title: 'BookTurfly - Your turf booking website',
-    description: 'Own your turf bookings. Zero booking commission. Live in 48 hours.',
-    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'BookTurfly - your turf booking website' }],
+    description: 'Own your turf bookings. Zero booking commission. Branded booking site, 10-minute UPI holds, and direct bank settlement live in 48 hours.',
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: 'BookTurfly - 0% commission direct turf booking website',
+      },
+    ],
   },
-  twitter: { card: 'summary_large_image', images: ['/brand/turfly-og.png'] },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'BookTurfly - Your turf booking website',
+    description: 'Own your turf bookings. Zero booking commission. Live in 48 hours.',
+    images: ['/opengraph-image'],
+  },
 };
 
 const PILLARS = [

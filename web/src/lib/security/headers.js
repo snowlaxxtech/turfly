@@ -19,6 +19,9 @@ const VERCEL_SCRIPTS = 'https://va.vercel-scripts.com';
 const VERCEL_VITALS = 'https://vitals.vercel-insights.com';
 const GTM_ORIGIN = 'https://www.googletagmanager.com';
 const GA_ORIGIN = 'https://www.google-analytics.com';
+const CLARITY_ORIGIN = 'https://www.clarity.ms';
+const CLARITY_SCRIPTS = 'https://scripts.clarity.ms';
+const CLARITY_WILDCARD = 'https://*.clarity.ms';
 
 /**
  * @param {string | null | undefined} value
@@ -83,6 +86,8 @@ export function buildContentSecurityPolicy(env = process.env) {
     GTM_ORIGIN,
     GA_ORIGIN,
     'https://*.google-analytics.com',
+    CLARITY_ORIGIN,
+    CLARITY_WILDCARD,
   ];
   if (supabase) connectSrc.push(supabase);
   if (supabaseSocket) connectSrc.push(supabaseSocket);
@@ -96,10 +101,10 @@ export function buildContentSecurityPolicy(env = process.env) {
     "default-src 'self'",
     // Next.js emits inline bootstrap scripts today. Keep the report honest until
     // a nonce-based script pipeline replaces this exception.
-    `script-src 'self' 'unsafe-inline' ${RAZORPAY_SCRIPT} ${VERCEL_SCRIPTS} ${GTM_ORIGIN}${isDev ? " 'unsafe-eval'" : ''}`,
+    `script-src 'self' 'unsafe-inline' ${RAZORPAY_SCRIPT} ${VERCEL_SCRIPTS} ${GTM_ORIGIN} ${CLARITY_ORIGIN} ${CLARITY_SCRIPTS}${isDev ? " 'unsafe-eval'" : ''}`,
     // Tailwind and animation/runtime styles remain inline-compatible.
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://*.tile.openstreetmap.org https://*.razorpay.com https://rzp.io ${GTM_ORIGIN} ${GA_ORIGIN}`,
+    `img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://*.tile.openstreetmap.org https://*.razorpay.com https://rzp.io ${GTM_ORIGIN} ${GA_ORIGIN} ${CLARITY_ORIGIN} ${CLARITY_WILDCARD}`,
     "font-src 'self' data:",
     `connect-src ${Array.from(new Set(connectSrc)).join(' ')}`,
     "media-src 'self'",

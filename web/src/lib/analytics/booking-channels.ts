@@ -10,6 +10,9 @@ export type BookingChannelId =
   | 'instagram'
   | 'whatsapp'
   | 'chatgpt'
+  | 'gemini'
+  | 'perplexity'
+  | 'claude'
   | 'ai_search'
   | 'google_search'
   | 'facebook'
@@ -18,6 +21,14 @@ export type BookingChannelId =
   | 'referral'
   | 'direct'
   | 'walk_in';
+
+export const AI_BOOKING_CHANNELS: ReadonlySet<BookingChannelId> = new Set([
+  'chatgpt',
+  'gemini',
+  'perplexity',
+  'claude',
+  'ai_search',
+]);
 
 export interface BookingChannelMeta {
   id: BookingChannelId;
@@ -53,13 +64,34 @@ export const BOOKING_CHANNEL_META: Record<BookingChannelId, BookingChannelMeta> 
     id: 'chatgpt',
     label: 'ChatGPT',
     shortLabel: 'ChatGPT',
-    barClass: 'bg-teal-500',
+    barClass: 'bg-teal-600',
     badgeClass: 'border-teal-500/35 bg-teal-500/10 text-teal-800 dark:text-teal-300',
+  },
+  gemini: {
+    id: 'gemini',
+    label: 'Google Gemini',
+    shortLabel: 'Gemini',
+    barClass: 'bg-blue-500',
+    badgeClass: 'border-blue-500/35 bg-blue-500/10 text-blue-800 dark:text-blue-300',
+  },
+  perplexity: {
+    id: 'perplexity',
+    label: 'Perplexity AI',
+    shortLabel: 'Perplexity',
+    barClass: 'bg-cyan-600',
+    badgeClass: 'border-cyan-500/35 bg-cyan-500/10 text-cyan-800 dark:text-cyan-300',
+  },
+  claude: {
+    id: 'claude',
+    label: 'Claude AI',
+    shortLabel: 'Claude',
+    barClass: 'bg-orange-500',
+    badgeClass: 'border-orange-500/35 bg-orange-500/10 text-orange-800 dark:text-orange-300',
   },
   ai_search: {
     id: 'ai_search',
-    label: 'AI Search (Perplexity / Gemini / Claude)',
-    shortLabel: 'AI Search',
+    label: 'AI Engines (Copilot / Grok / DeepSeek)',
+    shortLabel: 'AI Engine',
     barClass: 'bg-violet-500',
     badgeClass: 'border-violet-500/35 bg-violet-500/10 text-violet-800 dark:text-violet-300',
   },
@@ -168,6 +200,7 @@ export function classifyBookingChannel(input: {
     source === 'gbp' ||
     source === 'gmb' ||
     source === 'google_business' ||
+    source === 'google_business_profile' ||
     source === 'maps' ||
     medium === 'gbp' ||
     medium === 'gmb' ||
@@ -175,7 +208,8 @@ export function classifyBookingChannel(input: {
       (/(^|\.)maps\.google\./.test(host) ||
         host === 'maps.app.goo.gl' ||
         host === 'g.page' ||
-        host === 'business.google.com'))
+        host === 'business.google.com' ||
+        host === 'local.google.com'))
   ) {
     channel = 'google_maps';
   } else if (
@@ -195,18 +229,44 @@ export function classifyBookingChannel(input: {
   } else if (
     source === 'chatgpt' ||
     source === 'openai' ||
+    source === 'chatgpt.com' ||
     source === 'chatgpt_com' ||
-    (host && /(^|\.)chatgpt\.com$|^chat\.openai\.com$/.test(host))
+    (host && /(^|\.)chatgpt\.com$|^chat\.openai\.com$|(^|\.)openai\.com$/.test(host))
   ) {
     channel = 'chatgpt';
   } else if (
-    source === 'perplexity' ||
-    source === 'claude' ||
     source === 'gemini' ||
+    source === 'google_gemini' ||
+    source === 'bard' ||
+    source === 'gemini.google.com' ||
+    (host && /(^|\.)gemini\.google\.com$|^bard\.google\.com$|^aistudio\.google\.com$/.test(host))
+  ) {
+    channel = 'gemini';
+  } else if (
+    source === 'perplexity' ||
+    source === 'perplexity.ai' ||
+    source === 'perplexity_ai' ||
+    (host && /(^|\.)perplexity\.ai$/.test(host))
+  ) {
+    channel = 'perplexity';
+  } else if (
+    source === 'claude' ||
+    source === 'anthropic' ||
+    source === 'claude.ai' ||
+    source === 'claude_ai' ||
+    (host && /(^|\.)claude\.ai$|(^|\.)anthropic\.com$/.test(host))
+  ) {
+    channel = 'claude';
+  } else if (
     source === 'copilot' ||
+    source === 'grok' ||
+    source === 'deepseek' ||
+    source === 'meta_ai' ||
     source === 'ai_search' ||
+    source === 'ai_engine' ||
+    source === 'ai' ||
     (host &&
-      /(^|\.)perplexity\.ai$|(^|\.)claude\.ai$|^gemini\.google\.com$|^copilot\.microsoft\.com$|(^|\.)you\.com$/.test(
+      /^copilot\.microsoft\.com$|(^|\.)grok\.com$|(^|\.)x\.ai$|(^|\.)meta\.ai$|(^|\.)deepseek\.com$|(^|\.)you\.com$|(^|\.)phind\.com$|(^|\.)poe\.com$/.test(
         host
       ))
   ) {
@@ -348,8 +408,8 @@ export function aggregateBookingChannels(
     referrer_host?: string | null;
     booking_source?: string | null;
     status?: string | null;
-    total_amount_paise?: number | null;
-    amount_paise?: number | null;
+    total_amount_paise?: number | string | null;
+    amount_paise?: number | string | null;
   }[]
 ): {
   totalBookings: number;
@@ -425,4 +485,23 @@ export function buildTrackedVenueLinks(venueBaseUrl: string) {
       url: `${clean}/?utm_source=qr_standee&utm_medium=qr`,
     },
   ];
+}
+
+export function buildCustomTrackedVenueLink(
+  venueBaseUrl: string,
+  input: {
+    source: string;
+    medium?: string;
+    campaign?: string;
+  }
+): string {
+  const clean = venueBaseUrl.replace(/\/+$/, '');
+  const params = new URLSearchParams();
+  const src = sanitizeAttributionValue(input.source) || 'direct';
+  params.set('utm_source', src);
+  const med = input.medium ? sanitizeAttributionValue(input.medium) : null;
+  if (med) params.set('utm_medium', med);
+  const camp = input.campaign ? sanitizeAttributionValue(input.campaign) : null;
+  if (camp) params.set('utm_campaign', camp);
+  return `${clean}/?${params.toString()}`;
 }

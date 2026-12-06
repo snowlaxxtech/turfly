@@ -145,4 +145,47 @@ describe('UTM and referrer attribution', () => {
     expect(serializeAttribution(oversized)).toBeNull();
     expect(buildAttributionCookie(oversized)).toBeNull();
   });
+
+  it('captures platform, ref, src, cid, and click-ID query params while dropping PII', () => {
+    expect(
+      parseAttribution({
+        search: '?platform=gemini&cid=monsoon_cup',
+        siteHost: 'greenlane.bookturfly.in',
+        now: NOW,
+      })
+    ).toMatchObject({
+      utm_source: 'gemini',
+      utm_campaign: 'monsoon_cup',
+    });
+
+    expect(
+      parseAttribution({
+        search: '?ref=chatgpt.com&ref_id=turf_list_1',
+        siteHost: 'greenlane.bookturfly.in',
+        now: NOW,
+      })
+    ).toMatchObject({
+      utm_source: 'chatgpt.com',
+      utm_campaign: 'turf_list_1',
+    });
+
+    expect(
+      parseAttribution({
+        search: '?gclid=EAIaIQobChMI123456',
+        siteHost: 'greenlane.bookturfly.in',
+        now: NOW,
+      })
+    ).toMatchObject({
+      utm_source: 'google_ads',
+      utm_medium: 'cpc',
+    });
+
+    expect(
+      parseAttribution({
+        search: '?src=player@example.com&cid=+919876543210',
+        siteHost: 'greenlane.bookturfly.in',
+        now: NOW,
+      })
+    ).toBeNull();
+  });
 });

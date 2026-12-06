@@ -86,6 +86,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     },
     openGraph: {
       type: 'website',
+      locale: 'en_IN',
       siteName: venue.venue.name,
       title,
       description,

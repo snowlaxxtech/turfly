@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { VercelAnalytics } from '@/components/analytics/VercelAnalytics';
+import { MicrosoftClarity } from '@/components/analytics/MicrosoftClarity';
 import './globals.css';
 import { Providers } from '@/components/providers';
 import { DeferredBrowserChrome } from '@/components/shell/DeferredBrowserChrome';
@@ -64,12 +65,27 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     openGraph: {
       type: 'website',
+      locale: 'en_IN',
+      url: '/',
       siteName: 'BookTurfly',
       title: 'BookTurfly - Your turf booking website',
-      description: 'A branded booking website, live calendar and owner-controlled payments for Indian turf owners.',
-      images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'BookTurfly: the venue operating system for Indian sport' }],
+      description: 'A branded booking website, live calendar, 10-minute UPI slot holds, and owner-controlled payments for Indian turf owners.',
+      images: [
+        {
+          url: '/opengraph-image',
+          width: 1200,
+          height: 630,
+          type: 'image/png',
+          alt: 'BookTurfly: 0% commission direct turf booking website for Indian sports venues',
+        },
+      ],
     },
-    twitter: { card: 'summary_large_image', images: ['/brand/turfly-og.png'] },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'BookTurfly - Your turf booking website',
+      description: '0% booking commission. Branded turf website, live calendar, and direct UPI settlement in 48 hours.',
+      images: ['/opengraph-image'],
+    },
     robots: indexingEnabled
       ? {
           index: true,
@@ -154,6 +170,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <WebVitalsReporter />
             <CookieConsentBanner />
             <VercelAnalytics />
+            <MicrosoftClarity />
           </ConsentProvider>
         </Providers>
       </body>
