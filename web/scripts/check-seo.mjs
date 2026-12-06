@@ -297,6 +297,23 @@ record(
     : `Missing or unreferenced covers: ${missingCoverAssets.join(', ') || `${coverPaths.length}/${articleBlocks.length} declared`}`
 );
 
+// 8. IndexNow Verification Key File (public/<key>.txt)
+const indexNowSrc = readRepoFile('src/lib/seo/indexnow.ts');
+const indexNowMatch = /export\s+const\s+INDEXNOW_KEY\s*=\s*['"]([a-f0-9]{8,128})['"]/i.exec(indexNowSrc);
+const indexNowKey = indexNowMatch ? indexNowMatch[1] : null;
+const indexNowKeyFile = indexNowKey ? join(webRoot, 'public', `${indexNowKey}.txt`) : null;
+const indexNowFileValid =
+  Boolean(indexNowKey && indexNowKeyFile && existsSync(indexNowKeyFile)) &&
+  readFileSync(indexNowKeyFile, 'utf8').trim() === indexNowKey;
+record(
+  'IndexNow',
+  'IndexNow UTF-8 key file hosted at web root matches INDEXNOW_KEY',
+  indexNowFileValid,
+  indexNowFileValid
+    ? `public/${indexNowKey}.txt verified (exact UTF-8 key match)`
+    : `Missing or mismatched public/${indexNowKey || '<key>'}.txt`
+);
+
 // Scoreboard output
 const passedCount = checks.filter((c) => c.passed).length;
 const totalCount = checks.length;

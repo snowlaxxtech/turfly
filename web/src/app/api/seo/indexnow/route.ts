@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 import { resolveAppUrl } from '@/lib/app-url';
 import { getGuardContext } from '@/lib/auth/guards';
 import { verifyWorkerRequest } from '@/lib/jobs/auth';
-import { absoluteUrl, STATIC_INDEXABLE_PATHS } from '@/lib/seo';
-import { submitIndexNowUrls } from '@/lib/seo/indexnow';
+import { buildAllIndexableSiteUrls, submitIndexNowUrls } from '@/lib/seo/indexnow';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
 
 export const dynamic = 'force-dynamic';
@@ -36,8 +35,7 @@ async function isAuthorizedRequest(req: Request): Promise<boolean> {
 }
 
 function defaultKeySiteUrls(): string[] {
-  const appUrl = resolveAppUrl();
-  return STATIC_INDEXABLE_PATHS.map((entry) => absoluteUrl(appUrl, entry.path));
+  return buildAllIndexableSiteUrls(resolveAppUrl());
 }
 
 export async function POST(req: Request) {

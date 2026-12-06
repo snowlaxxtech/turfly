@@ -379,7 +379,7 @@ export async function middleware(req: NextRequest) {
           '/demo-website',
         ];
         const isSeoPath =
-          ['/sitemap.xml', '/robots.txt', '/llms.txt', '/llms-full.txt'].includes(pathname) ||
+          ['/sitemap.xml', '/robots.txt', '/llms.txt', '/llms-full.txt', '/d6363a94bae541099002922bbb7af704.txt'].includes(pathname) ||
           pathname.startsWith('/sitemaps/');
         const isPublicAppPath =
           isSeoPath ||
@@ -434,7 +434,7 @@ export async function middleware(req: NextRequest) {
       '/demo-website',
     ];
     const isSeoPath =
-      ['/sitemap.xml', '/robots.txt', '/llms.txt', '/llms-full.txt'].includes(pathname) ||
+      ['/sitemap.xml', '/robots.txt', '/llms.txt', '/llms-full.txt', '/d6363a94bae541099002922bbb7af704.txt'].includes(pathname) ||
       pathname.startsWith('/sitemaps/');
     const isAppPath =
       isSeoPath ||
@@ -463,5 +463,5 @@ export async function middleware(req: NextRequest) {
 export const config = {
   // Webhook routes now pass through only to receive the request ID/security
   // headers; the webhook itself still verifies the provider signature.
-  matcher: ['/((?!_next|_vercel|favicon.ico|assets|google[a-z0-9]+\\.html|d0686924c3374d7a8b8ac79b809300c1\\.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico)).*)'],
+  matcher: ['/((?!_next|_vercel|favicon.ico|assets|google[a-z0-9]+\\.html|d6363a94bae541099002922bbb7af704\\.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico)).*)'],
 };

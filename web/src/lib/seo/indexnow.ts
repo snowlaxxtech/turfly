@@ -1,8 +1,15 @@
 import { resolveAppUrl } from '@/lib/app-url';
+import { BLOG_ARTICLES } from '@/lib/blog/articles';
 import { normalizeRootDomain } from '@/lib/security/host';
+import {
+  absoluteUrl,
+  PROGRAMMATIC_CITY_SLUGS,
+  STATIC_INDEXABLE_PATHS,
+} from '@/lib/seo';
 
-export const INDEXNOW_KEY = 'd0686924c3374d7a8b8ac79b809300c1';
+export const INDEXNOW_KEY = 'd6363a94bae541099002922bbb7af704';
 export const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/IndexNow';
+const MAX_URLS_PER_SUBMISSION = 10_000;
 
 export interface IndexNowSubmissionResult {
   ok: boolean;
@@ -36,6 +43,7 @@ function normalizeUrlList(urls: string[], host: string): string[] {
   const seen = new Set<string>();
 
   for (const raw of urls) {
+    if (normalized.length >= MAX_URLS_PER_SUBMISSION) break;
     const value = (raw || '').trim();
     if (!value) continue;
     try {
@@ -55,9 +63,33 @@ function normalizeUrlList(urls: string[], host: string): string[] {
   return normalized;
 }
 
+/**
+ * Build the full list of indexable BookTurfly URLs for bulk IndexNow pings:
+ * static pages, all 12 programmatic city hubs, and all editorial blog playbooks.
+ */
+export function buildAllIndexableSiteUrls(appUrl: string = resolveAppUrl()): string[] {
+  const seen = new Set<string>();
+  const urls: string[] = [];
+
+  const add = (path: string) => {
+    const full = absoluteUrl(appUrl, path);
+    if (!seen.has(full)) {
+      seen.add(full);
+      urls.push(full);
+    }
+  };
+
+  for (const entry of STATIC_INDEXABLE_PATHS) add(entry.path);
+  for (const city of PROGRAMMATIC_CITY_SLUGS) add(`/turf-booking-software/${city}`);
+  for (const article of BLOG_ARTICLES) add(`/blog/${article.slug}`);
+
+  return urls;
+}
+
 export async function submitIndexNowUrls(
   urls: string[],
-  host?: string
+  host?: string,
+  fetchImpl: typeof fetch = fetch
 ): Promise<IndexNowSubmissionResult> {
   const resolvedHost = resolveIndexNowHost(host);
   const keyLocation = `https://${resolvedHost}/${INDEXNOW_KEY}.txt`;
@@ -75,7 +107,7 @@ export async function submitIndexNowUrls(
   }
 
   try {
-    const response = await fetch(INDEXNOW_ENDPOINT, {
+    const response = await fetchImpl(INDEXNOW_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
