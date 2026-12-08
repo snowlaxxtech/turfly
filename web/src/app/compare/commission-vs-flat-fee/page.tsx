@@ -13,7 +13,7 @@ import {
 import { formatInr, SITE_CONFIG } from '@/lib/site-config';
 
 export const metadata: Metadata = {
-  title: 'Commission Apps vs Flat-Fee Turf Booking Website | BookTurfly',
+  title: 'Commission Apps vs Flat-Fee Turf Booking Website',
   description:
     'Compare 10% marketplace commissions against BookTurfly flat-fee direct booking software (₹1,499/month). Calculate your 15-booking break-even point for Indian sports turfs.',
   alternates: { canonical: '/compare/commission-vs-flat-fee' },
@@ -225,7 +225,66 @@ export default async function CommissionVsFlatFeePage() {
           </div>
         </section>
 
-        <section className="container-wide max-w-4xl py-12 sm:py-16">
+        <section className="container-wide max-w-5xl py-12 sm:py-16">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
+              Platform breakdowns
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
+              Compare BookTurfly against specific booking platforms
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Playo and Hudle venue partner terms vary by city, sport, and negotiation. Explore our side-by-side breakdowns and cost calculators below.
+            </p>
+          </div>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                href: '/vs/playo',
+                tag: 'Comparison',
+                title: 'BookTurfly vs Playo',
+                summary: '0% commission direct site vs marketplace discovery, plus a 30-day hybrid guide.',
+              },
+              {
+                href: '/playo-pricing',
+                tag: 'Pricing guide',
+                title: 'Playo pricing for turfs',
+                summary: 'Model your negotiated Playo partner rate against ₹1,499/month flat.',
+              },
+              {
+                href: '/vs/hudle',
+                tag: 'Comparison',
+                title: 'BookTurfly vs Hudle',
+                summary: 'Side-by-side comparison of direct UPI payouts, custom domains, and slot holds.',
+              },
+              {
+                href: '/hudle-pricing',
+                tag: 'Pricing guide',
+                title: 'Hudle pricing for turfs',
+                summary: 'Interactive break-even math for negotiated Hudle venue fees vs flat software.',
+              },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group flex flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/45"
+              >
+                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
+                  {item.tag}
+                </span>
+                <h3 className="mt-2 font-display text-base font-bold text-foreground group-hover:text-primary">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{item.summary}</p>
+                <span className="mt-auto inline-flex min-h-11 items-center gap-1 pt-3 text-xs font-bold text-primary">
+                  View breakdown <ArrowRight className="size-3.5" aria-hidden />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="container-wide max-w-4xl pb-12 sm:pb-16">
           <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
             Common questions about switching to a flat fee
           </h2>

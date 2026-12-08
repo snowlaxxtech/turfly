@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { ArrowRight, Calendar, Clock3, User } from 'lucide-react';
 import { BlogCoverArt } from '@/components/blog/BlogCoverArt';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
-import { getGuardContext } from '@/lib/auth/guards';
 import {
   BLOG_ARTICLES,
   BLOG_CATEGORIES,
@@ -100,10 +99,7 @@ export default async function BlogIndexPage({
 }: {
   searchParams: Promise<{ category?: string | string[] }>;
 }) {
-  const [ctx, resolvedParams] = await Promise.all([
-    getGuardContext(),
-    searchParams,
-  ]);
+  const resolvedParams = await searchParams;
   const activeCategory = resolveCategory(resolvedParams.category);
   const allArticles = BLOG_ARTICLES as RichBlogArticle[];
   const visibleArticles = activeCategory
@@ -137,7 +133,7 @@ export default async function BlogIndexPage({
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar user={null} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

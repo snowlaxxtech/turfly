@@ -12,7 +12,9 @@ import {
   Users,
 } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
+import { resolveAppUrl } from '@/lib/app-url';
 import { getGuardContext } from '@/lib/auth/guards';
+import { breadcrumbJsonLd, buildContactPageJsonLd } from '@/lib/seo';
 import {
   businessEmailHref,
   businessPhoneHref,
@@ -21,8 +23,7 @@ import {
 } from '@/lib/site-config';
 
 const TITLE = 'Contact and support';
-const DESCRIPTION =
-  'Contact BookTurfly by phone, WhatsApp or email, or use the player and venue owner support routes to open a ticket, recover a pass or list your turf.';
+const DESCRIPTION = `Contact BookTurfly directly on ${SITE_CONFIG.businessPhoneDisplay}, WhatsApp, or ${SITE_CONFIG.businessEmail} for turf onboarding, custom domain setup, and booking support.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -100,11 +101,26 @@ const PATHS = [
 
 export default async function ContactPage() {
   const ctx = await getGuardContext();
+  const appUrl = resolveAppUrl();
+  const breadcrumbs = breadcrumbJsonLd('/contact', appUrl);
+  const contactPageJsonLd = buildContactPageJsonLd(appUrl);
   const waUrl = whatsappHref('Hi BookTurfly team, I have a question about BookTurfly.');
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <PublicNavbar user={ctx.user} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbs).replace(/</g, '\\u003c'),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(contactPageJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
 
       <main id="main-content" className="flex-1">
         <section className="border-b border-border bg-background py-14 sm:py-20">

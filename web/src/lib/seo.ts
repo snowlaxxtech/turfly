@@ -8,14 +8,16 @@ import { isSiteIndexingReady } from '@/lib/venue-site/schema';
 import { resolveSiteConfigFromBranding } from '@/lib/venue-site/resolve';
 
 export const SITE_NAME = 'BookTurfly';
+export const HOME_SEO_TITLE =
+  'Zero-Commission Turf Booking Software & Website for India | BookTurfly';
 export const SITE_TAGLINE = 'The venue operating system for Indian sport';
 export const SITE_DESCRIPTION =
-  'BookTurfly gives sports venue owners a branded booking website, live calendar, pricing, staff tools and one operations console.';
+  'Zero-commission turf booking software and branded booking websites for Indian box cricket, football, and multi-sport arenas. Flat ₹1,499/month, 10-minute UPI slot holds, and direct bank payouts.';
 export const SITE_COMPANY_SUMMARY =
-  'BookTurfly is a venue operating system for sports venues in India. Owners publish a branded booking website and manage courts, hours, pricing, staff and bookings from one console. Each venue keeps its own booking link and customer relationship.';
+  'BookTurfly is a zero-commission turf booking software and venue operating system for sports venues in India. Owners publish a branded booking website and manage courts, hours, pricing, staff and bookings from one console. Each venue keeps its own booking link and customer relationship.';
 export const SITE_AUDIENCE =
   'Sports venue owners and operators in India, and the players who book directly with those venues.';
-export const SITE_CONTENT_UPDATED = '2026-12-05';
+export const SITE_CONTENT_UPDATED = '2026-12-08';
 export const SITEMAP_PAGE_SIZE = 1_000;
 
 export const PROGRAMMATIC_CITY_SLUGS = [
@@ -55,6 +57,26 @@ export const PUBLIC_KEY_PAGES = [
     path: '/compare/commission-vs-flat-fee',
     label: 'Commission vs flat fee',
     description: 'Compare 10% marketplace commissions against BookTurfly flat-fee direct bookings.',
+  },
+  {
+    path: '/vs/playo',
+    label: 'BookTurfly vs Playo',
+    description: 'Fair comparison of BookTurfly flat-fee turf booking software vs Playo marketplace commissions for Indian venue owners.',
+  },
+  {
+    path: '/vs/hudle',
+    label: 'BookTurfly vs Hudle',
+    description: 'Fair comparison of BookTurfly flat-fee direct booking sites vs Hudle for Indian turf and sports arena owners.',
+  },
+  {
+    path: '/playo-pricing',
+    label: 'Playo pricing for turf owners',
+    description: 'Transparent 2026 breakdown of Playo partner commission math vs BookTurfly flat ₹1,499/month software.',
+  },
+  {
+    path: '/hudle-pricing',
+    label: 'Hudle pricing for turf owners',
+    description: 'Transparent 2026 breakdown of Hudle venue partner fee math vs BookTurfly flat ₹1,499/month software.',
   },
   { path: '/about', label: 'About BookTurfly', description: 'Company and product overview.' },
   {
@@ -120,6 +142,10 @@ export const STATIC_INDEXABLE_PATHS = [
   { path: '/tools/whatsapp-slot-generator', priority: 0.7, changeFrequency: 'monthly' as const },
   { path: '/blog', priority: 0.8, changeFrequency: 'weekly' as const },
   { path: '/compare/commission-vs-flat-fee', priority: 0.9, changeFrequency: 'monthly' as const },
+  { path: '/vs/playo', priority: 0.9, changeFrequency: 'monthly' as const },
+  { path: '/vs/hudle', priority: 0.9, changeFrequency: 'monthly' as const },
+  { path: '/playo-pricing', priority: 0.9, changeFrequency: 'monthly' as const },
+  { path: '/hudle-pricing', priority: 0.9, changeFrequency: 'monthly' as const },
   { path: '/about', priority: 0.6, changeFrequency: 'monthly' as const },
   { path: '/authors/bookturfly-team', priority: 0.6, changeFrequency: 'monthly' as const },
   { path: '/faq', priority: 0.6, changeFrequency: 'monthly' as const },
@@ -175,6 +201,26 @@ export const STATIC_BREADCRUMB_TRAILS: Record<string, { name: string; path: stri
     { name: 'Home', path: '/' },
     { name: 'Compare', path: '/compare/commission-vs-flat-fee' },
     { name: 'Commission vs flat fee', path: '/compare/commission-vs-flat-fee' },
+  ],
+  '/vs/playo': [
+    { name: 'Home', path: '/' },
+    { name: 'Compare', path: '/compare/commission-vs-flat-fee' },
+    { name: 'BookTurfly vs Playo', path: '/vs/playo' },
+  ],
+  '/vs/hudle': [
+    { name: 'Home', path: '/' },
+    { name: 'Compare', path: '/compare/commission-vs-flat-fee' },
+    { name: 'BookTurfly vs Hudle', path: '/vs/hudle' },
+  ],
+  '/playo-pricing': [
+    { name: 'Home', path: '/' },
+    { name: 'Compare', path: '/compare/commission-vs-flat-fee' },
+    { name: 'Playo pricing for turf owners', path: '/playo-pricing' },
+  ],
+  '/hudle-pricing': [
+    { name: 'Home', path: '/' },
+    { name: 'Compare', path: '/compare/commission-vs-flat-fee' },
+    { name: 'Hudle pricing for turf owners', path: '/hudle-pricing' },
   ],
   '/about': [
     { name: 'Home', path: '/' },
@@ -568,7 +614,38 @@ export function buildOrganizationJsonLd(appUrl: string): Record<string, unknown>
       telephone: SITE_CONFIG.businessPhone,
       email: SITE_CONFIG.businessEmail,
       url: `${appUrl}/contact`,
-      availableLanguage: ['English', 'Hindi'],
+      areaServed: 'IN',
+      availableLanguage: ['English', 'Hindi', 'Marathi'],
+    },
+  };
+}
+
+export function buildContactPageJsonLd(appUrl: string): Record<string, unknown> {
+  const contactUrl = absoluteUrl(appUrl, '/contact');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    '@id': `${contactUrl}#contact-page`,
+    name: `Contact ${SITE_NAME}`,
+    description: `Reach ${SITE_NAME} support and turf onboarding directly at ${SITE_CONFIG.businessPhoneDisplay} or ${SITE_CONFIG.businessEmail}.`,
+    url: contactUrl,
+    inLanguage: 'en-IN',
+    mainEntity: {
+      '@type': 'Organization',
+      '@id': `${appUrl}#organization`,
+      name: SITE_NAME,
+      url: appUrl,
+      telephone: SITE_CONFIG.businessPhone,
+      email: SITE_CONFIG.businessEmail,
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        telephone: SITE_CONFIG.businessPhone,
+        email: SITE_CONFIG.businessEmail,
+        url: contactUrl,
+        areaServed: 'IN',
+        availableLanguage: ['English', 'Hindi', 'Marathi'],
+      },
     },
   };
 }

@@ -16,11 +16,11 @@ import {
   buildOrganizationJsonLd,
   buildSoftwareApplicationJsonLd,
   buildWebsiteJsonLd,
+  HOME_SEO_TITLE,
   SITE_DESCRIPTION,
 } from '@/lib/seo';
 import { resolveAppUrl } from '@/lib/app-url';
-import { getRequestHostContext } from '@/lib/host';
-import { isHostSearchIndexable } from '@/lib/security/indexing';
+import { isSearchIndexingEnabled } from '@/lib/security/indexing';
 
 const appUrl = resolveAppUrl();
 const designSystem = isDesignSystemEnabled() ? DESIGN_SYSTEM_VERSION : undefined;
@@ -33,79 +33,76 @@ function metadataBaseUrl(baseUrl?: string): URL {
   }
 }
 
-export async function generateMetadata(): Promise<Metadata> {
-  const ctx = await getRequestHostContext();
-  const indexingEnabled = isHostSearchIndexable(ctx.hostname);
+const indexingEnabled = isSearchIndexingEnabled();
 
-  return {
-    metadataBase: metadataBaseUrl(ctx.baseUrl),
-    title: {
-      default: 'BookTurfly - Your turf booking website',
-      template: '%s | BookTurfly',
-    },
+export const metadata: Metadata = {
+  metadataBase: metadataBaseUrl(appUrl),
+  title: {
+    default: HOME_SEO_TITLE,
+    template: '%s | BookTurfly',
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: 'BookTurfly',
+  manifest: '/manifest.webmanifest',
+  alternates: { types: { 'application/xml': '/sitemap.xml', 'application/rss+xml': '/feed.xml' } },
+  appleWebApp: {
+    capable: true,
+    title: 'BookTurfly',
+    statusBarStyle: 'default',
+  },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/favicon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    shortcut: '/favicon.ico',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: '/',
+    siteName: 'BookTurfly',
+    title: HOME_SEO_TITLE,
     description: SITE_DESCRIPTION,
-    applicationName: 'BookTurfly',
-    manifest: '/manifest.webmanifest',
-    alternates: { types: { 'application/xml': '/sitemap.xml', 'application/rss+xml': '/feed.xml' } },
-    appleWebApp: {
-      capable: true,
-      title: 'BookTurfly',
-      statusBarStyle: 'default',
-    },
-    icons: {
-      icon: [
-        { url: '/favicon.ico', sizes: 'any' },
-        { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' },
-        { url: '/icons/favicon-48.png', sizes: '48x48', type: 'image/png' },
-        { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-        { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-      ],
-      apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
-      shortcut: '/favicon.ico',
-    },
-    openGraph: {
-      type: 'website',
-      locale: 'en_IN',
-      url: '/',
-      siteName: 'BookTurfly',
-      title: 'BookTurfly - Your turf booking website',
-      description: 'A branded booking website, live calendar, 10-minute UPI slot holds, and owner-controlled payments for Indian turf owners.',
-      images: [
-        {
-          url: '/opengraph-image',
-          width: 1200,
-          height: 630,
-          type: 'image/png',
-          alt: 'BookTurfly: 0% commission direct turf booking website for Indian sports venues',
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: 'BookTurfly - Your turf booking website',
-      description: '0% booking commission. Branded turf website, live calendar, and direct UPI settlement in 48 hours.',
-      images: ['/opengraph-image'],
-    },
-    robots: indexingEnabled
-      ? {
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        type: 'image/png',
+        alt: 'BookTurfly: 0% commission turf booking software and branded website for Indian sports venues',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: HOME_SEO_TITLE,
+    description: '0% booking commission. Branded turf booking software, live calendar, and direct UPI payouts in 48 hours.',
+    images: ['/opengraph-image'],
+  },
+  robots: indexingEnabled
+    ? {
+        index: true,
+        follow: true,
+        googleBot: {
           index: true,
           follow: true,
-          googleBot: {
-            index: true,
-            follow: true,
-            'max-image-preview': 'large',
-            'max-snippet': -1,
-            'max-video-preview': -1,
-          },
-        }
-      : { index: false, follow: false, nocache: true },
-    verification: {
-      google: 'u3J1BdpHOoE_kh1TTQz16ncj3Exxoc6Oa_hMpEOVal8',
-    },
-    category: 'sports',
-    formatDetection: { telephone: false, address: false, email: false },
-  };
-}
+          'max-image-preview': 'large',
+          'max-snippet': -1,
+          'max-video-preview': -1,
+        },
+      }
+    : { index: false, follow: false, nocache: true },
+  verification: {
+    google: 'u3J1BdpHOoE_kh1TTQz16ncj3Exxoc6Oa_hMpEOVal8',
+  },
+  category: 'sports',
+  formatDetection: { telephone: false, address: false, email: false },
+};
 
 export const viewport: Viewport = {
   width: 'device-width',

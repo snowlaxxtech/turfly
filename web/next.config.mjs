@@ -35,12 +35,36 @@ const nextConfig = {
   },
   transpilePackages: [],
   async headers() {
+    const publicEditorialCache = [
+      {
+        key: 'Cache-Control',
+        value: 'public, s-maxage=3600, stale-while-revalidate=86400',
+      },
+    ];
     return [
       {
         // All routes, including static assets and webhook endpoints that the
         // middleware matcher intentionally skips.
         source: '/:path*',
         headers: securityHeaders,
+      },
+      {
+        // Purely public, non-authenticated editorial & comparison routes stay
+        // edge-cacheable so search crawlers and readers receive fast 200 HTML.
+        source: '/blog/:slug',
+        headers: publicEditorialCache,
+      },
+      {
+        source: '/vs/:competitor',
+        headers: publicEditorialCache,
+      },
+      {
+        source: '/playo-pricing',
+        headers: publicEditorialCache,
+      },
+      {
+        source: '/hudle-pricing',
+        headers: publicEditorialCache,
       },
     ];
   },

@@ -344,6 +344,8 @@ const FOOTER_COLS: { titleKey: 'owners' | 'bookingHelp' | 'platform'; links: { l
       { label: 'Owner sign-in', href: '/owner/login' },
       { label: 'Interactive demo', href: '/demo-website' },
       { label: 'Commission vs flat fee', href: '/compare/commission-vs-flat-fee' },
+      { label: 'BookTurfly vs Playo', href: '/vs/playo' },
+      { label: 'BookTurfly vs Hudle', href: '/vs/hudle' },
       { label: 'Turf software by city', href: '/turf-booking-software' },
       { label: 'Free owner tools', href: '/tools' },
     ],

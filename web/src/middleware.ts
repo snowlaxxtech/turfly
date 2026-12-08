@@ -356,7 +356,11 @@ export async function middleware(req: NextRequest) {
   // Custom domains (verified only) resolve to the same venue template.
   if (!tenantSlug && isCustomDomainCandidate(hostname)) {
     const appHostname = configuredAppHostname();
-    if (hostname !== appHostname) {
+    const isPlatformHost = isKnownPlatformHostname(hostname, {
+      appHostname,
+      rootDomain: root,
+    });
+    if (!isPlatformHost && !isPreviewDeploymentHost(hostname)) {
       const customSlug = await resolveCustomDomainSlug(hostname);
       if (customSlug) {
         if (pathname.startsWith('/admin')) {
@@ -397,13 +401,7 @@ export async function middleware(req: NextRequest) {
             (headers) => headers.set('x-turfly-venue-slug', customSlug)
           );
         }
-      } else if (
-        !isKnownPlatformHostname(hostname, {
-          appHostname,
-          rootDomain: root,
-        }) &&
-        !isPreviewDeploymentHost(hostname)
-      ) {
+      } else {
         // Unknown hosts must not fall through to the main site. Vercel preview
         // hosts and localhost are handled above and stay usable.
         return finalize(

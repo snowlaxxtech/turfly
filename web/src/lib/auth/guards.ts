@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import { safeRedirectPath } from '@/lib/url-safety';
@@ -21,6 +22,12 @@ export interface GuardContext {
 export async function getGuardContext(): Promise<GuardContext> {
   const empty: GuardContext = { user: null, isPlatformAdmin: false, memberships: [], ownerActive: true };
   try {
+    const cookieStore = await cookies();
+    const hasSupabaseAuthCookie = cookieStore
+      .getAll()
+      .some((cookie) => cookie.name.startsWith('sb-'));
+    if (!hasSupabaseAuthCookie) return empty;
+
     const supabase = await supabaseServerReadClient();
     const { data, error } = await supabase.auth.getUser();
     if (error || !data?.user) return empty;

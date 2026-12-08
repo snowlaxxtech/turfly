@@ -17,7 +17,7 @@ import { TrackedCtaLink } from '@/components/home/HomeTrackers';
 import { StickyMobileCtaBar } from '@/components/home/StickyMobileCtaBar';
 import { getMarketingDictionary } from '@/i18n/server';
 import { getGuardContext } from '@/lib/auth/guards';
-import { buildFaqJsonLd } from '@/lib/seo';
+import { buildFaqJsonLd, HOME_SEO_TITLE } from '@/lib/seo';
 import {
   businessEmailHref,
   businessPhoneHref,
@@ -28,9 +28,19 @@ import {
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'BookTurfly - Your turf booking website',
+  title: {
+    absolute: HOME_SEO_TITLE,
+  },
   description:
-    'A branded booking website, live calendar and direct UPI payments for Indian turf owners. Zero booking commission. ₹1,499/month or ₹14,999/year with two months free.',
+    'Zero-commission turf booking software and branded booking website for Indian box cricket, football, and multi-sport arenas. Flat ₹1,499/month, 10-minute UPI slot holds, and direct bank payouts.',
+  keywords: [
+    'turf booking software India',
+    'zero commission turf booking website',
+    'box cricket booking portal India',
+    'sports turf management software',
+    'Playo alternative for turf owners',
+    'Hudle alternative India',
+  ],
   alternates: { canonical: '/' },
   robots: { index: true, follow: true },
   openGraph: {
@@ -38,23 +48,23 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     siteName: 'BookTurfly',
     url: '/',
-    title: 'BookTurfly - Your turf booking website',
+    title: HOME_SEO_TITLE,
     description:
-      'Own your turf bookings. Zero booking commission. Branded booking site, 10-minute UPI holds, and direct bank payouts live in 48 hours.',
+      'Zero-commission turf booking software for Indian arenas. Branded booking website, 10-minute UPI holds, walk-in caretaker sync, and direct bank payouts live in 48 hours.',
     images: [
       {
         url: '/opengraph-image',
         width: 1200,
         height: 630,
         type: 'image/png',
-        alt: 'BookTurfly - 0% commission direct turf booking website',
+        alt: 'BookTurfly - Zero-Commission Turf Booking Software & Website for India',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'BookTurfly - Your turf booking website',
-    description: 'Own your turf bookings. Zero booking commission. Live in 48 hours.',
+    title: HOME_SEO_TITLE,
+    description: 'Zero-commission turf booking software & branded booking website for India. Flat ₹1,499/mo.',
     images: ['/opengraph-image'],
   },
 };

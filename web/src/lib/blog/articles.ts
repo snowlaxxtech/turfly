@@ -1640,8 +1640,8 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         id: 'hidden-annual-cost-of-15-percent-commission',
         heading: 'The hidden annual cost of a 15% booking commission',
         paragraphs: [
-          'Marketplace apps like Playo and Hudle are genuinely helpful during Month 1 when a brand-new turf needs discovery footfall. The financial leak begins in Month 3, when the exact same local captains keep rebooking your pitch through the app every Friday night.',
-          'Run the real rupees-and-paise math below (or enter your exact rates in our [Commission vs Flat Fee Calculator](/compare/commission-vs-flat-fee)):',
+          'Marketplace apps like Playo and Hudle are genuinely helpful during Month 1 when a brand-new turf needs discovery footfall (note: exact Playo and Hudle venue partner terms vary by city, sport, and negotiation). The financial leak begins in Month 3, when the exact same local captains keep rebooking your pitch through a percentage-fee checkout every Friday night.',
+          'Run the real rupees-and-paise math below, or open our dedicated [BookTurfly vs Playo](/vs/playo), [BookTurfly vs Hudle](/vs/hudle), [Playo pricing guide](/playo-pricing), and [Hudle pricing guide](/hudle-pricing) pages:',
         ],
         table: {
           caption: 'Real annual fee comparison at ₹1,200/hour average turf rate',
@@ -1661,7 +1661,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         ],
         bullets: [
           'Zero competitor ads: marketplaces list rival turfs right beneath your venue; `yourturf.bookturfly.in` displays only your courts and rates.',
-          'Direct UPI settlement: connect [Razorpay OAuth, PhonePe Business, or Paytm](/blog/razorpay-direct-upi-settlement-indian-turf-owners) so money settles straight to your bank instead of waiting on pooled payout cycles.',
+          'Direct UPI settlement: connect your venue [Razorpay merchant account](/blog/razorpay-direct-upi-settlement-indian-turf-owners) (0% BookTurfly commission; standard 0.8% Razorpay gateway fee) so money settles directly to your bank, or start immediately with Pay at Venue at ₹0 online fee.',
           'Unified front desk: online bookings, phone holds, and cash walk-ins stay locked on one live calendar with 10-minute holds.',
           'Zero penalty for tournaments: flat **₹1,499/month** (or **₹14,999/year**) means packed corporate weekends stay 100% yours.',
         ],

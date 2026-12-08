@@ -4,7 +4,7 @@
  * Validates metadata directives, MRSS syndication, XML sitemaps, llms.txt AEO
  * coverage, robots crawl policies, and editorial blog article readiness.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -312,6 +312,107 @@ record(
   indexNowFileValid
     ? `public/${indexNowKey}.txt verified (exact UTF-8 key match)`
     : `Missing or mismatched public/${indexNowKey || '<key>'}.txt`
+);
+
+// 9. Homepage High-Intent Commercial Title Tag
+const homePageSrc = readRepoFile('src/app/page.tsx');
+const expectedHomeTitle =
+  'Zero-Commission Turf Booking Software & Website for India | BookTurfly';
+const homeTitlePassed =
+  seoSrc.includes(expectedHomeTitle) &&
+  layoutSrc.includes('HOME_SEO_TITLE') &&
+  /title\s*:\s*\{\s*absolute\s*:\s*HOME_SEO_TITLE/.test(homePageSrc);
+record(
+  'Title Tag',
+  'Homepage title targets zero-commission turf booking software in India',
+  homeTitlePassed,
+  homeTitlePassed
+    ? `Homepage uses absolute title "${expectedHomeTitle}" without duplicate brand suffix`
+    : 'src/lib/seo.ts, src/app/layout.tsx, and src/app/page.tsx must use HOME_SEO_TITLE with absolute homepage title'
+);
+
+// 10. NAP Phone Consistency (+91 92251 33102, zero stale 89833 55654)
+function scanDirForStalePhone(dir) {
+  const hits = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      hits.push(...scanDirForStalePhone(full));
+    } else if (/\.(?:ts|tsx|js|jsx|mjs|json)$/.test(entry.name) && !/\.test\.[jt]sx?$/.test(entry.name)) {
+      const content = readFileSync(full, 'utf8');
+      if (/89833\s*55654|8983355654/.test(content)) {
+        hits.push(full);
+      }
+    }
+  }
+  return hits;
+}
+const stalePhoneHits = scanDirForStalePhone(join(webRoot, 'src'));
+const siteConfigSrc = readRepoFile('src/lib/site-config.ts');
+const contactPageSrc = readRepoFile('src/app/contact/page.tsx');
+const napConsistent =
+  stalePhoneHits.length === 0 &&
+  siteConfigSrc.includes("businessPhone: '+919225133102'") &&
+  siteConfigSrc.includes("businessPhoneDisplay: '+91 92251 33102'") &&
+  siteConfigSrc.includes("whatsappNumber: '919225133102'") &&
+  seoSrc.includes('buildContactPageJsonLd') &&
+  contactPageSrc.includes('buildContactPageJsonLd');
+record(
+  'NAP Consistency',
+  'Single canonical phone (+91 92251 33102) across pages and JSON-LD',
+  napConsistent,
+  napConsistent
+    ? 'Zero stale phone references; SITE_CONFIG, Organization JSON-LD, and ContactPage JSON-LD match +91 92251 33102'
+    : `NAP mismatch detected (stale hits: ${stalePhoneHits.length})`
+);
+
+// 11. Blog Crawlability & Static Edge Readiness
+const blogSlugPageSrc = readRepoFile('src/app/blog/[slug]/page.tsx');
+const nextConfigSrc = readRepoFile('next.config.mjs');
+const blogCrawlable =
+  blogSlugPageSrc.includes('generateStaticParams') &&
+  blogSlugPageSrc.includes('export const revalidate = 3600') &&
+  !blogSlugPageSrc.includes('getGuardContext') &&
+  !layoutSrc.includes('getRequestHostContext') &&
+  robotsLibSrc.includes("'/blog/'") &&
+  nextConfigSrc.includes("source: '/blog/:slug'");
+record(
+  'Crawlability',
+  'Blog articles render statically without session cookies & allow bots',
+  blogCrawlable,
+  blogCrawlable
+    ? 'RootLayout is static-safe and blog/[slug] is cookie-free SSG/ISR with Allow: /blog/ and CDN Cache-Control'
+    : 'layout.tsx and blog/[slug] must avoid headers()/getGuardContext so blog HTML prerenders cleanly'
+);
+
+// 12. Named Competitor Comparison & Pricing Pages
+const competitorRoutes = ['/vs/playo', '/vs/hudle', '/playo-pricing', '/hudle-pricing'];
+const competitorFiles = [
+  'src/lib/seo/competitors.ts',
+  'src/app/vs/[competitor]/page.tsx',
+  'src/app/playo-pricing/page.tsx',
+  'src/app/hudle-pricing/page.tsx',
+];
+const missingCompetitorFiles = competitorFiles.filter((rel) => !existsSync(join(webRoot, rel)));
+const missingCompetitorIndex = competitorRoutes.filter(
+  (route) => !seoSrc.includes(`'${route}'`) || !llmsSrc.includes(`'${route}'`)
+);
+const competitorsSrc = existsSync(join(webRoot, 'src/lib/seo/competitors.ts'))
+  ? readRepoFile('src/lib/seo/competitors.ts')
+  : '';
+const hasFairNegotiationDisclaimer =
+  competitorsSrc.includes('vary by city, sport') && competitorsSrc.includes('negotiation');
+const competitorsPassed =
+  missingCompetitorFiles.length === 0 &&
+  missingCompetitorIndex.length === 0 &&
+  hasFairNegotiationDisclaimer;
+record(
+  'Competitor SEO',
+  'Named Playo & Hudle comparison and pricing pages indexed & disclosed',
+  competitorsPassed,
+  competitorsPassed
+    ? 'All 4 routes (/vs/playo, /vs/hudle, /playo-pricing, /hudle-pricing) wired with negotiation disclaimers'
+    : `Competitor pages incomplete (missing files: ${missingCompetitorFiles.join(', ') || 'none'}; missing index: ${missingCompetitorIndex.join(', ') || 'none'})`
 );
 
 // Scoreboard output

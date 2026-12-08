@@ -46,7 +46,7 @@ function renderInlineNodes(
       nodes.push(
         <code
           key={key}
-          className="rounded bg-[#EFEBE2] px-1.5 py-0.5 font-mono text-[0.9em] text-[#151817]"
+          className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[0.9em] text-foreground"
         >
           {codeText}
         </code>
@@ -54,7 +54,7 @@ function renderInlineNodes(
     } else if (token.startsWith('**') && token.endsWith('**') && token.length >= 4) {
       const boldInner = token.slice(2, -2);
       nodes.push(
-        <strong key={key} className="font-semibold text-[#151817]">
+        <strong key={key} className="font-semibold text-foreground">
           {renderInlineNodes(boldInner, `${key}-b`, allowLinks, depth + 1)}
         </strong>
       );
@@ -70,7 +70,7 @@ function renderInlineNodes(
             <Link
               key={key}
               href={href}
-              className="font-semibold text-[#14533C] underline decoration-[#14533C]/40 underline-offset-4 transition-colors hover:text-[#0E3D2C] hover:decoration-[#14533C]"
+              className="font-semibold text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-primary/80 hover:decoration-primary"
             >
               {labelNodes}
             </Link>
@@ -82,7 +82,7 @@ function renderInlineNodes(
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-[#14533C] underline decoration-[#14533C]/40 underline-offset-4 transition-colors hover:text-[#0E3D2C] hover:decoration-[#14533C]"
+              className="font-semibold text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:text-primary/80 hover:decoration-primary"
             >
               {labelNodes}
             </a>

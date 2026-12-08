@@ -32,6 +32,10 @@ const OWNER_PATHS = [
   '/for-owners',
   '/turf-booking-software',
   '/compare/commission-vs-flat-fee',
+  '/vs/playo',
+  '/vs/hudle',
+  '/playo-pricing',
+  '/hudle-pricing',
   '/blog',
   '/tools',
   '/contact',
@@ -84,7 +88,7 @@ function directAnswersSection(appUrl: string): string {
     '- How do online payments and UPI settlement work? Pay at venue is always available by default at zero gateway fee. Venues enabling online payments connect Razorpay Technology Partner OAuth (0% BookTurfly commission; standard 0.8% Razorpay gateway fee), settling directly into the venue bank account (T+1 or instant) with automatic Pay-at-Venue fallback.',
     '- How does BookTurfly prevent double bookings? Inventory lives in Postgres with 10-minute atomic slot holds and exclusion constraints so two players cannot book the same court and time window.',
     `- Who runs BookTurfly? ${SITE_CONFIG.founderName}, ${SITE_CONFIG.founderRole} (${absoluteUrl(appUrl, '/authors/bookturfly-team')}).`,
-    `- Core owner resources: ${absoluteUrl(appUrl, '/turf-booking-software')} (12 Indian city hubs), ${absoluteUrl(appUrl, '/blog')} (owner playbooks), ${absoluteUrl(appUrl, '/compare/commission-vs-flat-fee')}, and ${absoluteUrl(appUrl, '/tools')}.`,
+    `- Core owner resources: ${absoluteUrl(appUrl, '/turf-booking-software')} (12 Indian city hubs), ${absoluteUrl(appUrl, '/blog')} (owner playbooks), ${absoluteUrl(appUrl, '/compare/commission-vs-flat-fee')}, ${absoluteUrl(appUrl, '/vs/playo')}, ${absoluteUrl(appUrl, '/vs/hudle')}, ${absoluteUrl(appUrl, '/playo-pricing')}, ${absoluteUrl(appUrl, '/hudle-pricing')}, and ${absoluteUrl(appUrl, '/tools')}.`,
   ].join('\n');
 }
 

@@ -27,7 +27,6 @@ import {
   stripInlineMarkdown,
 } from '@/components/blog/InlineMarkdown';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
-import { getGuardContext } from '@/lib/auth/guards';
 import {
   BLOG_ARTICLES,
   getBlogArticle,
@@ -147,6 +146,9 @@ function estimateWordCount(
     .filter(Boolean).length;
 }
 
+export const dynamicParams = false;
+export const revalidate = 3600;
+
 export function generateStaticParams() {
   return BLOG_ARTICLES.map((article) => ({ slug: article.slug }));
 }
@@ -222,7 +224,6 @@ export default async function BlogArticlePage({
   const sections: RichBlogSection[] = article.sections;
   const { authorName, authorSlug, authorRole } = resolveAuthorInfo(article);
 
-  const ctx = await getGuardContext();
   const appUrl = resolveAppUrl();
   const related = getRelatedArticles(article.slug, 4) as RichBlogArticle[];
 
@@ -336,7 +337,7 @@ export default async function BlogArticlePage({
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <ArticleReadingProgress />
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar user={null} />
 
       <script
         type="application/ld+json"

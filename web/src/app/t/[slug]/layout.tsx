@@ -1,7 +1,18 @@
+import type { Metadata } from 'next';
+import { getRequestHostContext } from '@/lib/host';
 import { getPublicVenueBySlug } from '@/lib/supabase/queries';
 import { parseVenueBranding } from '@/lib/venue-theme';
 import { resolveSiteConfigFromBranding } from '@/lib/venue-site';
 import { TypewriterPreloader } from '@/components/common/TypewriterPreloader';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const ctx = await getRequestHostContext();
+  try {
+    return { metadataBase: new URL(ctx.baseUrl) };
+  } catch {
+    return {};
+  }
+}
 
 export default async function VenueSiteLayout({
   children,

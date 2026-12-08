@@ -1,5 +1,5 @@
 import { BLOG_ARTICLES } from '@/lib/blog/articles';
-import { SITE_CONTENT_UPDATED, SITE_DESCRIPTION, SITE_NAME, escapeXml } from '@/lib/seo';
+import { HOME_SEO_TITLE, SITE_CONTENT_UPDATED, SITE_DESCRIPTION, SITE_NAME, escapeXml } from '@/lib/seo';
 import { formatInr } from '@/lib/site-config';
 
 /** Public venue fields needed by the RSS feed. No PII, no owner data. */
@@ -92,7 +92,7 @@ export function buildRssFeed(input: BuildRssFeedInput): string {
 
   const staticItems = [
     {
-      title: `${SITE_NAME} - Your turf booking website`,
+      title: HOME_SEO_TITLE,
       link: `${siteUrl}/`,
       description: SITE_DESCRIPTION,
       pubDate: staticPubDate,

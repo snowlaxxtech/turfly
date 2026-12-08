@@ -4,10 +4,24 @@ import * as React from 'react';
 import { Calculator } from 'lucide-react';
 import { formatInr, SITE_CONFIG } from '@/lib/site-config';
 
-export function CommissionCalculator() {
-  const [bookings, setBookings] = React.useState(60);
-  const [average, setAverage] = React.useState(1000);
-  const [commission, setCommission] = React.useState(10);
+export interface CommissionCalculatorProps {
+  defaultBookings?: number;
+  defaultAverage?: number;
+  defaultCommission?: number;
+  competitorLabel?: string;
+  rateHint?: string;
+}
+
+export function CommissionCalculator({
+  defaultBookings = 60,
+  defaultAverage = 1000,
+  defaultCommission = 10,
+  competitorLabel = 'Commission apps',
+  rateHint,
+}: CommissionCalculatorProps = {}) {
+  const [bookings, setBookings] = React.useState(defaultBookings);
+  const [average, setAverage] = React.useState(defaultAverage);
+  const [commission, setCommission] = React.useState(defaultCommission);
 
   const turnover = Math.max(0, bookings) * Math.max(0, average);
   const commissionRate = Math.min(50, Math.max(0, commission));
@@ -24,8 +38,12 @@ export function CommissionCalculator() {
             <Calculator className="size-4" aria-hidden />
           </span>
           <div>
-            <p className="text-sm font-bold text-foreground">Flat fee vs commission</p>
-            <p className="text-xs text-muted-foreground">Enter your monthly slots to see your exact break-even point.</p>
+            <p className="text-sm font-bold text-foreground">
+              BookTurfly flat fee vs {competitorLabel}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {rateHint || 'Enter your monthly slots and partner rate to see your exact break-even point.'}
+            </p>
           </div>
         </div>
 
@@ -61,7 +79,7 @@ export function CommissionCalculator() {
           </label>
           <label className="block">
             <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
-              Commission %
+              Partner rate %
             </span>
             <input
               type="number"
@@ -82,7 +100,7 @@ export function CommissionCalculator() {
             </p>
           </div>
           <div className="rounded-2xl border border-border bg-secondary/50 p-3.5">
-            <p className="text-[11px] font-semibold text-muted-foreground">Commission cost</p>
+            <p className="text-[11px] font-semibold text-muted-foreground">{competitorLabel} fee</p>
             <p className="mt-1 font-display text-lg font-bold tabular-nums text-foreground">
               {formatInr(commissionCost)}
             </p>
@@ -112,12 +130,12 @@ export function CommissionCalculator() {
           <p className="mt-2 font-display text-2xl font-bold leading-tight tracking-[-0.02em]">
             {saving >= 0
               ? `You keep ${formatInr(saving)} more every month.`
-              : 'Commission costs less at this volume.'}
+              : 'Percentage pricing costs less at this volume.'}
           </p>
           <p className="mt-2.5 text-sm leading-6 text-slate-300">
             {saving >= 0
-              ? `A ${commissionRate}% marketplace cut takes ${formatInr(commissionCost)}/month. BookTurfly is a flat ${formatInr(flat)}/month, saving ${formatInr(saving * 12)}/year.`
-              : `At ${bookings} bookings/month, commission totals ${formatInr(commissionCost)} compared to BookTurfly's flat ${formatInr(flat)}/month subscription.`}
+              ? `An illustrative ${commissionRate}% rate on ${competitorLabel} costs ${formatInr(commissionCost)}/month. BookTurfly is a flat ${formatInr(flat)}/month, saving ${formatInr(saving * 12)}/year.`
+              : `At ${bookings} bookings/month, an illustrative ${commissionRate}% fee totals ${formatInr(commissionCost)} compared to BookTurfly's flat ${formatInr(flat)}/month subscription.`}
           </p>
         </div>
 
