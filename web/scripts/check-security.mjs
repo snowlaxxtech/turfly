@@ -194,9 +194,10 @@ for (const envExampleRel of ['.env.example', 'web/.env.example']) {
 
 // 5. Optional post-build client bundle audit (requires npm run build first).
 if (bundleFlag) {
-  const staticDir = join(webRoot, '.next', 'static');
+  const distDir = process.env.NEXT_DIST_DIR || '.next';
+  const staticDir = join(webRoot, distDir, 'static');
   if (!existsSync(staticDir)) {
-    failures.push('web/.next/static not found: run npm run build before running --bundle security check');
+    failures.push(`web/${distDir}/static not found: run npm run build before running --bundle security check`);
   } else {
     const bundleFiles = await walkFiles(staticDir, new Set(['.js', '.mjs', '.css']));
     const sentinelTokens = Object.entries(process.env)

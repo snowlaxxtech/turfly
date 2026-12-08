@@ -49,7 +49,7 @@ export function CookieConsentBanner() {
   return (
     <aside
       aria-label="Cookie choices"
-      className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[60] mx-auto max-w-3xl rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-[0_20px_50px_-14px_rgba(15,23,42,0.28)] dark:shadow-[0_20px_50px_-14px_rgba(0,0,0,0.7)] sm:inset-x-auto sm:bottom-[calc(1.25rem+env(safe-area-inset-bottom))] sm:left-5 sm:right-5 sm:p-5"
+      className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[60] mx-auto max-w-3xl rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-[0_20px_50px_-14px_rgba(15,23,42,0.28)] dark:shadow-[0_20px_50px_-14px_rgba(0,0,0,0.7)] md:inset-x-auto md:bottom-[calc(1.25rem+env(safe-area-inset-bottom))] md:left-5 md:right-5 sm:p-5"
     >
       <div className="flex items-start gap-3">
         <span className="hidden size-10 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary min-[375px]:grid">

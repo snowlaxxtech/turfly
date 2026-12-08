@@ -1,11 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, ChevronDown, MessageCircle, Phone } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarCheck2,
+  ChevronDown,
+  IndianRupee,
+  Landmark,
+  MessageCircle,
+  Phone,
+} from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
-import { TrackedCtaLink } from '@/components/home/HomeTrackers';
-import { LiveTurfSitePreview } from '@/components/home/LiveTurfSitePreview';
-import { OwnerConsolePeek } from '@/components/home/OwnerConsolePeek';
+import { FloodlitParallaxHero } from '@/components/home/FloodlitParallaxHero';
+import { HomeInteractiveShowcase } from '@/components/home/HomeInteractiveShowcase';
 import { HomePricingSavings } from '@/components/home/HomePricingSavings';
+import { TrackedCtaLink } from '@/components/home/HomeTrackers';
+import { StickyMobileCtaBar } from '@/components/home/StickyMobileCtaBar';
 import { getMarketingDictionary } from '@/i18n/server';
 import { getGuardContext } from '@/lib/auth/guards';
 import { buildFaqJsonLd } from '@/lib/seo';
@@ -30,7 +39,8 @@ export const metadata: Metadata = {
     siteName: 'BookTurfly',
     url: '/',
     title: 'BookTurfly - Your turf booking website',
-    description: 'Own your turf bookings. Zero booking commission. Branded booking site, 10-minute UPI holds, and direct bank settlement live in 48 hours.',
+    description:
+      'Own your turf bookings. Zero booking commission. Branded booking site, 10-minute UPI holds, and direct bank payouts live in 48 hours.',
     images: [
       {
         url: '/opengraph-image',
@@ -49,18 +59,24 @@ export const metadata: Metadata = {
   },
 };
 
-const PILLARS = [
+const VALUE_CARDS = [
   {
-    title: 'Direct bookings from Maps, Instagram and WhatsApp',
-    body: 'Add your booking link to your Google Maps Book button, Instagram bio, and team WhatsApp groups. Your dashboard shows which channel brought each game.',
+    icon: IndianRupee,
+    kicker: '0% Commission',
+    title: 'Keep 100% of direct bookings',
+    body: 'Put your link on Google Maps, Instagram bio, and WhatsApp captain groups. Pay a flat ₹1,499/month instead of losing 15% per match.',
   },
   {
-    title: 'One calendar for online slots and walk-ins',
-    body: 'Every online checkout holds the slot for 10 minutes so two squads never double-book. Phone bookings and walk-ins stay synced on the same live grid.',
+    icon: CalendarCheck2,
+    kicker: 'Zero Clashes',
+    title: 'Walk-in + online slot sync',
+    body: 'Every checkout locks the court for 10 minutes in Postgres. Phone bookings, desk walk-ins, and online slots share one live grid.',
   },
   {
-    title: 'Money goes straight to your bank',
-    body: 'Connect your own Razorpay account for direct UPI and card payouts, or start right away with Pay at Venue. BookTurfly never takes a cut of your slot price.',
+    icon: Landmark,
+    kicker: 'Direct Payouts',
+    title: 'Money straight to your bank',
+    body: 'Connect your Razorpay account for direct UPI and card payouts, or launch immediately with Pay at Venue at ₹0 online fee.',
   },
 ];
 
@@ -68,7 +84,7 @@ const FREE_LINKS = [
   { href: '/tools/whatsapp-slot-generator', label: 'WhatsApp Slot Generator' },
   { href: '/tools/review-qr', label: 'Google Review QR Poster' },
   { href: '/tools/turf-pricing-calculator', label: 'Turf Pricing Calculator' },
-  { href: '/blog', label: 'Owner Guides & Blog' },
+  { href: '/blog', label: 'Owner Guides' },
 ];
 
 const FAQS = [
@@ -87,10 +103,6 @@ const FAQS = [
   {
     q: 'Can I use my own domain like book.yourturf.in?',
     a: 'Yes. Your included yourname.bookturfly.in site works from day one, and you can connect your own custom domain from venue settings anytime.',
-  },
-  {
-    q: 'How does BookTurfly help bring direct bookings?',
-    a: 'Add your booking URL to your Google Business Profile Book button, Instagram bio and WhatsApp captain groups. You can also see inside your dashboard which bookings came from Google Maps, Instagram, WhatsApp or search.',
   },
   {
     q: 'What happens if I cancel?',
@@ -114,12 +126,14 @@ export default async function HomePage() {
         locale !== 'en' && 'lang-devanagari'
       )}
     >
+      {/* 1. Minimal Sticky Header */}
       <PublicNavbar
         user={ctx.user}
         locale={locale}
         isPlatformAdmin={ctx.isPlatformAdmin}
         hasVenues={ctx.memberships.length > 0}
       />
+
       {faqJsonLd ? (
         <script
           type="application/ld+json"
@@ -128,196 +142,143 @@ export default async function HomePage() {
       ) : null}
 
       <main id="main-content">
-        {/* 1. Crisp Matchday White Hero */}
-        <section className="border-b border-border bg-background">
-          <div className="container-wide py-12 sm:py-16 lg:py-20">
-            <div className="mx-auto max-w-3xl text-center">
-              <h1 className="font-display text-[2rem] font-semibold leading-[1.06] tracking-[-0.035em] text-foreground min-[375px]:text-[2.35rem] sm:text-5xl lg:text-[3.75rem]">
-                {copy.hero.titleLine1} {copy.hero.titleLine2}
-                <span className="mt-1.5 block font-serif font-normal italic text-primary">
-                  {copy.hero.titleAccent}
-                </span>
-              </h1>
+        {/* 2. Floodlit Parallax Zoom & Darken Hero */}
+        <FloodlitParallaxHero
+          titleLine1={copy.hero.titleLine1}
+          titleLine2={copy.hero.titleLine2}
+          titleAccent={copy.hero.titleAccent}
+          monthlyPrice={monthlyPrice}
+        />
 
-              <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-                Give your turf its own mobile booking website, accept UPI straight to your bank,
-                and manage online and walk-in slots from one calm calendar.
-              </p>
-
-              <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-                <TrackedCtaLink
-                  href="/owner/signup"
-                  event="cta_get_turf_online"
-                  location="hero_primary"
-                  size="lg"
-                  className="min-h-12 rounded-xl bg-primary px-7 text-primary-foreground hover:bg-primary/90"
-                >
-                  {copy.hero.primaryCta} <ArrowRight className="size-4" aria-hidden />
-                </TrackedCtaLink>
-                <a
-                  href="#live-preview"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-card px-6 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
-                >
-                  Preview your turf website
-                </a>
-              </div>
-
-              <p className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs font-medium text-muted-foreground sm:text-sm">
-                <span className="font-semibold text-foreground tabular-nums">{monthlyPrice}/month flat</span>
-                <span aria-hidden>·</span>
-                <span>No booking commissions</span>
-                <span aria-hidden>·</span>
-                <span>Go live in 48 hours</span>
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* 2. Signature Interactive Live Turf Website Preview */}
-        <section id="live-preview" className="scroll-mt-20 border-b border-border bg-card py-14 sm:py-20">
+        {/* 3. Unified Tab-Switched Interactive Demo (Player View vs Owner Console) */}
+        <section
+          id="live-preview"
+          className="scroll-mt-20 border-b border-border bg-card py-12 sm:py-16 lg:py-20"
+        >
           <div className="container-wide">
-            <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
+            <div className="mx-auto mb-6 max-w-2xl text-center sm:mb-8">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
                 Try it with your turf name
               </p>
-              <h2 className="mt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
-                See how your turf&apos;s website looks to players.
+              <h2 className="mt-1.5 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
+                See both your player site and owner desk.
               </h2>
-              <p className="mt-2.5 text-sm leading-6 text-muted-foreground sm:text-base">
-                Type your venue name, pick your sport, and try a layout. You can test booking a
-                slot right inside the phone preview.
+              <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base">
+                Type your venue name, hold a sample slot, or flip to the Owner Console to test
+                walk-ins and channel tracking.
               </p>
             </div>
 
-            <LiveTurfSitePreview />
+            <HomeInteractiveShowcase />
           </div>
         </section>
 
-        {/* 3. Plain Editorial Capabilities + Live Owner Console Peek */}
-        <section className="border-b border-border bg-background py-16 sm:py-24">
-          <div className="container-wide grid gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-14">
-            <div>
-              <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
-                Built for how Indian turfs actually run.
-              </h2>
-              <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">
-                Players get a fast booking site on your name. You get one phone console for
-                walk-ins, traffic sources, and direct payouts.
-              </p>
+        {/* 4. Compact 3-Card Value Strip (Horizontal Swipe on Mobile, 3-Col Grid on Desktop) */}
+        <section className="border-b border-border bg-background py-12 sm:py-16">
+          <div className="container-wide">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                  Why owners switch
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
+                  Built for how Indian turfs run.
+                </h2>
+              </div>
+              <span className="text-[11px] font-semibold text-muted-foreground md:hidden">
+                Swipe →
+              </span>
+            </div>
 
-              <div className="mt-8 divide-y divide-border border-y border-border">
-                {PILLARS.map((pillar) => (
-                  <div key={pillar.title} className="py-5">
-                    <h3 className="font-display text-base font-semibold leading-snug tracking-[-0.015em] text-foreground sm:text-lg">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{pillar.body}</p>
+            <div className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0">
+              {VALUE_CARDS.map((card) => (
+                <article
+                  key={card.title}
+                  className="flex w-[82vw] max-w-[310px] shrink-0 snap-center flex-col rounded-2xl border border-border bg-card p-5 shadow-xs md:w-auto md:max-w-none sm:p-6"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
+                      <card.icon className="size-5" aria-hidden />
+                    </span>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
+                      {card.kicker}
+                    </span>
                   </div>
-                ))}
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold">
-                <Link
-                  href="/how-it-works"
-                  className="inline-flex min-h-11 items-center gap-1.5 text-primary hover:underline"
-                >
-                  See how setup works <ArrowRight className="size-3.5" aria-hidden />
-                </Link>
-                <Link
-                  href="/demo-website"
-                  className="inline-flex min-h-11 items-center gap-1.5 text-muted-foreground hover:text-foreground hover:underline"
-                >
-                  Explore all 8 website templates
-                </Link>
-                <Link
-                  href="/for-owners"
-                  className="inline-flex min-h-11 items-center gap-1.5 text-muted-foreground hover:text-foreground hover:underline"
-                >
-                  Compare all features
-                </Link>
-              </div>
-
-              <p className="mt-4 text-xs leading-6 text-muted-foreground">
-                BookTurfly allows venue owners and sports players to sign in with their Google
-                account to manage turf calendars, view booking history, and receive booking
-                confirmations.{' '}
-                <Link
-                  href="/privacy"
-                  className="font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
-                >
-                  Privacy policy
-                </Link>
-                .
-              </p>
-            </div>
-
-            <div>
-              <OwnerConsolePeek />
+                  <h3 className="mt-4 font-display text-lg font-semibold leading-snug tracking-[-0.02em] text-foreground">
+                    {card.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{card.body}</p>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* 4. Unified Interactive Commission Savings & Pricing */}
-        <section id="pricing" className="scroll-mt-20 border-b border-border bg-card py-16 sm:py-24">
+        {/* 5. Merged ROI Commission Calculator + Single Pricing Card */}
+        <section
+          id="pricing"
+          className="scroll-mt-20 border-b border-border bg-card py-12 sm:py-16 lg:py-20"
+        >
           <div className="container-wide">
             <HomePricingSavings />
           </div>
         </section>
 
-        {/* 5. Quiet FAQ Accordion + Free Owner Tools */}
-        <section className="bg-background py-16 sm:py-24">
-          <div className="container-wide grid gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
+        {/* 6. Tight FAQ Accordion (5 Core Questions, Collapsed by Default) + Free Owner Tools */}
+        <section className="bg-background py-12 sm:py-16">
+          <div className="container-wide grid gap-8 lg:grid-cols-[0.78fr_1.22fr] lg:gap-14">
             <div>
-              <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
-                Questions owners ask before switching.
+              <h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-3xl">
+                Questions before you launch.
               </h2>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                Plain answers on pricing, payouts, and owning your player data.
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Plain answers on flat pricing, direct payouts, and owning your player list.
               </p>
 
-              <div className="mt-8 border-t border-border pt-6">
-                <p className="text-xs font-semibold text-foreground">Free tools for turf owners</p>
-                <ul className="mt-2 space-y-1">
+              <div className="mt-6">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  Free owner tools
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
                   {FREE_LINKS.map((item) => (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-                      >
-                        {item.label} <ArrowRight className="size-3.5" aria-hidden />
-                      </Link>
-                    </li>
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="inline-flex min-h-10 items-center gap-1 rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/45 hover:text-primary"
+                    >
+                      {item.label} <ArrowRight className="size-3 text-primary" aria-hidden />
+                    </Link>
                   ))}
-                </ul>
+                </div>
               </div>
             </div>
 
             <div className="divide-y divide-border border-y border-border">
-              {FAQS.map((faq, index) => (
-                <details key={faq.q} className="group py-4" open={index === 0}>
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+              {FAQS.map((faq) => (
+                <details key={faq.q} className="group py-3.5">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-left text-[15px] font-semibold text-foreground sm:text-base [&::-webkit-details-marker]:hidden">
                     <span>{faq.q}</span>
                     <ChevronDown
                       className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
                       aria-hidden
                     />
                   </summary>
-                  <p className="pb-1 pt-2.5 text-sm leading-6 text-muted-foreground">{faq.a}</p>
+                  <p className="pb-1 pt-2 text-sm leading-6 text-muted-foreground">{faq.a}</p>
                 </details>
               ))}
             </div>
           </div>
         </section>
 
-        {/* 6. Stadium Navy Closing Invitation */}
-        <section className="border-t border-border bg-[#0F172A] py-14 text-white sm:py-16">
-          <div className="container-wide flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+        {/* 7. Stadium Navy Closing Invitation */}
+        <section className="border-t border-border bg-[#0F172A] py-12 text-white sm:py-14">
+          <div className="container-wide flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-xl">
-              <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-white sm:text-4xl">
+              <h2 className="font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-white sm:text-3xl">
                 Launch your turf&apos;s website before this weekend.
               </h2>
-              <p className="mt-3 text-sm leading-6 text-slate-300">
-                Have a question before signing up? Talk directly with the {SITE_CONFIG.founderName} at{' '}
+              <p className="mt-2 text-sm leading-6 text-slate-300">
+                Questions before signing up? Reach the {SITE_CONFIG.founderName} at{' '}
                 <a
                   href={businessEmailHref()}
                   className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
@@ -336,7 +297,7 @@ export default async function HomePage() {
                 size="lg"
                 className="min-h-12 rounded-xl bg-primary px-6 text-primary-foreground hover:bg-primary/90"
               >
-                {copy.hero.primaryCta} <ArrowRight className="size-4" aria-hidden />
+                Create Your Turf Site <ArrowRight className="size-4" aria-hidden />
               </TrackedCtaLink>
 
               {waUrl ? (
@@ -362,6 +323,7 @@ export default async function HomePage() {
       </main>
 
       <PublicFooter locale={locale} />
+      <StickyMobileCtaBar whatsappUrl={waUrl} />
     </div>
   );
 }

@@ -27,7 +27,7 @@ export function LanguageSwitcher({
 }: {
   value: Locale;
   onChange?: (locale: Locale) => void;
-  variant?: 'menu' | 'inline';
+  variant?: 'menu' | 'inline' | 'pills';
   className?: string;
   ariaLabel?: string;
 }) {
@@ -43,6 +43,41 @@ export function LanguageSwitcher({
     },
     [onChange, router, value]
   );
+
+  if (variant === 'pills') {
+    return (
+      <div
+        role="group"
+        aria-label={ariaLabel}
+        className={cn(
+          'inline-flex items-center rounded-full border border-border bg-secondary/80 p-0.5',
+          className
+        )}
+      >
+        {OPTIONS.map((option) => {
+          const isCurrent = option.code === value;
+          return (
+            <button
+              key={option.code}
+              type="button"
+              lang={option.code}
+              aria-pressed={isCurrent}
+              title={option.label}
+              onClick={() => select(option.code)}
+              className={cn(
+                'inline-flex min-h-9 min-w-[2.05rem] items-center justify-center rounded-full px-2 text-[11px] font-bold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                isCurrent
+                  ? 'bg-card text-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {option.short}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
 
   if (variant === 'inline') {
     return (

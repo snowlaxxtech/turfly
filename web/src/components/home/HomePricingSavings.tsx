@@ -104,11 +104,16 @@ export function HomePricingSavings() {
                 {formatInr(effectiveTurflyMonthly)} / mo
               </dd>
             </div>
-            <div className="flex items-baseline justify-between gap-4 border-t border-border pt-3.5">
-              <dt className="font-semibold text-foreground">You keep every month</dt>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-border pt-3.5">
+              <dt className="font-semibold text-foreground">
+                You save every month
+                <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                  Plan costs {formatInr(effectiveTurflyMonthly)}/mo
+                </span>
+              </dt>
               <dd className="text-right">
                 <span className="block font-display text-2xl font-semibold tracking-[-0.03em] tabular-nums text-primary">
-                  {formatInr(monthlySaved)}
+                  {formatInr(monthlySaved)}/mo
                 </span>
                 <span className="text-xs tabular-nums text-muted-foreground">
                   {formatInr(yearlySaved)} saved per year

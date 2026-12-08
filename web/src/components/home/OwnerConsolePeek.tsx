@@ -28,19 +28,20 @@ const SETTLEMENTS = [
   { id: 'BT-8493', team: 'Walk-in · Desk Counter', provider: 'Pay at Venue', amount: 1200, status: 'Collected cash' },
 ];
 
-export function OwnerConsolePeek() {
+export function OwnerConsolePeek({ turfName = 'Greenlane Turf' }: { turfName?: string } = {}) {
   const [tab, setTab] = React.useState<ConsoleTab>('calendar');
   const [walkInBooked, setWalkInBooked] = React.useState(false);
+  const displayName = turfName.trim() || 'Greenlane Turf';
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-lg">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm sm:rounded-3xl md:shadow-lg">
       {/* Header strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/50 px-4 py-3 sm:px-5">
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
             Owner console
           </p>
-          <p className="text-xs font-semibold text-foreground">Greenlane Turf · Friday</p>
+          <p className="truncate text-xs font-semibold text-foreground">{displayName} · Friday</p>
         </div>
         <span className="rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-[10px] font-bold text-primary">
           Works on iPhone &amp; Android

@@ -126,7 +126,8 @@ export function PublicNavbar({
       </a>
       <div className="container-wide flex h-16 items-center justify-between gap-2 sm:gap-4">
         <div className="flex min-w-0 items-center gap-4 lg:gap-8">
-          <TurflyLogo className="min-w-0 shrink" />
+          <TurflyLogo compact className="min-w-0 shrink sm:hidden" />
+          <TurflyLogo className="hidden min-w-0 shrink sm:inline-flex" />
           <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
             {NAV.map((item) => (
               <Link
@@ -146,14 +147,13 @@ export function PublicNavbar({
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {languageVisible ? (
             <LanguageSwitcher
-              variant="inline"
+              variant="pills"
               value={activeLocale}
               onChange={setCookieLocale}
               ariaLabel={copy.language}
-              className="hidden xl:inline-flex"
             />
           ) : null}
           <div className="hidden lg:inline-flex">
@@ -215,17 +215,19 @@ export function PublicNavbar({
             </DropdownMenu>
           ) : (
             <>
-              <ButtonLink href="/owner/login" variant="ghost" size="sm" className="hidden md:inline-flex">
+              <Link
+                href="/owner/login"
+                className="inline-flex min-h-11 items-center rounded-xl px-2.5 text-xs font-semibold text-foreground/85 transition-colors hover:bg-muted hover:text-foreground sm:px-3 sm:text-[13px]"
+              >
                 Sign in
-              </ButtonLink>
+              </Link>
               <ButtonLink
                 href="/owner/signup"
                 variant="default"
                 size="sm"
-                className="min-h-11 rounded-xl bg-primary px-3 text-xs font-semibold text-primary-foreground hover:bg-primary/90 sm:min-h-10 sm:px-4 sm:text-[13px]"
+                className="hidden min-h-10 rounded-xl bg-primary px-4 text-[13px] font-semibold text-primary-foreground hover:bg-primary/90 lg:inline-flex"
               >
-                <span className="sm:hidden">Get online</span>
-                <span className="hidden sm:inline">Get my turf online</span>
+                Get started
               </ButtonLink>
             </>
           )}
@@ -426,9 +428,21 @@ export function PublicFooter({ locale = 'en' }: { locale?: Locale }) {
           </nav>
         ))}
       </div>
-      <div className="container-wide relative z-10 flex flex-col items-start justify-between gap-2 border-t border-border bg-card py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:flex-row sm:items-center">
-        <p className="text-[11px] font-medium text-muted-foreground">&copy; {new Date().getFullYear()} {copy.rights}</p>
-        <p className="text-[11px] font-medium text-muted-foreground">Conflict-checked slots / Secure holds / Pay at venue</p>
+      <div className="container-wide relative z-10 border-t border-border bg-card py-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-5">
+        <p className="mb-3 text-[11px] leading-5 text-muted-foreground">
+          BookTurfly allows venue owners and sports players to sign in with their Google account to manage turf calendars, view booking history, and receive booking confirmations.{' '}
+          <Link
+            href="/privacy"
+            className="font-semibold text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+          >
+            Privacy policy
+          </Link>
+          .
+        </p>
+        <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
+          <p className="text-[11px] font-medium text-muted-foreground">&copy; {new Date().getFullYear()} {copy.rights}</p>
+          <p className="text-[11px] font-medium text-muted-foreground">Conflict-checked slots / Secure holds / Pay at venue</p>
+        </div>
       </div>
     </footer>
   );

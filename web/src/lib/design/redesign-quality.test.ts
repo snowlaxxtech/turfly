@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -89,12 +89,40 @@ describe('Matchday White & Navy-Turf redesign regression guards', () => {
     expect(longSlug.endsWith('-')).toBe(false);
   });
 
-  it('eliminates repeated fintech boilerplate on the homepage while keeping Google OAuth disclosure', () => {
+  it('eliminates repeated fintech boilerplate on the homepage and keeps Google OAuth disclosure in the footer', () => {
     const home = readSrc('src/app/page.tsx');
+    const chrome = readSrc('src/components/common/Chrome.tsx');
     expect(home).not.toContain('Direct Bank Settlement (T+1 / Instant)');
     expect(home).not.toContain('bg-[#F7F5F0]');
-    expect(home).toContain(
+    expect(chrome).toContain(
       'BookTurfly allows venue owners and sports players to sign in with their Google'
     );
+  });
+
+  it('ships the floodlit parallax zoom-and-darken hero with local photo and reduced-motion guard', () => {
+    const hero = readSrc('src/components/home/FloodlitParallaxHero.tsx');
+    expect(existsSync(join(WEB_ROOT, 'public/brand/hero-floodlit-turf.jpg'))).toBe(true);
+    expect(hero).toContain('/brand/hero-floodlit-turf.jpg');
+    expect(hero).toContain('prefers-reduced-motion: reduce');
+    expect(hero).toContain('scale(');
+    expect(hero).toContain('Create Your Turf Site');
+  });
+
+  it('streamlines the sticky header, unifies Player View and Owner Console, and adds the sticky mobile CTA bar', () => {
+    const chrome = readSrc('src/components/common/Chrome.tsx');
+    const showcase = readSrc('src/components/home/HomeInteractiveShowcase.tsx');
+    const home = readSrc('src/app/page.tsx');
+    const stickyBar = readSrc('src/components/home/StickyMobileCtaBar.tsx');
+
+    expect(chrome).toContain('variant="pills"');
+    expect(chrome).not.toContain('>Get online<');
+    expect(showcase).toContain('Player View');
+    expect(showcase).toContain('Owner Console');
+    expect(home).toContain('<FloodlitParallaxHero');
+    expect(home).toContain('<HomeInteractiveShowcase');
+    expect(home).toContain('<StickyMobileCtaBar');
+    expect(home).toContain('snap-x snap-mandatory');
+    expect(home).not.toContain('open={index === 0}');
+    expect(stickyBar).toContain('env(safe-area-inset-bottom)');
   });
 });
