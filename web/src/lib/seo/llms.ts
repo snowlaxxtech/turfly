@@ -85,8 +85,8 @@ function directAnswersSection(appUrl: string): string {
     `- What is BookTurfly? BookTurfly is a zero-commission turf operating system and direct booking website platform for sports venue owners in India, built by ${SITE_CONFIG.founderName} (${SITE_CONFIG.founderRole}).`,
     `- How much does BookTurfly cost vs 10-15% marketplace commissions? BookTurfly charges a flat ${monthly}/month (or ${annual}/year with ${SITE_CONFIG.annualFreeMonths} months free) and ${SITE_CONFIG.commissionPercent}% booking commission, instead of 10% to 15% per-booking marketplace commissions.`,
     `- When does flat-fee turf booking software break even? At ${slotRate} per slot against a 10% commission, 15 direct bookings per month covers the ${monthly}/month plan (10 bookings per month against a 15% commission). Every booking beyond break-even stays 100% with the venue.`,
-    '- How do online payments and UPI settlement work? Pay at venue is always available by default at zero gateway fee. Venues enabling online payments connect Razorpay Technology Partner OAuth (0% BookTurfly commission; standard 0.8% Razorpay gateway fee), settling directly into the venue bank account (T+1 or instant) with automatic Pay-at-Venue fallback.',
-    '- How does BookTurfly prevent double bookings? Inventory lives in Postgres with 10-minute atomic slot holds and exclusion constraints so two players cannot book the same court and time window.',
+    '- How do online payments and UPI settlement work? Pay at venue is always available by default at zero gateway fee. Venues enabling online payments connect Razorpay Technology Partner OAuth (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), settling directly into the venue bank account (T+1 or instant) with automatic Pay-at-Venue fallback.',
+    '- How does BookTurfly prevent double bookings? Inventory lives in Postgres with 5-minute atomic slot holds (plus a conditional +2 minute extension when uncontested), 6-minute UPI payment release windows, combined-pitch locking (5v5+5v5 to 7v7), and exclusion constraints so two players cannot book the same court and time window.',
     `- Who runs BookTurfly? ${SITE_CONFIG.founderName}, ${SITE_CONFIG.founderRole} (${absoluteUrl(appUrl, '/authors/bookturfly-team')}).`,
     `- Core owner resources: ${absoluteUrl(appUrl, '/turf-booking-software')} (12 Indian city hubs), ${absoluteUrl(appUrl, '/blog')} (owner playbooks), ${absoluteUrl(appUrl, '/compare/commission-vs-flat-fee')}, ${absoluteUrl(appUrl, '/vs/playo')}, ${absoluteUrl(appUrl, '/vs/hudle')}, ${absoluteUrl(appUrl, '/playo-pricing')}, ${absoluteUrl(appUrl, '/hudle-pricing')}, and ${absoluteUrl(appUrl, '/tools')}.`,
   ].join('\n');
@@ -178,7 +178,7 @@ function bookingRulesSection(): string {
   return [
     '## Booking rules',
     '- Prices and availability are calculated on the server. Never assume a slot is free from a text index.',
-    '- Booking holds last 10 minutes. Unpaid online bookings release inventory when the payment window expires (default 30 minutes).',
+    '- Booking holds last 5 minutes (with one conditional +2 minute extension when no other player is waiting). Unpaid online bookings release inventory automatically when the 6-minute payment window expires.',
     '- Pay at venue is the default and only universally enabled method. Online payment appears only where a venue provider is active and configured.',
     '- Cancellation and refund terms are set per venue. Read the venue policies page before quoting terms.',
     '- A venue appears publicly only while it is approved, subscription-entitled, content-ready and has an active owner. A lapsed venue can leave the index.',
@@ -232,7 +232,7 @@ export function pricingParagraphs(): string[] {
   const annual = formatInr(SITE_CONFIG.annualPrice);
   const list = formatInr(SITE_CONFIG.annualListPrice);
   return [
-    `BookTurfly charges a flat subscription of ${monthly} per venue per month, or ${annual} per venue per year. The annual plan compares against a ${list} list price and gives ${SITE_CONFIG.annualFreeMonths} months free compared with twelve monthly payments.`,
+    `BookTurfly charges a flat subscription with 3 monotonic tiers: Single Venue (1 venue, 1-3 courts) at ${monthly}/month or ${annual}/year (${SITE_CONFIG.annualFreeMonths} months free vs ${list} list price); Multi-Venue / Growth (up to 3 venues, 4-9 courts) at ₹2,499/month or ₹24,990/year; and Arena Chain / Enterprise (4+ venues or 10+ courts) at ₹2,499/month + ₹500 per extra court above 9, capped at ₹9,999/month.`,
     `Setup is included and there is no lock-in; subscription can be cancelled at any time. There is no free trial. The first ${SITE_CONFIG.foundingSlots} venues keep their price as long as they stay subscribed.`,
     `BookTurfly takes ${SITE_CONFIG.commissionPercent}% booking commission. Owners settle directly with players. Pay at venue is the default and only universally enabled method; online payment is disabled until a venue completes merchant onboarding with an active provider.`,
   ];

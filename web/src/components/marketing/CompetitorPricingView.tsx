@@ -406,7 +406,7 @@ export function CompetitorPricingView({ profile }: CompetitorPricingViewProps) {
               Stop paying a percentage cut on your own regulars.
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">
-              Start free with unlimited venue drafts and launch your branded booking site with 10-minute UPI holds and direct Razorpay payouts in 48 hours.
+              Start free with unlimited venue drafts and launch your branded booking site with 5-minute UPI holds and direct Razorpay payouts in 48 hours.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link

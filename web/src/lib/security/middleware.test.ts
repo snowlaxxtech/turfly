@@ -34,7 +34,11 @@ describe('middleware browser/API hardening', () => {
     expect(response.headers.get('x-request-id')).toMatch(/[A-Za-z0-9-]{8,}/);
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(response.headers.get('x-frame-options')).toBe('DENY');
-    expect(response.headers.get('content-security-policy-report-only')).toContain("default-src 'self'");
+    const csp = response.headers.get('content-security-policy') || '';
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toMatch(/'nonce-[A-Za-z0-9_-]{16,}'/);
+    expect(csp).not.toContain("script-src 'self' 'unsafe-inline'");
+    expect(response.headers.get('content-security-policy-report-only')).toBeNull();
   });
 
   it('adds no-store to private owner/account/admin surfaces only', async () => {

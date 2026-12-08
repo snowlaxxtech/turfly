@@ -461,7 +461,7 @@ export function VenueSubpageView({
                 Quick Booking
               </p>
               <p className="mt-1.5 text-xs leading-5" style={{ color: archetype.muted }}>
-                Book any open hour directly with 10-minute UPI slot holds and instant WhatsApp squad split invites.
+                Book any open hour directly with 5-minute UPI slot holds and instant WhatsApp squad split invites.
               </p>
               <Link
                 href={`${base}#slots`}

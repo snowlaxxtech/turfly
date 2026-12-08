@@ -33,7 +33,6 @@ import {
   type VenueArchetypeId,
 } from '@/lib/venue-templates/archetypes';
 import type { VenueTemplateData } from '@/components/venue-templates/shared/TemplateChrome';
-import { supabaseBrowser } from '@/lib/supabase/browser';
 import { cn } from '@/lib/utils';
 
 const DRAFT_STORAGE_KEY = 'turfly.live_onboarding_draft.v1';
@@ -198,11 +197,20 @@ export function LivePreviewOnboarding({
   }, [draft, hydrated]);
 
   React.useEffect(() => {
-    const supabase = supabaseBrowser();
-    if (!supabase) return;
-    void supabase.auth.getUser().then((res) => {
-      setUserEmail(res.data.user?.email ?? null);
-    });
+    let cancelled = false;
+    void fetch('/api/auth/session', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: { authenticated?: boolean; email?: string | null } | null) => {
+        if (!cancelled && payload?.authenticated) {
+          setUserEmail(payload.email ?? null);
+        }
+      })
+      .catch(() => {
+        /* ignore offline state */
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const resolvedSlug = draft.slug || slugifyName(draft.name) || 'my-turf';
@@ -309,44 +317,45 @@ export function LivePreviewOnboarding({
     event.preventDefault();
     setAuthBusy(true);
     setAuthMessage(null);
-    const supabase = supabaseBrowser();
-    if (!supabase) {
-      setAuthMessage('Authentication service is not configured in this environment.');
-      setAuthBusy(false);
-      return;
-    }
     try {
-      if (authMode === 'login') {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: authEmail.trim(),
-          password: authPassword,
-        });
-        if (error) {
-          setAuthMessage(error.message);
-          return;
-        }
-        setUserEmail(data.user?.email ?? authEmail.trim());
-      } else {
-        const { data, error } = await supabase.auth.signUp({
-          email: authEmail.trim(),
-          password: authPassword,
-          options: {
-            data: { full_name: authName.trim() || 'Turf Owner' },
-            emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent('/get-started?step=4')}`,
-          },
-        });
-        if (error) {
-          setAuthMessage(error.message);
-          return;
-        }
-        if (data.session) {
-          setUserEmail(data.user?.email ?? authEmail.trim());
-        } else {
-          setAuthMessage(
-            'Check your email to confirm your account, or switch to Sign In if you already registered.'
-          );
-        }
+      const res = await fetch('/api/auth/session', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(
+          authMode === 'login'
+            ? {
+                mode: 'login',
+                email: authEmail.trim(),
+                password: authPassword,
+              }
+            : {
+                mode: 'signup',
+                email: authEmail.trim(),
+                password: authPassword,
+                fullName: authName.trim() || 'Turf Owner',
+                next: '/get-started?step=4',
+              }
+        ),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        authenticated?: boolean;
+        email?: string | null;
+        pendingConfirmation?: boolean;
+        error?: string;
+      };
+      if (!res.ok) {
+        setAuthMessage(data.error || 'Could not sign in right now. Try again.');
+        return;
       }
+      if (data.authenticated) {
+        setUserEmail(data.email ?? authEmail.trim());
+      } else if (data.pendingConfirmation) {
+        setAuthMessage(
+          'Check your email to confirm your account, or switch to Sign In if you already registered.'
+        );
+      }
+    } catch {
+      setAuthMessage('Network error while authenticating. Try again.');
     } finally {
       setAuthBusy(false);
     }
@@ -355,20 +364,24 @@ export function LivePreviewOnboarding({
   async function handleGoogleAuth() {
     setAuthBusy(true);
     setAuthMessage(null);
-    const supabase = supabaseBrowser();
-    if (!supabase) {
-      setAuthMessage('Authentication service is not configured in this environment.');
-      setAuthBusy(false);
-      return;
-    }
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent('/get-started?step=4')}`,
-      },
-    });
-    if (error) {
-      setAuthMessage(error.message);
+    try {
+      const res = await fetch('/api/auth/session', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'google',
+          next: '/get-started?step=4',
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok || !data.url) {
+        setAuthMessage(data.error || 'Google sign-in could not be started.');
+        setAuthBusy(false);
+        return;
+      }
+      window.location.assign(data.url);
+    } catch {
+      setAuthMessage('Could not reach authentication service.');
       setAuthBusy(false);
     }
   }

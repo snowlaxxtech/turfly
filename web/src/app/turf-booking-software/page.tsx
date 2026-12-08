@@ -68,11 +68,11 @@ const CORE_PILLARS = [
   {
     icon: ShieldCheck,
     title: 'Direct Razorpay bank payouts + Pay-at-Venue fallback',
-    body: 'Connect your Razorpay merchant account so online UPI and card funds settle straight to your bank at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee), with automatic Pay-at-Venue fallback.',
+    body: 'Connect your Razorpay merchant account so online UPI and card funds settle straight to your bank at 0% BookTurfly commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), with automatic Pay-at-Venue fallback.',
   },
   {
     icon: Clock3,
-    title: '10-minute Postgres holds stop double bookings',
+    title: '5-minute Postgres holds stop double bookings',
     body: 'Online slots, walk-in register bookings, and maintenance blocks share one database schedule so two squads never pay for the same prime hour.',
   },
   {
@@ -204,7 +204,7 @@ export default async function TurfBookingSoftwarePillarPage() {
                 </span>
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-                Launch a branded box cricket, football, or pickleball booking website with live 10-minute UPI slot holds and direct bank settlement for a flat {formatInr(SITE_CONFIG.pricePerMonth)}/month ({formatInr(SITE_CONFIG.annualPrice)}/year with {SITE_CONFIG.annualFreeMonths} months free). Pick your city below for local micro-market pricing ranges, peak-hour notes, and commission savings math.
+                Launch a branded box cricket, football, or pickleball booking website with live 5-minute UPI slot holds and direct bank settlement for a flat {formatInr(SITE_CONFIG.pricePerMonth)}/month ({formatInr(SITE_CONFIG.annualPrice)}/year with {SITE_CONFIG.annualFreeMonths} months free). Pick your city below for local micro-market pricing ranges, peak-hour notes, and commission savings math.
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">

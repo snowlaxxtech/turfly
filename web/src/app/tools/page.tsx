@@ -160,7 +160,7 @@ export default async function ToolsPage() {
                 Ready for live 24/7 bookings instead of manual WhatsApp replies?
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-300">
-                Launch your branded booking website with 10-minute UPI holds, walk-in calendar, and 0% booking commission.
+                Launch your branded booking website with 5-minute UPI holds, walk-in calendar, and 0% booking commission.
               </p>
             </div>
             <div className="mt-6 flex flex-wrap gap-3 sm:mt-0 sm:shrink-0">

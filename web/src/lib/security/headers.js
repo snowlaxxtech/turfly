@@ -1,12 +1,16 @@
 /**
- * Browser security headers shared by `next.config.mjs` and the middleware.
+ * Browser security headers shared by `next.config.mjs` and the Edge middleware.
  *
  * This file is intentionally framework-free (plain ESM) so Next's config loader
  * and the Edge middleware can both import it without pulling in app code.
  *
- * The CSP is shipped as `Content-Security-Policy-Report-Only` on purpose. Next.js
- * currently injects inline bootstrap scripts, so an enforcing CSP needs a nonce
- * pipeline wired through the App Router before it can be enabled safely.
+ * Content Security Policy is strictly ENFORCED (`Content-Security-Policy`):
+ * - Dynamic / authenticated / checkout routes receive a fresh cryptographic
+ *   per-request nonce (`'nonce-<value>' 'strict-dynamic'`) with ZERO
+ *   `'unsafe-inline'` in `script-src`.
+ * - Purely static cookie-free editorial/SEO routes (e.g. prerendered blog posts)
+ *   receive an enforced policy scoped to trusted origins so SSG HTML stays fast
+ *   and cacheable while private/auth/payment routes stay strictly nonce-gated.
  */
 
 const DEFAULT_PERMISSIONS_POLICY =
@@ -27,6 +31,18 @@ const R2_MEDIA_HOST = 'https://media.bookturfly.in';
 const R2_STORAGE_API = 'https://*.r2.cloudflarestorage.com';
 const GOOGLE_MAPS_EMBED = 'https://www.google.com';
 const GOOGLE_MAPS_ALT = 'https://maps.google.com';
+
+const SAFE_NONCE_RE = /^[A-Za-z0-9+/_=-]{16,128}$/;
+
+/**
+ * @param {string | null | undefined} value
+ * @returns {string | null}
+ */
+function safeNonce(value) {
+  if (!value) return null;
+  const trimmed = String(value).trim();
+  return SAFE_NONCE_RE.test(trimmed) ? trimmed : null;
+}
 
 /**
  * @param {string | null | undefined} value
@@ -71,14 +87,17 @@ function websocketOrigin(origin) {
 
 /**
  * @param {Record<string, string | undefined>} [env]
+ * @param {{ nonce?: string | null; allowStaticInline?: boolean }} [options]
  * @returns {string}
  */
-export function buildContentSecurityPolicy(env = process.env) {
+export function buildContentSecurityPolicy(env = process.env, options = {}) {
   const isDev = env.NODE_ENV !== 'production';
   const supabase = supabaseOrigin(env.NEXT_PUBLIC_SUPABASE_URL);
   const supabaseSocket = supabase ? websocketOrigin(supabase) : null;
   const r2PublicOrigin = supabaseOrigin(env.NEXT_PUBLIC_R2_PUBLIC_URL);
   const reportUri = safeReportUri(env.CSP_REPORT_URI);
+  const nonce = safeNonce(options?.nonce);
+  const allowStaticInline = Boolean(options?.allowStaticInline) && !nonce;
 
   /** @type {string[]} */
   const connectSrc = [
@@ -126,11 +145,28 @@ export function buildContentSecurityPolicy(env = process.env) {
   if (r2PublicOrigin) imgSrc.push(r2PublicOrigin);
 
   /** @type {string[]} */
+  const scriptSrc = ["'self'"];
+  if (nonce) {
+    scriptSrc.push(`'nonce-${nonce}'`, "'strict-dynamic'");
+  } else if (allowStaticInline) {
+    // Only for prerendered cookie-free static editorial pages.
+    scriptSrc.push("'unsafe-inline'");
+  }
+  scriptSrc.push(
+    RAZORPAY_SCRIPT,
+    VERCEL_SCRIPTS,
+    GTM_ORIGIN,
+    CLARITY_ORIGIN,
+    CLARITY_SCRIPTS
+  );
+  if (isDev) {
+    scriptSrc.push("'unsafe-eval'");
+  }
+
+  /** @type {string[]} */
   const directives = [
     "default-src 'self'",
-    // Next.js emits inline bootstrap scripts today. Keep the report honest until
-    // a nonce-based script pipeline replaces this exception.
-    `script-src 'self' 'unsafe-inline' ${RAZORPAY_SCRIPT} ${VERCEL_SCRIPTS} ${GTM_ORIGIN} ${CLARITY_ORIGIN} ${CLARITY_SCRIPTS}${isDev ? " 'unsafe-eval'" : ''}`,
+    `script-src ${scriptSrc.join(' ')}`,
     // Tailwind and animation/runtime styles remain inline-compatible.
     "style-src 'self' 'unsafe-inline'",
     `img-src ${Array.from(new Set(imgSrc)).join(' ')}`,
@@ -154,9 +190,10 @@ export function buildContentSecurityPolicy(env = process.env) {
 
 /**
  * @param {Record<string, string | undefined>} [env]
+ * @param {{ nonce?: string | null; allowStaticInline?: boolean }} [options]
  * @returns {{ key: string, value: string }[]}
  */
-export function buildSecurityHeaders(env = process.env) {
+export function buildSecurityHeaders(env = process.env, options = {}) {
   const isProduction = env.NODE_ENV === 'production';
   /** @type {{ key: string, value: string }[]} */
   const headers = [];
@@ -177,8 +214,8 @@ export function buildSecurityHeaders(env = process.env) {
     { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
     { key: 'Cross-Origin-Resource-Policy', value: 'same-site' },
     {
-      key: 'Content-Security-Policy-Report-Only',
-      value: buildContentSecurityPolicy(env),
+      key: 'Content-Security-Policy',
+      value: buildContentSecurityPolicy(env, options),
     }
   );
 

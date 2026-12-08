@@ -117,7 +117,7 @@ export default function BookTurflyOpenGraphImage() {
                   fontWeight: 500,
                 }}
               >
-                10-minute UPI slot holds, direct bank settlement, and zero double bookings for Indian sports venues.
+                5-minute UPI slot holds, direct bank settlement, and zero double bookings for Indian sports venues.
               </div>
             </div>
 

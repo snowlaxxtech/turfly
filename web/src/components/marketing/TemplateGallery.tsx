@@ -28,7 +28,7 @@ function ArchetypeMiniWireframe({ id }: { id: VenueArchetypeId }) {
           className="border-b-2 border-[#09090B] px-2.5 py-1 text-[8px] font-black uppercase tracking-widest"
           style={{ backgroundColor: item.defaultAccent, color: accentFg }}
         >
-          OPEN TILL LATE • 10-MIN HOLD
+          OPEN TILL LATE • 5-min HOLD
         </div>
         <div className="p-3">
           <p className="text-sm font-black uppercase leading-none">URBAN CAGE</p>

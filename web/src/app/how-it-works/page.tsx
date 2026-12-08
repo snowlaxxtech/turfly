@@ -1,8 +1,9 @@
 import Link from 'next/link';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { PublicNavbar, PublicFooter } from '@/components/common/Chrome';
 import { getGuardContext } from '@/lib/auth/guards';
 import { HowItWorksFilm } from '@/components/marketing/HowItWorksFilm';
+import { HowItWorksRoleFlow } from '@/components/marketing/HowItWorksRoleFlow';
 import { breadcrumbJsonLd } from '@/lib/seo';
 
 export const metadata = {
@@ -20,24 +21,6 @@ export const metadata = {
   twitter: { card: 'summary_large_image', images: ['/brand/turfly-og.png'] },
   robots: { index: true, follow: true },
 };
-
-const PLAYER_STEPS = [
-  {
-    step: 'Step 1',
-    title: 'Open the venue link',
-    body: 'Players tap your link on Google Maps, Instagram or WhatsApp and land straight on your turf website with live courts, hours and rates.',
-  },
-  {
-    step: 'Step 2',
-    title: 'Hold a live slot for 10 minutes',
-    body: 'Availability comes straight from Postgres. Picking a slot locks it for 10 minutes while the player confirms details with zero double bookings.',
-  },
-  {
-    step: 'Step 3',
-    title: 'Pay directly and receive a pass',
-    body: 'Players pay via GPay, PhonePe or Paytm straight to your merchant account, or reserve with Pay at Venue. A booking pass is ready to share in seconds.',
-  },
-];
 
 export default async function HowItWorksPage() {
   const ctx = await getGuardContext();
@@ -87,44 +70,10 @@ export default async function HowItWorksPage() {
           </div>
         </section>
 
-        {/* Player Booking Flow */}
+        {/* Interactive Owner vs Player Flow */}
         <section className="bg-background py-16 sm:py-20">
           <div className="container-wide">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
-                What happens when a player taps your link
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                No app download required. Fast on mobile data in Chrome, Safari and Instagram
-                in-app browsers.
-              </p>
-            </div>
-
-            <div className="mt-10 grid gap-8 border-t border-border pt-10 md:grid-cols-3">
-              {PLAYER_STEPS.map((item) => (
-                <div key={item.title}>
-                  <p className="text-xs font-semibold text-primary">{item.step}</p>
-                  <h3 className="mt-2 font-display text-lg font-semibold tracking-[-0.02em] text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.body}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-12 flex items-start gap-3.5 rounded-2xl border border-primary/25 bg-card p-6">
-              <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-              <div>
-                <h3 className="font-display text-base font-semibold text-foreground">
-                  Why double-booking is blocked at the database level
-                </h3>
-                <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
-                  Every hold and confirmed booking lives in Postgres with a time-range exclusion
-                  constraint per physical court. If two teams tap the 8:00 PM Friday slot at the
-                  exact same millisecond, one succeeds and the other sees a clear slot-taken notice.
-                </p>
-              </div>
-            </div>
+            <HowItWorksRoleFlow />
 
             <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#0F172A] p-7 text-white sm:flex-row sm:items-center sm:p-9">
               <div>

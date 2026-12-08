@@ -146,7 +146,7 @@ export function CommissionCalculator({
             <span className="text-sm font-normal text-slate-300">bookings / month</span>
           </p>
           <p className="mt-2.5 text-[11px] leading-5 text-slate-400">
-            BookTurfly always takes 0% booking commission. Online UPI and card payments via your connected Razorpay account carry only the standard 0.8% Razorpay gateway fee; Pay at Venue is free.
+            BookTurfly always takes 0% booking commission. Online UPI and card payments via your connected Razorpay account carry only the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard); Pay at Venue is free.
           </p>
         </div>
       </div>

@@ -12,7 +12,7 @@ export const HOME_SEO_TITLE =
   'Zero-Commission Turf Booking Software & Website for India | BookTurfly';
 export const SITE_TAGLINE = 'The venue operating system for Indian sport';
 export const SITE_DESCRIPTION =
-  'Zero-commission turf booking software and branded booking websites for Indian box cricket, football, and multi-sport arenas. Flat ₹1,499/month, 10-minute UPI slot holds, and direct bank payouts.';
+  'Zero-commission turf booking software and branded booking websites for Indian box cricket, football, and multi-sport arenas. Flat ₹1,499/month, 5-minute UPI slot holds, 35% advance, and direct bank payouts.';
 export const SITE_COMPANY_SUMMARY =
   'BookTurfly is a zero-commission turf booking software and venue operating system for sports venues in India. Owners publish a branded booking website and manage courts, hours, pricing, staff and bookings from one console. Each venue keeps its own booking link and customer relationship.';
 export const SITE_AUDIENCE =
@@ -600,6 +600,12 @@ export function buildOrganizationJsonLd(appUrl: string): Record<string, unknown>
     description: SITE_COMPANY_SUMMARY,
     email: SITE_CONFIG.businessEmail,
     telephone: SITE_CONFIG.businessPhone,
+    legalName: SITE_CONFIG.legalEntityName,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: SITE_CONFIG.registeredAddress,
+      addressCountry: 'IN',
+    },
     founder: {
       '@type': 'Person',
       '@id': `${appUrl}/authors/bookturfly-team#person`,

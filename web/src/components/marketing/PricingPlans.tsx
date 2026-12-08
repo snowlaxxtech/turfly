@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 const INCLUDED = [
   'Branded website, logo and custom pages',
   'Use your own domain like book.yourturf.in',
-  'Live calendar with 10-minute UPI slot holds',
+  'Live calendar with 5-minute UPI slot holds',
   'Walk-in, phone and online bookings',
   'Direct UPI settlement to your own bank account',
   'Customers, coupons and promotions',
@@ -35,7 +35,7 @@ export function PricingPlans({ compact = false }: { compact?: boolean }) {
           <span className="pb-1.5 text-xs text-muted-foreground">/ venue / month</span>
         </div>
         <p className="mt-2 text-xs leading-5 text-muted-foreground">
-          Billed monthly. Cancel before the next cycle. No booking commission, ever.
+          1 venue, 1-3 courts. Billed monthly. Need 4-9 courts or up to 3 venues? Growth is ₹2,499/mo; 10+ courts add ₹500/court above 9 (capped at ₹9,999/mo).
         </p>
         <ButtonLink href="/owner/signup?plan=monthly" variant="outline" size="lg" className="mt-6 h-auto min-h-12 w-full">
           Start monthly <ArrowRight aria-hidden />
@@ -65,7 +65,7 @@ export function PricingPlans({ compact = false }: { compact?: boolean }) {
           </span>
         </div>
         <p className="mt-2 text-xs leading-5 text-white/60">
-          That is {formatInr(monthlyEquivalent)} a month. You keep {formatInr(saving)} - two months on us.
+          1 venue, 1-3 courts ({formatInr(monthlyEquivalent)}/mo effective, saving {formatInr(saving)} - 2 months free). Founding Tier-2/3 Annual Lock: ₹11,988/yr (₹999/mo).
         </p>
         <ButtonLink href="/owner/signup?plan=annual" variant="premium" size="lg" className="mt-6 h-auto min-h-12 w-full">
           Start annual and save {formatInr(saving)} <ArrowRight aria-hidden />

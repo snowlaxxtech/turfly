@@ -22,6 +22,7 @@ export interface MatchInviteInput {
   passUrl?: string | null;
   venueUrl: string;
   includeSquadRsvpList?: boolean;
+  confirmedPlayers?: string[];
 }
 
 const inrFormatter = new Intl.NumberFormat('en-IN', {
@@ -118,11 +119,25 @@ export function buildMatchInviteMessage(input: MatchInviteInput): string {
   }
 
   if (input.includeSquadRsvpList !== false) {
+    const confirmed = (input.confirmedPlayers || [])
+      .map((entry) => cleanLine(entry, 40))
+      .filter(Boolean)
+      .slice(0, 24);
+    const totalSlots = Math.max(10, Math.min(24, customPlayers || 10, confirmed.length + 2));
     lines.push('');
     lines.push('\ud83d\udccb *Squad RSVP (copy & add your name):*');
-    lines.push('1. Captain \u2705');
-    for (let i = 2; i <= 10; i += 1) {
-      lines.push(`${i}.`);
+    if (confirmed.length > 0) {
+      confirmed.forEach((player, idx) => {
+        lines.push(`${idx + 1}. ${player} \u2705`);
+      });
+      for (let i = confirmed.length + 1; i <= totalSlots; i += 1) {
+        lines.push(`${i}.`);
+      }
+    } else {
+      lines.push('1. Captain \u2705');
+      for (let i = 2; i <= 10; i += 1) {
+        lines.push(`${i}.`);
+      }
     }
   }
 

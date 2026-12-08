@@ -21,15 +21,46 @@ import {
 } from '@/lib/security/origin';
 import { buildSecurityHeaders } from '@/lib/security/headers.js';
 
-const SECURITY_HEADERS = buildSecurityHeaders({
+const SECURITY_ENV = {
   NODE_ENV: process.env.NODE_ENV,
   NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
   NEXT_PUBLIC_R2_PUBLIC_URL: process.env.NEXT_PUBLIC_R2_PUBLIC_URL,
   CSP_REPORT_URI: process.env.CSP_REPORT_URI,
-});
+};
 
-function applySecurityHeaders(response: NextResponse): NextResponse {
-  for (const header of SECURITY_HEADERS) {
+function generateCspNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/**
+ * Purely static cookie-free editorial & comparison routes prerendered at build
+ * time (no user session or auth cookies). All interactive, auth, checkout,
+ * owner, account, venue, and API routes receive per-request CSP nonces with
+ * zero `'unsafe-inline'` in `script-src`.
+ */
+function isStaticEditorialPath(pathname: string): boolean {
+  return (
+    pathname.startsWith('/blog/') ||
+    pathname.startsWith('/vs/') ||
+    pathname === '/playo-pricing' ||
+    pathname === '/hudle-pricing' ||
+    pathname === '/district-play-pricing' ||
+    pathname === '/box-cricket-booking-software'
+  );
+}
+
+function applySecurityHeaders(
+  response: NextResponse,
+  options: { nonce?: string | null; allowStaticInline?: boolean }
+): NextResponse {
+  const headers = buildSecurityHeaders(SECURITY_ENV, options);
+  for (const header of headers) {
     response.headers.set(header.key, header.value);
   }
   return response;
@@ -39,9 +70,10 @@ function finalize(
   response: NextResponse,
   requestId: string,
   noStore: boolean,
-  noindex = false
+  noindex = false,
+  cspOptions: { nonce?: string | null; allowStaticInline?: boolean } = {}
 ): NextResponse {
-  applySecurityHeaders(response);
+  applySecurityHeaders(response, cspOptions);
   response.headers.set(REQUEST_ID_HEADER, requestId);
   if (noStore) applyNoStore(response.headers);
   if (noindex) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -146,6 +178,12 @@ export async function middleware(req: NextRequest) {
   const trustedHost = hostResult.host;
   const hostname = trustedHost.hostname;
   const pathname = req.nextUrl.pathname;
+  const staticEditorial = isStaticEditorialPath(pathname);
+  const cspNonce = staticEditorial ? null : generateCspNonce();
+  const cspOptions = staticEditorial ? { allowStaticInline: true } : { nonce: cspNonce };
+  const cspHeaderValue = buildSecurityHeaders(SECURITY_ENV, cspOptions).find(
+    (h) => h.key === 'Content-Security-Policy'
+  )?.value;
   const forceNoindex =
     !isHostSearchIndexable(hostname) ||
     pathname === '/offline' ||
@@ -156,9 +194,11 @@ export async function middleware(req: NextRequest) {
 
   const buildRequestHeaders = (extra?: (headers: Headers) => void): Headers => {
     // Clone at call time: after the Supabase refresh, the rotated Cookie header
-    // must travel to the route alongside the request ID.
+    // must travel to the route alongside the request ID and CSP nonce.
     const headers = new Headers(req.headers);
     headers.set(REQUEST_ID_HEADER, requestId);
+    if (cspNonce) headers.set('x-nonce', cspNonce);
+    if (cspHeaderValue) headers.set('content-security-policy', cspHeaderValue);
     extra?.(headers);
     return headers;
   };
@@ -184,7 +224,7 @@ export async function middleware(req: NextRequest) {
   // hardening headers. The route remains responsible for the signature check.
   if (isWebhookPath(pathname)) {
     const response = NextResponse.next({ request: { headers: buildRequestHeaders() } });
-    return finalize(response, requestId, true, forceNoindex);
+    return finalize(response, requestId, true, forceNoindex, cspOptions);
   }
 
   const root = getRootDomain(hostname);
@@ -206,7 +246,7 @@ export async function middleware(req: NextRequest) {
       // owns the authenticated console; venue hosts only serve public pages.
       const target = pathname.startsWith('/admin') ? '/owner/dashboard' : pathname;
       const redirectUrl = new URL(`${target}${req.nextUrl.search}`, appOrigin);
-      return finalize(NextResponse.redirect(redirectUrl), requestId, true, forceNoindex);
+      return finalize(NextResponse.redirect(redirectUrl), requestId, true, forceNoindex, cspOptions);
     }
   }
 
@@ -255,17 +295,26 @@ export async function middleware(req: NextRequest) {
         requestOrigin || req.url
       );
     } else {
+      const cookieOpts = resolveSupabaseCookieOptions({ hostname });
       const supabase = createServerClient(supabaseUrl, supabaseKey, {
-        cookieOptions: resolveSupabaseCookieOptions({ hostname }),
+        cookieOptions: cookieOpts,
         cookies: {
           getAll() {
             return req.cookies.getAll();
           },
           setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
             for (const { name, value, options } of cookiesToSet) {
+              const hardenedOptions = {
+                ...options,
+                httpOnly: true,
+                secure: cookieOpts.secure,
+                sameSite: cookieOpts.sameSite,
+                path: cookieOpts.path,
+                ...(cookieOpts.domain ? { domain: cookieOpts.domain } : {}),
+              };
               req.cookies.set(name, value);
-              res.cookies.set(name, value, options as any);
-              refreshedCookies.push({ name, value, options });
+              res.cookies.set(name, value, hardenedOptions as any);
+              refreshedCookies.push({ name, value, options: hardenedOptions });
             }
           },
         },
@@ -324,7 +373,7 @@ export async function middleware(req: NextRequest) {
     const response = NextResponse.rewrite(internalUrl(targetPathname), {
       request: { headers: buildRequestHeaders(extra) },
     });
-    return finalize(attachSessionCookies(response), requestId, noStore, forceNoindex);
+    return finalize(attachSessionCookies(response), requestId, noStore, forceNoindex, cspOptions);
   };
 
   const passThrough = (): NextResponse => {
@@ -338,7 +387,7 @@ export async function middleware(req: NextRequest) {
         }),
       },
     });
-    return finalize(attachSessionCookies(response), requestId, noStore, forceNoindex);
+    return finalize(attachSessionCookies(response), requestId, noStore, forceNoindex, cspOptions);
   };
 
   // Venue-scoped admin on tenant hosts maps onto the existing owner workspace.
@@ -457,7 +506,7 @@ export async function middleware(req: NextRequest) {
   }
 
   if (urlToRedirect) {
-    return finalize(attachSessionCookies(NextResponse.redirect(urlToRedirect)), requestId, true, forceNoindex);
+    return finalize(attachSessionCookies(NextResponse.redirect(urlToRedirect)), requestId, true, forceNoindex, cspOptions);
   }
 
   return passThrough();

@@ -77,3 +77,12 @@
 - Phone OTP is disabled unless explicitly enabled and configured in Supabase Auth; no simulated codes.
 - Online checkout is generated from server orders and remains pending until the verified webhook;
   the browser callback never marks a booking paid.
+
+---
+
+## v5 hardening (CSP nonces, HttpOnly auth cookies, short JWT & RLS)
+
+- **Enforced Content Security Policy (`Content-Security-Policy`):** Upgraded from report-only to enforced CSP across `web/src/lib/security/headers.js` and `web/src/middleware.ts`. Interactive, authenticated, checkout, owner, admin, and API routes receive a fresh per-request cryptographic nonce (`'nonce-<value>' 'strict-dynamic'`) with zero `'unsafe-inline'` in `script-src`; GTM initialization loads from static `/gtm-init.js`.
+- **HttpOnly, Secure, SameSite=Lax Auth Cookies:** All Supabase SSR server actions, route handlers, and middleware force `httpOnly: true`, `sameSite: 'lax'`, and `secure: true` in production (`web/src/lib/supabase/cookie-options.ts`, `clients.ts`, `middleware.ts`). Browser-side session reads were removed (`LivePreviewOnboarding` uses `/api/auth/session`; `NotificationBell` polls `/api/owner/notifications`), keeping session JWTs invisible to `document.cookie`.
+- **Short JWT Lifetime & Defense-in-Depth RLS:** Configure Supabase Dashboard → `Authentication → Settings → JWT Expiry = 3600` (1 hour) with Refresh Token Rotation enabled. Owner API routes (`/api/owner/notifications`, `/api/v1/owner/bookings`, etc.) explicitly re-verify `venue_members` membership server-side on top of Postgres RLS.
+- **Public Stack Headers:** Standard headers (`server: Vercel`, `x-matched-path`, `NEXT_PUBLIC_SUPABASE_URL`) are intentionally treated as public; security relies on strong authentication, HttpOnly cookies, CSP nonces, and Postgres RLS rather than obscurity.

@@ -144,10 +144,13 @@ export default async function ContactPage() {
                 </span>
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-primary">
-                    Platform desk · {SITE_CONFIG.founderRole}
+                    {SITE_CONFIG.legalEntityName} · {SITE_CONFIG.founderRole}
                   </p>
                   <p className="mt-0.5 font-display text-xl font-bold text-foreground">
-                    {SITE_CONFIG.founderName}
+                    {SITE_CONFIG.grievanceOfficerName}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    {SITE_CONFIG.registeredAddress}
                   </p>
                 </div>
               </div>

@@ -217,7 +217,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         heading: 'Why signed webhooks stop fake screenshot fraud and double bookings',
         paragraphs: [
           'A dangerous shortcut in cheap booking scripts is marking a slot "Paid" the moment a browser returns from a payment redirect. If a player closes Chrome mid-UPI or spoofs a URL, your calendar goes out of sync.',
-          'BookTurfly pairs [automatic 10-minute UPI slot holds](/blog/stop-double-bookings-with-upi-slot-holds) with timing-safe HMAC-SHA256 webhook verification. A slot flips to confirmed only when Razorpay, PhonePe, or Paytm sends a signed server-to-server capture event matching the exact order amount in paise. Duplicate webhook retries are ignored cleanly.',
+          'BookTurfly pairs [automatic 5-minute UPI slot holds](/blog/stop-double-bookings-with-upi-slot-holds) with timing-safe HMAC-SHA256 webhook verification. A slot flips to confirmed only when Razorpay, PhonePe, or Paytm sends a signed server-to-server capture event matching the exact order amount in paise. Duplicate webhook retries are ignored cleanly.',
           'If a captain pays online and later cancels inside your policy window, or if your team collects the remaining balance at the gate, every rupee stays visible in your [daily cash and UPI closing ledger](/blog/manage-walk-in-cash-and-upi-turf-payments-cleanly).',
         ],
         callout: {
@@ -364,7 +364,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         heading: 'Scheduling cricket, football, and pickleball on one clash-free calendar',
         paragraphs: [
           'Multi-sport venues fail operationally when caretakers juggle separate notebooks for Cricket Bay 1, Football 7v7 (which combines Bay 1 + Bay 2), and Pickleball Courts A & B. One Friday evening mix-up wipes out an entire week of goodwill.',
-          'Configure each physical court cleanly on your [BookTurfly turf booking software](/turf-booking-software) with sport-specific hourly grids, clear lighting surcharges, and [10-minute Postgres slot holds](/blog/stop-double-bookings-with-upi-slot-holds). When a captain selects "Pickleball Court 1" on your branded website, they see only pickleball rates and availability while your caretaker sees all courts side-by-side on one mobile screen.',
+          'Configure each physical court cleanly on your [BookTurfly turf booking software](/turf-booking-software) with sport-specific hourly grids, clear lighting surcharges, and [5-minute Postgres slot holds](/blog/stop-double-bookings-with-upi-slot-holds). When a captain selects "Pickleball Court 1" on your branded website, they see only pickleball rates and availability while your caretaker sees all courts side-by-side on one mobile screen.',
           'Ready to map out your multi-sport site? You can [launch your venue website in 48 hours](/owner/signup) with unlimited draft court setups.',
         ],
       },
@@ -655,14 +655,14 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     slug: 'stop-double-bookings-with-upi-slot-holds',
     title: 'How to Stop Double Bookings on Box Cricket & Football Turfs',
     excerpt:
-      'Static WhatsApp UPI QR codes and paper registers collide every Friday at 8 PM. Learn how automatic 10-minute Postgres slot holds stop double bookings.',
+      'Static WhatsApp UPI QR codes and paper registers collide every Friday at 8 PM. Learn how automatic 5-minute Postgres slot holds stop double bookings.',
     description:
-      'Why WhatsApp screenshots and paper registers fail during peak evening hours, and how automatic 10-minute UPI slot holds keep desks synced.',
+      'Why WhatsApp screenshots and paper registers fail during peak evening hours, and how automatic 5-minute UPI slot holds keep desks synced.',
     category: 'Operations',
     coverTheme: 'slot-holds',
     coverImage: '/blog/operations-desk-turf.jpg',
     coverAlt:
-      'Turf front desk calendar showing automatic 10-minute UPI slot holds preventing Friday evening double bookings',
+      'Turf front desk calendar showing automatic 5-minute UPI slot holds preventing Friday evening double bookings',
     publishedAt: '2026-11-21',
     updatedAt: '2026-12-05',
     readMinutes: 6,
@@ -678,7 +678,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       'sports venue calendar India',
     ],
     keyTakeaway:
-      'Double bookings happen when static WhatsApp UPI QR codes and paper registers operate out of sync. Replacing static QRs with a live Postgres-backed calendar and automatic 10-minute UPI slot holds locks a court during checkout and releases it automatically if payment is abandoned.',
+      'Double bookings happen when static WhatsApp UPI QR codes and paper registers operate out of sync. Replacing static QRs with a live Postgres-backed calendar and automatic 5-minute UPI slot holds locks a court during checkout and releases it automatically if payment is abandoned.',
     takeaways: [
       'Most double bookings happen when one captain sends a WhatsApp UPI screenshot while desk staff writes another team into the paper notebook.',
       'A 10-minute automatic Postgres slot hold locks the exact court during checkout and reopens it cleanly if payment is not completed.',
@@ -696,13 +696,13 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         id: 'static-qr-vs-live-slot-holds',
-        heading: 'Static UPI QR vs live 10-minute Postgres slot holds',
+        heading: 'Static UPI QR vs live 5-minute Postgres slot holds',
         paragraphs: [
           'Look at how a real database-locked booking calendar behaves compared to WhatsApp screenshots and notebooks:',
         ],
         table: {
           caption: 'Operational comparison during Friday 7 PM to 10 PM peak rush',
-          headers: ['Failure point', 'Paper register + Static QR', 'BookTurfly live calendar + 10-min hold'],
+          headers: ['Failure point', 'Paper register + Static QR', 'BookTurfly live calendar + 5-min hold'],
           rows: [
             ['Two teams paying at once', 'Both QR payments succeed -> clash', 'Second captain sees slot locked immediately'],
             ['Abandoned UPI checkout', 'Owner manually chases WhatsApp status', 'Hold auto-expires after 10 mins -> slot reopens'],
@@ -713,7 +713,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         id: 'how-10-minute-upi-holds-work',
-        heading: 'How automatic 10-minute UPI slot holds work step by step',
+        heading: 'How automatic 5-minute UPI slot holds work step by step',
         paragraphs: [
           'Every court inside [BookTurfly turf booking software](/turf-booking-software) enforces database exclusion rules so two bookings can never overlap:',
         ],
@@ -721,7 +721,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           {
             title: 'Player taps an open slot -> exclusive 10-minute lock starts',
             detail:
-              'The moment a captain selects 8:00 PM to 9:00 PM on Court 1, Postgres places an exclusive **10-minute hold** on that court and hour. Neither another online player nor your front desk can book over it.',
+              'The moment a captain selects 8:00 PM to 9:00 PM on Court 1, Postgres places an exclusive **5-minute hold** on that court and hour. Neither another online player nor your front desk can book over it.',
           },
           {
             title: 'Captain pays via direct UPI intent or Razorpay checkout',
@@ -1661,8 +1661,8 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         ],
         bullets: [
           'Zero competitor ads: marketplaces list rival turfs right beneath your venue; `yourturf.bookturfly.in` displays only your courts and rates.',
-          'Direct UPI settlement: connect your venue [Razorpay merchant account](/blog/razorpay-direct-upi-settlement-indian-turf-owners) (0% BookTurfly commission; standard 0.8% Razorpay gateway fee) so money settles directly to your bank, or start immediately with Pay at Venue at ₹0 online fee.',
-          'Unified front desk: online bookings, phone holds, and cash walk-ins stay locked on one live calendar with 10-minute holds.',
+          'Direct UPI settlement: connect your venue [Razorpay merchant account](/blog/razorpay-direct-upi-settlement-indian-turf-owners) (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)) so money settles directly to your bank, or start immediately with Pay at Venue at ₹0 online fee.',
+          'Unified front desk: online bookings, phone holds, and cash walk-ins stay locked on one live calendar with 5-minute holds.',
           'Zero penalty for tournaments: flat **₹1,499/month** (or **₹14,999/year**) means packed corporate weekends stay 100% yours.',
         ],
       },
@@ -2048,7 +2048,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         id: 'connect-free-tools-to-direct-revenue',
         heading: 'Turning free tools into a permanent 0% commission funnel',
         paragraphs: [
-          'Each tool works standalone right now even if you still track bookings on WhatsApp. When you are ready to stop manual confirmation errors, pair them with your own [branded BookTurfly venue site](/for-owners) so every WhatsApp broadcast and Maps click flows straight into a live 10-minute slot hold.',
+          'Each tool works standalone right now even if you still track bookings on WhatsApp. When you are ready to stop manual confirmation errors, pair them with your own [branded BookTurfly venue site](/for-owners) so every WhatsApp broadcast and Maps click flows straight into a live 5-minute slot hold.',
         ],
         callout: {
           variant: 'tip',
@@ -2196,7 +2196,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     slug: 'launch-turf-website-live-calendar-upi-desk-48-hours',
     title: 'Launch Your Turf Website, Live Calendar & UPI Desk in 48 Hours',
     excerpt:
-      'Skip 3-week agency delays. Follow BookTurfly 48-hour checklist to go live with a branded booking site, 10-minute slot holds, and caretaker desk.',
+      'Skip 3-week agency delays. Follow BookTurfly 48-hour checklist to go live with a branded booking site, 5-minute slot holds, and caretaker desk.',
     description:
       'Hour-by-hour 48-hour launch checklist showing how Indian turf owners get their branded website, live calendar, and direct UPI desk live on BookTurfly.',
     category: 'Brand & Setup',
@@ -2219,7 +2219,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       'sports venue operating system India',
     ],
     keyTakeaway:
-      'BookTurfly launches your branded turf booking website, multi-court live slot calendar, 10-minute UPI holds, and walk-in caretaker desk in 48 hours for a flat ₹1,499/month with 0% booking commission and automatic Pay-at-Venue support from Day 1.',
+      'BookTurfly launches your branded turf booking website, multi-court live slot calendar, 5-minute UPI holds, and walk-in caretaker desk in 48 hours for a flat ₹1,499/month with 0% booking commission and automatic Pay-at-Venue support from Day 1.',
     takeaways: [
       'Day 1: enter your turf photos, courts, operating hours, and 3-tier pricing in 15 minutes (unlimited drafts included).',
       'Day 2: test a live booking on your preview link, train your caretaker on 2-tap walk-ins, wire Maps/Instagram, and go live.',
@@ -2254,7 +2254,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           {
             title: 'Hour 12 to 24: Preview site & 5-minute caretaker training',
             detail:
-              'Open your live preview on `yourturf.bookturfly.in`, test a 10-minute slot hold from your phone, and show your morning and evening caretakers how to log a walk-in cash slot in two taps.',
+              'Open your live preview on `yourturf.bookturfly.in`, test a 5-minute slot hold from your phone, and show your morning and evening caretakers how to log a walk-in cash slot in two taps.',
           },
           {
             title: 'Hour 24 to 48: Connect direct UPI & flip your channels live',

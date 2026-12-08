@@ -23,6 +23,7 @@ import { SlotGrid, SlotLegend } from '@/components/booking/SlotGrid';
 import { BookingSummaryCard, MobileBookingBar } from '@/components/booking/BookingSummaryCard';
 import { BookingAuthGate } from '@/components/booking/BookingAuthGate';
 import { PaymentPanel } from '@/components/booking/PaymentPanel';
+import { SportIconTile } from '@/components/booking/SportIconTile';
 import { OtpPanel } from '@/components/booking/OtpPanel';
 import { ConfirmedPanel, ClosedPanel, PendingPanel } from '@/components/booking/BookingOutcome';
 import { SquadSplitCard } from '@/components/booking/SquadSplitCard';
@@ -185,6 +186,7 @@ export default function BookingWidget({
   const [teamSize, setTeamSize] = React.useState(10);
   const [coupon, setCoupon] = React.useState('');
   const [method, setMethod] = React.useState<Method>('pay_at_venue');
+  const [whatsappOptIn, setWhatsappOptIn] = React.useState(true);
   const [otpProof, setOtpProof] = React.useState('');
   const [otpPhone, setOtpPhone] = React.useState('');
   const [otpResetKey, setOtpResetKey] = React.useState(0);
@@ -210,6 +212,19 @@ export default function BookingWidget({
   dateRef.current = date;
   const days = React.useMemo(() => buildDateRange(weekOffset), [weekOffset]);
   const visibleKeys = React.useMemo(() => days.map((day) => day.key), [days]);
+  const allSports = React.useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const item of courts) {
+      for (const s of item.supported_sports) {
+        if (!seen.has(s)) {
+          seen.add(s);
+          list.push(s);
+        }
+      }
+    }
+    return list;
+  }, [courts]);
   const court = courts.find((item) => item.id === courtId) || courts[0];
   const dayState = availability[date];
   const slots = dayState?.slots || EMPTY_SLOTS;
@@ -244,10 +259,20 @@ export default function BookingWidget({
     (step === 'pay' && (optionsLoading || Boolean(conflict) || (otpRequired && !otpProof)));
 
   const primaryLabel = (() => {
-    if (step === 'court') return 'See times';
-    if (step === 'time') return 'Continue';
+    if (step === 'court') return 'Next: Pick time';
+    if (step === 'time') {
+      if (liveSelection) {
+        const hrs = liveSelection.duration_minutes / 60;
+        const durationText =
+          Number.isInteger(hrs) && hrs >= 1
+            ? `${hrs} ${hrs === 1 ? 'hr' : 'hrs'} selected`
+            : `${liveSelection.duration_minutes} min selected`;
+        return `${durationText} - Continue`;
+      }
+      return 'Continue';
+    }
     if (step === 'details') return 'Continue to payment';
-    return method === 'online' ? 'Pay online' : 'Reserve at venue';
+    return method === 'online' ? 'Pay and lock slot' : 'Reserve at venue';
   })();
 
   const helperText = 'We check the price and availability again when you confirm.';
@@ -1369,53 +1394,63 @@ export default function BookingWidget({
           {step === 'court' && (
             <div className="space-y-5">
               <h3 id="booking-step-title" tabIndex={-1} className="font-display text-lg font-semibold text-foreground">
-                {courts.length > 1 ? 'Choose a court' : 'Choose a sport'}
+                {allSports.length > 1 ? 'Select sport & court' : 'Choose a court'}
               </h3>
-              <div role="group" aria-label="Courts" className="flex flex-wrap gap-2">
-                {courts.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={courtId === item.id}
-                    onClick={() => selectCourt(item.id, item.supported_sports)}
-                    className={cn(
-                      'min-h-11 rounded-md border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
-                      courtId === item.id
-                        ? 'border-primary bg-primary text-primary-foreground'
-                        : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
-                    )}
-                  >
-                    {item.name}
-                  </button>
-                ))}
-              </div>
 
-              {court && court.supported_sports.length > 1 && (
+              {allSports.length > 1 && (
                 <fieldset>
-                  <legend className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Sport</legend>
-                  <div className="flex flex-wrap gap-2">
-                    {court.supported_sports.map((sportKey) => (
-                      <button
+                  <legend className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                    Select sport
+                  </legend>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {allSports.map((sportKey) => (
+                      <SportIconTile
                         key={sportKey}
+                        slug={sportKey}
+                        label={sportName(sportKey)}
+                        selected={sport === sportKey}
+                        openCount={sport === sportKey && summary.status === 'open' ? summary.open : undefined}
+                        onSelect={() => {
+                          setSport(sportKey);
+                          if (court && !court.supported_sports.includes(sportKey)) {
+                            const matchingCourt = courts.find((c) => c.supported_sports.includes(sportKey));
+                            if (matchingCourt) selectCourt(matchingCourt.id, matchingCourt.supported_sports);
+                          }
+                        }}
+                      />
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+
+              {courts.length > 1 && (
+                <fieldset>
+                  <legend className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                    Select court
+                  </legend>
+                  <div role="group" aria-label="Courts" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                    {courts.map((item) => (
+                      <button
+                        key={item.id}
                         type="button"
-                        aria-pressed={sport === sportKey}
-                        onClick={() => setSport(sportKey)}
+                        aria-pressed={courtId === item.id}
+                        onClick={() => selectCourt(item.id, item.supported_sports)}
                         className={cn(
-                          'min-h-11 rounded-md border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
-                          sport === sportKey
-                            ? 'border-primary bg-primary text-primary-foreground'
+                          'min-h-12 rounded-xl border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
+                          courtId === item.id
+                            ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                             : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
                         )}
                       >
-                        {sportName(sportKey)}
+                        {item.name}
                       </button>
                     ))}
                   </div>
                 </fieldset>
               )}
 
-              <Button type="button" variant="premium" size="lg" onClick={() => setStep('time')} disabled={!sport}>
-                See available times <ArrowRight aria-hidden />
+              <Button type="button" variant="premium" size="lg" className="w-full sm:w-auto" onClick={() => setStep('time')} disabled={!sport}>
+                Next: Pick time <ArrowRight aria-hidden />
               </Button>
             </div>
           )}
@@ -1434,13 +1469,39 @@ export default function BookingWidget({
               </div>
 
               {hasCourtOptions && (
-                <div className="space-y-2.5 rounded-xl border border-border/80 bg-background/70 p-3">
+                <div className="space-y-3 rounded-2xl border border-border/80 bg-background/70 p-3">
+                  {allSports.length > 1 && (
+                    <div>
+                      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                        Select sport
+                      </p>
+                      <div role="group" aria-label="Sports" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        {allSports.map((sportKey) => (
+                          <SportIconTile
+                            key={sportKey}
+                            slug={sportKey}
+                            label={sportName(sportKey)}
+                            selected={sport === sportKey}
+                            openCount={sport === sportKey && summary.status === 'open' ? summary.open : undefined}
+                            onSelect={() => {
+                              setSport(sportKey);
+                              if (court && !court.supported_sports.includes(sportKey)) {
+                                const matchingCourt = courts.find((c) => c.supported_sports.includes(sportKey));
+                                if (matchingCourt) selectCourt(matchingCourt.id, matchingCourt.supported_sports);
+                              }
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {courts.length > 1 && (
                     <div>
                       <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                        Court
+                        Court / Pitch
                       </p>
-                      <div role="group" aria-label="Courts" className="no-scrollbar -mx-0.5 flex snap-x gap-1.5 overflow-x-auto px-0.5 pb-0.5">
+                      <div role="group" aria-label="Courts" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                         {courts.map((item) => (
                           <button
                             key={item.id}
@@ -1448,39 +1509,13 @@ export default function BookingWidget({
                             aria-pressed={courtId === item.id}
                             onClick={() => selectCourt(item.id, item.supported_sports)}
                             className={cn(
-                              'min-h-11 shrink-0 snap-start rounded-full border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              'min-h-11 rounded-xl border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                               courtId === item.id
                                 ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                                 : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
                             )}
                           >
                             {item.name}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {court && court.supported_sports.length > 1 && (
-                    <div>
-                      <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                        Sport
-                      </p>
-                      <div role="group" aria-label="Sports" className="no-scrollbar -mx-0.5 flex snap-x gap-1.5 overflow-x-auto px-0.5 pb-0.5">
-                        {court.supported_sports.map((sportKey) => (
-                          <button
-                            key={sportKey}
-                            type="button"
-                            aria-pressed={sport === sportKey}
-                            onClick={() => setSport(sportKey)}
-                            className={cn(
-                              'min-h-11 shrink-0 snap-start rounded-full border px-3.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                              sport === sportKey
-                                ? 'border-primary bg-primary text-primary-foreground shadow-xs'
-                                : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground'
-                            )}
-                          >
-                            {sportName(sportKey)}
                           </button>
                         ))}
                       </div>
@@ -1879,6 +1914,10 @@ export default function BookingWidget({
                   submitting={submitting}
                   conflict={Boolean(conflict)}
                   amountPaise={chosen.total_paise}
+                  onlineFeePaise={options?.online_booking_fee_paise ?? 0}
+                  venueName={displayVenueName}
+                  whatsappOptIn={whatsappOptIn}
+                  onWhatsappOptInChange={setWhatsappOptIn}
                   onPay={() => void submitBooking()}
                 />
               )}
@@ -2016,7 +2055,7 @@ function TextField({
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(event) => onChange(event.target.value)}
         className={cn(
-          'h-11 w-full rounded-md border bg-background px-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2',
+          'h-12 w-full rounded-md border bg-background px-3 text-base text-foreground transition-colors placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 sm:h-11 sm:text-sm',
           error
             ? 'border-destructive focus:border-destructive focus:ring-destructive/15'
             : 'border-input focus:border-primary focus:ring-primary/15'

@@ -160,7 +160,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Publish your monsoon rain policy and direct UPI gateway',
         detail:
-          'Connect your Razorpay merchant account via Technology Partner OAuth so booking money settles straight into your bank (T+1 / Instant) at 0% BookTurfly commission (0.8% standard Razorpay gateway fee), with automatic Pay-at-Venue fallback.',
+          'Connect your Razorpay merchant account via Technology Partner OAuth so booking money settles straight into your bank (T+1 / Instant) at 0% BookTurfly commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), with automatic Pay-at-Venue fallback.',
       },
       {
         title: 'Place your link on Google Maps, Instagram, and regular groups',
@@ -172,7 +172,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Can BookTurfly handle late-night 10 PM to 2 AM Mumbai box cricket bookings?',
         answer:
-          'Yes. You control operating hours and rate bands per court from your owner console, so evening floodlight and late-night weekend pricing stay accurate while 10-minute UPI holds stop two groups from paying for the same prime hour.',
+          'Yes. You control operating hours and rate bands per court from your owner console, so evening floodlight and late-night weekend pricing stay accurate while 5-minute UPI holds stop two groups from paying for the same prime hour.',
       },
       {
         question: 'How do Mumbai turf owners manage monsoon rain cancellations without register chaos?',
@@ -227,7 +227,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Link direct bank settlement via Razorpay OAuth',
         detail:
-          'Connect your venue merchant account using Razorpay Technology Partner OAuth so booking payouts land straight in your bank (0% BookTurfly cut; 0.8% standard Razorpay gateway fee) with Pay-at-Venue fallback.',
+          'Connect your venue merchant account using Razorpay Technology Partner OAuth so booking payouts land straight in your bank (0% BookTurfly cut; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)) with Pay-at-Venue fallback.',
       },
       {
         title: 'Share your direct booking link with corporate office captains',
@@ -292,7 +292,7 @@ export const CITY_HUBS: readonly CityHub[] = [
           'Set affordable weekday afternoon rates for college squads alongside higher evening floodlight pricing for IT-belt corporate games, all calculated server-side at checkout.',
       },
       {
-        title: 'Enable 10-minute UPI slot holds with direct bank settlement',
+        title: 'Enable 5-minute UPI slot holds with direct bank settlement',
         detail:
           'Connect Razorpay OAuth so players lock slots cleanly while paying via GPay, PhonePe, or Paytm UPI, with Pay-at-Venue ready for walk-ins.',
       },
@@ -311,7 +311,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'What prevents double bookings when students call the caretaker while another captain books online?',
         answer:
-          'Online bookings and caretaker walk-in entries share one live Postgres schedule. When an online captain taps checkout, a 10-minute hold locks that slot immediately so nobody else can book or assign it.',
+          'Online bookings and caretaker walk-in entries share one live Postgres schedule. When an online captain taps checkout, a 5-minute hold locks that slot immediately so nobody else can book or assign it.',
       },
       {
         question: 'How many monthly Pune slots does it take to beat a 10% commission app?',
@@ -327,7 +327,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'South',
     title: 'Turf Booking Software in Hyderabad - Box Cricket & Turf',
     metaDescription:
-      'Box cricket & turf booking software for Hyderabad owners in Gachibowli, Kondapur & Madhapur. Direct UPI payouts, 10-min holds, flat ₹1,499/month.',
+      'Box cricket & turf booking software for Hyderabad owners in Gachibowli, Kondapur & Madhapur. Direct UPI payouts, 5-min holds, flat ₹1,499/month.',
     keywords: [
       'turf booking software in Hyderabad',
       'box cricket booking website Hyderabad',
@@ -373,7 +373,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Can Hyderabad box cricket arenas take multi-hour tournament bookings online?',
         answer:
-          'Yes. Captains can select consecutive slots directly from live court availability, lock them with a 10-minute UPI hold, and confirm multi-hour corporate or weekend matches without manual WhatsApp negotiation.',
+          'Yes. Captains can select consecutive slots directly from live court availability, lock them with a 5-minute UPI hold, and confirm multi-hour corporate or weekend matches without manual WhatsApp negotiation.',
       },
       {
         question: 'How do I stop staff leakage when handling walk-in cash and UPI at my turf counter?',
@@ -394,7 +394,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'South',
     title: 'Turf Booking Software in Chennai - 0% Commission Website',
     metaDescription:
-      'Turf booking software for Chennai sports arenas on OMR, Velachery & Anna Nagar. Stop double bookings with 10-minute UPI holds at ₹1,499/month flat.',
+      'Turf booking software for Chennai sports arenas on OMR, Velachery & Anna Nagar. Stop double bookings with 5-minute UPI holds at ₹1,499/month flat.',
     keywords: [
       'turf booking software in Chennai',
       'box cricket booking website Chennai',
@@ -404,7 +404,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Direct turf booking software for Chennai dawn and floodlight arenas.',
     heroItalicPhrase: 'Chennai dawn and floodlight arenas.',
     heroSummary:
-      'Give your box cricket, 5v5, and 7v7 venue on OMR, Velachery, Anna Nagar, Porur, ECR, or Adyar its own branded booking website. Keep 100% of direct bookings with 10-minute UPI holds for ₹1,499/month flat.',
+      'Give your box cricket, 5v5, and 7v7 venue on OMR, Velachery, Anna Nagar, Porur, ECR, or Adyar its own branded booking website. Keep 100% of direct bookings with 5-minute UPI holds for ₹1,499/month flat.',
     microMarkets: ['OMR', 'Velachery', 'Anna Nagar', 'Porur', 'ECR', 'Adyar'],
     topSports: ['Box Cricket', '5v5 Football', '7v7 Football', 'Pickleball'],
     typicalDayRateInr: '₹800 - ₹1,200/hr',
@@ -488,7 +488,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Connect direct UPI and card settlement to your own merchant account',
         detail:
-          'Link Razorpay Technology Partner OAuth so ₹2,000+ prime football bookings settle straight into your bank without 10% to 15% aggregator deductions (only the standard 0.8% Razorpay gateway fee applies).',
+          'Link Razorpay Technology Partner OAuth so ₹2,000+ prime football bookings settle straight into your bank without 10% to 15% aggregator deductions (only the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard) applies).',
       },
       {
         title: 'Sync multi-shift front-desk staff on one conflict-free calendar',
@@ -553,7 +553,7 @@ export const CITY_HUBS: readonly CityHub[] = [
           'Separate hot afternoon budget hours from high-demand post-dinner floodlight slots so every player sees exact rates before booking.',
       },
       {
-        title: 'Turn on 10-minute UPI holds with Razorpay',
+        title: 'Turn on 5-minute UPI holds with Razorpay',
         detail:
           'Stop double bookings when two friend groups send advance screenshots at the same time. Funds go directly to your merchant bank account at 0% BookTurfly commission.',
       },
@@ -622,7 +622,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Connect your Razorpay account for direct bank payouts',
         detail:
-          'Receive advance or full slot payments straight into your own bank (T+1 / Instant) with 0% BookTurfly booking commission (standard 0.8% Razorpay gateway fee) and automatic Pay-at-Venue fallback.',
+          'Receive advance or full slot payments straight into your own bank (T+1 / Instant) with 0% BookTurfly booking commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)) and automatic Pay-at-Venue fallback.',
       },
       {
         title: 'Pin your booking link in Surat WhatsApp groups and Google Maps',
@@ -634,7 +634,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Why do Surat box cricket owners prefer a direct website over WhatsApp-only bookings?',
         answer:
-          'Regular Vesu and Adajan groups often check availability after dinner between 9 PM and midnight. A live BookTurfly link lets them see open cages, lock a 10-minute UPI hold, and confirm consecutive hours in seconds without waking up the owner or risking double bookings.',
+          'Regular Vesu and Adajan groups often check availability after dinner between 9 PM and midnight. A live BookTurfly link lets them see open cages, lock a 5-minute UPI hold, and confirm consecutive hours in seconds without waking up the owner or risking double bookings.',
       },
       {
         question: 'Can groups book 2 or 3 continuous hours for late-night box cricket matches?',
@@ -644,7 +644,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Are there any hidden per-booking deductions on online UPI bookings?',
         answer:
-          'BookTurfly takes 0% commission per booking. Online UPI and card payments processed through your connected Razorpay merchant account carry only the standard 0.8% Razorpay gateway fee and settle directly into your bank. Pay-at-Venue bookings carry zero fee.',
+          'BookTurfly takes 0% commission per booking. Online UPI and card payments processed through your connected Razorpay merchant account carry only the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard) and settle directly into your bank. Pay-at-Venue bookings carry zero fee.',
       },
     ],
   },
@@ -711,7 +711,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Can Sector V corporate teams book and pay online via UPI or cards?',
         answer:
-          'Yes. Connect your Razorpay merchant account via Technology Partner OAuth to accept UPI (GPay, PhonePe, Paytm), cards, and netbanking directly at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee).',
+          'Yes. Connect your Razorpay merchant account via Technology Partner OAuth to accept UPI (GPay, PhonePe, Paytm), cards, and netbanking directly at 0% BookTurfly commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).',
       },
     ],
   },
@@ -754,7 +754,7 @@ export const CITY_HUBS: readonly CityHub[] = [
           'Configure morning, daytime, and evening floodlight rates in minutes so your pricing matches Jaipur\'s seasonal demand swings without manual edits on every call.',
       },
       {
-        title: 'Reduce verbal no-shows with 10-minute advance UPI holds',
+        title: 'Reduce verbal no-shows with 5-minute advance UPI holds',
         detail:
           'Require instant UPI confirmation via your connected Razorpay merchant account during peak hours while keeping Pay-at-Venue available when you choose.',
       },
@@ -768,7 +768,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'How does BookTurfly help cut last-minute no-shows on Jaipur prime evening slots?',
         answer:
-          'Instead of holding prime 8 PM to 11 PM slots on a verbal phone promise, share your live booking link with 10-minute UPI checkout holds. Players pay directly to your merchant account to lock their slot.',
+          'Instead of holding prime 8 PM to 11 PM slots on a verbal phone promise, share your live booking link with 5-minute UPI checkout holds. Players pay directly to your merchant account to lock their slot.',
       },
       {
         question: 'Is a ₹1,499/month flat fee worth it for Jaipur turf rates around ₹1,000 to ₹1,200?',
@@ -823,7 +823,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Enable direct UPI settlement with Pay-at-Venue fallback',
         detail:
-          'Connect Razorpay OAuth so booking amounts land straight into your bank at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee).',
+          'Connect Razorpay OAuth so booking amounts land straight into your bank at 0% BookTurfly commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).',
       },
       {
         title: 'Move Infopark and neighborhood clubs onto direct weekly booking',
@@ -866,7 +866,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Zero-commission booking software for Indore box cricket and turfs.',
     heroItalicPhrase: 'Indore box cricket and turfs.',
     heroSummary:
-      'Give your Vijay Nagar, Super Corridor, Bypass Road, AB Road, Bhawarkua, or Rau turf a branded website with live slot availability, 10-minute UPI holds, and walk-in desk sync for a flat ₹1,499/month.',
+      'Give your Vijay Nagar, Super Corridor, Bypass Road, AB Road, Bhawarkua, or Rau turf a branded website with live slot availability, 5-minute UPI holds, and walk-in desk sync for a flat ₹1,499/month.',
     microMarkets: [
       'Vijay Nagar',
       'Super Corridor',
@@ -888,7 +888,7 @@ export const CITY_HUBS: readonly CityHub[] = [
           'Set distinct afternoon pricing for Bhawarkua and Rau student squads alongside evening floodlight rates for Vijay Nagar and Bypass Road prime play.',
       },
       {
-        title: 'Link Razorpay UPI with 10-minute holds',
+        title: 'Link Razorpay UPI with 5-minute holds',
         detail:
           'Collect advance slot bookings directly in your bank account at 0% BookTurfly commission so verbal bookings stop turning into empty evening courts.',
       },

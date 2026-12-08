@@ -123,8 +123,8 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     whereBookTurflyFits: [
       'Turning Google Business Profile, Instagram bio, and WhatsApp repeat captains into 0% commission direct bookings.',
       'Running your own branded site (yourturf.bookturfly.in or a custom domain) with zero rival venues shown beside your courts.',
-      'Keeping direct bank payouts via your own Razorpay account (0% BookTurfly fee; standard 0.8% Razorpay fee; ₹0 Pay at Venue).',
-      'Preventing Friday-night clashes with 10-minute Postgres holds, multi-court rules, and a caretaker walk-in cash register.',
+      'Keeping direct bank payouts via your own Razorpay account (0% BookTurfly fee; negotiated 0.8% + GST Razorpay partner rate; ₹0 Pay at Venue).',
+      'Preventing Friday-night clashes with 5-minute Postgres holds, multi-court rules, and a caretaker walk-in cash register.',
     ],
     comparisonRows: [
       {
@@ -150,7 +150,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         feature: 'Walk-in & phone desk sync',
         competitor: 'Requires syncing offline cash/phone bookings against marketplace slots',
-        bookturfly: 'One live Postgres calendar with 10-minute UPI checkout holds, caretaker mobile check-in, and nightly cash close',
+        bookturfly: 'One live Postgres calendar with 5-minute UPI checkout holds, caretaker mobile check-in, and nightly cash close',
       },
       {
         feature: 'Customer relationship & attribution',
@@ -213,7 +213,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         aspect: 'Payment gateway fee',
         competitor: 'Bundled or deducted per partner settlement terms',
-        bookturfly: '0.8% standard Razorpay fee on online checkout (0% BookTurfly markup); ₹0 on Pay at Venue',
+        bookturfly: 'negotiated 0.8% + GST Razorpay partner rate on online checkout (0% BookTurfly markup); ₹0 on Pay at Venue',
       },
       {
         aspect: 'Lock-in or venue exclusivity',
@@ -262,12 +262,12 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'Does BookTurfly handle box cricket and multi-court split pitches?',
         answer:
-          'Yes. You can configure multiple courts, weekday morning vs evening floodlight pricing tiers, 10-minute Postgres holds, and walk-in cash + UPI tracking from one mobile console.',
+          'Yes. You can configure multiple courts, weekday morning vs evening floodlight pricing tiers, 5-minute Postgres holds, and walk-in cash + UPI tracking from one mobile console.',
       },
       {
         question: 'Are there any hidden payment gateway markups on BookTurfly?',
         answer:
-          'No. BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card checkouts go through your connected Razorpay merchant account at the standard 0.8% Razorpay fee, and Pay at Venue carries ₹0 online fee.',
+          'No. BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card checkouts go through your connected Razorpay merchant account at the negotiated 0.8% + GST Razorpay partner rate, and Pay at Venue carries ₹0 online fee.',
       },
     ],
     pricingFaqs: [
@@ -284,7 +284,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'What is included in BookTurfly ₹1,499/month plan?',
         answer:
-          'Your own branded booking website (subdomain or custom domain), live slot calendar with 10-minute holds, walk-in caretaker desk, cash and expense ledger, direct Razorpay UPI setup, Pay at Venue, and traffic source attribution.',
+          'Your own branded booking website (subdomain or custom domain), live slot calendar with 5-minute holds, walk-in caretaker desk, cash and expense ledger, direct Razorpay UPI setup, Pay at Venue, and traffic source attribution.',
       },
       {
         question: 'Is there an annual discount on BookTurfly?',
@@ -373,7 +373,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         feature: 'Slot locking & walk-in desk',
         competitor: 'Partner tools paired with marketplace inventory management',
-        bookturfly: '10-minute Postgres atomic slot holds + role-restricted caretaker walk-in and nightly cash closing',
+        bookturfly: '5-minute Postgres atomic slot holds + role-restricted caretaker walk-in and nightly cash closing',
       },
       {
         feature: 'Player database & marketing attribution',
@@ -414,7 +414,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
         title: 'Gateway vs platform fees',
         tag: 'Clean separation',
         detail:
-          'BookTurfly separates software (₹1,499/mo flat, 0% commission) from payment processing (0.8% standard Razorpay fee on online checkouts, ₹0 for Pay at Venue).',
+          'BookTurfly separates software (₹1,499/mo flat, 0% commission) from payment processing (negotiated 0.8% + GST Razorpay partner rate on online checkouts, ₹0 for Pay at Venue).',
       },
     ],
     volumeScenarios: [
@@ -436,7 +436,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         aspect: 'Online payment settlement',
         competitor: 'Marketplace settlement schedule per partner contract',
-        bookturfly: 'Direct bank payout via your Razorpay merchant account (0.8% standard fee) or free Pay at Venue',
+        bookturfly: 'Direct bank payout via your Razorpay merchant account (negotiated 0.8% + GST partner rate) or free Pay at Venue',
       },
       {
         aspect: 'Contract flexibility',
@@ -458,7 +458,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         title: 'Put a booking QR code at your reception gate',
         detail:
-          'Every team finishing a match scans your counter standee to lock next week directly on mobile web with 10-minute UPI holds.',
+          'Every team finishing a match scans your counter standee to lock next week directly on mobile web with 5-minute UPI holds.',
       },
       {
         title: 'Use marketplaces only for unsold daytime slots',
@@ -507,7 +507,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'Are Razorpay gateway fees separate from BookTurfly ₹1,499/month?',
         answer:
-          'Yes, transparently separated: BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card transactions processed through your Razorpay merchant account carry the standard 0.8% Razorpay gateway fee. Pay at Venue has ₹0 online fee.',
+          'Yes, transparently separated: BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card transactions processed through your Razorpay merchant account carry the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard). Pay at Venue has ₹0 online fee.',
       },
       {
         question: 'Does BookTurfly charge more when I add a second court or floodlight rates?',

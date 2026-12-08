@@ -45,15 +45,23 @@ export async function supabaseServerActionClient(): Promise<SupabaseClient> {
   if (!supabaseConfigured) supabaseClientFromAuthError();
   const [cookieStore, hostname] = await Promise.all([cookies(), currentRequestHost()]);
 
+  const cookieOpts = resolveSupabaseCookieOptions({ hostname });
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL!, anonKey(env), {
-    cookieOptions: resolveSupabaseCookieOptions({ hostname }),
+    cookieOptions: cookieOpts,
     cookies: {
       getAll() {
         return cookieStore.getAll();
       },
       setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
         for (const { name, value, options } of cookiesToSet) {
-          cookieStore.set(name, value, options as any);
+          cookieStore.set(name, value, {
+            ...options,
+            httpOnly: true,
+            secure: cookieOpts.secure,
+            sameSite: cookieOpts.sameSite,
+            path: cookieOpts.path,
+            ...(cookieOpts.domain ? { domain: cookieOpts.domain } : {}),
+          } as any);
         }
       },
     },

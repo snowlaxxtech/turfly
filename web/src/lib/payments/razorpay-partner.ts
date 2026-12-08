@@ -892,7 +892,7 @@ export async function createSubMerchantUpiIntent(params: {
     currency: 'INR',
     status: 'created',
     upi_intent_uri: upiIntentUri,
-    close_by: new Date(Date.now() + 15 * 60_000).toISOString(),
+    close_by: new Date(Date.now() + 6 * 60_000).toISOString(),
   });
 
   return {

@@ -68,12 +68,34 @@ export async function openRazorpayCheckout(input: {
   description: string;
   orderId: string;
   prefill: { name?: string; email?: string; contact?: string };
+  allowHighMdrCards?: boolean;
   onSuccess: () => void;
   onDismiss: () => void;
 }): Promise<void> {
   await loadScript('razorpay-checkout-js', 'https://checkout.razorpay.com/v1/checkout.js');
   const constructor = (window as Window & { Razorpay?: RazorpayConstructor }).Razorpay;
   if (!constructor) throw new Error('checkout_unavailable');
+  // Prioritize bank-account UPI (T+1) and suppress high-MDR RuPay Credit on UPI
+  // (2.15% + GST) & corporate/international cards unless explicitly opted in.
+  const config = input.allowHighMdrCards
+    ? undefined
+    : {
+        display: {
+          blocks: {
+            upi: {
+              name: 'Pay via UPI (Recommended)',
+              instruments: [{ method: 'upi', flows: ['intent', 'qr', 'collect'] }],
+            },
+          },
+          sequence: ['block.upi', 'block.other'],
+          preferences: { show_default_blocks: true },
+          hide: [
+            { method: 'card', types: ['corporate'] },
+            { method: 'card', international: true },
+            { method: 'upi', types: ['credit_card'] },
+          ],
+        },
+      };
   const instance = new constructor({
     key: input.keyId,
     amount: input.amountPaise,
@@ -82,7 +104,8 @@ export async function openRazorpayCheckout(input: {
     description: input.description,
     order_id: input.orderId,
     prefill: input.prefill,
-    theme: { color: '#1f6b4a' },
+    ...(config ? { config } : {}),
+    theme: { color: '#0B3D2E' },
     handler: input.onSuccess,
     modal: { ondismiss: input.onDismiss },
   });

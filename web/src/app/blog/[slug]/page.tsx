@@ -789,7 +789,7 @@ export default async function BlogArticlePage({
                   </span>
                 </h2>
                 <p className="mt-2.5 text-sm leading-6 text-slate-300">
-                  Launch your branded booking link, live slot calendar, 10-minute UPI holds, and walk-in caretaker desk in 48 hours.
+                  Launch your branded booking link, live slot calendar, 5-minute UPI holds, and walk-in caretaker desk in 48 hours.
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-3">

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Check, Copy, MessageCircle, Minus, Plus, Smartphone, Users } from 'lucide-react';
+import { Check, Copy, MessageCircle, Minus, Plus, Smartphone, UserCheck, UserPlus, Users, X } from 'lucide-react';
 import {
   buildAskSquadWhatsAppUrl,
   buildCaptainUpiDeepLink,
@@ -51,6 +51,56 @@ export function SquadSplitCard({
   const split = usePriceSplit(totalPriceRupees, defaultPlayers);
   const [captainUpi, setCaptainUpi] = React.useState('');
   const [copiedUpi, setCopiedUpi] = React.useState(false);
+  const [playerNameInput, setPlayerNameInput] = React.useState('');
+  const [rsvps, setRsvps] = React.useState<Array<{ id: string; name: string; status: 'in' | 'out' }>>([]);
+
+  const rsvpStorageKey = bookingCode ? `turfly.rsvp.v1.${bookingCode}` : null;
+
+  React.useEffect(() => {
+    if (!rsvpStorageKey || typeof window === 'undefined') return;
+    try {
+      const raw = window.localStorage.getItem(rsvpStorageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Array<{ id: string; name: string; status: 'in' | 'out' }>;
+        if (Array.isArray(parsed)) setRsvps(parsed);
+      }
+    } catch {
+      // Ignore storage read errors.
+    }
+  }, [rsvpStorageKey]);
+
+  const persistRsvps = React.useCallback(
+    (next: Array<{ id: string; name: string; status: 'in' | 'out' }>) => {
+      setRsvps(next);
+      if (!rsvpStorageKey || typeof window === 'undefined') return;
+      try {
+        window.localStorage.setItem(rsvpStorageKey, JSON.stringify(next));
+      } catch {
+        // Ignore storage write errors.
+      }
+    },
+    [rsvpStorageKey]
+  );
+
+  const addRsvpPlayer = (status: 'in' | 'out' = 'in') => {
+    const trimmed = playerNameInput.trim().slice(0, 40);
+    if (!trimmed) return;
+    const next = [...rsvps, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name: trimmed, status }];
+    persistRsvps(next);
+    setPlayerNameInput('');
+  };
+
+  const toggleRsvpStatus = (id: string) => {
+    persistRsvps(
+      rsvps.map((entry) => (entry.id === id ? { ...entry, status: entry.status === 'in' ? 'out' : 'in' } : entry))
+    );
+  };
+
+  const removeRsvpPlayer = (id: string) => {
+    persistRsvps(rsvps.filter((entry) => entry.id !== id));
+  };
+
+  const inPlayers = rsvps.filter((p) => p.status === 'in');
 
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -85,7 +135,7 @@ export function SquadSplitCard({
     slotTime,
     courtName,
     sportLabel,
-    statusLabel: statusLabel || (mode === 'held' ? 'Slot Held (10-min window)' : 'Slot Confirmed'),
+    statusLabel: statusLabel || (mode === 'held' ? 'Slot Held (5-min window)' : 'Slot Confirmed'),
     bookingCode,
     googleMapsUrl,
     totalPriceRupees: split.totalPrice,
@@ -94,6 +144,7 @@ export function SquadSplitCard({
     passUrl,
     venueUrl,
     includeSquadRsvpList: true,
+    confirmedPlayers: inPlayers.map((entry) => entry.name),
   });
 
   const askSquadHref = buildAskSquadWhatsAppUrl({
@@ -179,44 +230,126 @@ export function SquadSplitCard({
       </div>
 
       {mode !== 'preview' ? (
-        <div className="mt-4 rounded-xl border border-border bg-background p-3.5">
-          <label className="block">
-            <span className="text-[11px] font-semibold text-foreground">
-              Collecting from friends? Enter your personal UPI ID (optional, saved only on your phone)
-            </span>
-            <div className="mt-1.5 flex gap-2">
-              <input
-                type="text"
-                value={captainUpi}
-                onChange={(event) => handleUpiChange(event.target.value)}
-                placeholder="yourname@okaxis or 9876543210@ybl"
-                className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
-              />
-              {captainUpi.trim() ? (
+        <div className="mt-4 space-y-3">
+          <div className="rounded-xl border border-border bg-background p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold text-foreground">
+                <UserCheck className="size-3.5 text-primary" aria-hidden />
+                Squad RSVP ({inPlayers.length}/{split.playerCount} IN)
+              </p>
+              {inPlayers.length >= 2 && inPlayers.length !== split.playerCount ? (
                 <button
                   type="button"
-                  onClick={copyUpiInstructions}
-                  className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40"
+                  onClick={() => split.setPlayers(Math.min(24, Math.max(2, inPlayers.length)))}
+                  className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary hover:bg-primary/15"
                 >
-                  {copiedUpi ? <Check className="size-3.5 text-primary" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
-                  {copiedUpi ? 'Copied' : 'Copy UPI'}
+                  Split by {inPlayers.length} IN
                 </button>
               ) : null}
             </div>
-          </label>
-          {upiLink ? (
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <a
-                href={upiLink}
-                className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+            <div className="mt-2 flex gap-2">
+              <input
+                type="text"
+                value={playerNameInput}
+                onChange={(event) => setPlayerNameInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    addRsvpPlayer('in');
+                  }
+                }}
+                placeholder="Add teammate name (e.g. Rohan)"
+                maxLength={40}
+                className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-base font-medium text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 sm:h-10 sm:text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => addRsvpPlayer('in')}
+                className="inline-flex h-11 shrink-0 items-center gap-1 rounded-lg bg-primary px-3 text-xs font-bold text-primary-foreground hover:opacity-95 sm:h-10"
               >
-                <Smartphone className="size-3.5" aria-hidden /> Test UPI share link ({'\u20b9'}{split.perPlayerAmount})
-              </a>
+                <UserPlus className="size-3.5" aria-hidden /> I&apos;m IN
+              </button>
             </div>
-          ) : null}
-          <p className="mt-2 text-[10px] leading-4 text-muted-foreground">
-            Peer-to-peer helper for your squad; BookTurfly does not process squad splits.
-          </p>
+            {rsvps.length > 0 ? (
+              <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                {rsvps.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold',
+                      entry.status === 'in'
+                        ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        : 'border-border bg-muted/60 text-muted-foreground line-through'
+                    )}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleRsvpStatus(entry.id)}
+                      className="inline-flex items-center gap-1"
+                      title="Tap to switch IN / OUT"
+                    >
+                      <span>{entry.name}</span>
+                      <span className="text-[9px] font-bold uppercase tracking-wider">
+                        {entry.status === 'in' ? 'IN' : 'OUT'}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeRsvpPlayer(entry.id)}
+                      aria-label={`Remove ${entry.name}`}
+                      className="rounded-full p-0.5 hover:bg-black/10"
+                    >
+                      <X className="size-3" aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                Tap players as IN or OUT to recalculate the per-head split before sharing on WhatsApp.
+              </p>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-border bg-background p-3.5">
+            <label className="block">
+              <span className="text-[11px] font-semibold text-foreground">
+                Collecting from friends? Enter your personal UPI ID (optional, saved only on your phone)
+              </span>
+              <div className="mt-1.5 flex gap-2">
+                <input
+                  type="text"
+                  value={captainUpi}
+                  onChange={(event) => handleUpiChange(event.target.value)}
+                  placeholder="yourname@okaxis or 9876543210@ybl"
+                  className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 text-base font-medium text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 sm:h-10 sm:text-xs"
+                />
+                {captainUpi.trim() ? (
+                  <button
+                    type="button"
+                    onClick={copyUpiInstructions}
+                    className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground hover:border-primary/40 sm:h-10"
+                  >
+                    {copiedUpi ? <Check className="size-3.5 text-primary" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+                    {copiedUpi ? 'Copied' : 'Copy UPI'}
+                  </button>
+                ) : null}
+              </div>
+            </label>
+            {upiLink ? (
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <a
+                  href={upiLink}
+                  className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                >
+                  <Smartphone className="size-3.5" aria-hidden /> Test UPI share link ({'\u20b9'}{split.perPlayerAmount})
+                </a>
+              </div>
+            ) : null}
+            <p className="mt-2 text-[10px] leading-4 text-muted-foreground">
+              Peer-to-peer helper for your squad; BookTurfly does not process squad splits.
+            </p>
+          </div>
         </div>
       ) : null}
 

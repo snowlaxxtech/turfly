@@ -954,7 +954,7 @@ export function VenueSubdomainFooter({
                 Open daily {data.openTime?.slice(0, 5) || '06:00'} to {data.closeTime?.slice(0, 5) || '23:00'} IST
               </p>
               <p className="mt-1.5 text-[11px] leading-5" style={{ color: archetype.muted }}>
-                10-minute UPI slot holds, zero BookTurfly platform commission, and instant match pass confirmation.
+                5-minute UPI slot holds, zero BookTurfly platform commission, and instant match pass confirmation.
               </p>
             </div>
             <Link

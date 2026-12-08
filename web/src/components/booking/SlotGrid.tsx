@@ -8,12 +8,13 @@ import { slotRange, timeLabel } from './dates';
 import { SlotPulseChart } from './SlotPulseChart';
 import type { Slot } from './types';
 
-type PeriodKey = 'all' | 'morning' | 'afternoon' | 'evening';
+type PeriodKey = 'all' | 'morning' | 'afternoon' | 'evening' | 'late';
 
 const PERIODS = [
-  { key: 'morning' as const, label: 'Morning', icon: Sun, from: 0, to: 720 },
+  { key: 'morning' as const, label: 'Morning', icon: Sun, from: 300, to: 720 },
   { key: 'afternoon' as const, label: 'Afternoon', icon: Sunset, from: 720, to: 1020 },
-  { key: 'evening' as const, label: 'Evening', icon: Moon, from: 1020, to: 1440 },
+  { key: 'evening' as const, label: 'Evening', icon: Moon, from: 1020, to: 1320 },
+  { key: 'late' as const, label: 'Late Night', icon: Sparkles, from: 1320, to: 1440 },
 ];
 
 const SLOT_STATUS_LABEL: Record<Slot['status'], string> = {
@@ -43,13 +44,19 @@ export function SlotGrid({
   const [activePeriod, setActivePeriod] = React.useState<PeriodKey>('all');
 
   const groups = React.useMemo(() => {
-    const map: Record<'morning' | 'afternoon' | 'evening', Slot[]> = {
+    const map: Record<'morning' | 'afternoon' | 'evening' | 'late', Slot[]> = {
       morning: [],
       afternoon: [],
       evening: [],
+      late: [],
     };
     slots.forEach((slot) => {
       const mins = Number(slot.start_time.slice(0, 2)) * 60 + Number(slot.start_time.slice(3, 5));
+      // 00:00..04:59 cross-midnight box cricket slots belong under Late Night
+      if (mins < 300) {
+        map.late.push(slot);
+        return;
+      }
       const group = PERIODS.find((period) => mins >= period.from && mins < period.to) || PERIODS[0];
       map[group.key].push(slot);
     });

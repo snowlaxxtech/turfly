@@ -61,7 +61,7 @@ describe('buildLlmsTxt', () => {
     const txt = buildLlmsTxt({ appUrl: SITE, venues: [] });
     expect(txt).toContain('## Direct answers (AEO)');
     expect(txt).toContain('Razorpay Technology Partner OAuth');
-    expect(txt).toContain('10-minute atomic slot holds');
+    expect(txt).toContain('5-minute atomic slot holds');
     expect(txt).toContain(SITE_CONFIG.founderName);
     expect(txt).toContain(`${SITE}/turf-booking-software`);
     expect(txt).toContain(`${SITE}/blog`);

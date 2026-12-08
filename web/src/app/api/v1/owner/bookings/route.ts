@@ -43,12 +43,29 @@ export async function GET(req: Request) {
   }
   const f = parsed.data;
 
+  // Defense-in-depth: validate venue_members on the server alongside RLS.
+  const { data: memberships, error: memErr } = await supabase
+    .from('venue_members')
+    .select('venue_id')
+    .eq('user_id', auth.user.id);
+  if (memErr) {
+    logServerFailure(req, 'v1_owner_bookings_membership_failed', { code: memErr.code });
+    return publicErrorResponse(req, { code: 'service_unavailable', status: 503 });
+  }
+  const allowedVenueIds = ((memberships as { venue_id: string }[] | null) || []).map((m) => m.venue_id);
+  if (f.venue_id && !allowedVenueIds.includes(f.venue_id)) {
+    return publicErrorResponse(req, { code: 'forbidden', status: 403 });
+  }
+  if (allowedVenueIds.length === 0) {
+    return NextResponse.json({ data: [], error: null, meta: { count: 0 } });
+  }
+
   let q = supabase
     .from('bookings')
     .select('id, public_code, venue_id, court_id, sport_slug, starts_at, ends_at, status, payment_status, payment_method, booking_source, total_amount_paise, customer_name, customer_phone, created_at')
+    .in('venue_id', f.venue_id ? [f.venue_id] : allowedVenueIds)
     .order('starts_at', { ascending: false })
     .limit(f.limit);
-  if (f.venue_id) q = q.eq('venue_id', f.venue_id);
   if (f.resource_id) q = q.eq('court_id', f.resource_id);
   if (f.status) q = q.eq('status', f.status as any);
   if (f.start_date) q = q.gte('starts_at', `${f.start_date}T00:00:00+05:30`);

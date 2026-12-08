@@ -15,12 +15,15 @@ export interface SupabaseCookieOptions {
   path: '/';
   sameSite: 'lax';
   secure: boolean;
+  httpOnly: boolean;
   domain?: string;
 }
 
 export interface CookieOptionsInput {
   hostname?: string | null;
   env?: Record<string, string | undefined>;
+  /** Server/middleware cookies default to true so tokens are unreadable from document.cookie. */
+  httpOnly?: boolean;
 }
 
 const IP_LITERAL = /^(?:\d{1,3}\.){3}\d{1,3}$/;
@@ -69,6 +72,7 @@ export function resolveSupabaseCookieOptions(
     path: '/',
     sameSite: 'lax',
     secure: isProduction,
+    httpOnly: input.httpOnly ?? true,
   };
 
   if (!isProduction) return base;

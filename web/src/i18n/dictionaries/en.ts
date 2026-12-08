@@ -132,7 +132,7 @@ export const en = {
       owners: 'Owners',
       platform: 'Platform',
       builtFor: 'Built for Indian venues',
-      tagline: 'One branded booking site, live calendar and operations console for Indian sports venues. Approved operators, owner-controlled pricing and 10-minute UPI slot holds.',
+      tagline: 'One branded booking site, live calendar and operations console for Indian sports venues. Approved operators, owner-controlled pricing and 5-minute UPI slot holds.',
       rights: 'BookTurfly. All rights reserved.',
     },
   },

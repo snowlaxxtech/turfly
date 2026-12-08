@@ -92,7 +92,7 @@ export function FloodlightProTemplate({ data }: { data: VenueTemplateData }) {
                     color: accent,
                   }}
                 >
-                  10-MIN HOLD
+                  5-min HOLD
                 </span>
               </div>
               <p className="mt-1.5 text-xs" style={{ color: archetype.muted }}>

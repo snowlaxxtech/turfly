@@ -8,7 +8,7 @@ import { SITE_CONFIG } from '@/lib/site-config';
 
 const TITLE = 'Frequently asked questions';
 const DESCRIPTION =
-  'Answers about live availability, 10-minute slot holds, Razorpay direct bank settlement (0% BookTurfly commission, 0.8% standard Razorpay gateway fee), pay at venue, custom domains and owner support on BookTurfly.';
+  'Answers about live availability, 5-minute slot holds, Razorpay direct bank settlement (0% BookTurfly commission, negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), pay at venue, custom domains and owner support on BookTurfly.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -44,7 +44,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'What is a slot hold, and how long does it last?',
         answer:
-          'When a player starts checkout, BookTurfly locks the slot in the database for 10 minutes while they complete UPI payment. If payment finishes, the slot confirms automatically; if abandoned, it releases automatically for other teams.',
+          'When a player starts checkout, BookTurfly  minutes while they complete UPI payment. If payment finishes, the slot confirms automatically; if abandoned, it releases automatically for other teams.',
       },
       {
         question: 'Do players need an account to browse or book?',
@@ -59,7 +59,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'How does direct bank settlement and the 0.8% Razorpay fee work?',
         answer:
-          'Turf owners connect their own Razorpay merchant account via Technology Partner OAuth inside Settings so player UPI, card, and netbanking payments settle directly into their bank (T+1 or Instant). BookTurfly charges 0% booking commission; only the standard 0.8% Razorpay payment gateway fee applies on online transactions. Pay at Venue bookings have ₹0 gateway fee.',
+          'Turf owners connect their own Razorpay merchant account via Technology Partner OAuth inside Settings so player UPI, card, and netbanking payments settle directly into their bank (T+1 or Instant). BookTurfly charges 0% booking commission; only the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard) applies on online transactions. Pay at Venue bookings have ₹0 gateway fee.',
       },
       {
         question: 'How does Pay at Venue work?',

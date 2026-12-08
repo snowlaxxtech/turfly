@@ -41,6 +41,20 @@ export async function GET(req: Request) {
   const { limit, venue_id: venueId, unread_only: unreadOnlyParam } = parsed.data;
   const unreadOnly = unreadOnlyParam === 'true' || unreadOnlyParam === '1';
 
+  // Defense-in-depth: verify venue membership server-side alongside RLS when
+  // filtering notifications by venue_id.
+  if (venueId) {
+    const { data: membership, error: memberErr } = await supabase
+      .from('venue_members')
+      .select('role')
+      .eq('venue_id', venueId)
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (memberErr || !membership) {
+      return json({ error: 'Venue access required.' }, 403);
+    }
+  }
+
   let listQuery = supabase
     .from('notifications')
     .select('id, venue_id, event_type, title, body, href, read_at, created_at, venues(name)')

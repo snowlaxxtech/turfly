@@ -40,7 +40,7 @@ const AUDIENCES = [
   },
   {
     title: 'Local players & captains',
-    body: 'Open your turf link directly from Google Maps, Instagram or WhatsApp, see live slot prices, lock a slot for 10 minutes and get an instant pass.',
+    body: 'Open your turf link directly from Google Maps, Instagram or WhatsApp, see live slot prices, lock a slot for 5 minutes and get an instant pass.',
   },
 ];
 
@@ -55,7 +55,7 @@ const PRINCIPLES = [
   },
   {
     title: 'Direct payouts to your bank',
-    body: 'Connect your own Razorpay merchant account for direct UPI and card payouts (0% BookTurfly commission; standard 0.8% Razorpay gateway fee), or run with Pay at Venue anytime.',
+    body: 'Connect your own Razorpay merchant account for direct UPI and card payouts (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), or run with Pay at Venue anytime.',
   },
   {
     title: 'Private player data stays private',

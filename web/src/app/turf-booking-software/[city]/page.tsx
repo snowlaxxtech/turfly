@@ -251,7 +251,7 @@ export default async function CityTurfBookingSoftwarePage({
                 `${formatInr(SITE_CONFIG.pricePerMonth)}/month flat`,
                 `${formatInr(SITE_CONFIG.annualPrice)}/year (${SITE_CONFIG.annualFreeMonths} months free)`,
                 'Direct UPI to your bank',
-                '10-minute slot holds',
+                '5-minute slot holds',
               ].map((item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
                   <Check className="size-3.5 text-primary" aria-hidden />
@@ -437,7 +437,7 @@ export default async function CityTurfBookingSoftwarePage({
               Payments &amp; slot reliability
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
-              Direct UPI payouts and 10-minute slot holds for {hub.name} arenas
+              Direct UPI payouts and 5-minute slot holds for {hub.name} arenas
             </h2>
           </div>
 
@@ -450,7 +450,7 @@ export default async function CityTurfBookingSoftwarePage({
                 Direct Razorpay bank payouts
               </h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Connect your own Razorpay merchant account for UPI, cards, and netbanking (0% BookTurfly commission; standard 0.8% Razorpay gateway fee). Booking payments go straight to your bank, never an intermediary wallet.
+                Connect your own Razorpay merchant account for UPI, cards, and netbanking (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)). Booking payments go straight to your bank, never an intermediary wallet.
               </p>
             </div>
 
@@ -459,7 +459,7 @@ export default async function CityTurfBookingSoftwarePage({
                 <Clock3 className="size-5" aria-hidden />
               </span>
               <h3 className="mt-4 font-display text-lg font-bold text-foreground">
-                10-minute Postgres holds
+                5-minute Postgres holds
               </h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 When a player starts UPI checkout, Postgres locks that exact court and hour for 10 minutes. Online slots and caretaker walk-ins read one source of truth, eliminating double bookings.

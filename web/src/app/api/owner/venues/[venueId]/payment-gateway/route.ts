@@ -101,7 +101,7 @@ export async function POST(
     return NextResponse.json({
       ok: true,
       verified: true,
-      message: 'Razorpay is active as your primary online payment gateway (0% BookTurfly commission; standard 0.8% Razorpay gateway fee).',
+      message: 'Razorpay is active as your primary online payment gateway (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).',
       summary,
     });
   }
@@ -113,7 +113,7 @@ export async function POST(
         ok: false,
         code: 'provider_disabled',
         error:
-          'PhonePe Business and Paytm for Business direct setup is currently disabled. Use Razorpay (0% BookTurfly commission; standard 0.8% Razorpay gateway fee) or Pay at Venue.',
+          'PhonePe Business and Paytm for Business direct setup is currently disabled. Use Razorpay (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)) or Pay at Venue.',
         summary,
       },
       { status: 503 }

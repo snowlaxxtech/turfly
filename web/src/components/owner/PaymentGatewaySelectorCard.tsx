@@ -40,7 +40,7 @@ const PROVIDERS: {
     id: 'RAZORPAY',
     title: 'Razorpay (Primary)',
     badge: 'Primary · 0.8% PG',
-    subtitle: '0% BookTurfly commission. Standard 0.8% Razorpay gateway fee with direct bank settlement (T+1 / Instant).',
+    subtitle: '0% BookTurfly commission. negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard) with direct bank settlement (T+1 / Instant).',
   },
   {
     id: 'PHONEPE',
@@ -164,7 +164,7 @@ export function PaymentGatewaySelectorCard({
             Gateway Routing &amp; Fees
           </h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            Razorpay is BookTurfly&apos;s primary online gateway (0% BookTurfly commission; standard 0.8% Razorpay gateway fee; direct bank settlement T+1 / Instant). Pay at Venue stays free anytime.
+            Razorpay is BookTurfly&apos;s primary online gateway (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard); direct bank settlement T+1 / Instant). Pay at Venue stays free anytime.
           </p>
         </div>
 
@@ -376,7 +376,7 @@ export function PaymentGatewaySelectorCard({
           </div>
         ) : (
           <div className="rounded-xl border border-border bg-background/70 p-4 text-xs leading-5 text-muted-foreground">
-            Razorpay is active as your primary online gateway (UPI, cards, and netbanking at 0% BookTurfly commission and 0.8% standard Razorpay gateway fee). Complete or manage your Razorpay connection in the card above.
+            Razorpay is active as your primary online gateway (UPI, cards, and netbanking at 0% BookTurfly commission and negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)). Complete or manage your Razorpay connection in the card above.
           </div>
         )}
 

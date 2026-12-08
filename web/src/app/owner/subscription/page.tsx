@@ -189,7 +189,7 @@ export default async function OwnerSubscriptionPage() {
         </section>
 
         <p className="rounded-xl border border-border bg-card px-4 py-3 text-[10px] leading-relaxed text-muted-foreground">
-          Subscription payments are processed via BookTurfly&apos;s Razorpay merchant account and verified server-side via HMAC signature and Razorpay webhook before activating your venue plan. Player booking payouts settle directly to your venue&apos;s connected Razorpay account at 0% BookTurfly commission (standard 0.8% Razorpay gateway fee).
+          Subscription payments are processed via BookTurfly&apos;s Razorpay merchant account and verified server-side via HMAC signature and Razorpay webhook before activating your venue plan. Player booking payouts settle directly to your venue&apos;s connected Razorpay account at 0% BookTurfly commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).
         </p>
       </div>
     </DashboardShell>

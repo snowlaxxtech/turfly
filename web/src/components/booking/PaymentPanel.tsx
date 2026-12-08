@@ -3,8 +3,15 @@
 import * as React from 'react';
 import { AlertCircle, ArrowRight, ShieldCheck, Smartphone, Store } from 'lucide-react';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
+import { HoldCountdownBanner } from '@/components/booking/HoldCountdownBanner';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+
+const UPI_APP_BADGES = [
+  { id: 'gpay', label: 'GPay', hint: 'UPI Intent' },
+  { id: 'phonepe', label: 'PhonePe', hint: 'UPI Intent' },
+  { id: 'paytm', label: 'Paytm', hint: 'UPI Intent' },
+] as const;
 
 function PayOption({
   id,
@@ -94,6 +101,12 @@ export function PaymentPanel({
   submitting,
   conflict,
   amountPaise,
+  onlineFeePaise = 0,
+  venueName,
+  holdExpiresAtIso,
+  holdId,
+  whatsappOptIn,
+  onWhatsappOptInChange,
   onPay,
 }: {
   method: 'pay_at_venue' | 'online';
@@ -111,35 +124,85 @@ export function PaymentPanel({
   submitting: boolean;
   conflict?: boolean;
   amountPaise: number;
+  onlineFeePaise?: number;
+  venueName?: string;
+  holdExpiresAtIso?: string | null;
+  holdId?: string | null;
+  whatsappOptIn?: boolean;
+  onWhatsappOptInChange?: (checked: boolean) => void;
   onPay: () => void;
 }) {
-  const onlineTitle =
-    availableMethods.length === 1 && availableMethods[0] === 'upi' ? 'Pay with UPI' : 'Pay online';
-  const advanceShare =
-    paymentPolicy === 'advance_online' && onlineEnabled && advancePercent && advancePercent < 100
-      ? Math.ceil((amountPaise * advancePercent) / 100)
+  const effectiveAdvancePct =
+    paymentPolicy === 'advance_online' && onlineEnabled
+      ? advancePercent && advancePercent >= 1 && advancePercent < 100
+        ? advancePercent
+        : 35
       : null;
+  const onlineTitle =
+    effectiveAdvancePct !== null
+      ? `Pay ${effectiveAdvancePct}% advance via UPI`
+      : availableMethods.length === 1 && availableMethods[0] === 'upi'
+        ? 'Pay with UPI'
+        : 'Pay online (UPI / Card)';
+  const advanceShare =
+    effectiveAdvancePct !== null ? Math.ceil((amountPaise * effectiveAdvancePct) / 100) : null;
   const balanceAtVenue = advanceShare === null ? 0 : Math.max(amountPaise - advanceShare, 0);
+  const feePaise = method === 'online' ? Math.max(0, onlineFeePaise) : 0;
+  const dueNowPaise = (advanceShare ?? amountPaise) + feePaise;
   const onlineDesc =
     advanceShare === null
-      ? 'Pay through the secure provider checkout. Your booking confirms only after the payment is verified.'
-      : `Pay ${formatPaiseToRupees(advanceShare)} now to secure the slot. The remaining ${formatPaiseToRupees(balanceAtVenue)} is paid at the venue.`;
+      ? 'Instant bank UPI checkout. Confirms immediately after verified payment.'
+      : `Pay ${formatPaiseToRupees(advanceShare)} now (${effectiveAdvancePct}% advance) to lock your slot. Pay the remaining ${formatPaiseToRupees(balanceAtVenue)} at the venue.`;
 
   return (
     <div className="space-y-4">
+      <HoldCountdownBanner expiresAtIso={holdExpiresAtIso} holdId={holdId} />
+
       <fieldset>
-        <legend className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Payment</legend>
+        <legend className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+          {effectiveAdvancePct !== null
+            ? `Pay ${effectiveAdvancePct}% advance or at venue`
+            : 'Choose payment mode'}
+        </legend>
+
+        {/* Quick 2x2 mobile-first UPI app + Pay-at-Venue tiles matching thumb-zone mockup */}
+        {onlineEnabled && (
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            {UPI_APP_BADGES.map((app) => (
+              <button
+                key={app.id}
+                type="button"
+                onClick={() => onMethodChange('online')}
+                className={cn(
+                  'flex min-h-14 flex-col items-center justify-center rounded-2xl border px-3 py-2.5 text-center transition-all active:scale-[0.98]',
+                  method === 'online'
+                    ? 'border-primary bg-primary/[0.08] text-foreground ring-1 ring-primary/20'
+                    : 'border-border bg-card text-foreground hover:border-primary/40'
+                )}
+              >
+                <span className="text-xs font-bold tracking-wide">{app.label}</span>
+                <span className="text-[10px] font-medium text-muted-foreground">{app.hint}</span>
+              </button>
+            ))}
+            {payAtVenueEnabled ? (
+              <button
+                type="button"
+                onClick={() => onMethodChange('pay_at_venue')}
+                className={cn(
+                  'flex min-h-14 flex-col items-center justify-center rounded-2xl border px-3 py-2.5 text-center transition-all active:scale-[0.98]',
+                  method === 'pay_at_venue'
+                    ? 'border-primary bg-primary/[0.08] text-foreground ring-1 ring-primary/20'
+                    : 'border-border bg-card text-foreground hover:border-primary/40'
+                )}
+              >
+                <span className="text-xs font-bold tracking-wide">Pay at Venue</span>
+                <span className="text-[10px] font-medium text-muted-foreground">Cash / Counter UPI</span>
+              </button>
+            ) : null}
+          </div>
+        )}
+
         <div className="space-y-2">
-          {payAtVenueEnabled && (
-            <PayOption
-              id="booking-pay-venue"
-              selected={method === 'pay_at_venue'}
-              onSelect={() => onMethodChange('pay_at_venue')}
-              icon={Store}
-              title="Pay at the venue"
-              desc="Cash or UPI when you arrive. Your booking is confirmed right away."
-            />
-          )}
           {onlineEnabled && (
             <PayOption
               id="booking-pay-online"
@@ -148,18 +211,44 @@ export function PaymentPanel({
               icon={Smartphone}
               title={onlineTitle}
               desc={onlineDesc}
-              badge="Online"
+              badge={effectiveAdvancePct !== null ? `${effectiveAdvancePct}% Advance` : 'UPI'}
+            />
+          )}
+          {payAtVenueEnabled && (
+            <PayOption
+              id="booking-pay-venue"
+              selected={method === 'pay_at_venue'}
+              onSelect={() => onMethodChange('pay_at_venue')}
+              icon={Store}
+              title="Pay at the venue"
+              desc="Cash or business UPI when you arrive. Your booking confirms right away."
             />
           )}
           {!onlineEnabled && (
             <p className="rounded-md border border-dashed border-border bg-background p-3 text-[11px] leading-5 text-muted-foreground">
               {paymentPolicy === 'advance_online' || advanceGap
-                ? 'This venue asks for an advance online. Online advance collection is not available yet, so pay at the venue.'
-                : 'Online payment is not available for this venue. Pay at the venue to confirm your slot.'}
+                ? 'This venue asks for an advance online. Online advance collection is not active yet, so pay at the venue.'
+                : 'Online payment is not enabled for this venue yet. Pay at the venue to confirm your slot.'}
             </p>
           )}
         </div>
       </fieldset>
+
+      {onWhatsappOptInChange ? (
+        <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border border-border bg-secondary/40 p-3 text-xs leading-5 text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={Boolean(whatsappOptIn)}
+            onChange={(e) => onWhatsappOptInChange(e.target.checked)}
+            className="mt-0.5 size-4 rounded border-input accent-primary"
+          />
+          <span>
+            Send me my booking pass and last-minute rain or open-slot alerts from{' '}
+            <strong className="font-semibold text-foreground">{venueName || 'this venue'}</strong>{' '}
+            on WhatsApp.
+          </span>
+        </label>
+      ) : null}
 
       {method === 'online' && otpRequired && otpNode}
 
@@ -174,24 +263,48 @@ export function PaymentPanel({
 
       <div className="border-t border-border pt-3">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Total</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            {method === 'online' && advanceShare !== null ? 'Due now' : 'Total'}
+          </span>
           <span className="font-display text-xl font-semibold tabular-nums text-foreground">
-            {formatPaiseToRupees(amountPaise)}
+            {formatPaiseToRupees(method === 'online' ? dueNowPaise : amountPaise)}
           </span>
         </div>
         <p className="mt-1 text-right text-[10px] text-muted-foreground">
-          Final amount is confirmed when the slot is held.
+          Server-verified slot rate · 0% BookTurfly commission.
         </p>
-        {advanceShare !== null && (
-          <div className="mt-2 space-y-1 rounded-md bg-muted/50 px-3 py-2 text-[11px]">
+        {(advanceShare !== null || feePaise > 0) && (
+          <div className="mt-2 space-y-1 rounded-xl bg-muted/50 px-3 py-2 text-[11px]">
             <div className="flex justify-between gap-3">
-              <span className="text-muted-foreground">Advance online</span>
-              <span className="font-semibold tabular-nums text-foreground">{formatPaiseToRupees(advanceShare)}</span>
+              <span className="text-muted-foreground">Slot total</span>
+              <span className="font-semibold tabular-nums text-foreground">
+                {formatPaiseToRupees(amountPaise)}
+              </span>
             </div>
-            <div className="flex justify-between gap-3">
-              <span className="text-muted-foreground">Balance at venue</span>
-              <span className="font-semibold tabular-nums text-foreground">{formatPaiseToRupees(balanceAtVenue)}</span>
-            </div>
+            {advanceShare !== null && (
+              <>
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">Advance online ({effectiveAdvancePct}%)</span>
+                  <span className="font-semibold tabular-nums text-primary">
+                    {formatPaiseToRupees(advanceShare)}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">Balance at venue</span>
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {formatPaiseToRupees(balanceAtVenue)}
+                  </span>
+                </div>
+              </>
+            )}
+            {feePaise > 0 && (
+              <div className="flex justify-between gap-3">
+                <span className="text-muted-foreground">Online booking &amp; digital pass fee</span>
+                <span className="font-semibold tabular-nums text-foreground">
+                  {formatPaiseToRupees(feePaise)}
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -207,7 +320,7 @@ export function PaymentPanel({
       >
         {!submitting && (
           <>
-            {method === 'online' ? 'Pay online' : 'Reserve at venue'} <ArrowRight aria-hidden />
+            {method === 'online' ? 'Pay and lock slot' : 'Confirm at venue'} <ArrowRight aria-hidden />
           </>
         )}
       </Button>

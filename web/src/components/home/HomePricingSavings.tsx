@@ -4,17 +4,24 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import { TrackedCtaLink } from '@/components/home/HomeTrackers';
-import { annualMonthlyEquivalent, annualSaving, formatInr, SITE_CONFIG } from '@/lib/site-config';
+import {
+  annualMonthlyEquivalent,
+  annualSaving,
+  calculatePlanMonthlyInr,
+  formatInr,
+  PRICING_TIERS,
+  SITE_CONFIG,
+} from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
 const SLOT_RATES = [1000, 1200, 1500] as const;
 
 const PLAN_FEATURES = [
-  'Branded booking website on your own domain',
-  'Unlimited courts with 10-minute slot holds',
-  'Direct Razorpay UPI payouts or Pay at Venue',
-  'Online, phone and walk-in bookings in one calendar',
-  'Full setup included, export your data anytime',
+  '1 venue · 1-3 courts (scales cleanly to 4-9 courts at ₹2,499/mo)',
+  'Branded booking website + 360 tour & Google Maps embed',
+  '5-minute active UPI holds & 35% advance / Pay at Venue',
+  'Online, phone and walk-in bookings in one weekly grid',
+  'Same-day launch (2-3 hours) & full data export anytime',
 ];
 
 export function HomePricingSavings() {
@@ -211,8 +218,45 @@ export function HomePricingSavings() {
 
         <p className="mt-5 text-xs leading-5 text-muted-foreground">
           {SITE_CONFIG.showGstNote ? 'GST extra where applicable. ' : ''}
-          BookTurfly takes 0% commission. Razorpay charges its standard 0.8% gateway fee on online payments; Pay at Venue is free.
+          BookTurfly takes 0% commission. Online UPI/card payments via your connected Razorpay merchant account carry the negotiated 0.8% + GST partner rate (vs 2.0% + GST published standard; effectively ~0.33% of full GMV on 35% advance bookings); Pay at Venue is free.
         </p>
+
+        {/* Monotonic 3-Tier Strip */}
+        <div className="mt-5 border-t border-border pt-4">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            Multi-court &amp; chain plans (0% commission on all tiers)
+          </p>
+          <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+            {PRICING_TIERS.map((tier) => {
+              const sample10 = calculatePlanMonthlyInr(10, 4).monthlyInr;
+              return (
+                <div
+                  key={tier.id}
+                  className={cn(
+                    'rounded-xl border p-2.5 text-xs',
+                    tier.highlight
+                      ? 'border-primary/35 bg-primary/[0.06]'
+                      : 'border-border bg-secondary/40'
+                  )}
+                >
+                  <p className="font-bold text-foreground">{tier.capacityLabel}</p>
+                  <p className="mt-1 font-display text-sm font-bold tabular-nums text-primary">
+                    {tier.id === 'enterprise'
+                      ? `${formatInr(sample10)}/mo+`
+                      : `${formatInr(tier.monthlyPriceInr)}/mo`}
+                  </p>
+                  <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
+                    {tier.id === 'enterprise'
+                      ? `+₹${tier.extraCourtPriceInr}/court above 9 · capped ₹9,999`
+                      : tier.annualPriceInr
+                        ? `${formatInr(tier.annualPriceInr)}/yr (2 mo free)`
+                        : ''}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );

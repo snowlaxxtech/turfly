@@ -56,7 +56,7 @@ export function UrbanCageTemplate({ data }: { data: VenueTemplateData }) {
             <div key={dup} className="flex shrink-0 items-center gap-8 px-4" aria-hidden={dup === 1}>
               <span>OPEN TILL LATE</span>
               <span>•</span>
-              <span>INSTANT 10-MIN SLOT HOLD</span>
+              <span>INSTANT 5-min SLOT HOLD</span>
               <span>•</span>
               <span>PAY AT VENUE OR DIRECT UPI</span>
               <span>•</span>

@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     absolute: HOME_SEO_TITLE,
   },
   description:
-    'Zero-commission turf booking software and branded booking website for Indian box cricket, football, and multi-sport arenas. Flat ₹1,499/month, 10-minute UPI slot holds, and direct bank payouts.',
+    'Zero-commission turf booking software and branded booking website for Indian box cricket, football, and multi-sport arenas. Flat ₹1,499/month, 5-minute UPI slot holds, and direct bank payouts.',
   keywords: [
     'turf booking software India',
     'zero commission turf booking website',
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     url: '/',
     title: HOME_SEO_TITLE,
     description:
-      'Zero-commission turf booking software for Indian arenas. Branded booking website, 10-minute UPI holds, walk-in caretaker sync, and direct bank payouts live in 48 hours.',
+      'Zero-commission turf booking software for Indian arenas. Branded booking website, 5-minute UPI holds, walk-in caretaker sync, and direct bank payouts live in 48 hours.',
     images: [
       {
         url: '/opengraph-image',
@@ -80,7 +80,7 @@ const VALUE_CARDS = [
     icon: CalendarCheck2,
     kicker: 'Zero Clashes',
     title: 'Walk-in + online slot sync',
-    body: 'Every checkout locks the court for 10 minutes in Postgres. Phone bookings, desk walk-ins, and online slots share one live grid.',
+    body: 'Every checkout  minutes in Postgres. Phone bookings, desk walk-ins, and online slots share one live grid.',
   },
   {
     icon: Landmark,
@@ -104,7 +104,7 @@ const FAQS = [
   },
   {
     q: 'Who receives the booking money and what are the gateway fees?',
-    a: "Your venue receives payouts directly into your bank account. BookTurfly takes 0% commission. Online UPI and card payments via your connected Razorpay account carry Razorpay's standard 0.8% gateway fee, while Pay at Venue has zero online fee.",
+    a: "Your venue receives payouts directly into your bank account. BookTurfly takes 0% commission. Online UPI and card payments via your connected Razorpay account carry the negotiated 0.8% + GST Razorpay partner rate, while Pay at Venue has zero online fee.",
   },
   {
     q: 'Do I need payment gateway KYC before going live?',

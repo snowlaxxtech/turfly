@@ -392,7 +392,7 @@ export default async function BlogIndexPage({
                   Launch your branded turf booking site in 48 hours at ₹1,499/month.
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
-                  Includes live slot calendar, 10-minute UPI holds, walk-in caretaker desk, and direct Razorpay payouts to your bank.
+                  Includes live slot calendar, 5-minute UPI holds, walk-in caretaker desk, and direct Razorpay payouts to your bank.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold text-slate-300">
                   <Link

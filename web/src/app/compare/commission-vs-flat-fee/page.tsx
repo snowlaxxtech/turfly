@@ -56,7 +56,7 @@ const COMPARISON_ROWS = [
   {
     feature: 'Double-booking protection',
     commission: 'Separate from your walk-in register unless manually synced',
-    flatFee: '10-minute UPI slot holds + one live calendar for online and walk-ins',
+    flatFee: '5-minute UPI slot holds + one live calendar for online and walk-ins',
   },
   {
     feature: 'Customer list ownership',
@@ -79,7 +79,7 @@ const COMPARE_FAQS = [
   {
     question: 'Are UPI or payment gateway fees included in the flat subscription?',
     answer:
-      'BookTurfly takes 0% booking commission on every slot. Online UPI and card payments processed through your connected Razorpay merchant account carry the standard 0.8% Razorpay gateway fee (0% BookTurfly markup), settling directly to your bank on T+1 or instant settlement. Pay-at-venue bookings carry zero gateway fee.',
+      'BookTurfly takes 0% booking commission on every slot. Online UPI and card payments processed through your connected Razorpay merchant account carry the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard) (0% BookTurfly markup), settling directly to your bank on T+1 or instant settlement. Pay-at-venue bookings carry zero gateway fee.',
   },
 ];
 

@@ -61,7 +61,7 @@ const FAQS = [
   {
     question: 'How do I stop two captains from booking the same slot after I share this?',
     answer:
-      'Include your live BookTurfly booking link at the bottom of the message. When a captain taps a slot, BookTurfly places a 10-minute UPI hold so no second team can book the same court.',
+      'Include your live BookTurfly booking link at the bottom of the message. When a captain taps a slot, BookTurfly places a 5-minute UPI hold so no second team can book the same court.',
   },
 ];
 
@@ -145,7 +145,7 @@ export default async function WhatsAppSlotGeneratorPage() {
           <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-[#0F172A] p-5 text-white sm:flex-row sm:items-center sm:p-6">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#4ADE80]">
-                Direct Bookings · 10-Minute Slot Holds
+                Direct Bookings · 5-minute Slot Holds
               </p>
               <p className="mt-1 font-display text-lg font-semibold leading-snug text-white sm:text-xl">
                 Want this WhatsApp slot list linked to live UPI slot booking? Launch your turf in 48 hours.
@@ -188,7 +188,7 @@ export default async function WhatsAppSlotGeneratorPage() {
                 Let captains lock open slots themselves.
               </h2>
               <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                Pair your WhatsApp updates with a live BookTurfly booking link so teams can pick a court, hold it for 10 minutes and pay via UPI with 0% commission.
+                Pair your WhatsApp updates with a live BookTurfly booking link so teams can pick a court,  minutes and pay via UPI with 0% commission.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

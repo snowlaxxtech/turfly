@@ -14,6 +14,7 @@ describe('resolveSupabaseCookieOptions', () => {
       path: '/',
       sameSite: 'lax',
       secure: true,
+      httpOnly: true,
       domain: '.bookturfly.in',
     });
 
@@ -23,6 +24,7 @@ describe('resolveSupabaseCookieOptions', () => {
       path: '/',
       sameSite: 'lax',
       secure: true,
+      httpOnly: true,
       domain: '.bookturfly.in',
     });
 
@@ -32,6 +34,7 @@ describe('resolveSupabaseCookieOptions', () => {
       path: '/',
       sameSite: 'lax',
       secure: true,
+      httpOnly: true,
       domain: '.bookturfly.in',
     });
   });
@@ -48,6 +51,7 @@ describe('resolveSupabaseCookieOptions', () => {
       path: '/',
       sameSite: 'lax',
       secure: true,
+      httpOnly: true,
     });
 
     expect(
@@ -56,6 +60,7 @@ describe('resolveSupabaseCookieOptions', () => {
       path: '/',
       sameSite: 'lax',
       secure: true,
+      httpOnly: true,
     });
   });
 
@@ -71,6 +76,7 @@ describe('resolveSupabaseCookieOptions', () => {
       path: '/',
       sameSite: 'lax',
       secure: false,
+      httpOnly: true,
     });
   });
 
@@ -86,6 +92,7 @@ describe('resolveSupabaseCookieOptions', () => {
       path: '/',
       sameSite: 'lax',
       secure: true,
+      httpOnly: true,
     });
   });
 });

@@ -27,7 +27,7 @@ const COPY: Record<LegalKind, { title: string; intro: string; sections: { headin
       },
       {
         heading: 'Google Sign-In & OAuth Data',
-        body: `When you choose to sign in with Google on BookTurfly, we request only your basic Google profile information (name, email address, and profile picture) via standard OpenID Connect (openid, email, and profile) scopes. We use this data solely to create, authenticate, and maintain your BookTurfly account so venue owners can manage turf calendars and players can view booking history and receive booking confirmations. BookTurfly does not sell, rent, or share Google user data with third parties for advertising or marketing, and adheres to the Google API Services User Data Policy, including the Limited Use requirements. You may revoke Google Sign-In access at any time from your Google Account security settings or request full account and data deletion by emailing ${SITE_CONFIG.businessEmail} or support@bookturfly.in.`,
+        body: `When you choose to sign in with Google on BookTurfly, we request only your basic Google profile information (name, email address, and profile picture) via standard OpenID Connect (openid, email, and profile) scopes. We use this data solely to create, authenticate, and maintain your BookTurfly account so venue owners can manage turf calendars and players can view booking history and receive booking confirmations. BookTurfly does not sell, rent, or share Google user data with third parties for advertising or marketing, and adheres to the Google API Services User Data Policy, including the Limited Use requirements. You may revoke Google Sign-In access at any time from your Google Account security settings or request full account and data deletion by emailing ${SITE_CONFIG.businessEmail}.`,
       },
       {
         heading: 'Why we use it',
@@ -47,7 +47,7 @@ const COPY: Record<LegalKind, { title: string; intro: string; sections: { headin
       },
       {
         heading: 'Your rights and data deletion',
-        body: `You can request access, correction, erasure, or a copy of your personal data, and you can withdraw consent for optional processing at any time. To request account or data deletion, email ${SITE_CONFIG.businessEmail} or support@bookturfly.in from your verified account email, or submit a request via the Grievance & Support page. We confirm requests after verifying identity and explain any financial records that must be retained by law. If you are not satisfied with our response, you may complain to the Data Protection Board of India.`,
+        body: `You can request access, correction, erasure, or a copy of your personal data, and you can withdraw consent for optional processing at any time. To request account or data deletion, email ${SITE_CONFIG.businessEmail} from your verified account email, or submit a request via the Grievance & Support page. We confirm requests after verifying identity and explain any financial records that must be retained by law. If you are not satisfied with our response, you may complain to the Data Protection Board of India.`,
       },
       {
         heading: 'Security',
@@ -116,8 +116,8 @@ const COPY: Record<LegalKind, { title: string; intro: string; sections: { headin
     intro: 'Use this route for booking, venue, privacy, Google account data deletion, or platform complaints. Please include the booking reference, venue name, and a clear description without passwords, OTPs, or full card details.',
     sections: [
       {
-        heading: 'Grievance officer',
-        body: `Grievance contact: ${SITE_CONFIG.founderName} (${SITE_CONFIG.founderRole}), BookTurfly. Email: ${SITE_CONFIG.businessEmail} or support@bookturfly.in. Phone / WhatsApp: ${SITE_CONFIG.businessPhoneDisplay}. Jurisdiction: India.`,
+        heading: 'Grievance officer & entity details',
+        body: `Entity: ${SITE_CONFIG.legalEntityName} (${SITE_CONFIG.brandDomain}). Grievance contact: ${SITE_CONFIG.grievanceOfficerName}. Registered office: ${SITE_CONFIG.registeredAddress}. Email: ${SITE_CONFIG.businessEmail}. Phone / WhatsApp: ${SITE_CONFIG.businessPhoneDisplay}. Jurisdiction: India.`,
       },
       {
         heading: 'Response timelines',
@@ -129,7 +129,7 @@ const COPY: Record<LegalKind, { title: string; intro: string; sections: { headin
       },
       {
         heading: 'Data rights',
-        body: `For access, correction, erasure, or consent withdrawal (including Google Sign-In data deletion), email ${SITE_CONFIG.businessEmail} or support@bookturfly.in from your verified account email so we can confirm identity. Legal retention obligations may limit deletion of financial records.`,
+        body: `For access, correction, erasure, or consent withdrawal (including Google Sign-In data deletion), email ${SITE_CONFIG.businessEmail} from your verified account email so we can confirm identity. Legal retention obligations may limit deletion of financial records.`,
       },
       {
         heading: 'Escalation',
@@ -173,7 +173,7 @@ export async function LegalPage({ kind }: { kind: LegalKind }) {
           <Link href="/" className={cn(buttonVariants({ variant: 'outline' }))}>Back to BookTurfly</Link>
         </div>
         <p className="mt-6 text-[11px] text-muted-foreground">
-          Last updated 6 December 2026. Published by {SITE_CONFIG.brandName} ({SITE_CONFIG.brandDomain}).
+          Last updated 9 December 2026. Published by {SITE_CONFIG.legalEntityName} ({SITE_CONFIG.brandDomain}) · {SITE_CONFIG.registeredAddress}.
         </p>
       </main>
       <PublicFooter />

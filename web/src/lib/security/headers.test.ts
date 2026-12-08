@@ -37,10 +37,22 @@ describe('security headers', () => {
     expect(development.has('Strict-Transport-Security')).toBe(false);
   });
 
-  it('ships a report-only CSP that matches Turfly providers', () => {
-    const csp = production.get('Content-Security-Policy-Report-Only') || '';
+  it('ships an enforced Content-Security-Policy with per-request nonces and no unsafe-inline in script-src', () => {
+    const nonceHeaders = asMap(
+      buildSecurityHeaders(
+        {
+          NODE_ENV: 'production',
+          NEXT_PUBLIC_SUPABASE_URL: 'https://demo.supabase.co',
+        },
+        { nonce: 'testNonceValue1234567890' }
+      )
+    );
+    expect(nonceHeaders.has('Content-Security-Policy-Report-Only')).toBe(false);
+    const csp = nonceHeaders.get('Content-Security-Policy') || '';
     expect(csp).toContain("default-src 'self'");
-    expect(csp).toContain('frame-ancestors \'none\'');
+    expect(csp).toContain("script-src 'self' 'nonce-testNonceValue1234567890' 'strict-dynamic'");
+    expect(csp).not.toContain("script-src 'self' 'unsafe-inline'");
+    expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain('https://demo.supabase.co');
     expect(csp).toContain('wss://demo.supabase.co');
@@ -53,12 +65,13 @@ describe('security headers', () => {
     expect(csp).toContain('upgrade-insecure-requests');
   });
 
-  it('keeps dev HMR working and stays report-only', () => {
-    const csp = development.get('Content-Security-Policy-Report-Only') || '';
+  it('keeps dev HMR working and never ships unsafe-eval in production', () => {
+    const csp = development.get('Content-Security-Policy') || '';
     expect(csp).toContain("'unsafe-eval'");
     expect(csp).toContain('ws:');
     expect(csp).not.toContain('upgrade-insecure-requests');
-    expect(production.get('Content-Security-Policy-Report-Only')).not.toContain("'unsafe-eval'");
+    expect(production.get('Content-Security-Policy')).not.toContain("'unsafe-eval'");
+    expect(production.get('Content-Security-Policy')).not.toContain("script-src 'self' 'unsafe-inline'");
   });
 
   it('does not accept directive injection through CSP_REPORT_URI', () => {

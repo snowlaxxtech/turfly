@@ -123,9 +123,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <head>
-        <Script id="gtm-init" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || []; window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'}); function gtag(){window.dataLayer.push(arguments);} window.gtag = gtag; gtag('js', new Date());`}
-        </Script>
+        <Script id="gtm-init" src="/gtm-init.js" strategy="afterInteractive" />
         <Script
           id="gtm-loader"
           src="https://www.googletagmanager.com/gtm.js?id=GTM-5XNKLHMG"

@@ -50,6 +50,7 @@ export interface BookingOptions {
   advance_gap: boolean;
   otp_available: boolean;
   otp_required_for_online: boolean;
+  online_booking_fee_paise?: number;
   review_url: string | null;
   venue: {
     slug: string;

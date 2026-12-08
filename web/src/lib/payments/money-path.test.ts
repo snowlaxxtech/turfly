@@ -220,7 +220,7 @@ describe('BookTurfly Money Path (5 production reliability invariants)', () => {
     expect(buildConsecutiveSlotSelection(slots, 's20', 's20')).toEqual({ ok: false, reason: 'unavailable' });
   });
 
-  it('3. Expired 10-minute holds release automatically after status check, while late captured payments still confirm', async () => {
+  it('3. Expired 5-minute holds release automatically after status check, while late captured payments still confirm', async () => {
     const now = Date.now();
     // Under 2 minutes old and not expired -> do not hammer gateway status API yet
     expect(

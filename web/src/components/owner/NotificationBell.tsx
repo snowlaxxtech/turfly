@@ -22,18 +22,16 @@ import {
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NotificationEventIcon, RelativeTime } from '@/components/owner/NotificationBits';
-import { supabaseBrowser } from '@/lib/supabase/browser';
 import {
   notificationEventMeta,
   safeNotificationHref,
   type OwnerNotification,
 } from '@/lib/notifications/types';
 import { cn } from '@/lib/utils';
-import { REALTIME_SUBSCRIBE_STATES } from '@supabase/supabase-js';
 
-const POLL_INTERVAL_MS = 45_000;
+const POLL_INTERVAL_MS = 20_000;
 
-type RealtimeState = 'connecting' | 'live' | 'reconnecting' | 'offline';
+type SyncState = 'connecting' | 'live' | 'offline';
 
 interface NotificationsPayload {
   user_id?: unknown;
@@ -60,19 +58,18 @@ function isOwnerNotification(value: unknown): value is OwnerNotification {
 export function NotificationBell() {
   const [items, setItems] = React.useState<OwnerNotification[]>([]);
   const [unread, setUnread] = React.useState(0);
-  const [userId, setUserId] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [open, setOpen] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [markingAll, setMarkingAll] = React.useState(false);
   const [markingId, setMarkingId] = React.useState<string | null>(null);
   const [actionError, setActionError] = React.useState<string | null>(null);
-  const [realtimeState, setRealtimeState] = React.useState<RealtimeState>('connecting');
+  const [syncState, setSyncState] = React.useState<SyncState>('connecting');
   const [announcement, setAnnouncement] = React.useState('');
 
   const inFlight = React.useRef(false);
   const mounted = React.useRef(true);
-  const channelSuffix = React.useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const lastTopId = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     mounted.current = true;
@@ -96,12 +93,20 @@ export function NotificationBell() {
         throw new Error('invalid_payload');
       }
       if (!mounted.current) return;
-      setItems(payload.items.filter(isOwnerNotification));
+      const nextItems = payload.items.filter(isOwnerNotification);
+      if (lastTopId.current && nextItems[0] && nextItems[0].id !== lastTopId.current) {
+        setAnnouncement(`New notification: ${nextItems[0].title}`);
+      }
+      lastTopId.current = nextItems[0]?.id ?? null;
+      setItems(nextItems);
       setUnread(Math.max(0, payload.unread));
-      if (typeof payload.user_id === 'string' && payload.user_id) setUserId(payload.user_id);
+      setSyncState('live');
       setError(null);
     } catch {
-      if (mounted.current) setError('Could not load notifications.');
+      if (mounted.current) {
+        setSyncState('offline');
+        setError('Could not load notifications.');
+      }
     } finally {
       inFlight.current = false;
       if (mounted.current && !options.quiet) setLoading(false);
@@ -116,80 +121,17 @@ export function NotificationBell() {
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') void load({ quiet: true });
     };
+    const onFocus = () => {
+      void load({ quiet: true });
+    };
     document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('focus', onFocus);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('focus', onFocus);
     };
   }, [load]);
-
-  // Fallback identity source if the first API response is unavailable: the
-  // browser session can still open a recipient-scoped Realtime channel.
-  React.useEffect(() => {
-    const client = supabaseBrowser();
-    if (!client) return;
-    let cancelled = false;
-    void client.auth.getUser().then(({ data }) => {
-      if (!cancelled && data.user) setUserId((current) => current ?? data.user.id);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  React.useEffect(() => {
-    if (!userId) return;
-    const client = supabaseBrowser();
-    if (!client) {
-      setRealtimeState('offline');
-      return;
-    }
-
-    let disposed = false;
-    let refreshTimer: number | undefined;
-    const channel = client
-      .channel(`owner-notifications-${userId}-${channelSuffix}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'notifications',
-          filter: `recipient_user_id=eq.${userId}`,
-        },
-        (payload) => {
-          if (disposed) return;
-          if (payload.eventType === 'INSERT') {
-            const row = payload.new as { title?: unknown };
-            setAnnouncement(
-              typeof row.title === 'string' && row.title
-                ? `New notification: ${row.title}`
-                : 'New notification received.'
-            );
-          }
-          if (refreshTimer) window.clearTimeout(refreshTimer);
-          refreshTimer = window.setTimeout(() => {
-            void load({ quiet: true });
-          }, 350);
-        }
-      )
-      .subscribe((status) => {
-        if (disposed) return;
-        if (status === REALTIME_SUBSCRIBE_STATES.SUBSCRIBED) {
-          setRealtimeState('live');
-        } else if (status === REALTIME_SUBSCRIBE_STATES.CLOSED) {
-          setRealtimeState('offline');
-        } else {
-          setRealtimeState('reconnecting');
-        }
-      });
-
-    return () => {
-      disposed = true;
-      if (refreshTimer) window.clearTimeout(refreshTimer);
-      void client.removeChannel(channel);
-    };
-  }, [userId, load, channelSuffix]);
 
   const markRead = React.useCallback(
     async (item: OwnerNotification, options: { keepalive?: boolean; silent?: boolean } = {}) => {
@@ -471,16 +413,16 @@ export function NotificationBell() {
               <span
                 className={cn(
                   'size-1.5 rounded-full',
-                  realtimeState === 'live' ? 'bg-primary' : 'bg-muted-foreground/40'
+                  syncState === 'live' ? 'bg-primary' : 'bg-muted-foreground/40'
                 )}
                 aria-hidden
               />
               <span>
-                {realtimeState === 'live'
-                  ? 'Live updates'
-                  : realtimeState === 'offline'
-                    ? 'Polling for updates'
-                    : 'Reconnecting updates'}
+                {syncState === 'live'
+                  ? 'Live server sync'
+                  : syncState === 'offline'
+                    ? 'Retrying updates'
+                    : 'Connecting updates'}
               </span>
             </div>
           </div>
