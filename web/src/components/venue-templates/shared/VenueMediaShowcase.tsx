@@ -18,6 +18,7 @@ import type { VenueArchetypeDefinition } from '@/lib/venue-templates/archetypes'
 import { contrastTextForHex } from '@/lib/venue-templates/archetypes';
 import { cn } from '@/lib/utils';
 import type { VenueTemplateData } from './TemplateChrome';
+import { AdaptiveVenuePhoto } from './AdaptiveVenuePhoto';
 import { Panorama360Viewer } from './Panorama360Viewer';
 
 type MediaTab = 'photos' | 'tour360' | 'map';
@@ -250,13 +251,10 @@ export function VenueMediaShowcase({
         {tab === 'photos' ? (
           <>
             {currentPhoto ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <AdaptiveVenuePhoto
                 src={currentPhoto}
                 alt={`${data.name} view ${photoIdx + 1}`}
-                loading={photoIdx === 0 ? 'eager' : 'lazy'}
-                decoding="async"
-                className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
+                eager={photoIdx === 0}
               />
             ) : (
               <div

@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { fetchSlots, type Slot } from '@/lib/client/slots';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
+import { RainPausePanel } from '@/components/owner/RainPausePanel';
+import { WeeklySlotGrid, type WeeklyGridCellData } from '@/components/owner/WeeklySlotGrid';
 
 type ViewMode = 'day' | 'week' | 'month';
 type Court = { id: string; name: string; supported_sports: string[]; default_duration_minutes: number };
@@ -502,6 +504,16 @@ export default function OwnerCalendar({
         </div>
       )}
 
+      {/* 1-Tap Monsoon Rain-Credit Engine */}
+      {courts.length > 0 && (
+        <RainPausePanel
+          venueId={venueId}
+          date={date}
+          courts={courts.map((c) => ({ id: c.id, name: c.name }))}
+          onCompleted={refreshNow}
+        />
+      )}
+
       {/* Interactive Slot Action Drawer */}
       {selectedSlot && (
         <div
@@ -670,15 +682,58 @@ export default function OwnerCalendar({
       ) : rangeLoading ? (
         view === 'week' ? <WeekSkeleton /> : <MonthSkeleton />
       ) : view === 'week' ? (
-        <WeekView
-          dates={weekDays}
-          courts={visibleCourts}
-          hours={hours}
-          selectedDate={date}
-          today={today}
-          byDateCourt={byDateCourt}
-          onOpenDay={openDay}
-        />
+        <div className="space-y-4">
+          {visibleCourts.map((courtItem) => {
+            const gridCells: WeeklyGridCellData[] = [];
+            weekDays.forEach((d, dayIndex) => {
+              const courtSlots = byDateCourt[d]?.[courtItem.id] || [];
+              courtSlots.forEach((s) => {
+                const hour = Number(s.start_time.slice(0, 2));
+                if (!Number.isFinite(hour)) return;
+                const kind =
+                  s.status === 'booked'
+                    ? 'online'
+                    : s.status === 'blocked'
+                      ? 'blocked'
+                      : s.status === 'held'
+                        ? 'phone'
+                        : 'open';
+                gridCells.push({
+                  dayIndex,
+                  dateIso: d,
+                  hour,
+                  kind,
+                  pricePaise: s.price_paise,
+                });
+              });
+            });
+            return (
+              <WeeklySlotGrid
+                key={courtItem.id}
+                title={`This week · ${courtItem.name}`}
+                days={weekDays.map((d, idx) => ({ short: weekdayLabels[idx] || d.slice(8), dateIso: d }))}
+                cells={gridCells}
+                onCellAction={({ dateIso, hour, action }) => {
+                  if (dateIso) setDate(dateIso);
+                  const hh = String(hour % 24).padStart(2, '0');
+                  const nextHh = String((hour + 1) % 24).padStart(2, '0');
+                  setPrefill({ courtId: courtItem.id, startTime: `${hh}:00`, endTime: `${nextHh}:00` });
+                  setShowForm(action === 'blocked' ? 'closure' : 'booking');
+                  setView('day');
+                }}
+              />
+            );
+          })}
+          <WeekView
+            dates={weekDays}
+            courts={visibleCourts}
+            hours={hours}
+            selectedDate={date}
+            today={today}
+            byDateCourt={byDateCourt}
+            onOpenDay={openDay}
+          />
+        </div>
       ) : (
         <MonthView
           month={visibleMonth}

@@ -196,10 +196,10 @@ export function DashboardShell({
     }
     if (activeVenueId) {
       return [
-        { label: 'Overview', href: `/owner/dashboard?venue=${activeVenueId}`, icon: 'overview' as ShellIcon },
-        { label: 'Calendar', href: `/owner/venues/${activeVenueId}/calendar`, icon: 'calendar' as ShellIcon },
+        { label: 'Today Grid', href: `/owner/venues/${activeVenueId}/calendar`, icon: 'calendar' as ShellIcon },
         { label: 'Check-in', href: `/owner/check-in?venue=${activeVenueId}`, icon: 'passes' as ShellIcon },
-        { label: 'Money', href: `/owner/venues/${activeVenueId}/finance`, icon: 'finance' as ShellIcon },
+        { label: 'Cash', href: `/owner/venues/${activeVenueId}/cash`, icon: 'cash' as ShellIcon },
+        { label: 'Pricing', href: `/owner/venues/${activeVenueId}/pricing`, icon: 'pricing' as ShellIcon },
       ];
     }
     return [

@@ -1,6 +1,13 @@
 import { annualMonthlyEquivalent, formatInr, SITE_CONFIG } from '@/lib/site-config';
 
-export const COMPETITOR_SLUGS = ['playo', 'hudle'] as const;
+export const COMPETITOR_SLUGS = [
+  'playo',
+  'hudle',
+  'district-play',
+  'turftown',
+  'turf-captain',
+  'playzo',
+] as const;
 export type CompetitorSlug = (typeof COMPETITOR_SLUGS)[number];
 
 export interface ComparisonRow {
@@ -37,7 +44,7 @@ export interface CompetitorProfile {
   slug: CompetitorSlug;
   name: string;
   vsPath: `/vs/${CompetitorSlug}`;
-  pricingPath: `/${CompetitorSlug}-pricing`;
+  pricingPath: string;
   vsTitle: string;
   vsHeadlinePrefix: string;
   vsHeadlineItalic: string;
@@ -517,7 +524,610 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'How quickly can I go live with my own turf booking website?',
         answer:
-          'Most venues publish their branded booking link and live calendar within 48 hours, with direct onboarding assistance available by phone or WhatsApp.',
+          'Most venues publish their branded booking link and live calendar same-day (2-3 hours) using Pay at Venue, with Razorpay UPI onboarding running in parallel and direct founder support by phone or WhatsApp.',
+      },
+    ],
+  },
+
+  'district-play': {
+    slug: 'district-play',
+    name: 'District Play',
+    vsPath: '/vs/district-play',
+    pricingPath: '/district-play-pricing',
+    vsTitle: 'BookTurfly vs District Play: Zero-Commission Direct Turf Software',
+    vsHeadlinePrefix: 'BookTurfly vs District Play:',
+    vsHeadlineItalic: 'keep repeat players on your own turf link.',
+    vsDescription:
+      'Compare District Play marketplace distribution vs BookTurfly flat ₹1,499/month zero-commission booking website, 5-minute UPI holds, and caretaker cash desk.',
+    vsKeywords: [
+      'BookTurfly vs District Play',
+      'District Play alternative for turf owners',
+      'District Play turf commission India',
+      'zero commission turf booking website',
+    ],
+    pricingTitle: 'District Play Pricing for Turf Owners vs Flat ₹1,499/Month',
+    pricingHeadlinePrefix: 'District Play pricing',
+    pricingHeadlineItalic: 'vs flat ₹1,499/month direct software.',
+    pricingDescription:
+      'Model District Play venue partner commissions and convenience fees against BookTurfly flat ₹1,499/month zero-commission turf booking software.',
+    pricingKeywords: [
+      'District Play pricing for turf owners',
+      'District Play venue commission',
+      'Zomato District Play turf fees',
+      'zero commission turf software India',
+    ],
+    termsDisclaimer:
+      'District Play partner commissions, payout timelines, and customer convenience fees are set by individual venue negotiation rather than a single public rate card and may change over time. Verify your own partner agreement and enter your actual rate in the calculator below.',
+    calculatorHint:
+      'Enter your venue\'s monthly slots, average rate, and your negotiated partner commission to compare against BookTurfly flat ₹1,499/month.',
+    defaultBookings: 120,
+    defaultAverage: 1300,
+    defaultCommission: 12,
+    vsHeroSummary:
+      'District Play brings large consumer app visibility in metros, while BookTurfly gives your turf its own branded booking website, 0% commission direct UPI payouts, and daily caretaker cash desk for a flat ₹1,499/month.',
+    pricingHeroSummary:
+      'Paying per-booking marketplace cuts on repeat neighborhood squads adds up quickly across prime evening hours. Use our honest fee calculator below to see how much stays in your bank when direct slots run on BookTurfly.',
+    whereCompetitorFits: [
+      'Reaching brand-new metro players browsing a dining and events super-app for weekend activities.',
+      'Listing hard-to-fill weekday morning or afternoon off-peak hours for incremental discovery.',
+    ],
+    whereBookTurflyFits: [
+      'Turning Google Maps searchers, Instagram followers, and regular WhatsApp groups into 0% commission direct bookings.',
+      'Running one live Postgres calendar across online UPI slots, phone holds, walk-ins, combined 5v5/7v7 pitches, and caretaker cash handovers.',
+      'Direct Razorpay settlement to your own bank account (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate vs 2.0% + GST published standard).',
+    ],
+    comparisonRows: [
+      {
+        feature: 'Commercial model',
+        competitor: 'Marketplace commission / partner fee structure (varies by agreement)',
+        bookturfly: `Flat ${FLAT_MONTHLY}/month (1-3 courts) or ${FLAT_ANNUAL}/year (${FLAT_ANNUAL_EQUIV}/mo) · 0% booking commission`,
+      },
+      {
+        feature: 'Your own branded booking domain',
+        competitor: 'Venue profile inside a shared consumer app alongside nearby rival turfs',
+        bookturfly: 'Dedicated yourturf.bookturfly.in or custom domain (book.yourturf.in) with zero competitor ads',
+      },
+      {
+        feature: 'Booking speed & checkout holds',
+        competitor: 'App-driven consumer checkout flow',
+        bookturfly: '3-tap mobile web checkout (no app download) + 5-minute atomic Postgres UPI hold',
+      },
+      {
+        feature: 'Walk-in desk & cash accountability',
+        competitor: 'Focused on online marketplace discovery',
+        bookturfly: 'Unified calendar (Online, Walk-in, Phone, Blocked) + caretaker cash handover + amount-locked balance UPI QR',
+      },
+      {
+        feature: 'Customer ownership',
+        competitor: 'Platform-managed consumer account relationship',
+        bookturfly: 'Full player CRM, WhatsApp opt-ins, traffic attribution, and CSV exports owned by your venue',
+      },
+    ],
+    pricingComponents: [
+      {
+        title: 'Negotiated venue partner commission',
+        tag: 'Varies by city & contract',
+        detail:
+          'Consumer marketplaces typically charge a percentage of each booked slot value or structure promotional discounts in your partner agreement.',
+      },
+      {
+        title: 'Repeat squad leakage',
+        tag: 'Compounds monthly',
+        detail:
+          'When regular teams re-book through a marketplace every Friday instead of your own link, every repeat match incurs recurring commission.',
+      },
+      {
+        title: 'BookTurfly flat SaaS subscription',
+        tag: `${FLAT_MONTHLY}/mo flat (1-3 courts)`,
+        detail:
+          'Zero booking commission. Growth (4-9 courts, up to 3 venues) is ₹2,499/mo; Enterprise adds ₹500/court above 9 (capped at ₹9,999/mo).',
+      },
+    ],
+    volumeScenarios: [
+      { label: 'Single Turf (100 slots/mo)', monthlySlots: 100, avgSlotInr: 1200, lowRatePercent: 10, highRatePercent: 15 },
+      { label: 'Busy Metro Box Cricket (180 slots/mo)', monthlySlots: 180, avgSlotInr: 1400, lowRatePercent: 10, highRatePercent: 15 },
+      { label: 'Multi-Court Arena (300 slots/mo)', monthlySlots: 300, avgSlotInr: 1500, lowRatePercent: 10, highRatePercent: 15 },
+    ],
+    publishedVsNegotiated: [
+      {
+        aspect: 'Per-booking commission',
+        competitor: 'Negotiated per venue agreement; not a single fixed public flat fee',
+        bookturfly: 'Published 0% booking commission on every direct slot',
+      },
+      {
+        aspect: 'Monthly software cost',
+        competitor: 'Scales up with gross slot volume',
+        bookturfly: 'Fixed ₹1,499/mo (1-3 courts) or ₹2,499/mo (4-9 courts)',
+      },
+      {
+        aspect: 'Payment settlement',
+        competitor: 'Marketplace settlement schedule per partner terms',
+        bookturfly: 'Direct to venue bank account via Razorpay OAuth (T+1 / Instant) or Pay at Venue',
+      },
+    ],
+    migrationSteps: [
+      {
+        title: 'Keep your prime hours direct on BookTurfly',
+        detail:
+          'Publish your branded website same-day (2-3 hours) with Pay at Venue and connect Google Maps and Instagram bio links straight to your live calendar.',
+      },
+      {
+        title: 'Use Tier-1 inbound sync during transition',
+        detail:
+          'Forward aggregator booking confirmation alerts into BookTurfly so external slots block your calendar automatically with zero double bookings.',
+      },
+      {
+        title: 'Convert repeat teams at the gate',
+        detail:
+          'Place your BookTurfly counter QR standee at reception so every squad scans to lock next week directly with 0% commission.',
+      },
+    ],
+    vsFaqs: [
+      {
+        question: 'Can I stay listed on District Play while launching BookTurfly?',
+        answer:
+          'Yes. BookTurfly has zero exclusivity. Many turf owners use aggregators strictly for weekday off-peak discovery while routing all Google Maps, Instagram, WhatsApp, and repeat evening bookings through their own BookTurfly link at 0% commission.',
+      },
+      {
+        question: 'Does BookTurfly handle late-night box cricket hours past midnight?',
+        answer:
+          'Yes. BookTurfly supports cross-midnight operating hours (such as 6 AM to 2 AM) with a configurable 2 AM business-day cutoff so nightly cash reconciliation never splits a late-night shift across two dates.',
+      },
+      {
+        question: 'How does BookTurfly prevent double bookings with external apps?',
+        answer:
+          'You can keep prime hours exclusive to your direct link and use our Tier-1 inbound aggregator sync webhook so external confirmation alerts block the matching slot in Postgres automatically.',
+      },
+      {
+        question: 'Who owns the player phone numbers booked on BookTurfly?',
+        answer:
+          'You do. Every booking builds your own player CRM with WhatsApp opt-in status, channel attribution (Google Maps, Instagram, WhatsApp), and full CSV export.',
+      },
+    ],
+    pricingFaqs: [
+      {
+        question: 'How many direct bookings pay for BookTurfly vs a 12% partner fee?',
+        answer:
+          'At a ₹1,200 slot and a 12% illustrative commission (₹144 per slot), just 11 direct bookings per month covers BookTurfly\'s entire ₹1,499/month subscription.',
+      },
+      {
+        question: 'Are online gateway charges included in BookTurfly ₹1,499/month?',
+        answer:
+          'BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card transactions through your own Razorpay merchant account carry the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard). Pay at Venue has ₹0 gateway cost.',
+      },
+      {
+        question: 'What does BookTurfly cost if I run 4 to 9 courts or multiple venues?',
+        answer:
+          'Single Venue (1 venue, 1-3 courts) is ₹1,499/mo (₹14,999/yr). Multi-Venue / Growth (up to 3 venues, 4-9 courts) is ₹2,499/mo (₹24,990/yr). Enterprise adds ₹500/court above 9, capped at ₹9,999/mo.',
+      },
+      {
+        question: 'How quickly can I publish my branded direct turf link?',
+        answer:
+          'Most turfs publish same-day (2-3 hours) with Pay at Venue enabled immediately while Razorpay OAuth merchant KYC completes in parallel.',
+      },
+    ],
+  },
+
+  turftown: {
+    slug: 'turftown',
+    name: 'Turf Town',
+    vsPath: '/vs/turftown',
+    pricingPath: '/compare/commission-vs-flat-fee',
+    vsTitle: 'BookTurfly vs Turf Town: Direct Turf Website & 0% Commission Desk',
+    vsHeadlinePrefix: 'BookTurfly vs Turf Town:',
+    vsHeadlineItalic: 'own your direct channel across India.',
+    vsDescription:
+      'Compare Turf Town vs BookTurfly flat ₹1,499/month turf booking website, 5-minute Postgres UPI holds, combined-pitch locks, and caretaker cash ledger.',
+    vsKeywords: [
+      'BookTurfly vs Turf Town',
+      'Turf Town alternative Chennai Bengaluru',
+      'zero commission turf booking software',
+      'turf operating system India',
+    ],
+    pricingTitle: 'Turf Town Pricing vs BookTurfly Flat ₹1,499/Month',
+    pricingHeadlinePrefix: 'Turf Town pricing',
+    pricingHeadlineItalic: 'vs flat-fee BookTurfly software.',
+    pricingDescription:
+      'Compare marketplace booking cuts vs BookTurfly flat ₹1,499/month zero-commission direct turf website.',
+    pricingKeywords: ['Turf Town commission', 'Turf Town pricing for owners', 'zero commission turf software'],
+    termsDisclaimer:
+      'Turf Town venue partner terms and commission structures vary by city and individual venue negotiation. Confirm your exact terms in your partner contract and model your numbers in the calculator below.',
+    calculatorHint:
+      'Plug in your monthly bookings, average hourly turf rate, and partner rate to compare annual take-home.',
+    defaultBookings: 110,
+    defaultAverage: 1200,
+    defaultCommission: 10,
+    vsHeroSummary:
+      'Turf Town focuses on urban football and community play in select metros like Chennai and Bengaluru, whereas BookTurfly gives any Indian sports arena its own zero-commission booking website and complete front-desk operating system.',
+    pricingHeroSummary:
+      'Compare percentage-based booking cuts against BookTurfly\'s predictable flat subscription.',
+    whereCompetitorFits: [
+      'Connecting with urban 5v5 football players in active local Turf Town city communities.',
+      'Filling open daytime slots when your venue wants external app discovery.',
+    ],
+    whereBookTurflyFits: [
+      'Direct bookings from Google Maps, Instagram, and WhatsApp at 0% commission.',
+      'Multi-sport arenas (box cricket, football, pickleball, badminton) with combined 5v5/7v7 pitch locks and 1-tap monsoon rain credits.',
+      'Full caretaker accountability: walk-in logging, QR check-in with amount-locked balance UPI QR, and shift cash handovers.',
+    ],
+    comparisonRows: [
+      {
+        feature: 'Pricing model',
+        competitor: 'Partner commission / marketplace agreement (varies by venue)',
+        bookturfly: `Flat ${FLAT_MONTHLY}/month (1-3 courts) · 0% booking commission`,
+      },
+      {
+        feature: 'Branded venue website',
+        competitor: 'Shared app venue profile',
+        bookturfly: '8 dedicated turf website templates on your own domain + 360° panorama & Google Maps embed',
+      },
+      {
+        feature: 'Combined pitch locking (5v5 + 5v5 = 7v7)',
+        competitor: 'Depends on manual slot setup',
+        bookturfly: 'Automatic Postgres parent-child court exclusion locks so overlapping 5v5 & 7v7 matches never clash',
+      },
+      {
+        feature: 'Monsoon rain protection',
+        competitor: 'Manual cancellations or refund friction',
+        bookturfly: '1-tap Rain Pause issuing automatic 14-day reschedule credits with zero cash refund bleed',
+      },
+    ],
+    pricingComponents: [
+      {
+        title: 'Marketplace booking commission',
+        tag: 'Contract-dependent',
+        detail: 'Per-booking deductions scale directly with your busiest weekend hours.',
+      },
+      {
+        title: 'BookTurfly flat monthly fee',
+        tag: `${FLAT_MONTHLY}/mo`,
+        detail: 'Predictable monthly or annual fee with 0% commission on unlimited direct bookings.',
+      },
+    ],
+    volumeScenarios: [
+      { label: 'Single Ground (100 slots/mo)', monthlySlots: 100, avgSlotInr: 1200, lowRatePercent: 10, highRatePercent: 15 },
+      { label: '2-Court Arena (200 slots/mo)', monthlySlots: 200, avgSlotInr: 1300, lowRatePercent: 10, highRatePercent: 15 },
+    ],
+    publishedVsNegotiated: [
+      {
+        aspect: 'Commission on repeat teams',
+        competitor: 'Per-booking partner fee under agreement',
+        bookturfly: '0% booking commission always',
+      },
+      {
+        aspect: 'Direct bank payout',
+        competitor: 'Scheduled partner payout cycle',
+        bookturfly: 'Direct Razorpay bank settlement (T+1 / Instant) or Pay at Venue',
+      },
+    ],
+    migrationSteps: [
+      {
+        title: 'Publish your direct site same-day',
+        detail: 'Go live in 2-3 hours with Pay at Venue while Razorpay OAuth finishes in parallel.',
+      },
+      {
+        title: 'Link Google Maps Book button',
+        detail: 'Point your Google Business Profile directly to your own live calendar.',
+      },
+    ],
+    vsFaqs: [
+      {
+        question: 'Does BookTurfly work for both Chennai/Bengaluru metros and Tier-2/3 cities?',
+        answer:
+          'Yes. Because BookTurfly powers your own mobile booking link and Google Maps conversion funnel, it works in every Indian city without waiting for marketplace density.',
+      },
+      {
+        question: 'Can BookTurfly lock two 5v5 pitches together when a 7v7 match books?',
+        answer:
+          'Yes. Our Postgres combined-pitch exclusion rules lock parent and child courts atomically so overlapping 5v5 and 7v7 bookings can never collide.',
+      },
+      {
+        question: 'How does BookTurfly handle rain cancellations?',
+        answer:
+          'One tap in your owner calendar pauses wet hours and issues automatic 14-day rain reschedule credits to affected players with zero cash refund loss.',
+      },
+      {
+        question: 'Can caretakers log gate walk-ins and cash handovers on Android?',
+        answer:
+          'Yes. Caretakers log walk-ins in 2 taps, scan player QR passes with amount-locked balance UPI QRs, and submit shift cash handovers from Chrome on any phone.',
+      },
+    ],
+    pricingFaqs: [
+      {
+        question: 'What is BookTurfly pricing for multi-court venues?',
+        answer:
+          '1-3 courts (1 venue) is ₹1,499/mo; 4-9 courts (up to 3 venues) is ₹2,499/mo; 10+ courts add ₹500/court above 9, capped at ₹9,999/mo.',
+      },
+      {
+        question: 'Does BookTurfly charge any booking commission on repeat matches?',
+        answer:
+          'Never. BookTurfly takes 0% booking commission on every online UPI slot, phone booking, and walk-in.',
+      },
+      {
+        question: 'What are the online UPI payment charges?',
+        answer:
+          'Pay at Venue has ₹0 online fee. Direct Razorpay OAuth carries the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard) settled straight to your bank.',
+      },
+      {
+        question: 'Is there an annual discount or Founding Tier-2/3 plan?',
+        answer:
+          'Yes. Annual plans give 2 months free (₹14,999/yr for Core, ₹24,990/yr for Growth), and eligible Tier-2/3 founding single venues can lock ₹11,988/yr (₹999/mo).',
+      },
+    ],
+  },
+
+  'turf-captain': {
+    slug: 'turf-captain',
+    name: 'Turf Captain',
+    vsPath: '/vs/turf-captain',
+    pricingPath: '/compare/commission-vs-flat-fee',
+    vsTitle: 'BookTurfly vs Turf Captain: Complete Direct Website & Anti-Leakage Desk',
+    vsHeadlinePrefix: 'BookTurfly vs Turf Captain:',
+    vsHeadlineItalic: 'direct bookings plus ironclad cash control.',
+    vsDescription:
+      'Compare Turf Captain vs BookTurfly: Postgres atomic 5-minute holds, 8 branded venue templates, 0.8% negotiated Razorpay partner UPI, and caretaker cash handovers.',
+    vsKeywords: [
+      'BookTurfly vs Turf Captain',
+      'Turf Captain alternative India',
+      'turf management software India',
+      'box cricket software India',
+    ],
+    pricingTitle: 'Turf Captain Pricing vs BookTurfly Flat ₹1,499/Month',
+    pricingHeadlinePrefix: 'Turf Captain pricing',
+    pricingHeadlineItalic: 'vs BookTurfly flat pricing.',
+    pricingDescription:
+      'Compare turf management plans, direct booking conversion, and payment setup against BookTurfly.',
+    pricingKeywords: ['Turf Captain pricing', 'turf software cost India', 'BookTurfly pricing'],
+    termsDisclaimer:
+      'Software features and subscription quotes for third-party turf tools may vary by plan tier and custom negotiation. Verify current rates directly with the vendor before deciding.',
+    calculatorHint:
+      'Compare direct booking conversion savings and flat subscription economics for your turf.',
+    defaultBookings: 100,
+    defaultAverage: 1100,
+    defaultCommission: 10,
+    vsHeroSummary:
+      'While back-office turf apps track schedules internally, BookTurfly pairs a high-converting mobile booking website (with 3-tap checkout, 360° tour, and viral WhatsApp squad invites) with Postgres double-booking locks and caretaker anti-leakage controls.',
+    pricingHeroSummary:
+      'Transparent, monotonic SaaS pricing starting at ₹1,499/month with zero hidden per-booking cuts.',
+    whereCompetitorFits: [
+      'Venues evaluating standalone internal scheduling utilities without needing a branded player-facing storefront.',
+    ],
+    whereBookTurflyFits: [
+      'Venues that want both a premium public booking website (custom domain, 8 templates, SEO city visibility) AND an owner/caretaker operations console in one system.',
+      'High-volume weekend arenas needing 5-minute active UPI holds, combined 5v5/7v7 court locking, and 1-tap monsoon rain credits.',
+      'Owners worried about gate cash skimming: amount-locked balance UPI QR at check-in + nightly shift cash handovers.',
+    ],
+    comparisonRows: [
+      {
+        feature: 'Player-facing website & SEO',
+        competitor: 'Basic booking link or back-office focus',
+        bookturfly: '8 stadium-grade templates, custom domain, dynamic OpenGraph match passes, and 360° panorama embed',
+      },
+      {
+        feature: 'Concurrency & double-booking safety',
+        competitor: 'App-level calendar updates',
+        bookturfly: 'Postgres time-range exclusion constraints + 5-minute atomic holds + combined-pitch locks',
+      },
+      {
+        feature: 'Payment gateway economics',
+        competitor: 'Standard gateway onboarding',
+        bookturfly: '2-minute Razorpay OAuth with negotiated 0.8% + GST partner rate (vs 2.0% + GST standard) + Pay at Venue',
+      },
+      {
+        feature: 'Caretaker cash anti-leakage',
+        competitor: 'Manual register logging',
+        bookturfly: 'Who\'s Holding Cash breakdown, dual-control shift handover approval, and 2 AM business-day cutoff',
+      },
+    ],
+    pricingComponents: [
+      {
+        title: 'BookTurfly Single Venue (1-3 Courts)',
+        tag: `${FLAT_MONTHLY}/mo`,
+        detail: 'Includes website, calendar, 5-minute UPI holds, walk-in desk, and daily EOD summary.',
+      },
+      {
+        title: 'BookTurfly Multi-Venue / Growth (4-9 Courts)',
+        tag: '₹2,499/mo',
+        detail: 'Up to 3 venues and 9 courts with combined pitch locks, cash handovers, and partner splits.',
+      },
+    ],
+    volumeScenarios: [
+      { label: 'Single Turf (100 slots/mo)', monthlySlots: 100, avgSlotInr: 1000, lowRatePercent: 10, highRatePercent: 15 },
+      { label: 'Multi-Court Arena (220 slots/mo)', monthlySlots: 220, avgSlotInr: 1200, lowRatePercent: 10, highRatePercent: 15 },
+    ],
+    publishedVsNegotiated: [
+      {
+        aspect: 'Monthly pricing transparency',
+        competitor: 'Often quote-based by venue size',
+        bookturfly: 'Published 3-tier ladder: ₹1,499 / ₹2,499 / +₹500 per extra court above 9 (capped at ₹9,999)',
+      },
+    ],
+    migrationSteps: [
+      {
+        title: 'Launch same-day with zero downtime',
+        detail: 'Configure your courts, day/time price grid, and opening hours in 15 minutes and go live with Pay at Venue.',
+      },
+    ],
+    vsFaqs: [
+      {
+        question: 'Can BookTurfly replace our WhatsApp + Excel sheet + separate website?',
+        answer:
+          'Yes. BookTurfly unifies your public booking website, live Postgres slot calendar, walk-in caretaker desk, Razorpay direct UPI payouts, and daily cash closing in one mobile-first platform.',
+      },
+      {
+        question: 'Do players have to download a mobile app to book?',
+        answer:
+          'No. Players book in 3 taps directly inside Chrome, Safari, or Instagram in-app browsers and receive a live QR match pass plus WhatsApp squad split card.',
+      },
+      {
+        question: 'How does BookTurfly prevent caretaker cash leakage?',
+        answer:
+          'Every check-in shows an amount-locked balance UPI QR for partial-advance bookings, tracks "Who is Holding Cash" per shift, and requires dual-control owner approval on cash handovers.',
+      },
+      {
+        question: 'Does BookTurfly support 360° turf tours and Google Maps embeds?',
+        answer:
+          'Yes. Every one of our 8 venue templates embeds your Google Maps location and interactive 360° turf panorama with zero extra API fee.',
+      },
+    ],
+    pricingFaqs: [
+      {
+        question: 'Is there any setup fee or long-term lock-in on BookTurfly?',
+        answer:
+          'No. Setup is included at ₹0, and you can cancel before your next billing cycle anytime with full customer CSV exports.',
+      },
+      {
+        question: 'How are multi-court arenas priced on BookTurfly?',
+        answer:
+          '1-3 courts (1 venue) is ₹1,499/mo; 4-9 courts (up to 3 venues) is ₹2,499/mo; 10+ courts add ₹500/court above 9, capped at ₹9,999/mo.',
+      },
+      {
+        question: 'What is the payment gateway fee for online UPI?',
+        answer:
+          'BookTurfly takes 0% commission. Razorpay OAuth carries our negotiated 0.8% + GST partner rate (vs 2.0% + GST published standard), and Pay at Venue is always ₹0.',
+      },
+      {
+        question: 'How fast can we switch from spreadsheets to BookTurfly?',
+        answer:
+          'Most venues configure courts, day/time price grids, and operating hours in 15 minutes and go live the same day (2-3 hours).',
+      },
+    ],
+  },
+
+  playzo: {
+    slug: 'playzo',
+    name: 'Playzo',
+    vsPath: '/vs/playzo',
+    pricingPath: '/compare/commission-vs-flat-fee',
+    vsTitle: 'BookTurfly vs Playzo: Flat-Fee Direct Turf OS Built for India',
+    vsHeadlinePrefix: 'BookTurfly vs Playzo:',
+    vsHeadlineItalic: 'direct UPI, rain credits, and zero commission.',
+    vsDescription:
+      'Compare Playzo vs BookTurfly for Indian turf and box cricket owners: unified walk-in calendar, tap-to-edit price grid, 5-minute UPI holds, and 0% booking commission.',
+    vsKeywords: [
+      'BookTurfly vs Playzo',
+      'Playzo alternative India',
+      'zero commission turf booking software',
+      'box cricket turf website software',
+    ],
+    pricingTitle: 'Playzo Pricing vs BookTurfly Flat ₹1,499/Month',
+    pricingHeadlinePrefix: 'Playzo pricing',
+    pricingHeadlineItalic: 'vs BookTurfly transparent tiers.',
+    pricingDescription:
+      'Compare Playzo vs BookTurfly pricing, payment gateway fees, and caretaker cash controls.',
+    pricingKeywords: ['Playzo pricing', 'Playzo vs BookTurfly', 'turf booking software price India'],
+    termsDisclaimer:
+      'Third-party vendor pricing, feature bundles, and gateway terms vary by plan and individual venue negotiation and can change over time. Always verify current pricing directly with the provider before subscribing.',
+    calculatorHint:
+      'Model your direct slot revenue and compare flat-fee software economics.',
+    defaultBookings: 120,
+    defaultAverage: 1200,
+    defaultCommission: 10,
+    vsHeroSummary:
+      'Both platforms help Indian turfs take direct bookings without marketplace commissions. BookTurfly goes deeper on Postgres double-booking safety (5-minute active holds + combined 5v5/7v7 court locking), negotiated 0.8% + GST Razorpay partner UPI, 1-tap monsoon rain credits, and caretaker cash handover accountability.',
+    pricingHeroSummary:
+      'Transparent monotonic tiers starting at ₹1,499/month (₹11,988/yr Founding Tier-2/3 lock) with zero booking commission.',
+    whereCompetitorFits: [
+      'Single-ground owners seeking a clean direct booking page and simple manual schedule.',
+    ],
+    whereBookTurflyFits: [
+      'Box cricket and football venues running late-night 2 AM shifts, combined 5v5/7v7 pitches, and partial 35% UPI advances.',
+      'Owners who need strict caretaker cash accountability (amount-locked balance UPI QR + dual-control cash handover sign-off).',
+      'Venues wanting 8 customizable templates, 360° panorama tours, and viral WhatsApp squad IN/OUT RSVP passes.',
+    ],
+    comparisonRows: [
+      {
+        feature: 'Unified walk-in & online calendar',
+        competitor: 'Weekly schedule grid for online and walk-in slots',
+        bookturfly: 'Unified weekly grid (Online, Walk-in, Phone, Blocked) backed by Postgres exclusion constraints + combined-pitch locking',
+      },
+      {
+        feature: 'Day & time price grid',
+        competitor: 'Day-of-week and time-band pricing table',
+        bookturfly: 'Tap-to-edit day/time ₹ matrix including cross-midnight 11 PM-2 AM bands, always computed server-side',
+      },
+      {
+        feature: 'Checkout & UPI hold protection',
+        competitor: 'Direct checkout flow',
+        bookturfly: '3-tap thumb-zone mobile flow + 5-minute active hold (+2 min uncontested extension) + negotiated 0.8% + GST Razorpay partner rate',
+      },
+      {
+        feature: 'Monsoon rain pause & squad growth',
+        competitor: 'Standard booking confirmations',
+        bookturfly: '1-tap Monsoon Rain-Credit engine (14-day reschedule credits) + interactive Squad IN/OUT RSVP & UPI split cards',
+      },
+    ],
+    pricingComponents: [
+      {
+        title: 'Single Venue (1-3 Courts)',
+        tag: '₹1,499/mo · ₹14,999/yr',
+        detail: 'Founding Tier-2/3 Annual Lock available at ₹11,988/yr (₹999/mo).',
+      },
+      {
+        title: 'Multi-Venue & Chains (4-9 / 10+ Courts)',
+        tag: '₹2,499/mo · +₹500/court above 9',
+        detail: 'Strictly monotonic ladder capped at ₹9,999/month for large multi-branch arena chains.',
+      },
+    ],
+    volumeScenarios: [
+      { label: 'Single Ground (120 slots/mo)', monthlySlots: 120, avgSlotInr: 1200, lowRatePercent: 10, highRatePercent: 15 },
+      { label: 'Multi-Court Arena (250 slots/mo)', monthlySlots: 250, avgSlotInr: 1400, lowRatePercent: 10, highRatePercent: 15 },
+    ],
+    publishedVsNegotiated: [
+      {
+        aspect: 'Payment gateway rate',
+        competitor: 'Standard published gateway fee (~2.0% + GST unless self-negotiated)',
+        bookturfly: 'Negotiated 0.8% + GST Razorpay partner rate via 2-min OAuth + ₹0 Pay at Venue',
+      },
+    ],
+    migrationSteps: [
+      {
+        title: 'Launch your turf link in 2-3 hours',
+        detail: 'Import your court names and time-band rates in minutes, publish with Pay at Venue, and connect Razorpay OAuth in parallel.',
+      },
+    ],
+    vsFaqs: [
+      {
+        question: 'Does BookTurfly ever change my slot prices automatically?',
+        answer:
+          'Never. You control every day and time-band rate in your Price Grid, and players see one exact server-verified price the moment they book.',
+      },
+      {
+        question: 'Can I collect a 35% advance via UPI and the balance at the venue?',
+        answer:
+          'Yes. BookTurfly supports full online UPI, 35% advance online (with amount-locked balance UPI QR at check-in), and Pay at Venue.',
+      },
+      {
+        question: 'How does BookTurfly prevent two teams from booking the same 8 PM Friday slot?',
+        answer:
+          'Checkout places a 5-minute atomic Postgres hold (plus one conditional +2 minute extension if uncontested) backed by database exclusion constraints and combined-pitch locks.',
+      },
+      {
+        question: 'How many website templates do I get on BookTurfly?',
+        answer:
+          'You get all 8 customizable venue website templates with adaptive photo framing, 360° panorama viewer, and custom domain support.',
+      },
+    ],
+    pricingFaqs: [
+      {
+        question: 'How does BookTurfly handle multi-court arenas above 9 courts?',
+        answer:
+          'Growth covers up to 3 venues and 9 courts at ₹2,499/mo. Above 9 courts, Enterprise adds ₹500 per extra court per month, capped at ₹9,999/mo regardless of how many branches you add.',
+      },
+      {
+        question: 'What is the Single Venue starting rate?',
+        answer:
+          'Single Venue (1 venue, 1-3 courts) is ₹1,499/month or ₹14,999/year (2 months free), with a Founding Tier-2/3 Annual Lock at ₹11,988/yr (₹999/mo).',
+      },
+      {
+        question: 'Are Razorpay gateway rates negotiated lower for BookTurfly venues?',
+        answer:
+          'Yes. Venues connecting through BookTurfly Razorpay Technology Partner OAuth receive the negotiated 0.8% + GST partner rate (vs 2.0% + GST published standard), with 0% BookTurfly markup.',
+      },
+      {
+        question: 'Can I cancel without lock-in and export my customer list?',
+        answer:
+          'Yes. Cancel anytime before your next billing cycle and export your full booking history and customer phone directory as CSV.',
       },
     ],
   },

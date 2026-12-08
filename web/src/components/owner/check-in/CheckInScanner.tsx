@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mapCheckInError, normalizeCheckInToken } from '@/lib/check-in/check-in';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
+import { QrImage } from '@/components/booking/QrImage';
 import { cn, formatDate, formatTime } from '@/lib/utils';
 
 type BarcodeDetectorResult = { rawValue?: string };
@@ -552,11 +553,10 @@ function ResultCard({
       </div>
 
       {balanceDue && (
-        <p className="mt-3 flex items-start gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
-          <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          Balance due {formatPaiseToRupees(receipt.outstandingPaise)}. Collect it before the
-          customer leaves.
-        </p>
+        <BalanceUpiQrHelper
+          outstandingPaise={receipt.outstandingPaise}
+          bookingCode={receipt.publicCode || 'SLOT'}
+        />
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -586,6 +586,97 @@ function Detail({
         {icon} {label}
       </dt>
       <dd className="mt-0.5 font-bold text-foreground">{value}</dd>
+    </div>
+  );
+}
+
+function BalanceUpiQrHelper({
+  outstandingPaise,
+  bookingCode,
+}: {
+  outstandingPaise: number;
+  bookingCode: string;
+}) {
+  const [vpa, setVpa] = React.useState('');
+  const [showQr, setShowQr] = React.useState(false);
+
+  React.useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('turfly.desk_upi_vpa.v1');
+      if (saved) setVpa(saved);
+    } catch {
+      // Ignore storage access restrictions.
+    }
+  }, []);
+
+  const handleVpaChange = (next: string) => {
+    setVpa(next);
+    try {
+      if (next.trim()) window.localStorage.setItem('turfly.desk_upi_vpa.v1', next.trim());
+      else window.localStorage.removeItem('turfly.desk_upi_vpa.v1');
+    } catch {
+      // Ignore storage write errors.
+    }
+  };
+
+  const rupeesExact = (outstandingPaise / 100).toFixed(2);
+  const cleanVpa = vpa.trim();
+  const upiUri =
+    cleanVpa && cleanVpa.includes('@')
+      ? `upi://pay?pa=${encodeURIComponent(cleanVpa)}&pn=${encodeURIComponent('BookTurfly Venue')}&am=${encodeURIComponent(rupeesExact)}&cu=INR&tn=${encodeURIComponent(`Balance ${bookingCode}`)}`
+      : null;
+
+  return (
+    <div className="mt-3 space-y-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="flex items-start gap-2 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+          <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+          Balance due {formatPaiseToRupees(outstandingPaise)}. Collect via amount-locked UPI QR or desk cash before play.
+        </p>
+        <button
+          type="button"
+          onClick={() => setShowQr((prev) => !prev)}
+          className="inline-flex min-h-10 items-center rounded-lg border border-amber-600/35 bg-background px-3 text-[11px] font-bold text-foreground"
+        >
+          {showQr ? 'Hide UPI QR' : 'Show locked UPI QR'}
+        </button>
+      </div>
+
+      {showQr ? (
+        <div className="rounded-xl border border-border bg-card p-3">
+          <label className="block">
+            <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Owner merchant UPI ID (saved on this device)
+            </span>
+            <input
+              type="text"
+              value={vpa}
+              onChange={(event) => handleVpaChange(event.target.value)}
+              placeholder="turfname@okhdfcbank or merchant@ybl"
+              className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground sm:text-xs"
+            />
+          </label>
+          {upiUri ? (
+            <div className="mt-3 flex flex-col items-center rounded-xl border border-border bg-white p-3 text-center">
+              <QrImage
+                value={upiUri}
+                label={`Amount-locked UPI QR for ${formatPaiseToRupees(outstandingPaise)}`}
+                size={180}
+              />
+              <p className="mt-2 text-xs font-extrabold tabular-nums text-slate-900">
+                Exact balance locked: {formatPaiseToRupees(outstandingPaise)}
+              </p>
+              <p className="text-[10px] text-slate-600">
+                Player scans with GPay, PhonePe, or Paytm. Settled straight to {cleanVpa}.
+              </p>
+            </div>
+          ) : (
+            <p className="mt-2 text-[11px] text-muted-foreground">
+              Enter your venue&apos;s UPI ID once to generate an amount-locked balance QR for every partial-advance arrival.
+            </p>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

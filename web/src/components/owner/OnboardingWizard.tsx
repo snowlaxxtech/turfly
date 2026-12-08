@@ -12,6 +12,7 @@ import {
   finalizeOnboarding,
 } from '@/app/owner/onboarding/actions';
 import { ALLOWED_IMAGE_ACCEPT, MAX_IMAGE_UPLOAD_BYTES } from '@/lib/security/upload-client';
+import { uploadTurfImage } from '@/lib/storage/upload-turf-image';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import { isSlugValid } from '@/lib/slug';
@@ -117,7 +118,7 @@ function buildInitialData(initial: OnboardingWizardProps['initial']): Onboarding
     branding: mergeRecord(DEFAULT_BRANDING, payload.branding),
     policies: mergeRecord(DEFAULT_POLICIES, payload.policies, {
       payment_policy: payload.policies?.payment_policy ?? venue?.payment_policy ?? 'pay_at_venue',
-      advance_percent: payload.policies?.advance_percent ?? venue?.advance_percent ?? 25,
+      advance_percent: payload.policies?.advance_percent ?? venue?.advance_percent ?? 35,
     }),
     declarations: mergeRecord(DEFAULT_DECLARATIONS, payload.declarations),
   };
@@ -519,19 +520,14 @@ export default function OnboardingWizard({ initial }: OnboardingWizardProps) {
     }
 
     try {
-      const body = new FormData();
-      body.set('venue_id', venueId);
-      body.set('kind', kind);
-      body.set('file', file);
-      const response = await fetch('/api/owner/uploads', { method: 'POST', body });
-      const result = await response.json().catch(() => null);
-      if (!response.ok || !result?.url) {
-        setError(result?.error || 'Upload failed. Try again.');
-        return null;
-      }
-      return result.url as string;
-    } catch {
-      setError('Upload failed. Check your connection and try again.');
+      const uploaded = await uploadTurfImage(file, venueId, kind);
+      return uploaded.publicUrl;
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Upload failed. Check your connection and try again.'
+      );
       return null;
     }
   }

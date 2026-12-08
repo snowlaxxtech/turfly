@@ -27,7 +27,7 @@ import { annualMonthlyEquivalent, formatInr, SITE_CONFIG } from '@/lib/site-conf
 
 const PAGE_TITLE = 'Turf Booking Software Across India - 0% Commission';
 const PAGE_DESCRIPTION =
-  'Compare zero-commission turf booking software across India\'s 12 highest-demand turf markets. Live slot holds, direct UPI settlement, and flat ₹1,499/month pricing.';
+  'Compare zero-commission turf booking software across India\'s 24 highest-demand turf markets. Live 5-minute UPI holds, direct bank settlement, and flat ₹1,499/month pricing.';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -77,8 +77,8 @@ const CORE_PILLARS = [
   },
   {
     icon: Globe,
-    title: 'Your branded website in 48 hours',
-    body: 'Publish on yourname.bookturfly.in or your own custom domain, connect Google Business Profile and Instagram links, and keep 100% of your customer list.',
+    title: 'Your branded website live same-day',
+    body: 'Publish on yourname.bookturfly.in or your own custom domain in 2-3 hours with Pay at Venue, connect Google Business Profile and Instagram links, and keep 100% of your customer list.',
   },
 ] as const;
 

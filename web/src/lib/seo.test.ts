@@ -220,7 +220,7 @@ describe('breadcrumb JSON-LD', () => {
       'About',
       'BookTurfly Team',
     ]);
-    expect(PROGRAMMATIC_CITY_SLUGS).toHaveLength(12);
+    expect(PROGRAMMATIC_CITY_SLUGS).toHaveLength(24);
   });
 });
 

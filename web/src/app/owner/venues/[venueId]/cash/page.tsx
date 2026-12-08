@@ -385,6 +385,64 @@ export default async function VenueCashPage({
           </div>
 
           <CashCard
+            title="Who is holding cash"
+            description="Live internal custody trail per team member. Compare pending handovers against physical drawer count before shift close."
+          >
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl border border-border bg-background p-3.5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  Unreconciled desk drawer
+                </p>
+                <p className="mt-1 font-display text-xl font-bold tabular-nums text-foreground">
+                  {formatInr(Math.max(0, expectedCashPaise - (totals.cash_handovers_approved_paise ?? 0)), 2)}
+                </p>
+                <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  Expected drawer minus approved handovers
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-background p-3.5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  Awaiting owner sign-off
+                </p>
+                <p className="mt-1 font-display text-xl font-bold tabular-nums text-amber-700 dark:text-amber-400">
+                  {formatInr(summary.pending_handovers_amount_paise ?? 0, 2)}
+                </p>
+                <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  {summary.pending_handovers_count ?? 0} caretaker shift handover
+                  {(summary.pending_handovers_count ?? 0) === 1 ? '' : 's'} pending
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-background p-3.5">
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  Approved handovers today
+                </p>
+                <p className="mt-1 font-display text-xl font-bold tabular-nums text-primary">
+                  {formatInr(totals.cash_handovers_approved_paise ?? 0, 2)}
+                </p>
+                <p className="mt-0.5 text-[10px] text-muted-foreground">
+                  Signed off by owner or manager
+                </p>
+              </div>
+            </div>
+            {handovers.filter((h) => h.status === 'requested').length > 0 ? (
+              <ul className="mt-3 divide-y divide-border rounded-xl border border-amber-500/25 bg-amber-500/[0.04] px-3.5 py-2">
+                {handovers
+                  .filter((h) => h.status === 'requested')
+                  .map((h) => (
+                    <li key={h.id} className="flex items-center justify-between gap-2 py-2 text-xs">
+                      <span className="font-semibold text-foreground">
+                        {h.from_user_name || 'Caretaker'} holding cash for {h.to_user_name || 'Owner'}
+                      </span>
+                      <span className="font-display font-bold tabular-nums text-amber-800 dark:text-amber-300">
+                        {formatInr(h.amount_paise, 2)}
+                      </span>
+                    </li>
+                  ))}
+              </ul>
+            ) : null}
+          </CashCard>
+
+          <CashCard
             title={`Drawer for ${formatDayMonthYear(selectedDate)}`}
             description="Cash collections and cash-paid expenses recorded for this business date. Verify this list against the physical drawer before closing the day."
           >

@@ -71,6 +71,11 @@ These names are required only when the corresponding capability is implemented a
 | `WORKER_SECRET` | server only | Authenticates the job worker invocation | Target |
 | `CRON_SECRET` | server only | Authenticates scheduled routes | Target |
 | `PLATFORM_ADMIN_BOOTSTRAP_EMAIL` | setup only | First admin bootstrap, never a password | Target |
+| `META_WHATSAPP_ACCESS_TOKEN` | server only | Direct Meta WhatsApp Cloud API permanent system token (utility templates only) | Code boundary present, credentials required |
+| `META_WHATSAPP_PHONE_NUMBER_ID` | server only | Direct Meta WhatsApp Cloud API phone number ID | Code boundary present, credentials required |
+| `NEXT_PUBLIC_LEGAL_ENTITY_NAME` | browser/server | Registered legal entity name displayed on `/grievance`, `/terms`, `/contact`, and JSON-LD | Optional override |
+| `NEXT_PUBLIC_REGISTERED_ADDRESS` | browser/server | Registered physical address displayed on `/grievance`, `/contact`, and JSON-LD | Optional override |
+| `NEXT_PUBLIC_GRIEVANCE_OFFICER` | browser/server | Named Grievance Officer displayed on `/grievance` and `/contact` | Optional override |
 
 Rules:
 

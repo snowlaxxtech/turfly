@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Calculator, Check, MessageCircle, QrCode } from 'lucide-react';
+import { ArrowRight, Calculator, Check, MessageCircle, QrCode, Trophy, Users } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
 import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd } from '@/lib/seo';
 
 const TITLE = 'Free tools for turf owners';
 const DESCRIPTION =
-  'Three free BookTurfly tools for venue owners: a WhatsApp slot availability message generator, a turf pricing and break-even calculator, and a Google review QR poster generator. All run in your browser without an account.';
+  'Five free BookTurfly tools for venue owners and captains: WhatsApp slot generator, turf pricing calculator, Google review QR poster, box cricket tournament bracket generator, and squad cost splitter. Zero login required.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -71,6 +71,34 @@ const TOOLS = [
     ],
     note: 'Scan and test your printed QR code on a phone before placing it at the turf counter.',
   },
+  {
+    href: '/tools/tournament-bracket',
+    icon: Trophy,
+    cta: 'Build knockout bracket',
+    title: 'Box cricket tournament bracket generator',
+    summary:
+      'Randomize 4, 8, or 16 teams into knockout fixtures, calculate your entry-fee pool, print a matchday poster, and share Round 1 on WhatsApp.',
+    highlights: [
+      'Instant random draw for 4, 8, or 16 turf teams',
+      'Calculates total prize/entry pool automatically',
+      'One-tap WhatsApp fixture card + printable poster',
+    ],
+    note: 'Runs locally in your browser with zero login or watermarks.',
+  },
+  {
+    href: '/tools/squad-cost-splitter',
+    icon: Users,
+    cta: 'Split match cost',
+    title: 'Turf squad cost splitter & UPI card',
+    summary:
+      'Split hourly turf rent plus ball or water extras across 2 to 24 players and copy a WhatsApp split card with an optional captain UPI pay link.',
+    highlights: [
+      'Includes slot rent plus ball, water, or floodlight extras',
+      'Quick presets for 6, 10, 12, 14, or 16 player squads',
+      'Generates a clean forwardable WhatsApp split card',
+    ],
+    note: 'Peer-to-peer arithmetic helper; captain UPI stays strictly on your own device.',
+  },
 ];
 
 export default async function ToolsPage() {
@@ -93,8 +121,8 @@ export default async function ToolsPage() {
               Free owner tools
             </p>
             <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
-              Three practical tools for{' '}
-              <span className="font-serif font-normal italic text-primary">turf owners.</span>
+              Five practical tools for{' '}
+              <span className="font-serif font-normal italic text-primary">turf owners &amp; captains.</span>
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
               No signup, no watermarks, and nothing stored on our servers. Pick a tool below and run it directly in your browser.

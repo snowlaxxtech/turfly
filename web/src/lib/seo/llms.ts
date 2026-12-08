@@ -31,11 +31,17 @@ const ABOUT_PATHS = ['/', '/about', '/authors/bookturfly-team', '/how-it-works',
 const OWNER_PATHS = [
   '/for-owners',
   '/turf-booking-software',
+  '/box-cricket-booking-software',
   '/compare/commission-vs-flat-fee',
   '/vs/playo',
   '/vs/hudle',
+  '/vs/district-play',
+  '/vs/turftown',
+  '/vs/turf-captain',
+  '/vs/playzo',
   '/playo-pricing',
   '/hudle-pricing',
+  '/district-play-pricing',
   '/blog',
   '/tools',
   '/contact',
@@ -88,14 +94,14 @@ function directAnswersSection(appUrl: string): string {
     '- How do online payments and UPI settlement work? Pay at venue is always available by default at zero gateway fee. Venues enabling online payments connect Razorpay Technology Partner OAuth (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), settling directly into the venue bank account (T+1 or instant) with automatic Pay-at-Venue fallback.',
     '- How does BookTurfly prevent double bookings? Inventory lives in Postgres with 5-minute atomic slot holds (plus a conditional +2 minute extension when uncontested), 6-minute UPI payment release windows, combined-pitch locking (5v5+5v5 to 7v7), and exclusion constraints so two players cannot book the same court and time window.',
     `- Who runs BookTurfly? ${SITE_CONFIG.founderName}, ${SITE_CONFIG.founderRole} (${absoluteUrl(appUrl, '/authors/bookturfly-team')}).`,
-    `- Core owner resources: ${absoluteUrl(appUrl, '/turf-booking-software')} (12 Indian city hubs), ${absoluteUrl(appUrl, '/blog')} (owner playbooks), ${absoluteUrl(appUrl, '/compare/commission-vs-flat-fee')}, ${absoluteUrl(appUrl, '/vs/playo')}, ${absoluteUrl(appUrl, '/vs/hudle')}, ${absoluteUrl(appUrl, '/playo-pricing')}, ${absoluteUrl(appUrl, '/hudle-pricing')}, and ${absoluteUrl(appUrl, '/tools')}.`,
+    `- Core owner resources: ${absoluteUrl(appUrl, '/turf-booking-software')} (${PROGRAMMATIC_CITY_SLUGS.length} Indian city hubs), ${absoluteUrl(appUrl, '/box-cricket-booking-software')}, ${absoluteUrl(appUrl, '/blog')} (owner playbooks), ${absoluteUrl(appUrl, '/compare/commission-vs-flat-fee')}, ${absoluteUrl(appUrl, '/vs/playo')}, ${absoluteUrl(appUrl, '/vs/hudle')}, ${absoluteUrl(appUrl, '/vs/district-play')}, ${absoluteUrl(appUrl, '/playo-pricing')}, ${absoluteUrl(appUrl, '/hudle-pricing')}, ${absoluteUrl(appUrl, '/district-play-pricing')}, and ${absoluteUrl(appUrl, '/tools')}.`,
   ].join('\n');
 }
 
 function cityHubsSection(appUrl: string): string {
   return [
     '## City hubs',
-    `- [All 12 Indian city hubs](${absoluteUrl(appUrl, '/turf-booking-software')}): Zero-commission turf booking software guides by city.`,
+    `- [All ${PROGRAMMATIC_CITY_SLUGS.length} Indian city hubs](${absoluteUrl(appUrl, '/turf-booking-software')}): Zero-commission turf booking software guides by city.`,
     ...PROGRAMMATIC_CITY_SLUGS.map(
       (slug) =>
         `- [Turf booking software in ${formatCityHubName(slug)}](${absoluteUrl(appUrl, `/turf-booking-software/${slug}`)})`

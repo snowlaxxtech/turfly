@@ -3,6 +3,8 @@ import { ArrowRight, Check, MessageCircle, Phone } from 'lucide-react';
 import { PublicNavbar, PublicFooter } from '@/components/common/Chrome';
 import { OwnerConsolePeek } from '@/components/home/OwnerConsolePeek';
 import { HomePricingSavings } from '@/components/home/HomePricingSavings';
+import { WeeklySlotGrid } from '@/components/owner/WeeklySlotGrid';
+import { TimeBlockPriceGrid } from '@/components/owner/TimeBlockPriceGrid';
 import { getGuardContext } from '@/lib/auth/guards';
 import {
   businessPhoneHref,
@@ -130,6 +132,60 @@ export default async function ForOwnersPage() {
 
             <div>
               <OwnerConsolePeek />
+            </div>
+          </div>
+        </section>
+
+        {/* Interactive Calendar & Dynamic Price Grid Showcases */}
+        <section className="border-b border-border bg-[#070b08] py-16 text-white sm:py-24">
+          <div className="container-wide space-y-20">
+            <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
+              <WeeklySlotGrid title="This week · Ground 1" interactiveDemo />
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#c9f16c]">
+                  Walk-ins count
+                </p>
+                <h2 className="mt-3 font-display text-3xl font-bold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl">
+                  Gate, phone or app. One calendar.
+                </h2>
+                <p className="mt-4 max-w-lg text-base leading-7 text-white/70">
+                  Most of your bookings never touch an app. Add a walk-in or phone hold in two taps
+                  and Postgres locks the slot just like an online UPI booking.
+                </p>
+                <ul className="mt-6 space-y-3 text-sm font-medium text-white/85">
+                  {[
+                    'Walk-ins and phone bookings carry zero commission',
+                    'Block hours for maintenance, rain pause, or tournaments',
+                    'Open, booked, held, and blocked slots tracked per ground',
+                  ].map((line) => (
+                    <li key={line} className="flex items-start gap-2.5">
+                      <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#c9f16c]/15 text-[#c9f16c]">
+                        <Check className="size-3.5" aria-hidden />
+                      </span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="grid items-center gap-10 border-t border-white/10 pt-16 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14">
+              <div className="order-2 lg:order-1">
+                <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#c9f16c]">
+                  Pricing you control
+                </p>
+                <h2 className="mt-3 font-display text-3xl font-bold leading-[1.06] tracking-[-0.03em] text-white sm:text-5xl">
+                  Charge more at 8 PM. Less at 3 PM.
+                </h2>
+                <p className="mt-4 max-w-lg text-base leading-7 text-white/70">
+                  Set a price for every slot by day and time, including late-night 11 PM to 2 AM box
+                  cricket hours, and change it whenever you like. BookTurfly never changes it for
+                  you. Players see one price, fixed the moment they book.
+                </p>
+              </div>
+              <div className="order-1 lg:order-2">
+                <TimeBlockPriceGrid title="Price grid · Ground 1" />
+              </div>
             </div>
           </div>
         </section>

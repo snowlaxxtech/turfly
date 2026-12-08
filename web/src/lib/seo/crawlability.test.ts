@@ -132,7 +132,14 @@ describe('SEO title, NAP consistency, blog crawlability, and competitor pages', 
 
   it('generates static params, accurate disclaimers, and full SEO index coverage for Playo and Hudle pages', async () => {
     const vsParams = generateVsStaticParams();
-    expect(vsParams).toEqual([{ competitor: 'playo' }, { competitor: 'hudle' }]);
+    expect(vsParams).toEqual([
+      { competitor: 'playo' },
+      { competitor: 'hudle' },
+      { competitor: 'district-play' },
+      { competitor: 'turftown' },
+      { competitor: 'turf-captain' },
+      { competitor: 'playzo' },
+    ]);
 
     for (const slug of COMPETITOR_SLUGS) {
       const profile = COMPETITOR_PROFILES[slug];
@@ -155,7 +162,15 @@ describe('SEO title, NAP consistency, blog crawlability, and competitor pages', 
     const llms = buildLlmsTxt({ appUrl: 'https://bookturfly.in', venues: [] });
     const robots = buildRobotsTxt({ siteUrl: 'https://bookturfly.in' });
 
-    for (const path of ['/vs/playo', '/vs/hudle', '/playo-pricing', '/hudle-pricing']) {
+    for (const path of [
+      '/vs/playo',
+      '/vs/hudle',
+      '/vs/district-play',
+      '/playo-pricing',
+      '/hudle-pricing',
+      '/district-play-pricing',
+      '/box-cricket-booking-software',
+    ]) {
       expect(staticPaths).toContain(path);
       expect(sitemapUrls).toContain(`https://bookturfly.in${path}`);
       expect(indexNowUrls).toContain(`https://bookturfly.in${path}`);

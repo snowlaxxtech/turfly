@@ -260,8 +260,34 @@ export function CourtsPricingStep({
         id="operations-hours"
         eyebrow="When you are open"
         title="Weekly opening hours"
-        description="Times use Asia/Kolkata. Days marked closed are skipped for bookings."
+        description="Times use Asia/Kolkata. Pick a 1-tap turf preset (including cross-midnight 2 AM box cricket hours) or fine-tune per day."
       >
+        <div className="mb-3 flex flex-wrap gap-2">
+          {[
+            { label: '6 AM - 11 PM Standard', open: '06:00', close: '23:00' },
+            { label: '6 AM - 2 AM Night Cricket', open: '06:00', close: '02:00' },
+            { label: '5 AM - 12 AM Extended', open: '05:00', close: '00:00' },
+          ].map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() =>
+                setData((prev) => ({
+                  ...prev,
+                  hours: prev.hours.map((row) => ({
+                    ...row,
+                    open: preset.open,
+                    close: preset.close,
+                    closed: false,
+                  })),
+                }))
+              }
+              className="min-h-11 rounded-full border border-border bg-background px-3.5 text-[11px] font-bold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
         <div className="space-y-2">
           {data.hours.map((hour, index) => (
             <div
@@ -317,8 +343,32 @@ export function CourtsPricingStep({
         id="operations-pricing"
         eyebrow="What it costs"
         title="Pricing and booking policies"
-        description="Prices are shown in rupees. Booking totals are always recalculated on the server."
+        description="Pick a quick Indian turf rate preset or enter your own weekday and weekend rates. Booking totals are always calculated on the server."
       >
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+            Smart presets:
+          </span>
+          {[
+            { label: 'Tier-2/3 Box Cricket (₹800 / ₹1,000)', weekday: 80000, weekend: 100000 },
+            { label: 'Metro 5v5 Turf (₹1,200 / ₹1,500)', weekday: 120000, weekend: 150000 },
+            { label: 'Prime 7v7 Arena (₹1,800 / ₹2,400)', weekday: 180000, weekend: 240000 },
+          ].map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() =>
+                update('pricing', {
+                  weekday_paise: preset.weekday,
+                  weekend_paise: preset.weekend,
+                })
+              }
+              className="min-h-10 rounded-full border border-border bg-background px-3 text-[11px] font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
             <FieldLabel htmlFor="pricing_weekday" required hint="Rs. per hour">
