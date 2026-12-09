@@ -365,7 +365,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         paragraphs: [
           'Multi-sport venues fail operationally when caretakers juggle separate notebooks for Cricket Bay 1, Football 7v7 (which combines Bay 1 + Bay 2), and Pickleball Courts A & B. One Friday evening mix-up wipes out an entire week of goodwill.',
           'Configure each physical court cleanly on your [BookTurfly turf booking software](/turf-booking-software) with sport-specific hourly grids, clear lighting surcharges, and [5-minute Postgres slot holds](/blog/stop-double-bookings-with-upi-slot-holds). When a captain selects "Pickleball Court 1" on your branded website, they see only pickleball rates and availability while your caretaker sees all courts side-by-side on one mobile screen.',
-          'Ready to map out your multi-sport site? You can [launch your venue website in 48 hours](/owner/signup) with unlimited draft court setups.',
+          'Ready to map out your multi-sport site? You can [launch your venue website in 2-3 hours](/owner/signup) with unlimited draft court setups.',
         ],
       },
     ],
@@ -1674,7 +1674,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         ],
         steps: [
           {
-            title: 'Launch your branded booking site in 48 hours',
+            title: 'Launch your branded booking site in 2-3 hours',
             detail:
               '[Sign up as an owner](/owner/signup), publish your courts, floodlight photos, and 3-tier rates on `yourturf.bookturfly.in`, and verify a live test booking.',
           },
@@ -2133,7 +2133,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
             ['Monthly software / cut', '10% to 15% per slot forever', '₹3,000+ hosting/maintenance', '₹1,499/mo flat (0% cut)'],
             ['Competitor ads shown', 'Yes (nearby rivals shown)', 'No', 'No (100% your brand)'],
             ['10-min Postgres slot holds', 'App-only (no walk-in sync)', 'Rarely built reliably', 'Built in + caretaker sync'],
-            ['Go-live speed', '1 to 2 weeks', '4 to 8 weeks', '48 hours'],
+            ['Go-live speed', '1 to 2 weeks', '4 to 8 weeks', '2-3 hours'],
           ],
         },
       },
@@ -2162,7 +2162,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           {
             title: 'Print your clean URL on gate boards, standees, and tournament banners',
             detail:
-              'Every physical banner and WhatsApp status now compounds your own permanent brand asset instead of growing a third-party app. Follow our [48-hour launch checklist](/blog/launch-turf-website-live-calendar-upi-desk-48-hours) to get live this week.',
+              'Every physical banner and WhatsApp status now compounds your own permanent brand asset instead of growing a third-party app. Follow our [same-day 2-3 hour launch checklist](/blog/launch-turf-website-live-calendar-upi-desk-48-hours) to get live this week.',
           },
         ],
         callout: {
@@ -2194,16 +2194,16 @@ export const BLOG_ARTICLES: BlogArticle[] = [
   },
   {
     slug: 'launch-turf-website-live-calendar-upi-desk-48-hours',
-    title: 'Launch Your Turf Website, Live Calendar & UPI Desk in 48 Hours',
+    title: 'Launch Your Turf Website, Live Calendar & UPI Desk in 2-3 hours',
     excerpt:
-      'Skip 3-week agency delays. Follow BookTurfly 48-hour checklist to go live with a branded booking site, 5-minute slot holds, and caretaker desk.',
+      'Skip 3-week agency delays. Follow BookTurfly same-day 2-3 hour checklist to go live with a branded booking site, 5-minute slot holds, and caretaker desk.',
     description:
-      'Hour-by-hour 48-hour launch checklist showing how Indian turf owners get their branded website, live calendar, and direct UPI desk live on BookTurfly.',
+      'Hour-by-hour same-day 2-3 hour launch checklist showing how Indian turf owners get their branded website, live calendar, and direct UPI desk live on BookTurfly.',
     category: 'Brand & Setup',
     coverTheme: 'launch-48h',
     coverImage: '/blog/brand-setup-turf.jpg',
     coverAlt:
-      '48-hour onboarding timeline showing an Indian turf owner launching a live booking website and UPI front desk',
+      'same-day 2-3 hour onboarding timeline showing an Indian turf owner launching a live booking website and UPI front desk',
     publishedAt: '2026-11-29',
     updatedAt: '2026-12-05',
     readMinutes: 5,
@@ -2211,15 +2211,15 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     author: 'BookTurfly Team',
     authorSlug: 'bookturfly-team',
     authorRole: 'Founder Desk, BookTurfly',
-    trendTag: '48-Hour Launch',
+    trendTag: 'Same-Day 2-3 Hr Launch',
     keywords: [
       'BookTurfly onboarding',
-      'launch turf booking website 48 hours',
+      'launch turf booking website 2-3 hours',
       'turf booking software ₹1499',
       'sports venue operating system India',
     ],
     keyTakeaway:
-      'BookTurfly launches your branded turf booking website, multi-court live slot calendar, 5-minute UPI holds, and walk-in caretaker desk in 48 hours for a flat ₹1,499/month with 0% booking commission and automatic Pay-at-Venue support from Day 1.',
+      'BookTurfly launches your branded turf booking website, multi-court live slot calendar, 5-minute UPI holds, and walk-in caretaker desk in 2-3 hours for a flat ₹1,499/month with 0% booking commission and automatic Pay-at-Venue support from Day 1.',
     takeaways: [
       'Day 1: enter your turf photos, courts, operating hours, and 3-tier pricing in 15 minutes (unlimited drafts included).',
       'Day 2: test a live booking on your preview link, train your caretaker on 2-tap walk-ins, wire Maps/Instagram, and go live.',
@@ -2231,12 +2231,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         heading: 'Built for busy turf owners, not software developers',
         paragraphs: [
           'Most turf operators we speak with in [Pune](/turf-booking-software/pune), [Hyderabad](/turf-booking-software/hyderabad), Bengaluru, and Ahmedabad already know they want their own direct booking site - they simply do not have 10 free hours to wrestle with WordPress plugins, DNS settings, or custom payment code.',
-          '[BookTurfly for venue owners](/for-owners) is engineered so you go from initial signup to taking real, clash-free direct bookings inside **48 hours**.',
+          '[BookTurfly for venue owners](/for-owners) is engineered so you go from initial signup to taking real, clash-free direct bookings inside **2-3 hours**.',
         ],
       },
       {
-        id: 'exact-48-hour-onboarding-checklist',
-        heading: 'Your exact 48-hour launch timeline',
+        id: 'exact-same-day-onboarding-checklist',
+        heading: 'Your exact same-day 2-3 hour launch timeline',
         paragraphs: [
           'Here is the exact sequence from the moment you [create your owner account](/owner/signup):',
         ],
@@ -2270,8 +2270,8 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           'Everything ships under one flat subscription - **₹1,499/month** (or **₹14,999/year** with two months free) and **0% BookTurfly booking commission**:',
         ],
         table: {
-          caption: '5-minute pre-launch checklist vs what goes live in 48 hours',
-          headers: ['What you bring (5 mins)', 'What goes live in 48 hours'],
+          caption: '5-minute pre-launch checklist vs what goes live in 2-3 hours',
+          headers: ['What you bring (5 mins)', 'What goes live in 2-3 hours'],
           rows: [
             ['Turf name + Google Maps address', 'Branded site (yourturf.bookturfly.in) + SEO schema'],
             ['5 to 8 daylight & LED floodlight photos', 'Fast mobile gallery + court selector'],
@@ -2305,7 +2305,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
     ],
     ctaHref: '/owner/signup',
-    ctaLabel: 'Launch your turf website in 48 hours',
+    ctaLabel: 'Launch your turf website in 2-3 hours',
   },
 ];
 

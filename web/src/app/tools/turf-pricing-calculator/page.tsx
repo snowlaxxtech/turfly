@@ -137,7 +137,7 @@ export default async function TurfPricingCalculatorPage() {
                 Direct Venue Booking · Zero Commission
               </p>
               <p className="mt-1 font-display text-lg font-semibold leading-snug text-white sm:text-xl">
-                Want these slot rates live with automated UPI slot booking? Launch your turf in 48 hours.
+                Want these slot rates live with automated UPI slot booking? Launch your turf in 2-3 hours.
               </p>
             </div>
             <Link
@@ -209,7 +209,7 @@ export default async function TurfPricingCalculatorPage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <ButtonLink href="/owner/signup" variant="premium" size="lg">Launch your turf in 48 hours <ArrowRight /></ButtonLink>
+                <ButtonLink href="/owner/signup" variant="premium" size="lg">Launch your turf in 2-3 hours <ArrowRight /></ButtonLink>
                 <Link href="/tools/review-qr" className="inline-flex h-12 items-center gap-2 rounded-2xl border border-border px-5 text-[13px] font-bold text-foreground transition-colors hover:border-primary/50 hover:text-primary">
                   <QrCode className="size-4" /> Review QR tool
                 </Link>

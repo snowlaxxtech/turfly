@@ -108,21 +108,29 @@ describe('Matchday White & Navy-Turf redesign regression guards', () => {
     expect(hero).toContain('Create Your Turf Site');
   });
 
-  it('streamlines the sticky header, unifies Player View and Owner Console, and adds the sticky mobile CTA bar', () => {
+  it('uses a mobile-first native app header (compact desktop language dropdown, no top mobile pills, mobile bottom tab bar) and interactive demos', () => {
     const chrome = readSrc('src/components/common/Chrome.tsx');
     const showcase = readSrc('src/components/home/HomeInteractiveShowcase.tsx');
     const home = readSrc('src/app/page.tsx');
-    const stickyBar = readSrc('src/components/home/StickyMobileCtaBar.tsx');
+    const hero = readSrc('src/components/home/FloodlitParallaxHero.tsx');
+    const consoleDemo = readSrc('src/components/demo/InteractiveOwnerConsoleDemo.tsx');
 
-    expect(chrome).toContain('variant="pills"');
+    expect(chrome).toContain('variant="menu"');
+    expect(chrome).not.toContain('variant="pills"');
     expect(chrome).not.toContain('>Get online<');
+    expect(chrome).toContain('/demo/console');
+    expect(chrome).toContain('/demo-website');
+    expect(chrome).toContain('PublicMobileTabBar');
+    expect(chrome).toContain('env(safe-area-inset-bottom)');
     expect(showcase).toContain('Player View');
     expect(showcase).toContain('Owner Console');
     expect(home).toContain('<FloodlitParallaxHero');
     expect(home).toContain('<HomeInteractiveShowcase');
-    expect(home).toContain('<StickyMobileCtaBar');
     expect(home).toContain('snap-x snap-mandatory');
     expect(home).not.toContain('open={index === 0}');
-    expect(stickyBar).toContain('env(safe-area-inset-bottom)');
+    expect(hero).toContain('Go live in 2-3 hours');
+    expect(hero).not.toContain('48 hours');
+    expect(consoleDemo).toContain('WeeklySlotGrid');
+    expect(consoleDemo).toContain('TimeBlockPriceGrid');
   });
 });

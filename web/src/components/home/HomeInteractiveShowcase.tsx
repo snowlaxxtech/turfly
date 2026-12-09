@@ -106,10 +106,10 @@ export function HomeInteractiveShowcase() {
 
             <div className="flex flex-wrap items-center gap-4 pt-1 text-sm font-semibold">
               <Link
-                href="/how-it-works"
+                href="/demo/console"
                 className="inline-flex min-h-11 items-center gap-1.5 text-primary hover:underline"
               >
-                See full walkthrough <ArrowRight className="size-3.5" aria-hidden />
+                Open full owner console demo <ArrowRight className="size-3.5" aria-hidden />
               </Link>
               <Link
                 href="/demo-website"

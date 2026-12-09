@@ -420,7 +420,7 @@ export default async function BookTurflyTeamAuthorPage() {
                   Ready to own your turf bookings at 0% commission?
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
-                  Preview your branded booking website, try the free owner tools, or launch your live venue desk in 48 hours.
+                  Preview your branded booking website, try the free owner tools, or launch your live venue desk in 2-3 hours.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">

@@ -6,7 +6,7 @@ import { UpgradeRequestForm } from '@/components/owner/OwnerForms';
 import { SubscriptionCheckoutCard } from '@/components/owner/SubscriptionCheckoutCard';
 import { getPlatformSubscriptionRazorpayConfig } from '@/lib/payments/platform-subscription';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
-import { SITE_CONFIG, formatInr } from '@/lib/site-config';
+import { SITE_CONFIG, PRICING_TIERS, calculatePlanMonthlyInr, formatInr } from '@/lib/site-config';
 import { AlertTriangle, Check, Clock, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 
@@ -62,48 +62,47 @@ export default async function OwnerSubscriptionPage() {
           </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <article className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="font-display text-lg font-bold text-foreground">Monthly</h2>
-                <p className="text-[11px] text-muted-foreground">Per venue</p>
-              </div>
-              <Badge variant="secondary">Monthly</Badge>
-            </div>
-            <p className="mt-3 font-display text-3xl font-bold tabular-nums text-foreground">
-              {formatInr(SITE_CONFIG.pricePerMonth)}
-              <span className="text-xs font-semibold text-muted-foreground"> / venue / month</span>
-            </p>
-            <ul className="mt-3 space-y-1.5 text-[11px] text-muted-foreground">
-              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> Booking website and calendar</li>
-              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> Live availability from Postgres</li>
-              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> Pay-at-venue and manual bookings</li>
-              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> Owner console and reports</li>
-            </ul>
-          </article>
-
-          <article className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="font-display text-lg font-bold text-foreground">Annual</h2>
-                <p className="text-[11px] text-muted-foreground">Per venue</p>
-              </div>
-              <Badge>{SITE_CONFIG.annualFreeMonths} months free</Badge>
-            </div>
-            <p className="mt-3 font-display text-3xl font-bold tabular-nums text-foreground">
-              {formatInr(SITE_CONFIG.annualPrice)}
-              <span className="text-xs font-semibold text-muted-foreground"> / venue / year</span>
-            </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              <span className="line-through">{formatInr(SITE_CONFIG.annualListPrice)}</span> list price
-            </p>
-            <ul className="mt-3 space-y-1.5 text-[11px] text-muted-foreground">
-              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> Everything in Monthly</li>
-              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> 12 months for the price of {12 - SITE_CONFIG.annualFreeMonths}</li>
-              <li className="flex items-center gap-1.5"><Check className="size-3 text-primary" /> One payment per year</li>
-            </ul>
-          </article>
+        <div className="grid gap-4 md:grid-cols-3">
+          {PRICING_TIERS.map((tier) => {
+            const isEnterprise = tier.id === 'enterprise';
+            const startMonthly = isEnterprise
+              ? calculatePlanMonthlyInr(10, 4).monthlyInr
+              : tier.monthlyPriceInr;
+            return (
+              <article
+                key={tier.id}
+                className={`rounded-2xl border bg-card p-5 shadow-sm ${
+                  tier.highlight ? 'border-primary/45 ring-1 ring-primary/15' : 'border-border'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-base font-bold text-foreground">{tier.name}</h2>
+                    <p className="text-[11px] font-semibold text-primary">{tier.capacityLabel}</p>
+                  </div>
+                  {tier.highlight ? <Badge>Popular</Badge> : null}
+                </div>
+                <p className="mt-3 font-display text-3xl font-bold tabular-nums text-foreground">
+                  {isEnterprise ? `${formatInr(startMonthly)}+` : formatInr(startMonthly)}
+                  <span className="text-xs font-semibold text-muted-foreground"> / month</span>
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {isEnterprise
+                    ? '₹2,499 + ₹500/court above 9 · capped ₹9,999/mo'
+                    : tier.annualPriceInr
+                      ? `Annual: ${formatInr(tier.annualPriceInr)}/yr (${SITE_CONFIG.annualFreeMonths} months free)`
+                      : tier.tagline}
+                </p>
+                <ul className="mt-3 space-y-1.5 text-[11px] text-muted-foreground">
+                  {tier.features.map((feat) => (
+                    <li key={feat} className="flex items-start gap-1.5">
+                      <Check className="mt-0.5 size-3 shrink-0 text-primary" /> {feat}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            );
+          })}
         </div>
 
         <section className="space-y-3">

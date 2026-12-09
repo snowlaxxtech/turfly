@@ -81,7 +81,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: HOME_SEO_TITLE,
-    description: '0% booking commission. Branded turf booking software, live calendar, and direct UPI payouts in 48 hours.',
+    description: '0% booking commission. Branded turf booking software, live calendar, and direct UPI payouts in 2-3 hours.',
     images: ['/opengraph-image'],
   },
   robots: indexingEnabled

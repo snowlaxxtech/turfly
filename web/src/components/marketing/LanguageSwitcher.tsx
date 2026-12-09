@@ -108,20 +108,30 @@ export function LanguageSwitcher({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className={cn('gap-1.5 px-2.5', className)} aria-label={ariaLabel}>
-          <Languages className="size-4" aria-hidden />
-          <span className="text-[11px] font-bold">{active.short}</span>
+        <Button
+          variant="outline"
+          size="sm"
+          className={cn(
+            'h-10 gap-1.5 rounded-full border-border bg-secondary/60 px-3 text-foreground hover:bg-secondary',
+            className
+          )}
+          aria-label={`${ariaLabel}: ${active.label}`}
+        >
+          <Languages className="size-3.5 text-primary" aria-hidden />
+          <span className="text-xs font-bold leading-none">{active.short}</span>
+          <ChevronDown className="size-3 text-muted-foreground" aria-hidden />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-40">
+      <DropdownMenuContent align="end" className="min-w-44 rounded-xl p-1.5">
         {OPTIONS.map((option) => (
           <DropdownMenuItem
             key={option.code}
             onSelect={() => select(option.code)}
-            className="min-h-11"
+            className="min-h-11 rounded-lg px-3 text-sm font-semibold"
           >
             <span lang={option.code}>{option.label}</span>
-            {option.code === value ? <Check className="ml-auto size-3.5 text-primary" aria-hidden /> : null}
+            <span className="ml-2 text-[11px] font-bold text-muted-foreground">{option.short}</span>
+            {option.code === value ? <Check className="ml-auto size-4 text-primary" aria-hidden /> : null}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

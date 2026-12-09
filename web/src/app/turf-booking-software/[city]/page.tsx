@@ -480,12 +480,12 @@ export default async function CityTurfBookingSoftwarePage({
           </div>
         </section>
 
-        {/* 3-Step 48-Hour Launch Checklist */}
+        {/* 3-Step Same-Day 2-3 Hr Launch Checklist */}
         <section className="border-y border-border bg-card py-12 sm:py-16">
           <div className="container-wide max-w-5xl">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
-                48-hour launch checklist
+                same-day 2-3 hour launch checklist
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
                 How {hub.name} turf owners go live in 3 steps
@@ -644,7 +644,7 @@ export default async function CityTurfBookingSoftwarePage({
                     Ready to launch your {hub.name} turf booking website?
                   </h2>
                   <p className="mt-2 text-sm leading-6 text-slate-300">
-                    Create unlimited free venue drafts, set up weekday and floodlight pricing, and start taking direct UPI or Pay-at-Venue bookings in under 48 hours.
+                    Create unlimited free venue drafts, set up weekday and floodlight pricing, and start taking direct UPI or Pay-at-Venue bookings in 2-3 hours.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">

@@ -487,7 +487,7 @@ export default async function BlogArticlePage({
                   0% Commission
                 </p>
                 <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
-                  Get your turf website, live slot holds, and direct UPI desk live in 48 hours.
+                  Get your turf website, live slot holds, and direct UPI desk live in 2-3 hours.
                 </p>
                 <Link
                   href="/owner/signup"
@@ -789,7 +789,7 @@ export default async function BlogArticlePage({
                   </span>
                 </h2>
                 <p className="mt-2.5 text-sm leading-6 text-slate-300">
-                  Launch your branded booking link, live slot calendar, 5-minute UPI holds, and walk-in caretaker desk in 48 hours.
+                  Launch your branded booking link, live slot calendar, 5-minute UPI holds, and walk-in caretaker desk in 2-3 hours.
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-3">

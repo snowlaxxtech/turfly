@@ -308,7 +308,7 @@ export default async function CommissionVsFlatFeePage() {
               Keep 100% of your repeat team bookings.
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">
-              Start free with your venue draft and go live on your own link in under 48 hours at {formatInr(SITE_CONFIG.pricePerMonth)}/month.
+              Start free with your venue draft and go live on your own link in 2-3 hours at {formatInr(SITE_CONFIG.pricePerMonth)}/month.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link

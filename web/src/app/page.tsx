@@ -14,7 +14,6 @@ import { FloodlitParallaxHero } from '@/components/home/FloodlitParallaxHero';
 import { HomeInteractiveShowcase } from '@/components/home/HomeInteractiveShowcase';
 import { HomePricingSavings } from '@/components/home/HomePricingSavings';
 import { TrackedCtaLink } from '@/components/home/HomeTrackers';
-import { StickyMobileCtaBar } from '@/components/home/StickyMobileCtaBar';
 import { getMarketingDictionary } from '@/i18n/server';
 import { getGuardContext } from '@/lib/auth/guards';
 import { buildFaqJsonLd, HOME_SEO_TITLE } from '@/lib/seo';
@@ -50,7 +49,7 @@ export const metadata: Metadata = {
     url: '/',
     title: HOME_SEO_TITLE,
     description:
-      'Zero-commission turf booking software for Indian arenas. Branded booking website, 5-minute UPI holds, walk-in caretaker sync, and direct bank payouts live in 48 hours.',
+      'Zero-commission turf booking software for Indian arenas. Branded booking website, 5-minute UPI holds, walk-in caretaker sync, and direct bank payouts live in 2-3 hours.',
     images: [
       {
         url: '/opengraph-image',
@@ -80,7 +79,7 @@ const VALUE_CARDS = [
     icon: CalendarCheck2,
     kicker: 'Zero Clashes',
     title: 'Walk-in + online slot sync',
-    body: 'Every checkout  minutes in Postgres. Phone bookings, desk walk-ins, and online slots share one live grid.',
+    body: 'Every checkout locks the court for 5 minutes in Postgres. Phone bookings, desk walk-ins, and online slots share one live grid.',
   },
   {
     icon: Landmark,
@@ -100,7 +99,7 @@ const FREE_LINKS = [
 const FAQS = [
   {
     q: 'Is BookTurfly really zero commission?',
-    a: 'Yes. BookTurfly charges a flat monthly or annual subscription per venue. We never take a percentage cut from your bookings.',
+    a: 'Yes. Single Venue (1 venue, 1-3 courts) is ₹1,499/mo (₹14,999/yr), Multi-Venue / Growth (up to 3 venues, 4-9 courts) is ₹2,499/mo (₹24,990/yr), and Arena Chain / Enterprise adds ₹500/court above 9 capped at ₹9,999/mo. We never take a percentage cut from your bookings.',
   },
   {
     q: 'Who receives the booking money and what are the gateway fees?',
@@ -333,7 +332,6 @@ export default async function HomePage() {
       </main>
 
       <PublicFooter locale={locale} />
-      <StickyMobileCtaBar whatsappUrl={waUrl} />
     </div>
   );
 }

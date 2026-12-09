@@ -148,7 +148,7 @@ export default async function WhatsAppSlotGeneratorPage() {
                 Direct Bookings · 5-minute Slot Holds
               </p>
               <p className="mt-1 font-display text-lg font-semibold leading-snug text-white sm:text-xl">
-                Want this WhatsApp slot list linked to live UPI slot booking? Launch your turf in 48 hours.
+                Want this WhatsApp slot list linked to live UPI slot booking? Launch your turf in 2-3 hours.
               </p>
             </div>
             <Link
@@ -188,7 +188,7 @@ export default async function WhatsAppSlotGeneratorPage() {
                 Let captains lock open slots themselves.
               </h2>
               <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                Pair your WhatsApp updates with a live BookTurfly booking link so teams can pick a court,  minutes and pay via UPI with 0% commission.
+                Pair your WhatsApp updates with a live BookTurfly booking link so teams can pick a court, lock it for 5 minutes and pay via UPI with 0% commission.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

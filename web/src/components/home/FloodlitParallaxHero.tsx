@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, LayoutDashboard, Smartphone } from 'lucide-react';
 import { TrackedCtaLink } from '@/components/home/HomeTrackers';
 
 export interface FloodlitParallaxHeroProps {
@@ -129,8 +130,8 @@ export function FloodlitParallaxHero({
           straight to your bank.
         </p>
 
-        {/* Single Clear Primary Conversion Action + Subtle Anchor */}
-        <div className="mt-7 flex w-full max-w-sm flex-col items-center gap-3 sm:mt-8 sm:max-w-none sm:flex-row sm:justify-center sm:gap-5">
+        {/* Primary Conversion Action + Direct Live Demo Shortcuts */}
+        <div className="mt-7 flex w-full max-w-sm flex-col items-center gap-3 sm:mt-8 sm:max-w-none">
           <TrackedCtaLink
             href="/owner/signup"
             event="cta_get_turf_online"
@@ -141,12 +142,22 @@ export function FloodlitParallaxHero({
             Create Your Turf Site <ArrowRight className="size-4" aria-hidden />
           </TrackedCtaLink>
 
-          <a
-            href="#live-preview"
-            className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-white/90 underline decoration-white/35 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
-          >
-            Try live preview <ArrowDown className="size-3.5" aria-hidden />
-          </a>
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:justify-center sm:gap-3">
+            <Link
+              href="/demo/console"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/[0.08] px-3.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/[0.15] sm:px-4 sm:text-sm"
+            >
+              <LayoutDashboard className="size-3.5 text-[#4ADE80]" aria-hidden />
+              <span>Owner Console</span>
+            </Link>
+            <Link
+              href="/demo-website"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/[0.08] px-3.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/[0.15] sm:px-4 sm:text-sm"
+            >
+              <Smartphone className="size-3.5 text-[#4ADE80]" aria-hidden />
+              <span>Live Site Preview</span>
+            </Link>
+          </div>
         </div>
 
         <p className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs font-medium text-slate-300 sm:text-sm">
@@ -154,7 +165,7 @@ export function FloodlitParallaxHero({
           <span aria-hidden>·</span>
           <span>No booking commissions</span>
           <span aria-hidden>·</span>
-          <span>Go live in 48 hours</span>
+          <span>Go live in 2-3 hours</span>
         </p>
       </div>
     </section>

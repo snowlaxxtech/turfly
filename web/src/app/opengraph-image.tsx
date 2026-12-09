@@ -106,7 +106,7 @@ export default function BookTurflyOpenGraphImage() {
                   maxWidth: '940px',
                 }}
               >
-                Your own turf booking website. Live in 48 hours.
+                Your own turf booking website. Live in 2-3 hours.
               </div>
               <div
                 style={{

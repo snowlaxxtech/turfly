@@ -44,7 +44,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'What is a slot hold, and how long does it last?',
         answer:
-          'When a player starts checkout, BookTurfly  minutes while they complete UPI payment. If payment finishes, the slot confirms automatically; if abandoned, it releases automatically for other teams.',
+          'When a player starts checkout, BookTurfly locks the slot in Postgres for 5 minutes (with one conditional +2 min extension when uncontested) while they complete UPI payment. If payment finishes, the slot confirms automatically; if abandoned, it releases automatically for other teams.',
       },
       {
         question: 'Do players need an account to browse or book?',
@@ -69,7 +69,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'How can turf owners avoid 15% marketplace commissions?',
         answer:
-          'BookTurfly charges a flat software subscription (₹1,499/month or ₹14,999/year with 2 months free) with 0% booking commission. Put your booking link on your Google Maps Book button, Instagram bio and WhatsApp captain groups so repeat teams book directly with you.',
+          'BookTurfly charges transparent flat pricing with 0% booking commission: Single Venue (1 venue, 1-3 courts) is ₹1,499/month or ₹14,999/year (2 months free; Founding Tier-2/3 Annual Lock ₹11,988/yr); Multi-Venue / Growth (up to 3 venues, 4-9 courts) is ₹2,499/month or ₹24,990/year; Arena Chain / Enterprise (10+ courts or 4+ venues) is ₹2,499/month + ₹500 per court above 9, capped at ₹9,999/month.',
       },
     ],
   },

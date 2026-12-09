@@ -446,7 +446,7 @@ export default async function TurfBookingSoftwarePillarPage() {
                   {formatInr(SITE_CONFIG.pricePerMonth)}/month flat / {formatInr(SITE_CONFIG.annualPrice)}/year ({SITE_CONFIG.annualFreeMonths} months free)
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
-                  Put your turf online at 0% commission in 48 hours.
+                  Put your turf online at 0% commission in 2-3 hours.
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-slate-300">
                   Start with an unlimited free venue draft, configure your live courts and floodlight rates, and publish with direct UPI or Pay-at-Venue when ready.

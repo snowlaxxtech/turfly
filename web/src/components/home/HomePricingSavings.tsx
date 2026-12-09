@@ -11,42 +11,54 @@ import {
   formatInr,
   PRICING_TIERS,
   SITE_CONFIG,
+  type PricingTier,
 } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
 const SLOT_RATES = [1000, 1200, 1500] as const;
 
-const PLAN_FEATURES = [
-  '1 venue · 1-3 courts (scales cleanly to 4-9 courts at ₹2,499/mo)',
-  'Branded booking website + 360 tour & Google Maps embed',
-  '5-minute active UPI holds & 35% advance / Pay at Venue',
-  'Online, phone and walk-in bookings in one weekly grid',
-  'Same-day launch (2-3 hours) & full data export anytime',
-];
-
 export function HomePricingSavings() {
   const [monthlyBookings, setMonthlyBookings] = React.useState(160);
   const [slotRate, setSlotRate] = React.useState<(typeof SLOT_RATES)[number]>(1000);
   const [billing, setBilling] = React.useState<'monthly' | 'annual'>('monthly');
+  const [selectedTierId, setSelectedTierId] = React.useState<PricingTier['id']>('core');
+
+  const activeTier = PRICING_TIERS.find((t) => t.id === selectedTierId) ?? PRICING_TIERS[0];
+  const isAnnual = billing === 'annual';
+
+  const activeMonthlyPrice =
+    activeTier.id === 'enterprise'
+      ? calculatePlanMonthlyInr(10, 4).monthlyInr
+      : activeTier.monthlyPriceInr;
+
+  const activeAnnualPrice =
+    activeTier.annualPriceInr ?? Math.round(activeMonthlyPrice * 12 * 0.85);
+
+  const effectiveTurflyMonthly = isAnnual
+    ? activeTier.id === 'core'
+      ? annualMonthlyEquivalent()
+      : Math.round(activeAnnualPrice / 12)
+    : activeMonthlyPrice;
 
   const monthlyGmv = monthlyBookings * slotRate;
   const commissionCost = Math.round(monthlyGmv * 0.15);
-  const effectiveTurflyMonthly =
-    billing === 'annual' ? annualMonthlyEquivalent() : SITE_CONFIG.pricePerMonth;
   const monthlySaved = Math.max(0, commissionCost - effectiveTurflyMonthly);
   const yearlySaved = monthlySaved * 12;
-
-  const isAnnual = billing === 'annual';
+  const annualPlanSaving =
+    activeTier.id === 'core'
+      ? annualSaving()
+      : Math.max(0, activeMonthlyPrice * 12 - activeAnnualPrice);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-start lg:gap-14">
-      {/* Left: Calm interactive commission ledger */}
+    <div className="grid gap-10 lg:grid-cols-[1.06fr_0.94fr] lg:items-start lg:gap-14">
+      {/* Left: Interactive Commission Savings Calculator */}
       <div>
         <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
           Stop paying 15% on teams who already know your turf.
         </h2>
         <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">
-          Adjust your monthly slots to compare what a marketplace commission takes versus a flat BookTurfly plan.
+          Adjust your monthly slots and pick your court tier to compare 15% marketplace fees against
+          a flat BookTurfly plan.
         </p>
 
         <div className="mt-8 rounded-2xl border border-border bg-secondary/45 p-5 sm:p-7">
@@ -105,7 +117,7 @@ export function HomePricingSavings() {
             </div>
             <div className="flex items-baseline justify-between gap-4">
               <dt className="text-muted-foreground">
-                BookTurfly flat fee {isAnnual ? '(annual avg)' : ''}
+                BookTurfly ({activeTier.name}) {isAnnual ? '(annual avg)' : ''}
               </dt>
               <dd className="font-semibold tabular-nums text-primary">
                 {formatInr(effectiveTurflyMonthly)} / mo
@@ -115,7 +127,7 @@ export function HomePricingSavings() {
               <dt className="font-semibold text-foreground">
                 You save every month
                 <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-                  Plan costs {formatInr(effectiveTurflyMonthly)}/mo
+                  {activeTier.capacityLabel} · {formatInr(effectiveTurflyMonthly)}/mo
                 </span>
               </dt>
               <dd className="text-right">
@@ -140,10 +152,17 @@ export function HomePricingSavings() {
         </div>
       </div>
 
-      {/* Right: Single clean pricing card with Monthly / Annual toggle */}
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-md sm:p-8">
+      {/* Right: Unified 3-Tier Monotonic Pricing Card */}
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-md sm:p-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <h3 className="font-display text-xl font-semibold text-foreground">One simple plan</h3>
+          <div>
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-primary">
+              0% Commission · Transparent Tiers
+            </p>
+            <h3 className="mt-0.5 font-display text-xl font-semibold text-foreground">
+              {activeTier.name}
+            </h3>
+          </div>
           <div
             role="tablist"
             aria-label="Billing interval"
@@ -176,39 +195,92 @@ export function HomePricingSavings() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-baseline gap-2">
-          <span className="font-display text-4xl font-semibold tracking-[-0.04em] tabular-nums text-foreground sm:text-5xl">
-            {isAnnual ? formatInr(SITE_CONFIG.annualPrice) : formatInr(SITE_CONFIG.pricePerMonth)}
-          </span>
-          <span className="text-sm text-muted-foreground">
-            {isAnnual ? '/ venue / year' : '/ venue / month'}
-          </span>
-          {isAnnual ? (
-            <span className="text-sm tabular-nums text-muted-foreground/70 line-through">
-              {formatInr(SITE_CONFIG.annualListPrice)}
-            </span>
-          ) : null}
+        {/* Interactive 3-Tier Selector */}
+        <div className="mt-4 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Select venue tier">
+          {PRICING_TIERS.map((tier) => {
+            const selected = tier.id === activeTier.id;
+            const labelShort =
+              tier.id === 'core' ? '1-3 Courts' : tier.id === 'growth' ? '4-9 Courts' : '10+ Courts';
+            const rateShort =
+              tier.id === 'enterprise'
+                ? `${formatInr(calculatePlanMonthlyInr(10, 4).monthlyInr)}+`
+                : formatInr(tier.monthlyPriceInr);
+            return (
+              <button
+                key={tier.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setSelectedTierId(tier.id)}
+                className={cn(
+                  'flex min-h-14 flex-col items-center justify-center rounded-xl border px-2 py-2 text-center transition-all',
+                  selected
+                    ? 'border-2 border-primary bg-primary/10 text-foreground shadow-xs'
+                    : 'border-border bg-secondary/40 text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                )}
+              >
+                <span className="text-[11px] font-bold leading-tight">{labelShort}</span>
+                <span className="mt-0.5 font-display text-xs font-extrabold tabular-nums text-primary">
+                  {rateShort}/mo
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        <p className="mt-2 text-sm text-muted-foreground">
+        <div className="mt-5 flex flex-wrap items-baseline gap-2">
+          <span className="font-display text-4xl font-semibold tracking-[-0.04em] tabular-nums text-foreground sm:text-5xl">
+            {isAnnual ? formatInr(activeAnnualPrice) : formatInr(activeMonthlyPrice)}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            {activeTier.id === 'enterprise'
+              ? isAnnual
+                ? '/ year (from 10 courts)'
+                : '/ month (from 10 courts)'
+              : isAnnual
+                ? '/ year'
+                : '/ month'}
+          </span>
+        </div>
+
+        <p className="mt-1.5 text-xs font-semibold text-primary">
+          {activeTier.capacityLabel}
+          {activeTier.id === 'enterprise'
+            ? ' · ₹2,499 + ₹500/court above 9 (capped ₹9,999/mo)'
+            : activeTier.id === 'core'
+              ? ' · Founding Tier-2/3 Lock: ₹11,988/yr (₹999/mo)'
+              : ''}
+        </p>
+
+        <p className="mt-1.5 text-sm text-muted-foreground">
           {isAnnual
-            ? `Works out to ${formatInr(annualMonthlyEquivalent())}/month. Save ${formatInr(annualSaving())} every year.`
+            ? `Works out to ${formatInr(effectiveTurflyMonthly)}/month. Save ${formatInr(annualPlanSaving)} every year.`
             : 'Billed monthly. Cancel anytime before the next billing cycle.'}
         </p>
 
         <TrackedCtaLink
-          href={isAnnual ? '/owner/signup?plan=annual' : '/owner/signup?plan=monthly'}
+          href={
+            activeTier.id === 'enterprise'
+              ? '/contact'
+              : isAnnual
+                ? `/owner/signup?plan=annual&tier=${activeTier.code}`
+                : `/owner/signup?plan=monthly&tier=${activeTier.code}`
+          }
           event={isAnnual ? 'cta_start_annual' : 'cta_start_monthly'}
           location={isAnnual ? 'pricing_annual' : 'pricing_monthly'}
           size="lg"
-          className="mt-6 min-h-12 w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
+          className="mt-5 min-h-12 w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
         >
-          {isAnnual ? `Start annual and save ${formatInr(annualSaving())}` : 'Start monthly'}{' '}
+          {activeTier.id === 'enterprise'
+            ? 'Talk to Founder Desk'
+            : isAnnual
+              ? `Start ${activeTier.name.split(' ')[0]} Annual & save ${formatInr(annualPlanSaving)}`
+              : `Start ${activeTier.name.split(' ')[0]} Monthly`}{' '}
           <ArrowRight className="size-4" aria-hidden />
         </TrackedCtaLink>
 
-        <ul className="mt-6 space-y-3 border-t border-border pt-6 text-sm text-foreground/90">
-          {PLAN_FEATURES.map((feature) => (
+        <ul className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm text-foreground/90">
+          {activeTier.features.map((feature) => (
             <li key={feature} className="flex items-start gap-2.5">
               <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
               <span>{feature}</span>
@@ -218,45 +290,10 @@ export function HomePricingSavings() {
 
         <p className="mt-5 text-xs leading-5 text-muted-foreground">
           {SITE_CONFIG.showGstNote ? 'GST extra where applicable. ' : ''}
-          BookTurfly takes 0% commission. Online UPI/card payments via your connected Razorpay merchant account carry the negotiated 0.8% + GST partner rate (vs 2.0% + GST published standard; effectively ~0.33% of full GMV on 35% advance bookings); Pay at Venue is free.
+          BookTurfly takes 0% commission. Online UPI/card payments via your connected Razorpay merchant
+          account carry the negotiated 0.8% + GST partner rate (vs 2.0% + GST published standard;
+          effectively ~0.33% of full GMV on 35% advance bookings); Pay at Venue is free.
         </p>
-
-        {/* Monotonic 3-Tier Strip */}
-        <div className="mt-5 border-t border-border pt-4">
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-            Multi-court &amp; chain plans (0% commission on all tiers)
-          </p>
-          <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
-            {PRICING_TIERS.map((tier) => {
-              const sample10 = calculatePlanMonthlyInr(10, 4).monthlyInr;
-              return (
-                <div
-                  key={tier.id}
-                  className={cn(
-                    'rounded-xl border p-2.5 text-xs',
-                    tier.highlight
-                      ? 'border-primary/35 bg-primary/[0.06]'
-                      : 'border-border bg-secondary/40'
-                  )}
-                >
-                  <p className="font-bold text-foreground">{tier.capacityLabel}</p>
-                  <p className="mt-1 font-display text-sm font-bold tabular-nums text-primary">
-                    {tier.id === 'enterprise'
-                      ? `${formatInr(sample10)}/mo+`
-                      : `${formatInr(tier.monthlyPriceInr)}/mo`}
-                  </p>
-                  <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">
-                    {tier.id === 'enterprise'
-                      ? `+₹${tier.extraCourtPriceInr}/court above 9 · capped ₹9,999`
-                      : tier.annualPriceInr
-                        ? `${formatInr(tier.annualPriceInr)}/yr (2 mo free)`
-                        : ''}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
       </div>
     </div>
   );

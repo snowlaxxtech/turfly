@@ -217,7 +217,7 @@ export default async function ForOwnersPage() {
         </section>
 
         {/* Savings & Pricing */}
-        <section className="border-b border-border bg-background py-16 sm:py-24">
+        <section id="pricing" className="scroll-mt-20 border-b border-border bg-background py-16 sm:py-24">
           <div className="container-wide">
             <HomePricingSavings />
 

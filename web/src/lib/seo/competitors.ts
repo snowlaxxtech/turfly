@@ -230,7 +230,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     ],
     migrationSteps: [
       {
-        title: 'Publish your direct turf website in 48 hours',
+        title: 'Publish your direct turf website in 2-3 hours',
         detail:
           'Create unlimited free drafts on BookTurfly, add your courts, photos, and weekday vs floodlight pricing, and launch your clean mobile booking link.',
       },
@@ -453,7 +453,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     ],
     migrationSteps: [
       {
-        title: 'Build your venue site draft free and launch in 48 hours',
+        title: 'Build your venue site draft free and launch in 2-3 hours',
         detail:
           'Add your courts, floodlight timings, photos, and weekday/weekend rate cards on BookTurfly, then connect Razorpay or start immediately with Pay at Venue.',
       },
