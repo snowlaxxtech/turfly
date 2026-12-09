@@ -133,4 +133,18 @@ describe('Matchday White & Navy-Turf redesign regression guards', () => {
     expect(consoleDemo).toContain('WeeklySlotGrid');
     expect(consoleDemo).toContain('TimeBlockPriceGrid');
   });
+
+  it('prevents Radix dropdown scroll-lock disappearance and includes Player vs Turf Owner toggle in AuthForm', () => {
+    const dropdown = readSrc('src/components/ui/dropdown-menu.tsx');
+    const themeToggle = readSrc('src/components/theme-toggle.tsx');
+    const langSwitcher = readSrc('src/components/marketing/LanguageSwitcher.tsx');
+    const authForm = readSrc('src/components/common/AuthForm.tsx');
+
+    expect(dropdown).toContain('modal = false');
+    expect(themeToggle).toContain('modal={false}');
+    expect(langSwitcher).toContain('modal={false}');
+    expect(authForm).toContain('Player');
+    expect(authForm).toContain('Turf Owner');
+    expect(authForm).toContain('Create account');
+  });
 });

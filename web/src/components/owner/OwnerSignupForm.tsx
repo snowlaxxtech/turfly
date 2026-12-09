@@ -14,7 +14,7 @@ import { formatInr, SITE_CONFIG } from '@/lib/site-config';
 import { formatVenueSubdomain } from '@/lib/venues/subdomain-slug';
 import { validateEmailStrict, validateMeaningfulText } from '@/lib/validation/inputs';
 import { cn } from '@/lib/utils';
-import { AlertCircle, Check, Eye, EyeOff, Globe, Mail, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Building2, Check, Eye, EyeOff, Globe, Mail, ShieldCheck, Users } from 'lucide-react';
 
 export interface OwnerSignupFormProps {
   initialVenue?: string;
@@ -109,6 +109,23 @@ export default function OwnerSignupForm({
       <div className={cn('w-full transition-[max-width] duration-200', termsAccepted ? 'max-w-md' : 'max-w-2xl')}>
         <div className="mb-6 flex flex-col items-center gap-3 text-center">
           <TurflyLogo />
+          <div
+            role="tablist"
+            aria-label="Account role"
+            className="grid w-full max-w-xs grid-cols-2 gap-1.5 rounded-2xl border border-border bg-secondary/75 p-1"
+          >
+            <Link
+              href="/signup"
+              className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Users className="size-3.5" aria-hidden />
+              <span>Player</span>
+            </Link>
+            <span className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-card px-3 text-xs font-bold text-foreground shadow-xs ring-1 ring-border">
+              <Building2 className="size-3.5 text-primary" aria-hidden />
+              <span>Turf Owner</span>
+            </span>
+          </div>
           <div>
             <h1 className="font-display text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-3xl">
               {initialVenue ? `Set up ${initialVenue}` : "Let's get your venue online."}
