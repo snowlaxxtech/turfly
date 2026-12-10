@@ -46,11 +46,15 @@ export function buildVenueTemplateData(input: {
 
   const mergedGallery = (() => {
     const list: string[] = [];
-    const sources = [
-      ...(Array.isArray(venue.gallery_urls) ? venue.gallery_urls : []),
-      ...siteConfig.media.gallery,
-      ...(Array.isArray(venue.gallery_images) ? venue.gallery_images : []),
-    ];
+    const hasVenueGallery =
+      (Array.isArray(venue.gallery_urls) && venue.gallery_urls.length > 0) ||
+      (Array.isArray(venue.gallery_images) && venue.gallery_images.length > 0);
+    const sources = hasVenueGallery
+      ? [
+          ...(Array.isArray(venue.gallery_urls) ? venue.gallery_urls : []),
+          ...(Array.isArray(venue.gallery_images) ? venue.gallery_images : []),
+        ]
+      : siteConfig.media.gallery;
     for (const item of sources) {
       if (typeof item === 'string' && item.trim() && !list.includes(item.trim())) {
         list.push(item.trim());
@@ -94,8 +98,8 @@ export function buildVenueTemplateData(input: {
     })),
     publicPhone: venue.public_phone || null,
     publicEmail: venue.public_email || null,
-    logoUrl: siteConfig.media.logoUrl || venue.logo_light_url || venue.logo_url || null,
-    coverImage: siteConfig.media.heroImageUrl || venue.cover_image || mergedGallery[0] || null,
+    logoUrl: venue.logo_url || venue.logo_light_url || siteConfig.media.logoUrl || null,
+    coverImage: venue.cover_image || siteConfig.media.heroImageUrl || mergedGallery[0] || null,
     galleryImages: mergedGallery,
     sports: venue.sports || [],
     facilities:

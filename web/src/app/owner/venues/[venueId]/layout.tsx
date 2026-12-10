@@ -51,7 +51,8 @@ export default async function VenueOwnerLayout({
     { label: 'Money & payouts', href: `/owner/venues/${venueId}/finance`, icon: 'finance', section: 'Turf & Money' },
     { label: 'Pricing & offers', href: `/owner/venues/${venueId}/pricing`, icon: 'pricing', section: 'Turf & Money' },
     { label: 'Website & photos', href: `/owner/venues/${venueId}/website`, icon: 'website', section: 'Turf & Money' },
-    { label: 'Staff & settings', href: `/owner/venues/${venueId}/settings`, icon: 'settings', section: 'Settings' },
+    { label: 'Staff & team', href: `/owner/venues/${venueId}/staff`, icon: 'staff', section: 'Settings' },
+    { label: 'Venue settings', href: `/owner/venues/${venueId}/settings`, icon: 'settings', section: 'Settings' },
   ];
 
   return (

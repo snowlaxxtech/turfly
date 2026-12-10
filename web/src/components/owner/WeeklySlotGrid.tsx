@@ -231,7 +231,9 @@ export function WeeklySlotGrid({
       <div className="overflow-x-auto px-3 py-4 sm:px-5">
         <div className="min-w-[330px]">
           <div className="grid grid-cols-[48px_repeat(7,minmax(0,1fr))] items-center gap-1.5 pb-2 text-center">
-            <span className="sr-only">Hour</span>
+            <div className="pe-1 text-end text-[10px] font-bold uppercase tracking-wider text-white/40">
+              Time
+            </div>
             {days.map((day) => (
               <span key={day.short} className="text-[11px] font-semibold text-white/60">
                 {day.short}
@@ -284,9 +286,19 @@ export function WeeklySlotGrid({
         {activeTarget ? (
           <div className="mt-3 rounded-xl border border-white/15 bg-[#141c16] p-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold text-white">
-                {days[activeTarget.dayIndex]?.short} · {formatHourShort(activeTarget.hour)}
-              </p>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-white">
+                  {days[activeTarget.dayIndex]?.short} · {formatHourShort(activeTarget.hour)}
+                  {cellMap.get(`${activeTarget.dayIndex}-${activeTarget.hour}`)?.label
+                    ? ` · ${cellMap.get(`${activeTarget.dayIndex}-${activeTarget.hour}`)?.label}`
+                    : ''}
+                </p>
+                {cellMap.get(`${activeTarget.dayIndex}-${activeTarget.hour}`)?.bookingCode ? (
+                  <p className="mt-0.5 font-mono text-[10px] text-[#c9f16c]">
+                    Booking {cellMap.get(`${activeTarget.dayIndex}-${activeTarget.hour}`)?.bookingCode}
+                  </p>
+                ) : null}
+              </div>
               <button
                 type="button"
                 onClick={() => setActiveTarget(null)}

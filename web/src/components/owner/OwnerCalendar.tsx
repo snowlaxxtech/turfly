@@ -701,8 +701,9 @@ export default function OwnerCalendar({
             weekDays.forEach((d, dayIndex) => {
               const courtSlots = byDateCourt[d]?.[courtItem.id] || [];
               courtSlots.forEach((s) => {
-                const hour = Number(s.start_time.slice(0, 2));
-                if (!Number.isFinite(hour)) return;
+                const rawHour = Number(s.start_time.slice(0, 2));
+                if (!Number.isFinite(rawHour)) return;
+                const hour = rawHour < 5 ? rawHour + 24 : rawHour;
                 const matchedBooking = initialBookings.find((b) => {
                   if (b.court_id !== courtItem.id) return false;
                   const bDate = new Date(new Date(b.starts_at).getTime() + 330 * 60_000).toISOString().slice(0, 10);
@@ -750,15 +751,6 @@ export default function OwnerCalendar({
               />
             );
           })}
-          <WeekView
-            dates={weekDays}
-            courts={visibleCourts}
-            hours={hours}
-            selectedDate={date}
-            today={today}
-            byDateCourt={byDateCourt}
-            onOpenDay={openDay}
-          />
         </div>
       ) : (
         <MonthView
@@ -773,125 +765,6 @@ export default function OwnerCalendar({
         />
       )}
     </div>
-  );
-}
-
-function WeekView({
-  dates,
-  courts,
-  hours,
-  selectedDate,
-  today,
-  byDateCourt,
-  onOpenDay,
-}: {
-  dates: string[];
-  courts: Court[];
-  hours: HoursRow[];
-  selectedDate: string;
-  today: string;
-  byDateCourt: Record<string, Record<string, Slot[]>>;
-  onOpenDay: (date: string) => void;
-}) {
-  return (
-    <>
-      <div className="mobile-scroll-x hidden pb-2 sm:block">
-        <div className="min-w-[760px]">
-          <div className="grid gap-2" style={{ gridTemplateColumns: '7rem repeat(7, minmax(0, 1fr))' }}>
-            <div aria-hidden="true" />
-            {dates.map((d, i) => {
-              const isSelected = d === selectedDate;
-              const isToday = d === today;
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => onOpenDay(d)}
-                  aria-label={`Open ${prettyDate(d, { weekday: 'long', day: 'numeric', month: 'long' })} in day view`}
-                  className={`min-h-12 rounded-xl border px-2 py-1.5 text-center transition-colors ${focusRing} ${
-                    isSelected ? 'border-primary/50 bg-primary/[0.06]' : 'border-border bg-card hover:border-primary/30'
-                  } ${isToday ? 'ring-1 ring-primary/30' : ''}`}
-                >
-                  <span className="block text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{weekdayLabels[i]}</span>
-                  <span className={`block font-display text-xs font-bold ${isToday ? 'text-primary' : 'text-foreground'}`}>
-                    {prettyDate(d, { day: 'numeric', month: 'short' })}
-                  </span>
-                </button>
-              );
-            })}
-            {courts.map((c) => (
-              <React.Fragment key={c.id}>
-                <div className="flex items-center rounded-xl border border-border bg-card px-2.5 py-2">
-                  <span className="truncate font-display text-[11px] font-bold text-foreground" title={c.name}>{c.name}</span>
-                </div>
-                {dates.map((d) => {
-                  const closed = isCourtClosed(hours, c.id, d);
-                  const chips = byDateCourt[d]?.[c.id] || [];
-                  return (
-                    <div
-                      key={d}
-                      className={`min-h-16 rounded-xl border p-1.5 ${closed ? 'border-dashed border-border bg-muted/20' : 'border-border bg-card'}`}
-                    >
-                      {closed ? (
-                        <span className="text-[10px] font-semibold text-muted-foreground">Closed</span>
-                      ) : chips.length ? (
-                        <div className="flex flex-wrap gap-1">
-                          {chips.map((s) => (
-                            <SlotChip key={s.slot_id} slot={s} dense onSelect={() => onOpenDay(d)} />
-                          ))}
-                        </div>
-                      ) : (
-                        <span className="text-[10px] text-muted-foreground">No slots</span>
-                      )}
-                    </div>
-                  );
-                })}
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="space-y-3 sm:hidden">
-        {dates.map((d) => (
-          <div key={d} className="rounded-2xl border border-border bg-card p-3.5">
-            <button
-              type="button"
-              onClick={() => onOpenDay(d)}
-              aria-label={`Open ${prettyDate(d, { weekday: 'long', day: 'numeric', month: 'long' })} in day view`}
-              className={`mb-2 flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-1 text-left ${focusRing}`}
-            >
-              <span className={`font-display text-sm font-bold ${d === today ? 'text-primary' : 'text-foreground'}`}>
-                {prettyDate(d, { weekday: 'long', day: 'numeric', month: 'short' })}
-              </span>
-              <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-primary">Open day</span>
-            </button>
-            <div className="space-y-2">
-              {courts.map((c) => {
-                const closed = isCourtClosed(hours, c.id, d);
-                const chips = byDateCourt[d]?.[c.id] || [];
-                return (
-                  <div key={c.id} className="grid grid-cols-[minmax(4.5rem,6rem)_1fr] items-start gap-2">
-                    <span className="truncate pt-1 text-[11px] font-semibold text-foreground" title={c.name}>{c.name}</span>
-                    {closed ? (
-                      <span className="pt-1 text-[10px] text-muted-foreground">Closed</span>
-                    ) : chips.length ? (
-                      <div className="flex flex-wrap gap-1">
-                        {chips.map((s) => (
-                          <SlotChip key={s.slot_id} slot={s} dense onSelect={() => onOpenDay(d)} />
-                        ))}
-                      </div>
-                    ) : (
-                      <span className="pt-1 text-[10px] text-muted-foreground">No slots</span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
-    </>
   );
 }
 

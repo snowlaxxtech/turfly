@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { Users } from 'lucide-react';
 import { requireVenueAccess } from '@/lib/auth/guards';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import SettingsForm from '@/components/owner/SettingsForm';
@@ -21,6 +23,23 @@ export default async function VenueSettingsPage({ params }: { params: Promise<{ 
   return (
     <div className="space-y-6 max-w-2xl">
       <SettingsForm venueId={venueId} venue={venue as any} />
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5">
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 font-display text-sm font-black text-foreground">
+            <Users className="size-4 text-primary" aria-hidden />
+            Staff &amp; Team Access
+          </h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Invite up to 5 managers or caretakers with restricted permissions and view who did what in the audit log.
+          </p>
+        </div>
+        <Link
+          href={`/owner/venues/${venueId}/staff`}
+          className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          Manage &amp; Invite Staff
+        </Link>
+      </div>
       <SubmitForReview venueId={venueId} slug={(venue as any).slug} status={(venue as any).status} />
       <WhatsappKit slug={(venue as any).slug} greeting={(venue as any).whatsapp_greeting} />
     </div>
