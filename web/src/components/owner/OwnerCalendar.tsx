@@ -102,16 +102,29 @@ function slotClasses(status: Slot['status'], selected = false) {
   }
 }
 
+type BookingRef = {
+  id: string;
+  court_id: string;
+  starts_at: string;
+  ends_at: string;
+  status: string;
+  booking_source?: string | null;
+  public_code?: string | null;
+  customer_name?: string | null;
+};
+
 export default function OwnerCalendar({
   venueId,
   courts,
   hours,
+  initialBookings = [],
 }: {
   venueId: string;
   courts: Court[];
   hours: HoursRow[];
+  initialBookings?: BookingRef[];
 }) {
-  const [view, setView] = useState<ViewMode>('day');
+  const [view, setView] = useState<ViewMode>('week');
   const [date, setDate] = useState(() => todayInIst());
   const [courtFilter, setCourtFilter] = useState<string>('all');
   const [slots, setSlots] = useState<Slot[] | null>(null);
@@ -690,9 +703,20 @@ export default function OwnerCalendar({
               courtSlots.forEach((s) => {
                 const hour = Number(s.start_time.slice(0, 2));
                 if (!Number.isFinite(hour)) return;
+                const matchedBooking = initialBookings.find((b) => {
+                  if (b.court_id !== courtItem.id) return false;
+                  const bDate = new Date(new Date(b.starts_at).getTime() + 330 * 60_000).toISOString().slice(0, 10);
+                  const bTime = new Date(new Date(b.starts_at).getTime() + 330 * 60_000).toISOString().slice(11, 16);
+                  return bDate === d && bTime === s.start_time.slice(0, 5);
+                });
+                const src = (matchedBooking?.booking_source || '').toLowerCase();
                 const kind =
                   s.status === 'booked'
-                    ? 'online'
+                    ? src === 'manual_walk_in' || src === 'walk_in'
+                      ? 'walk_in'
+                      : src === 'phone'
+                        ? 'phone'
+                        : 'online'
                     : s.status === 'blocked'
                       ? 'blocked'
                       : s.status === 'held'
@@ -703,6 +727,8 @@ export default function OwnerCalendar({
                   dateIso: d,
                   hour,
                   kind,
+                  bookingCode: matchedBooking?.public_code || undefined,
+                  label: matchedBooking?.customer_name || undefined,
                   pricePaise: s.price_paise,
                 });
               });

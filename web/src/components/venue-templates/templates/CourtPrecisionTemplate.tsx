@@ -170,7 +170,7 @@ export function CourtPrecisionTemplate({ data }: { data: VenueTemplateData }) {
               data={data}
               archetype={archetype}
               accent={accent}
-              heightClass="min-h-[280px] sm:min-h-[340px]"
+              heightClass="h-[280px] sm:h-[360px]"
               showOverlayHeader={false}
             />
           </div>

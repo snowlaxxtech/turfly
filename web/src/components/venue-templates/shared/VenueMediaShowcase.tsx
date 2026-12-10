@@ -247,7 +247,7 @@ export function VenueMediaShowcase({
       </div>
 
       {/* Main Stage */}
-      <div className={cn('relative w-full flex-1', heightClass)}>
+      <div className={cn('relative w-full min-h-[280px] flex-1', heightClass)}>
         {tab === 'photos' ? (
           <>
             {currentPhoto ? (

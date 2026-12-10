@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { AlertCircle, ArrowRight, CalendarDays, Clock, RefreshCw } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, CalendarDays, Clock, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 import {
@@ -1666,9 +1666,9 @@ export default function BookingWidget({
                 <button
                   type="button"
                   onClick={changeTime}
-                  className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                 >
-                  Change time
+                  <ArrowLeft className="size-3.5" aria-hidden /> Back to calendar
                 </button>
               </div>
 
@@ -1702,9 +1702,9 @@ export default function BookingWidget({
                 <button
                   type="button"
                   onClick={changeTime}
-                  className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                 >
-                  Change time
+                  <ArrowLeft className="size-3.5" aria-hidden /> Back to calendar
                 </button>
               </div>
 
@@ -1832,9 +1832,9 @@ export default function BookingWidget({
                 <button
                   type="button"
                   onClick={changeTime}
-                  className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                 >
-                  Change time
+                  <ArrowLeft className="size-3.5" aria-hidden /> Back to calendar
                 </button>
               </div>
 
