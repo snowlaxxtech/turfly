@@ -7,22 +7,11 @@ export const dynamic = 'force-dynamic';
 export const metadata = { robots: { index: false, follow: false } };
 
 const NAV: ShellNavItem[] = [
-  { label: 'Overview', href: '/platform-admin/overview', icon: 'overview', exact: true, section: 'Operations' },
-  { label: 'Approval queue', href: '/platform-admin/approvals', icon: 'passes', section: 'Operations' },
-  { label: 'Operations health', href: '/platform-admin/operations', icon: 'overview', section: 'Operations' },
-  { label: 'Support', href: '/platform-admin/support', icon: 'lookup', section: 'Operations' },
-  { label: 'Venues', href: '/platform-admin/venues', icon: 'venues', section: 'Supply' },
-  { label: 'Owners', href: '/platform-admin/owners', icon: 'staff', section: 'Supply' },
-  { label: 'Custom domains', href: '/platform-admin/domains', icon: 'venues', section: 'Supply' },
-  { label: 'Players', href: '/platform-admin/players', icon: 'profile', section: 'Demand' },
-  { label: 'Subscription plans', href: '/platform-admin/plans', icon: 'pricing', section: 'Revenue' },
-  { label: 'Subscriptions', href: '/platform-admin/subscriptions', icon: 'payments', section: 'Revenue' },
-  { label: 'Payments', href: '/platform-admin/payments', icon: 'bookings', section: 'Revenue' },
-  { label: 'Refunds', href: '/platform-admin/refunds', icon: 'audit', section: 'Revenue' },
-  { label: 'Reviews', href: '/platform-admin/reviews', icon: 'profile', section: 'Trust' },
-  { label: 'Audit logs', href: '/platform-admin/audit-logs', icon: 'settings', section: 'Trust' },
-  { label: 'Security', href: '/platform-admin/security', icon: 'audit', section: 'Trust' },
-  { label: 'Platform settings', href: '/platform-admin/settings', icon: 'settings', section: 'Trust' },
+  { label: 'Overview', href: '/platform-admin/overview', icon: 'overview', exact: true, section: 'Platform' },
+  { label: 'Approvals', href: '/platform-admin/approvals', icon: 'passes', section: 'Platform' },
+  { label: 'Venues', href: '/platform-admin/venues', icon: 'venues', section: 'Platform' },
+  { label: 'Billing', href: '/platform-admin/subscriptions', icon: 'payments', section: 'Platform' },
+  { label: 'Security', href: '/platform-admin/security', icon: 'audit', section: 'Platform' },
 ];
 
 export default async function PlatformAdminLayout({ children }: { children: React.ReactNode }) {

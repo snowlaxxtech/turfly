@@ -78,12 +78,12 @@ export function VenueSitePreview({ data, domain, templateId, device = 'desktop',
   );
 
   return (
-    <div className={cn('mx-auto w-full', device === 'mobile' ? 'max-w-[360px]' : 'max-w-none', className)}>
+    <div className={cn('mx-auto w-full', device === 'mobile' ? 'sm:max-w-[360px]' : 'max-w-none', className)}>
       <div
         className={cn(
           'overflow-hidden border bg-card shadow-sm',
           device === 'mobile'
-            ? 'rounded-[2rem] border-[6px] border-[#1a2420] shadow-xl'
+            ? 'rounded-2xl border-border sm:rounded-[2rem] sm:border-[6px] sm:border-[#1a2420] sm:shadow-xl'
             : 'rounded-2xl border-border',
         )}
         role="group"
@@ -91,7 +91,7 @@ export function VenueSitePreview({ data, domain, templateId, device = 'desktop',
       >
         {device === 'mobile' ? (
           <>
-            <div className="flex h-5 items-center justify-between bg-[#0a100d] px-4 text-[7px] font-bold text-white/50">
+            <div className="hidden h-5 items-center justify-between bg-[#0a100d] px-4 text-[7px] font-bold text-white/50 sm:flex">
               <span>9:41</span>
               <span className="flex items-center gap-1">
                 <span className="size-1.5 rounded-full bg-current" aria-hidden /> 5G

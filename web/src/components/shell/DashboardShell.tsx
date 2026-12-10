@@ -179,12 +179,78 @@ export function DashboardShell({
         );
       }
     }
+    if (pathname.startsWith('/platform-admin')) {
+      if (itemPath === '/platform-admin/approvals') {
+        return (
+          pathname.startsWith('/platform-admin/approvals') ||
+          pathname.startsWith('/platform-admin/support') ||
+          pathname.startsWith('/platform-admin/operations')
+        );
+      }
+      if (itemPath === '/platform-admin/venues') {
+        return (
+          pathname.startsWith('/platform-admin/venues') ||
+          pathname.startsWith('/platform-admin/owners') ||
+          pathname.startsWith('/platform-admin/players') ||
+          pathname.startsWith('/platform-admin/domains')
+        );
+      }
+      if (itemPath === '/platform-admin/subscriptions') {
+        return (
+          pathname.startsWith('/platform-admin/subscriptions') ||
+          pathname.startsWith('/platform-admin/payments') ||
+          pathname.startsWith('/platform-admin/refunds') ||
+          pathname.startsWith('/platform-admin/plans')
+        );
+      }
+      if (itemPath === '/platform-admin/security') {
+        return (
+          pathname.startsWith('/platform-admin/security') ||
+          pathname.startsWith('/platform-admin/audit-logs') ||
+          pathname.startsWith('/platform-admin/reviews') ||
+          pathname.startsWith('/platform-admin/settings')
+        );
+      }
+    }
     return pathname === itemPath || pathname.startsWith(itemPath + '/');
   };
 
   const isSubTabActive = (item: ShellNavItem) => {
     const [itemPath] = item.href.split('?');
     if (item.exact) return pathname === itemPath;
+    if (pathname.startsWith('/platform-admin')) {
+      if (itemPath === '/platform-admin/approvals') {
+        return (
+          pathname.startsWith('/platform-admin/approvals') ||
+          pathname.startsWith('/platform-admin/support') ||
+          pathname.startsWith('/platform-admin/operations')
+        );
+      }
+      if (itemPath === '/platform-admin/venues') {
+        return (
+          pathname.startsWith('/platform-admin/venues') ||
+          pathname.startsWith('/platform-admin/owners') ||
+          pathname.startsWith('/platform-admin/players') ||
+          pathname.startsWith('/platform-admin/domains')
+        );
+      }
+      if (itemPath === '/platform-admin/subscriptions') {
+        return (
+          pathname.startsWith('/platform-admin/subscriptions') ||
+          pathname.startsWith('/platform-admin/payments') ||
+          pathname.startsWith('/platform-admin/refunds') ||
+          pathname.startsWith('/platform-admin/plans')
+        );
+      }
+      if (itemPath === '/platform-admin/security') {
+        return (
+          pathname.startsWith('/platform-admin/security') ||
+          pathname.startsWith('/platform-admin/audit-logs') ||
+          pathname.startsWith('/platform-admin/reviews') ||
+          pathname.startsWith('/platform-admin/settings')
+        );
+      }
+    }
     return pathname === itemPath || pathname.startsWith(itemPath + '/');
   };
 
@@ -281,7 +347,7 @@ export function DashboardShell({
         label: 'Payments',
         items: [
           { label: 'Razorpay Setup', href: `${base}/payments/setup`, icon: 'payments' as ShellIcon, exact: true },
-          { label: 'Subscription', href: '/owner/subscription', icon: 'pricing' as ShellIcon },
+          { label: 'Subscription', href: `${base}/payments/subscription`, icon: 'pricing' as ShellIcon },
           { label: 'Cash & Closing', href: `${base}/cash`, icon: 'cash' as ShellIcon },
           { label: 'Ledger & Reports', href: `${base}/finance`, icon: 'finance' as ShellIcon },
           { label: 'UPI Queue', href: `${base}/payments/upi-queue`, icon: 'passes' as ShellIcon },
@@ -290,6 +356,80 @@ export function DashboardShell({
     }
     return null;
   }, [activeVenueId, pathname]);
+
+  const activePlatformAdminTabGroup = React.useMemo(() => {
+    if (!pathname.startsWith('/platform-admin')) return null;
+    if (
+      pathname.startsWith('/platform-admin/approvals') ||
+      pathname.startsWith('/platform-admin/support') ||
+      pathname.startsWith('/platform-admin/operations')
+    ) {
+      return {
+        label: 'Approvals & Ops',
+        items: [
+          { label: 'Approvals', href: '/platform-admin/approvals', icon: 'passes' as ShellIcon },
+          { label: 'Support', href: '/platform-admin/support', icon: 'lookup' as ShellIcon },
+          { label: 'Operations', href: '/platform-admin/operations', icon: 'overview' as ShellIcon },
+        ],
+      };
+    }
+    if (
+      pathname.startsWith('/platform-admin/venues') ||
+      pathname.startsWith('/platform-admin/owners') ||
+      pathname.startsWith('/platform-admin/players') ||
+      pathname.startsWith('/platform-admin/domains')
+    ) {
+      return {
+        label: 'Supply & Users',
+        items: [
+          { label: 'Venues', href: '/platform-admin/venues', icon: 'venues' as ShellIcon },
+          { label: 'Owners', href: '/platform-admin/owners', icon: 'staff' as ShellIcon },
+          { label: 'Players', href: '/platform-admin/players', icon: 'profile' as ShellIcon },
+          { label: 'Domains', href: '/platform-admin/domains', icon: 'website' as ShellIcon },
+        ],
+      };
+    }
+    if (
+      pathname.startsWith('/platform-admin/subscriptions') ||
+      pathname.startsWith('/platform-admin/payments') ||
+      pathname.startsWith('/platform-admin/refunds') ||
+      pathname.startsWith('/platform-admin/plans')
+    ) {
+      return {
+        label: 'Billing',
+        items: [
+          { label: 'Subscriptions', href: '/platform-admin/subscriptions', icon: 'payments' as ShellIcon },
+          { label: 'Payments', href: '/platform-admin/payments', icon: 'bookings' as ShellIcon },
+          { label: 'Refunds', href: '/platform-admin/refunds', icon: 'audit' as ShellIcon },
+          { label: 'Plans', href: '/platform-admin/plans', icon: 'pricing' as ShellIcon },
+        ],
+      };
+    }
+    if (
+      pathname.startsWith('/platform-admin/security') ||
+      pathname.startsWith('/platform-admin/audit-logs') ||
+      pathname.startsWith('/platform-admin/reviews') ||
+      pathname.startsWith('/platform-admin/settings')
+    ) {
+      return {
+        label: 'Security & Trust',
+        items: [
+          { label: 'Security', href: '/platform-admin/security', icon: 'audit' as ShellIcon },
+          { label: 'Audit Logs', href: '/platform-admin/audit-logs', icon: 'reports' as ShellIcon },
+          { label: 'Reviews', href: '/platform-admin/reviews', icon: 'reviews' as ShellIcon },
+          { label: 'Settings', href: '/platform-admin/settings', icon: 'settings' as ShellIcon },
+        ],
+      };
+    }
+    return null;
+  }, [pathname]);
+
+  const activeSubTabGroup: {
+    label: string;
+    backHref?: string;
+    backLabel?: string;
+    items: ShellNavItem[];
+  } | null = activeVenueTabGroup ?? activePlatformAdminTabGroup;
 
   const bottomNav = React.useMemo(() => {
     if (pathname.startsWith('/account')) {
@@ -301,7 +441,7 @@ export function DashboardShell({
       ];
     }
     if (pathname.startsWith('/platform-admin') || pathname.startsWith('/admin')) {
-      return resolvedNav.slice(0, 4).map((item) => ({
+      return resolvedNav.slice(0, 5).map((item) => ({
         label: item.label.split(' ')[0] || item.label,
         href: item.href,
         icon: item.icon,
@@ -512,26 +652,26 @@ export function DashboardShell({
                 </Link>
               </div>
             ) : null}
-            {activeVenueTabGroup?.backHref ? (
+            {activeSubTabGroup?.backHref ? (
               <div className="mb-3">
                 <Link
-                  href={activeVenueTabGroup.backHref}
+                  href={activeSubTabGroup.backHref}
                   className={cn(
                     'inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary',
                     focusRing
                   )}
                 >
-                  ← {activeVenueTabGroup.backLabel}
+                  ← {activeSubTabGroup.backLabel}
                 </Link>
               </div>
             ) : null}
-            {activeVenueTabGroup && activeVenueTabGroup.items.length > 0 && (
+            {activeSubTabGroup && activeSubTabGroup.items.length > 0 && (
               <nav
-                aria-label={`${activeVenueTabGroup.label} sections`}
+                aria-label={`${activeSubTabGroup.label} sections`}
                 className="no-scrollbar mb-5 -mx-4 flex snap-x overflow-x-auto border-b border-border px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
               >
                 <ul className="flex w-max items-stretch gap-1 pb-px">
-                  {activeVenueTabGroup.items.map((item) => {
+                  {activeSubTabGroup.items.map((item) => {
                     const Icon = ICONS[item.icon];
                     const active = isSubTabActive(item);
                     return (
