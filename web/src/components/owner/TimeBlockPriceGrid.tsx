@@ -154,7 +154,9 @@ export function TimeBlockPriceGrid({
       <div className="overflow-x-auto px-3 py-4 sm:px-5">
         <div className="min-w-[330px]">
           <div className="grid grid-cols-[78px_repeat(4,minmax(0,1fr))] items-center gap-2 pb-2 text-center">
-            <span className="sr-only">Time band</span>
+            <div className="text-left text-[10px] font-bold uppercase tracking-[0.12em] text-white/40">
+              Time
+            </div>
             {DEFAULT_DAY_GROUPS.map((day) => (
               <span
                 key={day.id}

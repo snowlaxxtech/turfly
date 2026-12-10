@@ -141,8 +141,14 @@ export default async function OwnerSubscriptionPage() {
                         {ent?.is_public ? 'public' : v.status === 'approved' ? 'hidden  -  entitlement' : v.status.replace(/_/g, ' ')}
                       </Badge>
                     </div>
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Need a custom plan?</p>
-                    <UpgradeRequestForm venueId={v.id} plans={planOptions} />
+                    <details className="text-right">
+                      <summary className="cursor-pointer list-none text-[11px] font-semibold text-muted-foreground hover:text-foreground">
+                        Need 4+ venues or custom billing?
+                      </summary>
+                      <div className="mt-2">
+                        <UpgradeRequestForm venueId={v.id} plans={planOptions} />
+                      </div>
+                    </details>
                   </div>
                 </div>
                 <SubscriptionCheckoutCard

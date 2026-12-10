@@ -44,12 +44,11 @@ export default async function VenueOwnerLayout({
   const venue = venueRes.data as any;
 
   const nav: ShellNavItem[] = [
-    { label: 'Overview', href: '/owner/dashboard', icon: 'overview', exact: true, section: 'Daily' },
+    { label: 'Back to dashboard', href: '/owner/dashboard', icon: 'overview', exact: true },
     { label: 'Calendar', href: `/owner/venues/${venueId}/calendar`, icon: 'calendar', section: 'Daily' },
     { label: 'Bookings', href: `/owner/venues/${venueId}/bookings`, icon: 'bookings', section: 'Daily' },
     { label: 'Check-in', href: `/owner/check-in?venue=${venueId}`, icon: 'passes', section: 'Daily' },
-    { label: 'Payments & payouts', href: `/owner/venues/${venueId}/payments/setup`, icon: 'payments', section: 'Turf & Money' },
-    { label: 'Money & cash', href: `/owner/venues/${venueId}/finance`, icon: 'finance', section: 'Turf & Money' },
+    { label: 'Money & payouts', href: `/owner/venues/${venueId}/finance`, icon: 'finance', section: 'Turf & Money' },
     { label: 'Pricing & offers', href: `/owner/venues/${venueId}/pricing`, icon: 'pricing', section: 'Turf & Money' },
     { label: 'Website & photos', href: `/owner/venues/${venueId}/website`, icon: 'website', section: 'Turf & Money' },
     { label: 'Staff & settings', href: `/owner/venues/${venueId}/settings`, icon: 'settings', section: 'Settings' },

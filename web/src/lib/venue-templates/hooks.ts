@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { readClientCache, writeClientCache } from '@/lib/cache/client-cache';
 
 export interface SplitPreset {
   id: string;
@@ -187,8 +188,13 @@ export function useAvailability(input: {
       setSlots(fallback);
       return;
     }
+    const cacheKey = `avail:${venueSlug}:${dateStr}`;
+    const cached = readClientCache<HeadlessSlot[]>(cacheKey);
+    if (cached && cached.length > 0) {
+      setSlots(cached);
+    }
     let cancelled = false;
-    setLoading(true);
+    if (!cached) setLoading(true);
 
     Promise.all(
       realCourts.slice(0, 4).map(async (court) => {
@@ -229,7 +235,12 @@ export function useAvailability(input: {
       .then((results) => {
         if (cancelled) return;
         const merged = results.flat();
-        setSlots(merged.length > 0 ? merged : fallback);
+        if (merged.length > 0) {
+          writeClientCache(cacheKey, merged);
+          setSlots(merged);
+        } else {
+          setSlots(fallback);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

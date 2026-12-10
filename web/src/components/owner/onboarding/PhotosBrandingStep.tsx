@@ -2,8 +2,7 @@
 
 import * as React from 'react';
 import { ChevronDown, ImagePlus, Loader2, RotateCcw, UploadCloud, X } from 'lucide-react';
-import { Input, Textarea } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { ALLOWED_IMAGE_ACCEPT } from '@/lib/security/upload-client';
 import { isSafePublicImageUrl } from '@/lib/url-safety';
 import { cn } from '@/lib/utils';
@@ -253,55 +252,62 @@ export function PhotosBrandingStep({
       <FormSection
         id="presentation-branding"
         eyebrow="Your identity"
-        title="Accent colour and words"
-        description="The template step updates the theme and recommended accent. You can fine-tune the accent here or come back after choosing a template."
+        title="Accent colour"
+        description="Pick a brand accent for buttons and badges. SEO title and description are auto-generated from your turf name, sports, and locality."
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <Label htmlFor="branding_accent">Accent</Label>
-          <input
-            id="branding_accent"
-            value={branding.accent || ''}
-            onChange={(event) => update('branding', { accent: event.target.value })}
-            placeholder="#5c7a24"
-            className="h-11 w-32 rounded-lg border border-input bg-background px-2 font-mono text-xs focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/15"
-          />
+        <div className="flex flex-wrap items-center gap-2.5">
+          {[
+            { hex: '#16A34A', label: 'Turf Green' },
+            { hex: '#059669', label: 'Emerald' },
+            { hex: '#0284C7', label: 'Sky' },
+            { hex: '#2563EB', label: 'Cobalt' },
+            { hex: '#7C3AED', label: 'Violet' },
+            { hex: '#D97706', label: 'Amber' },
+            { hex: '#E11D48', label: 'Crimson' },
+            { hex: '#0F172A', label: 'Matchday Navy' },
+          ].map((swatch) => {
+            const active = (branding.accent || '').toLowerCase() === swatch.hex.toLowerCase();
+            return (
+              <button
+                key={swatch.hex}
+                type="button"
+                aria-label={swatch.label}
+                aria-pressed={active}
+                title={swatch.label}
+                onClick={() => update('branding', { accent: swatch.hex })}
+                className={cn(
+                  'grid size-11 place-items-center rounded-full border transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  active ? 'border-foreground ring-2 ring-primary' : 'border-border'
+                )}
+              >
+                <span className="size-7 rounded-full" style={{ backgroundColor: swatch.hex }} />
+              </button>
+            );
+          })}
+          <label
+            htmlFor="branding_accent"
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 text-xs font-semibold text-foreground hover:border-primary/40"
+          >
+            <input
+              id="branding_accent"
+              type="color"
+              value={/^#[0-9a-fA-F]{6}$/.test(branding.accent || '') ? branding.accent : '#16A34A'}
+              onChange={(event) => update('branding', { accent: event.target.value })}
+              className="size-6 cursor-pointer rounded border-0 bg-transparent p-0"
+            />
+            Custom
+          </label>
           <button
             type="button"
             onClick={() => update('branding', { accent: '' })}
-            className="min-h-11 px-2 text-[10px] font-bold text-muted-foreground"
+            className="min-h-11 px-2 text-[10px] font-bold text-muted-foreground hover:text-foreground"
           >
             <RotateCcw className="mr-1 inline size-3" aria-hidden /> Reset
           </button>
         </div>
-        <p className="mt-1 text-[10px] text-muted-foreground">
-          Invalid or low-contrast accents fall back to the selected template&apos;s accessible accent.
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          SEO title &amp; meta description are automatically generated when you save.
         </p>
-
-        <div className="mt-4">
-          <FieldLabel htmlFor="branding_seo_title" hint="Up to 160">
-            SEO title
-          </FieldLabel>
-          <Input
-            id="branding_seo_title"
-            value={branding.seo_title || ''}
-            onChange={(event) => update('branding', { seo_title: event.target.value })}
-            placeholder="Green Arena Vasai - Book football turf"
-            maxLength={160}
-          />
-        </div>
-        <div className="mt-3">
-          <FieldLabel htmlFor="branding_seo_description" hint="Up to 300">
-            SEO description
-          </FieldLabel>
-          <Textarea
-            id="branding_seo_description"
-            value={branding.seo_description || ''}
-            onChange={(event) => update('branding', { seo_description: event.target.value })}
-            placeholder="Floodlit football turf in Vasai West with easy parking and online availability."
-            maxLength={300}
-            className="min-h-[72px] text-xs"
-          />
-        </div>
       </FormSection>
 
       <FormSection
@@ -316,7 +322,6 @@ export function PhotosBrandingStep({
             ['facebook', 'Facebook', 'https://facebook.com/yourvenue'],
             ['youtube', 'YouTube', 'https://youtube.com/@yourvenue'],
             ['x', 'X', 'https://x.com/yourvenue'],
-            ['website', 'Website', 'https://yourvenue.in'],
           ].map(([key, label, placeholder]) => (
             <div key={key}>
               <FieldLabel htmlFor={`branding_social_${key}`} hint="https://">

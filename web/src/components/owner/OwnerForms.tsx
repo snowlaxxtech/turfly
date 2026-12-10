@@ -159,9 +159,9 @@ export function UpgradeRequestForm({ venueId, plans }: { venueId: string; plans:
           {plans.map((p) => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>)}
         </SelectContent>
       </Select>
-      <Button type="submit" size="sm" variant="outline" loading={pending}>Request change</Button>
+      <Button type="submit" size="sm" variant="outline" loading={pending}>Request custom plan</Button>
       {state?.error && <span className="text-[10px] text-destructive">{state.error}</span>}
-      {state?.ok && <span className="text-[10px] font-bold text-primary">Request sent to support</span>}
+      {state?.ok && <span className="text-[10px] font-bold text-primary">Custom plan inquiry sent to team</span>}
     </form>
   );
 }

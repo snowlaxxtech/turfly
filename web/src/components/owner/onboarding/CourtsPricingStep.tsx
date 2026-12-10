@@ -48,6 +48,9 @@ export function CourtsPricingStep({
     }));
   };
 
+  const [defaultOpen, setDefaultOpen] = React.useState(data.hours[0]?.open || '06:00');
+  const [defaultClose, setDefaultClose] = React.useState(data.hours[0]?.close || '23:00');
+  const [pricingTab, setPricingTab] = React.useState<'weekday' | 'weekend' | 'custom'>('weekday');
   const sportOptions = data.sports.length ? data.sports : SPORTS.map(([value]) => value);
   const paymentPolicy = data.policies.payment_policy || 'pay_at_venue';
 
@@ -288,55 +291,128 @@ export function CourtsPricingStep({
             </button>
           ))}
         </div>
-        <div className="space-y-2">
-          {data.hours.map((hour, index) => (
-            <div
-              key={index}
-              className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-background p-3 sm:grid-cols-[3rem_1fr_1fr_auto] sm:items-center"
-            >
-              <span className="col-span-2 text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground sm:col-span-1">
-                {DAYS[hour.weekday] ?? `Day ${index + 1}`}
-              </span>
-              <div>
-                <FieldLabel htmlFor={`hours_${index}_open`} hint="Open">
-                  Open
-                </FieldLabel>
-                <Input
-                  id={`hours_${index}_open`}
-                  type="time"
-                  value={hour.open || '06:00'}
-                  disabled={Boolean(hour.closed)}
-                  title={hour.closed ? 'This day is marked closed.' : undefined}
-                  onChange={(event) => updateHour(index, { open: event.target.value })}
-                  className="h-11"
-                />
-              </div>
-              <div>
-                <FieldLabel htmlFor={`hours_${index}_close`} hint="Close">
-                  Close
-                </FieldLabel>
-                <Input
-                  id={`hours_${index}_close`}
-                  type="time"
-                  value={hour.close || '23:00'}
-                  disabled={Boolean(hour.closed)}
-                  title={hour.closed ? 'This day is marked closed.' : undefined}
-                  onChange={(event) => updateHour(index, { close: event.target.value })}
-                  className="h-11"
-                />
-              </div>
-              <label className="col-span-2 flex min-h-11 cursor-pointer items-center gap-2 text-[11px] font-semibold text-muted-foreground sm:col-span-1">
-                <input
-                  type="checkbox"
-                  checked={Boolean(hour.closed)}
-                  onChange={(event) => updateHour(index, { closed: event.target.checked })}
-                  className="size-4 accent-primary"
-                />
-                Closed
-              </label>
+        <div className="mb-3 rounded-xl border border-border bg-background p-3.5">
+          <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <div>
+              <FieldLabel htmlFor="default_open_time">Default opening</FieldLabel>
+              <Input
+                id="default_open_time"
+                type="time"
+                value={defaultOpen}
+                onChange={(event) => setDefaultOpen(event.target.value)}
+                className="h-11"
+              />
             </div>
-          ))}
+            <div>
+              <FieldLabel htmlFor="default_close_time">Default closing</FieldLabel>
+              <Input
+                id="default_close_time"
+                type="time"
+                value={defaultClose}
+                onChange={(event) => setDefaultClose(event.target.value)}
+                className="h-11"
+              />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11"
+              onClick={() =>
+                setData((prev) => ({
+                  ...prev,
+                  hours: prev.hours.map((row) => ({
+                    ...row,
+                    open: defaultOpen,
+                    close: defaultClose,
+                    closed: false,
+                  })),
+                }))
+              }
+            >
+              Apply to all days
+            </Button>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Open days:
+            </span>
+            {data.hours.map((hour, index) => {
+              const isOpen = !hour.closed;
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  aria-pressed={isOpen}
+                  onClick={() => updateHour(index, { closed: !hour.closed })}
+                  className={cn(
+                    'min-h-10 rounded-full border px-3 text-[11px] font-bold transition-colors',
+                    isOpen
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/40 text-muted-foreground line-through'
+                  )}
+                >
+                  {DAYS[hour.weekday] ?? `D${index + 1}`}
+                </button>
+              );
+            })}
+          </div>
         </div>
+
+        <details className="rounded-xl border border-border/80 bg-background/60 p-3">
+          <summary className="cursor-pointer list-none text-xs font-bold text-primary">
+            Customize individual day hours
+          </summary>
+          <div className="mt-3 space-y-2">
+            {data.hours.map((hour, index) => (
+              <div
+                key={index}
+                className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-background p-3 sm:grid-cols-[3rem_1fr_1fr_auto] sm:items-center"
+              >
+                <span className="col-span-2 text-[11px] font-black uppercase tracking-[0.12em] text-muted-foreground sm:col-span-1">
+                  {DAYS[hour.weekday] ?? `Day ${index + 1}`}
+                </span>
+                <div>
+                  <FieldLabel htmlFor={`hours_${index}_open`} hint="Open">
+                    Open
+                  </FieldLabel>
+                  <Input
+                    id={`hours_${index}_open`}
+                    type="time"
+                    value={hour.open || '06:00'}
+                    disabled={Boolean(hour.closed)}
+                    title={hour.closed ? 'This day is marked closed.' : undefined}
+                    onChange={(event) => updateHour(index, { open: event.target.value })}
+                    className="h-11"
+                  />
+                </div>
+                <div>
+                  <FieldLabel htmlFor={`hours_${index}_close`} hint="Close">
+                    Close
+                  </FieldLabel>
+                  <Input
+                    id={`hours_${index}_close`}
+                    type="time"
+                    value={hour.close || '23:00'}
+                    disabled={Boolean(hour.closed)}
+                    title={hour.closed ? 'This day is marked closed.' : undefined}
+                    onChange={(event) => updateHour(index, { close: event.target.value })}
+                    className="h-11"
+                  />
+                </div>
+                <label className="col-span-2 flex min-h-11 cursor-pointer items-center gap-2 text-[11px] font-semibold text-muted-foreground sm:col-span-1">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(hour.closed)}
+                    onChange={(event) => updateHour(index, { closed: event.target.checked })}
+                    className="size-4 accent-primary"
+                  />
+                  Closed
+                </label>
+              </div>
+            ))}
+          </div>
+        </details>
       </FormSection>
 
       <FormSection
@@ -369,8 +445,31 @@ export function CourtsPricingStep({
             </button>
           ))}
         </div>
+        <div className="mb-3 inline-flex rounded-xl border border-border bg-background p-1">
+          {(
+            [
+              { id: 'weekday', label: 'Weekday' },
+              { id: 'weekend', label: 'Weekend' },
+              { id: 'custom', label: 'Custom & Duration' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              aria-pressed={pricingTab === tab.id}
+              onClick={() => setPricingTab(tab.id)}
+              className={cn(
+                'min-h-10 rounded-lg px-3.5 text-xs font-bold transition-colors',
+                pricingTab === tab.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         <div className="grid gap-3 sm:grid-cols-3">
-          <div>
+          <div className={cn(pricingTab !== 'weekday' && 'hidden sm:block')}>
             <FieldLabel htmlFor="pricing_weekday" required hint="Rs. per hour">
               Weekday price
             </FieldLabel>
@@ -385,7 +484,7 @@ export function CourtsPricingStep({
               inputMode="numeric"
             />
           </div>
-          <div>
+          <div className={cn(pricingTab !== 'weekend' && 'hidden sm:block')}>
             <FieldLabel htmlFor="pricing_weekend" required hint="Rs. per hour">
               Weekend price
             </FieldLabel>
@@ -400,7 +499,7 @@ export function CourtsPricingStep({
               inputMode="numeric"
             />
           </div>
-          <div>
+          <div className={cn(pricingTab !== 'custom' && 'hidden sm:block')}>
             <FieldLabel htmlFor="pricing_duration" hint="15-180">
               Default session (minutes)
             </FieldLabel>
@@ -415,6 +514,11 @@ export function CourtsPricingStep({
             />
           </div>
         </div>
+        {pricingTab === 'custom' ? (
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            You can add peak evening, morning, and holiday price bands anytime from your Pricing &amp; Offers grid after setup.
+          </p>
+        ) : null}
         <p className="mt-3 rounded-xl bg-muted/60 p-3 text-[11px] leading-relaxed text-muted-foreground">
           Players will see {formatPaiseToRupees(Number(data.pricing.weekday_paise) || 0)}/hour on weekdays and{' '}
           {formatPaiseToRupees(Number(data.pricing.weekend_paise) || 0)}/hour on weekends.
@@ -469,19 +573,30 @@ export function CourtsPricingStep({
             </span>
           </p>
           {paymentPolicy === 'advance_online' ? (
-            <div className="mt-3 max-w-xs">
-              <FieldLabel htmlFor="policies_advance_percent" required hint="1-100%">
-                Advance percentage
-              </FieldLabel>
-              <Input
+            <div className="mt-3 max-w-sm rounded-xl border border-border bg-background p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel htmlFor="policies_advance_percent" required>
+                  Online advance percentage
+                </FieldLabel>
+                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-primary">
+                  {data.policies.advance_percent ?? 35}%
+                </span>
+              </div>
+              <input
                 id="policies_advance_percent"
-                type="number"
-                min={1}
+                type="range"
+                min={0}
                 max={100}
-                value={data.policies.advance_percent ?? 25}
+                step={5}
+                value={data.policies.advance_percent ?? 35}
                 onChange={(event) => update('policies', { advance_percent: Number(event.target.value) })}
-                inputMode="numeric"
+                className="mt-2 h-2 w-full cursor-pointer accent-primary"
               />
+              <div className="mt-1 flex justify-between text-[10px] font-semibold text-muted-foreground">
+                <span>0% (Pay at venue)</span>
+                <span>35% recommended</span>
+                <span>100% full</span>
+              </div>
             </div>
           ) : null}
         </fieldset>

@@ -83,10 +83,20 @@ export function generateCourtSlots(
   if (court.is_closed) return slots;
 
   const open = timeToMinutes(court.open_time);
-  const close = timeToMinutes(court.close_time);
+  let close = timeToMinutes(court.close_time);
+  if (close <= open) {
+    close += 24 * 60;
+  }
   const duration = court.default_duration_minutes || 60;
   const step = duration + (court.buffer_minutes || 0);
   const weekday = new Date(`${ctx.date}T12:00:00Z`).getUTCDay();
+
+  const normalizeInterval = (s: string, e: string): [number, number] => {
+    const sMin = timeToMinutes(s);
+    let eMin = timeToMinutes(e);
+    if (eMin <= sMin) eMin += 24 * 60;
+    return [sMin, eMin];
+  };
 
   for (let m = open; m + duration <= close; m += step) {
     const start = minutesToTime(m);
@@ -100,9 +110,13 @@ export function generateCourtSlots(
     );
     const slotStartUtc = localMidnightUtc + (m - ctx.tzOffsetMinutes) * 60_000;
 
-    const reservation = reservations.find(
-      (r) => r.court_id === court.id && doIntervalsOverlap(start, end, r.start_time, r.end_time)
-    );
+    const reservation = reservations.find((r) => {
+      if (r.court_id !== court.id) return false;
+      const [rStart, rEnd] = normalizeInterval(r.start_time, r.end_time);
+      const rStartAdj = rStart < open ? rStart + 24 * 60 : rStart;
+      const rEndAdj = rEnd <= rStartAdj ? rEnd + 24 * 60 : rEnd;
+      return m < rEndAdj && m + duration > rStartAdj;
+    });
 
     const price = resolveSlotPrice({
       dateStr: ctx.date,

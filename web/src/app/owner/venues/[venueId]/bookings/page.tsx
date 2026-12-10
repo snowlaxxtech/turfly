@@ -15,7 +15,7 @@ import { venueSubdomainUrl } from '@/lib/brand';
 import { ButtonLink } from '@/components/ui/Button';
 import { formatInr } from '@/lib/cash/money';
 import { formatDate } from '@/lib/utils';
-import { CalendarRange, RefreshCw, ScanLine, Ticket } from 'lucide-react';
+import { CalendarRange, MessageCircle, Phone, RefreshCw, ScanLine, Ticket } from 'lucide-react';
 
 export const metadata = { title: 'Bookings' };
 export const dynamic = 'force-dynamic';
@@ -231,6 +231,26 @@ export default async function OwnerBookingsPage({
                       </div>
                       <p className="mt-2 text-sm font-semibold text-foreground">{booking.customer_name}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">{booking.customer_phone || 'No phone recorded'}</p>
+                      {booking.customer_phone ? (
+                        <div className="mt-2.5 flex flex-wrap gap-2">
+                          <a
+                            href={`tel:${String(booking.customer_phone).replace(/[^+\d]/g, '')}`}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                          >
+                            <Phone className="size-3.5 text-primary" aria-hidden />
+                            Call
+                          </a>
+                          <a
+                            href={`https://wa.me/${String(booking.customer_phone).replace(/\D/g, '').replace(/^0+/, '').replace(/^(\d{10})$/, '91$1')}?text=${encodeURIComponent(`Hi ${booking.customer_name || ''}, your booking ${booking.public_code} at ${booking.courts?.name || 'our turf'} is confirmed for ${formatDate(booking.starts_at, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })} at ${formatIstTime(booking.starts_at)}.`)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                          >
+                            <MessageCircle className="size-3.5 text-primary" aria-hidden />
+                            WhatsApp
+                          </a>
+                        </div>
+                      ) : null}
                       <p className="mt-2 text-xs text-muted-foreground">
                         {booking.courts?.name || 'Court'} | {formatDate(booking.starts_at, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })} | {formatIstTime(booking.starts_at)} to {formatIstTime(booking.ends_at)}
                       </p>

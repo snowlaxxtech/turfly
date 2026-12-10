@@ -823,6 +823,52 @@ export function VenueOptionalSections({
   );
 }
 
+function VenueInstantQrBlock({ url, venueName, accent }: { url: string; venueName: string; accent: string }) {
+  const [dataUrl, setDataUrl] = React.useState<string>('');
+
+  React.useEffect(() => {
+    let active = true;
+    import('qrcode')
+      .then((QRCode) =>
+        QRCode.toDataURL(url, {
+          width: 144,
+          margin: 1,
+          color: { dark: '#0B131E', light: '#FFFFFF' },
+        })
+      )
+      .then((res) => {
+        if (active) setDataUrl(res);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [url]);
+
+  if (!dataUrl) return null;
+
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-current/10 bg-white/95 p-2.5 text-[#0F172A]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={dataUrl}
+        alt={`Scan to book ${venueName}`}
+        width={64}
+        height={64}
+        className="size-16 shrink-0 rounded-lg border border-black/10"
+      />
+      <div className="min-w-0">
+        <p className="text-[11px] font-bold uppercase tracking-wider" style={{ color: accent }}>
+          Walk-in QR Booking
+        </p>
+        <p className="mt-0.5 text-[11px] leading-4 text-[#475569]">
+          Scan at the counter to pick a live slot and pay directly.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function VenueSubdomainFooter({
   data,
   archetype,
@@ -957,6 +1003,7 @@ export function VenueSubdomainFooter({
                 5-minute UPI slot holds, zero BookTurfly platform commission, and instant match pass confirmation.
               </p>
             </div>
+            <VenueInstantQrBlock url={data.venueUrl} venueName={data.name} accent={accent} />
             <Link
               href="https://bookturfly.in"
               target="_blank"

@@ -8,11 +8,17 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminApprovalsPage() {
   const supabase = await supabaseServerReadClient();
-  const { data: venues, error } = await supabase
-    .from('venues')
-    .select('id, name, slug, status, city, locality, created_at, review_notes')
-    .eq('status', 'pending_review')
-    .order('created_at');
+  const [{ data: venues, error }, { data: subscriptions }] = await Promise.all([
+    supabase
+      .from('venues')
+      .select('id, name, slug, status, city, locality, created_at, review_notes')
+      .eq('status', 'pending_review')
+      .order('created_at'),
+    supabase.from('subscriptions').select('venue_id, plan, status'),
+  ]);
+  const subByVenue = Object.fromEntries(
+    ((subscriptions as { venue_id: string; plan: string; status: string }[] | null) || []).map((s) => [s.venue_id, s])
+  );
 
   return (
     <div className="space-y-5">
@@ -33,7 +39,9 @@ export default async function AdminApprovalsPage() {
         </div>
       ) : (
         <div className="space-y-2.5">
-          {((venues as any[]) || []).map((v) => <AdminVenueRow key={v.id} venue={v} />)}
+          {((venues as any[]) || []).map((v) => (
+            <AdminVenueRow key={v.id} venue={v} subscription={subByVenue[v.id]} />
+          ))}
           {venues?.length === 0 && (
             <p className="rounded-lg border border-dashed border-border py-14 text-center text-xs text-muted-foreground">
               Nothing waiting for review.

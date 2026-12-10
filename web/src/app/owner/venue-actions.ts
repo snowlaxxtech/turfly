@@ -556,6 +556,22 @@ export async function inviteStaff(prev: unknown, formData: FormData) {
   const role = z.enum(['manager', 'staff', 'bookings_only']).safeParse(String(formData.get('role') || 'staff'));
   if (!venueId.success || !email.success || !role.success) return { error: 'Enter a valid email and role.' };
 
+  const [{ count: memberCount }, { count: inviteCount }] = await Promise.all([
+    supabase
+      .from('venue_members')
+      .select('user_id', { count: 'exact', head: true })
+      .eq('venue_id', venueId.data)
+      .neq('role', 'owner'),
+    supabase
+      .from('staff_invitations')
+      .select('id', { count: 'exact', head: true })
+      .eq('venue_id', venueId.data)
+      .is('accepted_at', null),
+  ]);
+  if ((memberCount ?? 0) + (inviteCount ?? 0) >= 5) {
+    return { error: 'Maximum 5 staff members allowed per venue. Revoke an unused invite or member first.' };
+  }
+
   const { randomBytes, createHash } = await import('crypto');
   const token = randomBytes(24).toString('hex');
   const tokenHash = createHash('sha256').update(token).digest('hex');

@@ -199,7 +199,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
         banner={banner}
         enabledPages={enabledPages}
         baseHref={baseHref}
-        logoUrl={v.logo_light_url || v.logo_url || v.logo_dark_url || null}
+        logoUrl={v.logo_url || v.logo_light_url || v.logo_dark_url || config.media.logoUrl || null}
       />
     </>
   );

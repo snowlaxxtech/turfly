@@ -288,7 +288,7 @@ export function IdentityLocationStep({
                   maxLength={800}
                 />
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <FieldLabel htmlFor="venue_established_year">Established year</FieldLabel>
                   <Input
@@ -303,27 +303,12 @@ export function IdentityLocationStep({
                   />
                 </div>
                 <div>
-                  <FieldLabel htmlFor="venue_contact_phone" hint="10 digits">
-                    Venue contact phone
-                  </FieldLabel>
+                  <FieldLabel htmlFor="venue_landmark">Landmark or directions note</FieldLabel>
                   <Input
-                    id="venue_contact_phone"
-                    value={data.venue.contact_phone || ''}
-                    onChange={(event) => update('venue', { contact_phone: toTenDigitPhone(event.target.value) })}
-                    placeholder="98765 43210"
-                    inputMode="tel"
-                  />
-                </div>
-                <div>
-                  <FieldLabel htmlFor="venue_website" hint="https://">
-                    Existing website
-                  </FieldLabel>
-                  <Input
-                    id="venue_website"
-                    value={data.venue.website || ''}
-                    onChange={(event) => update('venue', { website: event.target.value })}
-                    placeholder="https://"
-                    inputMode="url"
+                    id="venue_landmark"
+                    value={data.venue.landmark || ''}
+                    onChange={(event) => update('venue', { landmark: event.target.value })}
+                    placeholder="Near Phoenix Marketcity"
                   />
                 </div>
               </div>
@@ -415,7 +400,23 @@ export function IdentityLocationStep({
             <Input
               id="venue_google_maps_url"
               value={data.venue.google_maps_url || ''}
-              onChange={(event) => update('venue', { google_maps_url: event.target.value, map_confirmed: false })}
+              onChange={(event) => {
+                const rawUrl = event.target.value;
+                const coords = extractCoordinatesFromMapsUrl(rawUrl);
+                const pinMatch = rawUrl.match(/\b([1-9][0-9]{5})\b/);
+                const patch: Record<string, any> = {
+                  google_maps_url: rawUrl,
+                  map_confirmed: false,
+                };
+                if (coords) {
+                  patch.lat = coords.lat;
+                  patch.lng = coords.lng;
+                }
+                if (pinMatch && !data.venue.pincode) {
+                  patch.pincode = pinMatch[1];
+                }
+                update('venue', patch);
+              }}
               placeholder="https://maps.app.goo.gl/..."
               inputMode="url"
             />

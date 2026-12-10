@@ -134,6 +134,25 @@ describe('slot generation & conflicts', () => {
     expect(slot?.original_price_paise).toBeGreaterThan(slot?.price_paise || 0);
     expect(slot?.promotion_label).toBe('Monday 25%');
   });
+
+  it('generates cross-midnight slots (06:00 to 02:00) without dropping availability', () => {
+    const crossMidnightCourt = {
+      ...baseCourt,
+      open_time: '06:00',
+      close_time: '02:00',
+    };
+    const slots = generateCourtSlots(
+      crossMidnightCourt,
+      { date: '2026-01-05', weekday: 1, nowUtcMs: new Date('2026-01-04T08:00:00Z').getTime(), tzOffsetMinutes: 330 },
+      [{ court_id: 'c1', start_time: '00:00', end_time: '01:00', kind: 'booking' }],
+      rules
+    );
+    expect(slots).toHaveLength(20);
+    expect(slots[0].start_time).toBe('06:00');
+    expect(slots[19].start_time).toBe('01:00');
+    expect(slots[19].end_time).toBe('02:00');
+    expect(slots.find((s) => s.start_time === '00:00')?.status).toBe('booked');
+  });
 });
 
 describe('cancellation refunds', () => {

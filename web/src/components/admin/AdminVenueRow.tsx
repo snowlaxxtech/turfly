@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useActionState } from 'react';
-import { setVenueStatusAction, updateVenueSlugAction } from '@/app/admin/admin-actions';
+import { approveVenueWithTrialAction, setVenueStatusAction, updateVenueSlugAction } from '@/app/admin/admin-actions';
 import { StatusBadge } from '@/components/shell/StatusBadge';
 import { Globe, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -13,6 +13,7 @@ const focusRing =
 
 export default function AdminVenueRow({ venue, subscription }: { venue: any; subscription?: any }) {
   const [state, action, pending] = useActionState(async (_: unknown, fd: FormData) => setVenueStatusAction(null, fd), null as any);
+  const [trialState, trialAction, trialPending] = useActionState(async (_: unknown, fd: FormData) => approveVenueWithTrialAction(null, fd), null as any);
   const [slugState, slugAction, slugPending] = useActionState(async (_: unknown, fd: FormData) => updateVenueSlugAction(null, fd), null as any);
   const [editingSlug, setEditingSlug] = React.useState(false);
 
@@ -63,6 +64,24 @@ export default function AdminVenueRow({ venue, subscription }: { venue: any; sub
             ))}
             {pending && <span role="status" className="text-[10px] font-semibold text-muted-foreground">Saving</span>}
           </form>
+          {venue.status !== 'approved' || subscription?.status !== 'active' ? (
+            <form action={trialAction as any} aria-busy={trialPending}>
+              <input type="hidden" name="venue_id" value={venue.id} />
+              <input type="hidden" name="trial_days" value="30" />
+              <button
+                type="submit"
+                disabled={trialPending}
+                className={cn(
+                  'h-11 rounded-lg border border-primary/40 bg-primary/10 px-3 text-[10px] font-black uppercase tracking-[0.08em] text-primary transition-colors hover:bg-primary hover:text-primary-foreground disabled:opacity-40',
+                  focusRing
+                )}
+              >
+                {trialPending ? 'Activating...' : 'Approve + 30d Trial'}
+              </button>
+            </form>
+          ) : null}
+          {trialState?.error && <span className="text-[10px] font-semibold text-destructive">{trialState.error}</span>}
+          {state?.error && <span className="text-[10px] font-semibold text-destructive">{state.error}</span>}
           <button
             type="button"
             onClick={() => setEditingSlug((v) => !v)}

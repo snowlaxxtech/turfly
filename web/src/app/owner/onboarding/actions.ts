@@ -780,8 +780,12 @@ export async function finalizeOnboarding(payload: unknown) {
       payment_policy: v.policies.payment_policy,
       advance_percent: v.policies.payment_policy === 'advance_online' ? v.policies.advance_percent || null : null,
       social_links: safeSocials,
-      seo_title: v.branding.seo_title || null,
-      seo_description: v.branding.seo_description || null,
+      seo_title:
+        v.branding.seo_title ||
+        `${v.venue.venue_name} in ${v.venue.locality}, ${v.venue.city} | Book Direct on BookTurfly`,
+      seo_description:
+        v.branding.seo_description ||
+        `Book ${sports.slice(0, 3).join(', ')} slots at ${v.venue.venue_name} in ${v.venue.locality}, ${v.venue.city} with instant UPI confirmation and 0% booking commission.`,
       google_business_status: v.venue.google_business_status || null,
       google_business_url: businessUrl,
       venue_category: v.venue.category,
@@ -878,8 +882,35 @@ export async function finalizeOnboarding(payload: unknown) {
   const { data: submitted, error: submitError } = await supabase.rpc('submit_venue_for_review', { p_venue_id: venueId });
   if (submitError) return { error: mapDbError(submitError.message) };
 
+  try {
+    const { data: subRow } = await supabase
+      .from('subscriptions')
+      .select('status, plan')
+      .eq('venue_id', venueId)
+      .maybeSingle();
+    const subStatus = (subRow as { status?: string; plan?: string } | null)?.status || 'none';
+    const subPlan = (subRow as { status?: string; plan?: string } | null)?.plan || 'starter';
+    await supabase.from('audit_logs').insert({
+      actor: auth.user.id,
+      action: 'venue.submitted_for_review',
+      entity: 'venues',
+      entity_id: venueId,
+      venue_id: venueId,
+      metadata: {
+        venue_name: v.venue.venue_name,
+        slug: v.slug,
+        subscription_status: subStatus,
+        subscription_plan: subPlan,
+      },
+    } as never);
+  } catch {
+    // Non-blocking admin notification audit log
+  }
+
   revalidatePath('/owner/onboarding');
   revalidatePath('/owner/venues');
+  revalidatePath('/platform-admin/approvals');
+  revalidatePath('/platform-admin/overview');
   return { ok: true, venueId, slug: v.slug, status: 'pending_review', submitted };
 }
 

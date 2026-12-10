@@ -31,6 +31,35 @@ export async function setVenueStatusAction(prev: unknown, formData: FormData) {
   return { ok: true };
 }
 
+export async function approveVenueWithTrialAction(prev: unknown, formData: FormData) {
+  const ctx = await adminContext();
+  if (!ctx) return { error: 'Admin access required.' };
+  const venueId = z.string().uuid().safeParse(String(formData.get('venue_id') || ''));
+  const daysRaw = Number(formData.get('trial_days') || 30);
+  const trialDays = Number.isFinite(daysRaw) ? Math.min(90, Math.max(7, Math.round(daysRaw))) : 30;
+  if (!venueId.success) return { error: 'Invalid venue ID.' };
+
+  const { error: statusError } = await ctx.supabase.rpc('admin_set_venue_status', {
+    p_venue_id: venueId.data,
+    p_status: 'approved',
+  });
+  if (statusError) return { error: statusError.message };
+
+  const periodEnd = new Date(Date.now() + trialDays * 24 * 60 * 60 * 1000).toISOString();
+  const { error: subError } = await ctx.supabase.rpc('admin_set_subscription', {
+    p_venue_id: venueId.data,
+    p_plan: 'starter',
+    p_status: 'trialing',
+    p_period_end: periodEnd,
+  });
+  if (subError) return { error: subError.message };
+
+  revalidatePath('/platform-admin/venues');
+  revalidatePath('/platform-admin/approvals');
+  revalidatePath('/platform-admin/subscriptions');
+  return { ok: true };
+}
+
 export async function updateVenueSlugAction(prev: unknown, formData: FormData) {
   const ctx = await adminContext();
   if (!ctx) return { error: 'Platform admin MFA access required.' };
