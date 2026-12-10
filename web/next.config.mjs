@@ -34,6 +34,17 @@ const nextConfig = {
     ],
   },
   transpilePackages: [],
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: '/venues/:path*',
+          has: [{ type: 'host', value: 'media.bookturfly.in' }],
+          destination: '/api/media/venues/:path*',
+        },
+      ],
+    };
+  },
   async headers() {
     const publicEditorialCache = [
       {
