@@ -171,6 +171,7 @@ export function useAvailability(input: {
   preview?: boolean;
 }) {
   const { venueSlug, courts, dateStr, basePriceRupees, weekendPriceRupees, preview = false } = input;
+  void preview;
   const fallback = React.useMemo(
     () => generatePreviewSlots(courts, basePriceRupees, weekendPriceRupees),
     [courts, basePriceRupees, weekendPriceRupees]
@@ -180,7 +181,9 @@ export function useAvailability(input: {
   const [loading, setLoading] = React.useState(false);
 
   React.useEffect(() => {
-    if (preview || !venueSlug || courts.length === 0) {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const realCourts = courts.filter((c) => isUuid.test(c.id));
+    if (!venueSlug || realCourts.length === 0) {
       setSlots(fallback);
       return;
     }
@@ -188,7 +191,7 @@ export function useAvailability(input: {
     setLoading(true);
 
     Promise.all(
-      courts.slice(0, 4).map(async (court) => {
+      realCourts.slice(0, 4).map(async (court) => {
         try {
           const res = await fetch(
             `/api/v1/public/venues/${encodeURIComponent(venueSlug)}/availability?court_id=${encodeURIComponent(court.id)}&date=${encodeURIComponent(dateStr)}`

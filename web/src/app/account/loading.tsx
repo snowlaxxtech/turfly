@@ -1,2 +1,3 @@
-import { DashboardSkeleton } from '@/components/shell/SkeletonPage';
-export default function Loading() { return <DashboardSkeleton />; }
+export default function Loading() {
+  return null;
+}

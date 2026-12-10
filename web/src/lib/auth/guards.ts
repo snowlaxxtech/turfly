@@ -105,11 +105,11 @@ export function resolveAuthenticatedHome(input: {
 
 export async function requireOwner(
   nextPath = '/owner/dashboard'
-): Promise<{ user: SessionUser; memberships: GuardContext['memberships'] }> {
+): Promise<{ user: SessionUser; memberships: GuardContext['memberships']; isPlatformAdmin: boolean }> {
   const ctx = await getGuardContext();
   if (!ctx.user) redirect(`/owner/login?next=${encodeURIComponent(nextPath)}`);
   if (!ctx.ownerActive) redirect('/owner/login?error=account_suspended');
-  return { user: ctx.user, memberships: ctx.memberships };
+  return { user: ctx.user, memberships: ctx.memberships, isPlatformAdmin: ctx.isPlatformAdmin };
 }
 
 export async function requirePlatformAdmin(nextPath = '/admin'): Promise<SessionUser> {

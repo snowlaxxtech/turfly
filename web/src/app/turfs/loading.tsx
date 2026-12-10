@@ -1,3 +1,3 @@
-export default function TurfsLoading() {
+export default function Loading() {
   return null;
 }

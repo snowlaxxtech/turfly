@@ -769,6 +769,7 @@ export async function finalizeOnboarding(payload: unknown) {
       amenities,
       cover_image: v.assets.cover_image,
       gallery_images: v.assets.gallery_images,
+      gallery_urls: v.assets.gallery_images,
       logo_url: v.assets.logo_url || null,
       theme_color: v.branding.accent || '#0B241A',
       starting_price_paise: Math.min(v.pricing.weekday_paise, v.pricing.weekend_paise),

@@ -86,7 +86,7 @@ export default async function OwnerDashboard({
   searchParams: Promise<{ error?: string; venue?: string }>;
 }) {
   const search = await searchParams;
-  const { user, memberships } = await requireOwner();
+  const { user, memberships, isPlatformAdmin } = await requireOwner();
   const supabase = await supabaseServerReadClient();
 
   const ids = memberships.map((membership) => membership.venue_id);
@@ -333,7 +333,11 @@ export default async function OwnerDashboard({
   return (
     <DashboardShell
       user={{ full_name: user.full_name, email: user.email }}
-      nav={NAV}
+      nav={
+        isPlatformAdmin
+          ? [...NAV, { label: 'Platform admin', href: '/platform-admin/overview', icon: 'audit' }]
+          : NAV
+      }
       eyebrow="Owner console"
       title="Overview"
       venues={venues.map((venue) => ({

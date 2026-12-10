@@ -1,2 +1,3 @@
-import { PageSkeleton } from '@/components/shell/SkeletonPage';
-export default function Loading() { return <PageSkeleton />; }
+export default function Loading() {
+  return null;
+}

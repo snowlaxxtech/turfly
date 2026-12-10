@@ -1,3 +1,3 @@
-export default function ExploreLoading() {
+export default function Loading() {
   return null;
 }

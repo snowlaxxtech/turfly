@@ -147,7 +147,7 @@ export default async function VenuePage({ params }: { params: Promise<{ slug: st
 
   if (archetypeId) {
     const bookingSlot =
-      !preview && venueProgram.courts.length > 0 ? (
+      venueProgram.courts.length > 0 ? (
         <BookingWidget
           slug={v.slug}
           venueName={v.name}

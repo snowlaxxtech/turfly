@@ -498,13 +498,33 @@ export async function saveGalleryImages(prev: unknown, formData: FormData) {
   images = images.filter((u) => typeof u === 'string' && isSafePublicImageUrl(u)).slice(0, 12);
   const cover = String(formData.get('cover') || '');
   if (cover && !isSafePublicImageUrl(cover)) return { error: 'Cover image must be uploaded through BookTurfly storage.' };
-  const { error } = await supabase
+  const { data: updatedVenue, error } = await supabase
     .from('venues')
-    .update({ gallery_images: images, cover_image: cover || null })
+    .update({ gallery_images: images, gallery_urls: images, cover_image: cover || null } as never)
     .eq('id', venueId.data)
-    .eq('owner_user_id', auth.user.id);
-  if (error) return { error: error.message };
+    .eq('owner_user_id', auth.user.id)
+    .select('slug')
+    .maybeSingle();
+  let finalError = error;
+  let venueSlug = (updatedVenue as { slug?: string } | null)?.slug;
+  if (finalError && (finalError.code === '42703' || /column .* does not exist/i.test(finalError.message || ''))) {
+    const legacy = await supabase
+      .from('venues')
+      .update({ gallery_images: images, cover_image: cover || null })
+      .eq('id', venueId.data)
+      .eq('owner_user_id', auth.user.id)
+      .select('slug')
+      .maybeSingle();
+    finalError = legacy.error;
+    venueSlug = (legacy.data as { slug?: string } | null)?.slug;
+  }
+  if (finalError) return { error: finalError.message };
   revalidatePath(`/owner/venues/${venueId.data}/photos`);
+  revalidatePath(`/owner/venues/${venueId.data}/website`);
+  if (venueSlug) {
+    revalidatePath(`/t/${venueSlug}`);
+    revalidatePath(`/t/${venueSlug}/gallery`);
+  }
   return { ok: true };
 }
 

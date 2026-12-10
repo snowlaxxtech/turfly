@@ -38,23 +38,15 @@ export function LiveAvailabilitySection({
 
         <div id="book" className="mt-6 scroll-mt-24">
           {preview ? (
-            <div className="rounded-2xl border border-amber-600/35 bg-amber-500/[0.06] p-5 sm:p-6">
+            <div className="mb-5 rounded-2xl border border-amber-600/35 bg-amber-500/[0.06] p-4 sm:p-5">
               <p className="eyebrow text-amber-800 dark:text-amber-300">Preview only</p>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-foreground">
-                Booking is disabled in this preview. It opens after the venue is approved and its
-                subscription is active.
+              <p className="mt-1.5 max-w-2xl text-sm leading-6 text-foreground">
+                Showing your configured live schedule in preview mode. Checkout opens automatically once
+                your venue is approved and active.
               </p>
-              {contactHref ? (
-                <a
-                  href={contactHref}
-                  className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold text-foreground transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                >
-                  <MessageCircle className="size-4" aria-hidden />
-                  Contact the venue
-                </a>
-              ) : null}
             </div>
-          ) : courts.length === 0 ? (
+          ) : null}
+          {courts.length === 0 ? (
             <SectionEmptyState
               icon={<CalendarCheck2 className="size-5" aria-hidden />}
               title="Booking is not open yet"
