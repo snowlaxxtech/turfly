@@ -6,6 +6,33 @@
 -- 5. Monsoon Rain-Credit engine (`rain_credits`), Squad RSVP (`booking_rsvps`), Weekend Tournament Kit (`tournaments`), and Caretaker Handover photo/approval fields.
 
 -- ---------------------------------------------------------------------------
+-- 0. Role check helper for RLS policies and RPCs in this migration
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION public.has_venue_role(p_venue_id UUID, p_user_id UUID, p_roles TEXT[])
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.venue_members vm
+    WHERE vm.venue_id = p_venue_id
+      AND vm.user_id = p_user_id
+      AND vm.role::text = ANY(p_roles)
+  ) OR (
+    'owner' = ANY(p_roles)
+    AND EXISTS (
+      SELECT 1
+      FROM public.venues v
+      WHERE v.id = p_venue_id
+        AND v.owner_user_id = p_user_id
+    )
+  );
+$$;
+
+-- ---------------------------------------------------------------------------
 -- 1. Monotonic 3-tier subscription plans
 -- ---------------------------------------------------------------------------
 ALTER TABLE public.subscription_plans

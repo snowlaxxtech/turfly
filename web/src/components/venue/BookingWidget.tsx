@@ -1389,7 +1389,7 @@ export default function BookingWidget({
 
       <p className="sr-only" role="status" aria-live="polite">{liveMessage}</p>
 
-      <div className={cn('grid gap-5 p-3.5 min-[375px]:p-4 sm:p-5', step !== 'court' && 'lg:grid-cols-[minmax(0,1fr)_18rem]')}>
+      <div className={cn('grid gap-5 p-3.5 min-[375px]:p-4 sm:p-5', step === 'time' && 'lg:grid-cols-[minmax(0,1fr)_18rem]')}>
         <div key={step} className="min-w-0 space-y-5 motion-safe:animate-fade-up">
           {step === 'court' && (
             <div className="space-y-5">
@@ -1925,7 +1925,7 @@ export default function BookingWidget({
           )}
         </div>
 
-        {step !== 'court' && (
+        {step === 'time' && (
           <BookingSummaryCard
             venueName={displayVenueName}
             dateText={activeSelection ? dateLabel(activeDate, { weekday: 'short', day: 'numeric', month: 'short' }) : ''}
@@ -1944,7 +1944,7 @@ export default function BookingWidget({
             loading={submitting}
             helperText={helperText}
             priceNote="The venue confirms the final amount when the slot is held."
-            showAction={step !== 'pay' && !(step === 'details' && !user)}
+            showAction={true}
             standalone={standalone}
           />
         )}

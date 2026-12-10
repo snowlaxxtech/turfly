@@ -1,17 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { AlertCircle, ArrowRight, ShieldCheck, Smartphone, Store } from 'lucide-react';
+import { AlertCircle, ArrowRight, QrCode, ShieldCheck, Smartphone, Store } from 'lucide-react';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 import { HoldCountdownBanner } from '@/components/booking/HoldCountdownBanner';
 import { Button } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
-
-const UPI_APP_BADGES = [
-  { id: 'gpay', label: 'GPay', hint: 'UPI Intent' },
-  { id: 'phonepe', label: 'PhonePe', hint: 'UPI Intent' },
-  { id: 'paytm', label: 'Paytm', hint: 'UPI Intent' },
-] as const;
 
 function PayOption({
   id,
@@ -132,6 +126,16 @@ export function PaymentPanel({
   onWhatsappOptInChange?: (checked: boolean) => void;
   onPay: () => void;
 }) {
+  const [upiMode, setUpiMode] = React.useState<'qr' | 'app'>('qr');
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isMobile =
+      window.matchMedia('(pointer: coarse)').matches ||
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    setUpiMode(isMobile ? 'app' : 'qr');
+  }, []);
+
   const effectiveAdvancePct =
     paymentPolicy === 'advance_online' && onlineEnabled
       ? advancePercent && advancePercent >= 1 && advancePercent < 100
@@ -165,40 +169,68 @@ export function PaymentPanel({
             : 'Choose payment mode'}
         </legend>
 
-        {/* Quick 2x2 mobile-first UPI app + Pay-at-Venue tiles matching thumb-zone mockup */}
+        {/* Two clean online UPI modes: Scan QR Code (default on Desktop) or Pay via UPI App (default on Mobile) */}
         {onlineEnabled && (
-          <div className="mb-3 grid grid-cols-2 gap-2">
-            {UPI_APP_BADGES.map((app) => (
-              <button
-                key={app.id}
-                type="button"
-                onClick={() => onMethodChange('online')}
+          <div className="mb-3 grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              aria-pressed={method === 'online' && upiMode === 'qr'}
+              onClick={() => {
+                setUpiMode('qr');
+                onMethodChange('online');
+              }}
+              className={cn(
+                'flex min-h-14 items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all active:scale-[0.98]',
+                method === 'online' && upiMode === 'qr'
+                  ? 'border-primary bg-primary/[0.08] text-foreground ring-1 ring-primary/25'
+                  : 'border-border bg-card text-foreground hover:border-primary/40'
+              )}
+            >
+              <span
                 className={cn(
-                  'flex min-h-14 flex-col items-center justify-center rounded-2xl border px-3 py-2.5 text-center transition-all active:scale-[0.98]',
-                  method === 'online'
-                    ? 'border-primary bg-primary/[0.08] text-foreground ring-1 ring-primary/20'
-                    : 'border-border bg-card text-foreground hover:border-primary/40'
+                  'grid size-9 shrink-0 place-items-center rounded-lg',
+                  method === 'online' && upiMode === 'qr'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-muted-foreground'
                 )}
               >
-                <span className="text-xs font-bold tracking-wide">{app.label}</span>
-                <span className="text-[10px] font-medium text-muted-foreground">{app.hint}</span>
-              </button>
-            ))}
-            {payAtVenueEnabled ? (
-              <button
-                type="button"
-                onClick={() => onMethodChange('pay_at_venue')}
+                <QrCode className="size-4" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-bold">Scan QR Code</span>
+                <span className="block text-[10px] font-medium text-muted-foreground">Any UPI app</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={method === 'online' && upiMode === 'app'}
+              onClick={() => {
+                setUpiMode('app');
+                onMethodChange('online');
+              }}
+              className={cn(
+                'flex min-h-14 items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all active:scale-[0.98]',
+                method === 'online' && upiMode === 'app'
+                  ? 'border-primary bg-primary/[0.08] text-foreground ring-1 ring-primary/25'
+                  : 'border-border bg-card text-foreground hover:border-primary/40'
+              )}
+            >
+              <span
                 className={cn(
-                  'flex min-h-14 flex-col items-center justify-center rounded-2xl border px-3 py-2.5 text-center transition-all active:scale-[0.98]',
-                  method === 'pay_at_venue'
-                    ? 'border-primary bg-primary/[0.08] text-foreground ring-1 ring-primary/20'
-                    : 'border-border bg-card text-foreground hover:border-primary/40'
+                  'grid size-9 shrink-0 place-items-center rounded-lg',
+                  method === 'online' && upiMode === 'app'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-muted-foreground'
                 )}
               >
-                <span className="text-xs font-bold tracking-wide">Pay at Venue</span>
-                <span className="text-[10px] font-medium text-muted-foreground">Cash / Counter UPI</span>
-              </button>
-            ) : null}
+                <Smartphone className="size-4" aria-hidden />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs font-bold">Pay by UPI App</span>
+                <span className="block text-[10px] font-medium text-muted-foreground">Auto-detect app</span>
+              </span>
+            </button>
           </div>
         )}
 
