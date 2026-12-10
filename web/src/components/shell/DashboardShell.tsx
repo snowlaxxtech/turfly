@@ -138,6 +138,53 @@ export function DashboardShell({
     const [itemPath, itemQuery] = item.href.split('?');
     if (itemQuery) return pathname === itemPath;
     if (item.exact) return pathname === itemPath;
+    if (activeVenueId) {
+      const base = `/owner/venues/${activeVenueId}`;
+      if (itemPath === `${base}/bookings`) {
+        return (
+          pathname.startsWith(`${base}/bookings`) ||
+          pathname.startsWith(`${base}/customers`) ||
+          pathname.startsWith('/owner/check-in')
+        );
+      }
+      if (itemPath === `${base}/calendar`) {
+        return (
+          pathname.startsWith(`${base}/calendar`) ||
+          pathname.startsWith(`${base}/pricing`) ||
+          pathname.startsWith(`${base}/coupons`) ||
+          pathname.startsWith(`${base}/promotions`)
+        );
+      }
+      if (itemPath === `${base}/settings`) {
+        return (
+          pathname.startsWith(`${base}/settings`) ||
+          pathname.startsWith(`${base}/photos`) ||
+          pathname.startsWith(`${base}/staff`) ||
+          pathname.startsWith(`${base}/audit`) ||
+          pathname.startsWith(`${base}/reviews`) ||
+          pathname.startsWith(`${base}/review-requests`)
+        );
+      }
+      if (itemPath === `${base}/website`) {
+        return pathname.startsWith(`${base}/website`);
+      }
+      if (itemPath === `${base}/payments/setup`) {
+        return (
+          pathname.startsWith(`${base}/payments`) ||
+          pathname.startsWith(`${base}/finance`) ||
+          pathname.startsWith(`${base}/cash`) ||
+          pathname.startsWith(`${base}/expenses`) ||
+          pathname.startsWith(`${base}/reports`) ||
+          pathname.startsWith(`${base}/partners`)
+        );
+      }
+    }
+    return pathname === itemPath || pathname.startsWith(itemPath + '/');
+  };
+
+  const isSubTabActive = (item: ShellNavItem) => {
+    const [itemPath] = item.href.split('?');
+    if (item.exact) return pathname === itemPath;
     return pathname === itemPath || pathname.startsWith(itemPath + '/');
   };
 
@@ -157,25 +204,92 @@ export function DashboardShell({
     return result;
   }, [resolvedNav]);
 
-  const financeMatch = pathname.match(
-    /^\/owner\/venues\/([^/]+)\/(finance|payments|cash|expenses|reports)(?:\/|$)/
-  );
-  const financeVenueId = financeMatch?.[1] ?? activeVenueId ?? null;
-  const isFinanceRoute = Boolean(financeMatch);
-
-  const financeNav: ShellNavItem[] = React.useMemo(() => {
-    if (!financeVenueId) return [];
-    const base = `/owner/venues/${financeVenueId}`;
-    return [
-      { label: 'Overview', href: `${base}/finance`, icon: 'finance', exact: true },
-      { label: 'Ledger', href: `${base}/finance/ledger`, icon: 'reports' },
-      { label: 'UPI queue', href: `${base}/payments/upi-queue`, icon: 'cash' },
-      { label: 'Cash & closing', href: `${base}/cash`, icon: 'cash' },
-      { label: 'Expenses', href: `${base}/expenses`, icon: 'expenses' },
-      { label: 'Reports', href: `${base}/reports`, icon: 'reports' },
-      { label: 'Payment setup', href: `${base}/payments/setup`, icon: 'payments' },
-    ];
-  }, [financeVenueId]);
+  const activeVenueTabGroup = React.useMemo(() => {
+    if (!activeVenueId) return null;
+    const base = `/owner/venues/${activeVenueId}`;
+    if (
+      pathname.startsWith(`${base}/bookings`) ||
+      pathname.startsWith(`${base}/customers`)
+    ) {
+      return {
+        label: 'Bookings',
+        backHref: pathname.includes('/pass') ? `${base}/bookings` : undefined,
+        backLabel: pathname.includes('/pass') ? 'Back to Bookings' : undefined,
+        items: [
+          { label: 'Bookings', href: `${base}/bookings`, icon: 'bookings' as ShellIcon, exact: true },
+          { label: 'Players', href: `${base}/customers`, icon: 'customers' as ShellIcon },
+          { label: 'Check-in', href: `/owner/check-in?venue=${activeVenueId}`, icon: 'passes' as ShellIcon },
+        ],
+      };
+    }
+    if (
+      pathname.startsWith(`${base}/calendar`) ||
+      pathname.startsWith(`${base}/pricing`) ||
+      pathname.startsWith(`${base}/coupons`) ||
+      pathname.startsWith(`${base}/promotions`)
+    ) {
+      return {
+        label: 'Calendar',
+        items: [
+          { label: 'Schedule', href: `${base}/calendar`, icon: 'calendar' as ShellIcon, exact: true },
+          { label: 'Pricing & Offers', href: `${base}/pricing`, icon: 'pricing' as ShellIcon },
+          { label: 'Coupons', href: `${base}/coupons`, icon: 'coupons' as ShellIcon },
+          { label: 'Promotions', href: `${base}/promotions`, icon: 'promotions' as ShellIcon },
+        ],
+      };
+    }
+    if (
+      pathname.startsWith(`${base}/settings`) ||
+      pathname.startsWith(`${base}/photos`) ||
+      pathname.startsWith(`${base}/staff`) ||
+      pathname.startsWith(`${base}/audit`) ||
+      pathname.startsWith(`${base}/reviews`) ||
+      pathname.startsWith(`${base}/review-requests`)
+    ) {
+      return {
+        label: 'My Turf',
+        items: [
+          { label: 'Details & Hours', href: `${base}/settings`, icon: 'settings' as ShellIcon, exact: true },
+          { label: 'Photos', href: `${base}/photos`, icon: 'photos' as ShellIcon },
+          { label: 'Staff', href: `${base}/staff`, icon: 'staff' as ShellIcon },
+          { label: 'Audit Log', href: `${base}/audit`, icon: 'audit' as ShellIcon },
+          { label: 'Reviews', href: `${base}/reviews`, icon: 'reviews' as ShellIcon },
+        ],
+      };
+    }
+    if (pathname.startsWith(`${base}/website`)) {
+      return {
+        label: 'Website',
+        backHref: pathname !== `${base}/website` ? `${base}/website` : undefined,
+        backLabel: pathname !== `${base}/website` ? 'Back to Website' : undefined,
+        items: [
+          { label: 'Overview & QR', href: `${base}/website`, icon: 'website' as ShellIcon, exact: true },
+          { label: 'Template Studio', href: `${base}/website/studio`, icon: 'settings' as ShellIcon },
+          { label: 'Live Preview', href: `${base}/website/preview`, icon: 'overview' as ShellIcon },
+        ],
+      };
+    }
+    if (
+      pathname.startsWith(`${base}/payments`) ||
+      pathname.startsWith(`${base}/finance`) ||
+      pathname.startsWith(`${base}/cash`) ||
+      pathname.startsWith(`${base}/expenses`) ||
+      pathname.startsWith(`${base}/reports`) ||
+      pathname.startsWith(`${base}/partners`)
+    ) {
+      return {
+        label: 'Payments',
+        items: [
+          { label: 'Razorpay Setup', href: `${base}/payments/setup`, icon: 'payments' as ShellIcon, exact: true },
+          { label: 'Subscription', href: '/owner/subscription', icon: 'pricing' as ShellIcon },
+          { label: 'Cash & Closing', href: `${base}/cash`, icon: 'cash' as ShellIcon },
+          { label: 'Ledger & Reports', href: `${base}/finance`, icon: 'finance' as ShellIcon },
+          { label: 'UPI Queue', href: `${base}/payments/upi-queue`, icon: 'passes' as ShellIcon },
+        ],
+      };
+    }
+    return null;
+  }, [activeVenueId, pathname]);
 
   const bottomNav = React.useMemo(() => {
     if (pathname.startsWith('/account')) {
@@ -198,8 +312,9 @@ export function DashboardShell({
       return [
         { label: 'Bookings', href: `/owner/venues/${activeVenueId}/bookings`, icon: 'bookings' as ShellIcon },
         { label: 'Calendar', href: `/owner/venues/${activeVenueId}/calendar`, icon: 'calendar' as ShellIcon },
-        { label: 'Pricing', href: `/owner/venues/${activeVenueId}/pricing`, icon: 'pricing' as ShellIcon },
+        { label: 'My Turf', href: `/owner/venues/${activeVenueId}/settings`, icon: 'venues' as ShellIcon },
         { label: 'Website', href: `/owner/venues/${activeVenueId}/website`, icon: 'website' as ShellIcon },
+        { label: 'Payments', href: `/owner/venues/${activeVenueId}/payments/setup`, icon: 'payments' as ShellIcon },
       ];
     }
     return [
@@ -308,7 +423,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-background lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
+    <div className="min-h-dvh overflow-x-clip bg-background lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
       <a
         href="#main-content"
         className={cn(
@@ -383,23 +498,42 @@ export function DashboardShell({
         </header>
 
         <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-          <div className="mx-auto w-full max-w-7xl px-3.5 py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6 lg:px-10 lg:py-10 lg:pb-10">
+          <div className="mx-auto w-full max-w-6xl px-4 py-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6 lg:px-8 lg:py-8 lg:pb-10">
             {activeVenue && resolvedTitle ? (
-              <div className="mb-4 flex items-center justify-between gap-2 sm:hidden">
+              <div className="mb-3 flex items-center justify-between gap-2 sm:hidden">
                 <h1 className="truncate font-display text-lg font-bold tracking-tight text-foreground">
                   {resolvedTitle}
                 </h1>
+                <Link
+                  href="/owner/dashboard"
+                  className="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-border bg-card px-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+                >
+                  All turfs
+                </Link>
               </div>
             ) : null}
-            {isFinanceRoute && financeNav.length > 0 && (
+            {activeVenueTabGroup?.backHref ? (
+              <div className="mb-3">
+                <Link
+                  href={activeVenueTabGroup.backHref}
+                  className={cn(
+                    'inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:text-primary',
+                    focusRing
+                  )}
+                >
+                  ← {activeVenueTabGroup.backLabel}
+                </Link>
+              </div>
+            ) : null}
+            {activeVenueTabGroup && activeVenueTabGroup.items.length > 0 && (
               <nav
-                aria-label="Finance sections"
-                className="no-scrollbar mb-5 -mx-3.5 flex snap-x overflow-x-auto border-b border-border px-3.5 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+                aria-label={`${activeVenueTabGroup.label} sections`}
+                className="no-scrollbar mb-5 -mx-4 flex snap-x overflow-x-auto border-b border-border px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
               >
                 <ul className="flex w-max items-stretch gap-1 pb-px">
-                  {financeNav.map((item) => {
+                  {activeVenueTabGroup.items.map((item) => {
                     const Icon = ICONS[item.icon];
-                    const active = isActive(item);
+                    const active = isSubTabActive(item);
                     return (
                       <li key={item.href}>
                         <Link
@@ -465,29 +599,31 @@ export function DashboardShell({
               </li>
             );
           })}
-          <li className="min-w-0">
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetTrigger asChild>
-                <button
-                  type="button"
-                  className={cn(
-                    'flex min-h-14 w-full flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] font-semibold text-muted-foreground transition-transform hover:text-foreground active:scale-95',
-                    focusRing
-                  )}
-                  aria-label="Open full menu"
-                >
-                  <span className="grid h-7 w-10 place-items-center rounded-full min-[375px]:w-11">
-                    <Menu className="size-4" aria-hidden />
-                  </span>
-                  <span className="max-w-full truncate px-0.5">More</span>
-                </button>
-              </SheetTrigger>
-              <SheetContent side="right" className="w-[min(88vw,320px)] max-w-[88vw] p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-                <SheetHeader className="sr-only"><SheetTitle>Navigation</SheetTitle></SheetHeader>
-                {SidebarBody}
-              </SheetContent>
-            </Sheet>
-          </li>
+          {bottomNav.length < 5 ? (
+            <li className="min-w-0">
+              <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                <SheetTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(
+                      'flex min-h-14 w-full flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] font-semibold text-muted-foreground transition-transform hover:text-foreground active:scale-95',
+                      focusRing
+                    )}
+                    aria-label="Open full menu"
+                  >
+                    <span className="grid h-7 w-10 place-items-center rounded-full min-[375px]:w-11">
+                      <Menu className="size-4" aria-hidden />
+                    </span>
+                    <span className="max-w-full truncate px-0.5">More</span>
+                  </button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-[min(88vw,320px)] max-w-[88vw] p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+                  <SheetHeader className="sr-only"><SheetTitle>Navigation</SheetTitle></SheetHeader>
+                  {SidebarBody}
+                </SheetContent>
+              </Sheet>
+            </li>
+          ) : null}
         </ul>
       </nav>
     </div>

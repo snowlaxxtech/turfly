@@ -45,14 +45,11 @@ export default async function VenueOwnerLayout({
 
   const nav: ShellNavItem[] = [
     { label: 'Back to dashboard', href: '/owner/dashboard', icon: 'overview', exact: true },
-    { label: 'Calendar', href: `/owner/venues/${venueId}/calendar`, icon: 'calendar', section: 'Daily' },
-    { label: 'Bookings', href: `/owner/venues/${venueId}/bookings`, icon: 'bookings', section: 'Daily' },
-    { label: 'Check-in', href: `/owner/check-in?venue=${venueId}`, icon: 'passes', section: 'Daily' },
-    { label: 'Money & payouts', href: `/owner/venues/${venueId}/finance`, icon: 'finance', section: 'Turf & Money' },
-    { label: 'Pricing & offers', href: `/owner/venues/${venueId}/pricing`, icon: 'pricing', section: 'Turf & Money' },
-    { label: 'Website & photos', href: `/owner/venues/${venueId}/website`, icon: 'website', section: 'Turf & Money' },
-    { label: 'Staff & team', href: `/owner/venues/${venueId}/staff`, icon: 'staff', section: 'Settings' },
-    { label: 'Venue settings', href: `/owner/venues/${venueId}/settings`, icon: 'settings', section: 'Settings' },
+    { label: 'Bookings', href: `/owner/venues/${venueId}/bookings`, icon: 'bookings', section: 'Manage Turf' },
+    { label: 'Calendar', href: `/owner/venues/${venueId}/calendar`, icon: 'calendar', section: 'Manage Turf' },
+    { label: 'My Turf', href: `/owner/venues/${venueId}/settings`, icon: 'venues', section: 'Manage Turf' },
+    { label: 'Website', href: `/owner/venues/${venueId}/website`, icon: 'website', section: 'Manage Turf' },
+    { label: 'Payments', href: `/owner/venues/${venueId}/payments/setup`, icon: 'payments', section: 'Manage Turf' },
   ];
 
   return (
