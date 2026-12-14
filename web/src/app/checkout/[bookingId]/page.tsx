@@ -68,11 +68,12 @@ export default async function PersistentCheckoutPage({
   searchParams,
 }: {
   params: Promise<{ bookingId: string }>;
-  searchParams: Promise<{ token?: string }>;
+  searchParams: Promise<{ token?: string; mode?: string }>;
 }) {
   const { bookingId } = await params;
   const sp = await searchParams;
   const rawToken = typeof sp.token === 'string' ? sp.token.trim() : '';
+  const initialMode = sp.mode === 'qr' ? 'qr' : sp.mode === 'app' || sp.mode === 'intent' ? 'intent' : undefined;
   const validTokenFormat = TOKEN_RE.test(rawToken);
 
   if (!bookingId || !UUID_RE.test(bookingId)) {
@@ -238,7 +239,7 @@ export default async function PersistentCheckoutPage({
 
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:py-12">
-      <PersistentCheckoutClient initialBooking={initialBooking} />
+      <PersistentCheckoutClient initialBooking={initialBooking} initialMode={initialMode} />
     </main>
   );
 }

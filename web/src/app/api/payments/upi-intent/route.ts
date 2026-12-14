@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
-import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
+import { isServiceRoleConfigured } from '@/lib/supabase/admin';
 import {
   calculatePayableAmountPaise,
   createSubMerchantUpiIntent,
   RazorpayPartnerError,
 } from '@/lib/payments/razorpay-partner';
+import { authorizeBookingForPayment } from '@/lib/payments/booking-payment-auth';
 import { normalizeVenuePaymentPolicy } from '@/lib/booking/payment-policy';
 import { clientKey, rateLimitAsync, retryAfterHeaders } from '@/lib/ratelimit';
 
@@ -16,6 +17,7 @@ export const runtime = 'nodejs';
 const bodySchema = z.object({
   merchantId: z.string().uuid(),
   bookingId: z.string().uuid().optional(),
+  lookupToken: z.string().trim().min(20).max(128).optional(),
   amount: z.number().int().min(100).max(10_000_000).optional(),
   currency: z.literal('INR').default('INR'),
   receiptId: z.string().trim().min(2).max(40),
@@ -34,7 +36,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid UPI Intent request payload.' }, { status: 400 });
   }
 
-  const { merchantId, bookingId, receiptId, customerEmail, customerPhone } = parsed.data;
+  const { merchantId, bookingId, lookupToken, receiptId, customerEmail, customerPhone } = parsed.data;
   let resolvedVenueId = merchantId;
   let amountPaise = parsed.data.amount ?? 0;
 
@@ -43,22 +45,18 @@ export async function POST(request: Request) {
     if (!isServiceRoleConfigured()) {
       return NextResponse.json({ error: 'Server payment configuration incomplete.' }, { status: 501 });
     }
-    const admin = supabaseAdminClient();
-    const { data: booking } = await admin
-      .from('bookings')
-      .select('id, venue_id, total_amount_paise, status, venues(payment_policy, advance_percent)')
-      .eq('id', bookingId)
-      .maybeSingle();
-
-    if (!booking) {
-      return NextResponse.json({ error: 'Booking not found.' }, { status: 404 });
+    const authRes = await authorizeBookingForPayment({ bookingId, lookupToken });
+    if (!authRes.ok) {
+      return NextResponse.json(
+        { error: authRes.error, code: authRes.code },
+        { status: authRes.status }
+      );
     }
-    const venueMeta = Array.isArray(booking.venues) ? booking.venues[0] : booking.venues;
-    resolvedVenueId = String(booking.venue_id);
+    resolvedVenueId = authRes.booking.venueId;
     amountPaise = calculatePayableAmountPaise(
-      Number(booking.total_amount_paise),
-      normalizeVenuePaymentPolicy(venueMeta?.payment_policy),
-      venueMeta?.advance_percent ?? null
+      authRes.booking.totalAmountPaise,
+      normalizeVenuePaymentPolicy(authRes.booking.paymentPolicy),
+      authRes.booking.advancePercent
     );
   } else {
     // Non-booking counter/POS intent requires authenticated venue membership.

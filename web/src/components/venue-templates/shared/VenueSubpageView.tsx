@@ -27,6 +27,7 @@ import { contrastTextForHex } from '@/lib/venue-templates/archetypes';
 import { cn } from '@/lib/utils';
 import {
   buildTemplateAutoAbout,
+  readableAccentInk,
   VenueCourtCards,
   VenueQuickSpecStrip,
   type VenueTemplateData,
@@ -104,6 +105,7 @@ export function VenueSubpageView({
 }) {
   const accent = data.accentColor || archetype.defaultAccent;
   const accentFg = contrastTextForHex(accent);
+  const accentInk = readableAccentInk(accent, archetype.mode);
   const base = (data.baseHref || '').replace(/\/+$/, '');
   const homeHref = base || '/';
   const heading = PAGE_HEADINGS[pageId];
@@ -145,14 +147,14 @@ export function VenueSubpageView({
           <Link
             href={homeHref}
             className="inline-flex min-h-10 items-center gap-1.5 text-xs font-bold hover:underline"
-            style={{ color: accent }}
+            style={{ color: accentInk }}
           >
             <ArrowLeft className="size-3.5" aria-hidden /> Back to {data.name}
           </Link>
 
           <div className="mt-3 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accentInk }}>
                 {heading.kicker}
               </p>
               <h1 className="mt-1.5 text-3xl font-bold leading-tight sm:text-5xl" style={{ fontFamily: archetype.headingFont }}>
@@ -230,7 +232,7 @@ export function VenueSubpageView({
                       <p className="font-bold">Weekday Standard</p>
                       <p className="text-xs" style={{ color: archetype.muted }}>Monday to Friday daytime &amp; early morning</p>
                     </div>
-                    <span className="text-lg font-bold tabular-nums" style={{ color: accent }}>
+                    <span className="text-lg font-bold tabular-nums" style={{ color: accentInk }}>
                       ₹{weekdayRate} / hr
                     </span>
                   </div>
@@ -239,7 +241,7 @@ export function VenueSubpageView({
                       <p className="font-bold">Weekend &amp; Floodlight Prime</p>
                       <p className="text-xs" style={{ color: archetype.muted }}>Saturday, Sunday &amp; peak evening floodlights</p>
                     </div>
-                    <span className="text-lg font-bold tabular-nums" style={{ color: accent }}>
+                    <span className="text-lg font-bold tabular-nums" style={{ color: accentInk }}>
                       ₹{weekendRate} / hr
                     </span>
                   </div>

@@ -52,7 +52,7 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
 
       <section className="mx-auto max-w-6xl px-3.5 py-7 sm:px-6 sm:py-11">
         <div className="grid gap-7 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold"
@@ -109,7 +109,7 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-[#E8DBD2] bg-[#F7EFEA] p-2.5 sm:p-3">
+          <div className="min-w-0 rounded-[28px] border border-[#E8DBD2] bg-[#F7EFEA] p-2.5 sm:p-3">
             <VenueMediaShowcase
               data={data}
               archetype={archetype}
@@ -129,12 +129,12 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
         onSelectCourt={booking.setSelectedCourtId}
       />
 
-      <section id="slots" className="mx-auto max-w-6xl px-3.5 py-7 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div className="rounded-3xl border border-[#E8DBD2] bg-[#F7EFEA] p-4 sm:p-6">
-            {data.bookingSlot ? (
-              data.bookingSlot
-            ) : (
+      <section id="slots" className="mx-auto max-w-6xl scroll-mt-20 px-3 py-6 sm:px-6 sm:py-7">
+        {data.bookingSlot ? (
+          <div className="min-w-0">{data.bookingSlot}</div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+            <div className="min-w-0 rounded-3xl border border-[#E8DBD2] bg-[#F7EFEA] p-4 sm:p-6">
               <div>
                 <h2 className="text-xl font-bold" style={{ fontFamily: archetype.headingFont }}>
                   Open court hours
@@ -165,20 +165,20 @@ export function SunsetSocialTemplate({ data }: { data: VenueTemplateData }) {
                   })}
                 </div>
               </div>
-            )}
-          </div>
+            </div>
 
-          <SquadSplitCard
-            mode="preview"
-            venueName={data.name}
-            venueUrl={data.venueUrl}
-            totalPriceRupees={activePrice}
-            slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '6:00 PM'}
-            googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
-            defaultPlayers={4}
-            className="rounded-3xl bg-[#F7EFEA]"
-          />
-        </div>
+            <SquadSplitCard
+              mode="preview"
+              venueName={data.name}
+              venueUrl={data.venueUrl}
+              totalPriceRupees={activePrice}
+              slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '6:00 PM'}
+              googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
+              defaultPlayers={4}
+              className="rounded-3xl bg-[#F7EFEA]"
+            />
+          </div>
+        )}
       </section>
 
       <VenueExplorePagesStrip data={data} archetype={archetype} accent={accent} />

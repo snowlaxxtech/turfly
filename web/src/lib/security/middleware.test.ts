@@ -319,4 +319,23 @@ describe('middleware browser/API hardening', () => {
       'https://bookturfly.in/login?next=%2Faccount%2Fbookings%3Ftab%3Dupcoming'
     );
   });
+
+  it('never rewrites public fonts, scripts, or static assets on venue subdomains', async () => {
+    vi.stubEnv('ROOT_DOMAIN', 'bookturfly.in');
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://bookturfly.in');
+
+    for (const assetPath of [
+      '/fonts/hanken-grotesk-latin.woff2',
+      '/fonts/tinos-latin-400-italic.woff2',
+      '/gtm-init.js',
+      '/icons/icon-192.png',
+    ]) {
+      const res = await middleware(
+        request(`https://vyan.bookturfly.in${assetPath}`, {
+          headers: { host: 'vyan.bookturfly.in' },
+        })
+      );
+      expect(res.headers.get('x-middleware-rewrite')).toBeNull();
+    }
+  });
 });

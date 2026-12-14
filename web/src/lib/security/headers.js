@@ -31,6 +31,11 @@ const R2_MEDIA_HOST = 'https://media.bookturfly.in';
 const R2_STORAGE_API = 'https://*.r2.cloudflarestorage.com';
 const GOOGLE_MAPS_EMBED = 'https://www.google.com';
 const GOOGLE_MAPS_ALT = 'https://maps.google.com';
+const GOOGLE_FONTS_CSS = 'https://fonts.googleapis.com';
+const GOOGLE_FONTS_STATIC = 'https://fonts.gstatic.com';
+const CLARITY_BING_PIXEL = 'https://c.bing.com';
+const BOOKTURFLY_PRIMARY = 'https://bookturfly.in';
+const BOOKTURFLY_SUBDOMAINS = 'https://*.bookturfly.in';
 
 const SAFE_NONCE_RE = /^[A-Za-z0-9+/_=-]{16,128}$/;
 
@@ -102,6 +107,8 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
   /** @type {string[]} */
   const connectSrc = [
     "'self'",
+    BOOKTURFLY_PRIMARY,
+    BOOKTURFLY_SUBDOMAINS,
     'https://*.supabase.co',
     'wss://*.supabase.co',
     R2_STORAGE_API,
@@ -116,6 +123,7 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
     'https://*.google-analytics.com',
     CLARITY_ORIGIN,
     CLARITY_WILDCARD,
+    CLARITY_BING_PIXEL,
   ];
   if (supabase) connectSrc.push(supabase);
   if (supabaseSocket) connectSrc.push(supabaseSocket);
@@ -141,6 +149,7 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
     GA_ORIGIN,
     CLARITY_ORIGIN,
     CLARITY_WILDCARD,
+    CLARITY_BING_PIXEL,
   ];
   if (r2PublicOrigin) imgSrc.push(r2PublicOrigin);
 
@@ -167,10 +176,10 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSrc.join(' ')}`,
-    // Tailwind and animation/runtime styles remain inline-compatible.
-    "style-src 'self' 'unsafe-inline'",
+    // Tailwind and venue template Google Fonts remain compatible.
+    `style-src 'self' 'unsafe-inline' ${GOOGLE_FONTS_CSS}`,
     `img-src ${Array.from(new Set(imgSrc)).join(' ')}`,
-    "font-src 'self' data:",
+    `font-src 'self' data: ${GOOGLE_FONTS_STATIC}`,
     `connect-src ${Array.from(new Set(connectSrc)).join(' ')}`,
     "media-src 'self'",
     "worker-src 'self' blob:",

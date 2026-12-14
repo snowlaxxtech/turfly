@@ -1515,6 +1515,46 @@ export async function createSubMerchantDynamicQr(params: {
     MAX_QR_CLOSE_BY_MINUTES,
     Math.max(MIN_QR_CLOSE_BY_MINUTES, Math.round(params.closeByMinutes ?? MIN_QR_CLOSE_BY_MINUTES))
   );
+  const admin = supabaseAdminClient();
+
+  // Reuse an existing active, unexpired Dynamic QR for the same booking & amount
+  // so page refreshes or concurrent mounts never mint duplicate QR codes at Razorpay.
+  if (params.bookingId) {
+    const minValidIso = new Date(Date.now() + 2 * 60_000).toISOString();
+    const { data: existingQr } = await admin
+      .from('razorpay_upi_transactions')
+      .select('razorpay_qr_id, qr_image_url, close_by, amount_paise')
+      .eq('booking_id', params.bookingId)
+      .eq('venue_id', params.venueId)
+      .eq('flow', 'dynamic_qr')
+      .eq('status', 'created')
+      .eq('amount_paise', params.amountPaise)
+      .gt('close_by', minValidIso)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const row = existingQr as {
+      razorpay_qr_id?: string | null;
+      qr_image_url?: string | null;
+      close_by?: string | null;
+      amount_paise?: number | null;
+    } | null;
+
+    if (row?.razorpay_qr_id && row?.qr_image_url && row?.close_by) {
+      const existingCloseBy = Math.floor(Date.parse(row.close_by) / 1000);
+      if (Number.isFinite(existingCloseBy) && existingCloseBy > Math.floor(Date.now() / 1000) + 60) {
+        return {
+          id: row.razorpay_qr_id,
+          imageUrl: row.qr_image_url,
+          status: 'active',
+          closeBy: existingCloseBy,
+          amountPaise: row.amount_paise ?? params.amountPaise,
+        };
+      }
+    }
+  }
+
   const closeBy = Math.floor(Date.now() / 1000) + minutes * 60;
   const { accessToken, razorpayAccountId } = await getValidSubMerchantToken(params.venueId);
 
@@ -1549,7 +1589,6 @@ export async function createSubMerchantDynamicQr(params: {
     );
   }
 
-  const admin = supabaseAdminClient();
   await admin.from('razorpay_upi_transactions').insert({
     venue_id: params.venueId,
     booking_id: params.bookingId || null,

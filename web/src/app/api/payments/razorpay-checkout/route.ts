@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
-import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
+import { isServiceRoleConfigured } from '@/lib/supabase/admin';
 import {
   calculatePayableAmountPaise,
   createSubMerchantCheckoutOrder,
   RazorpayPartnerError,
 } from '@/lib/payments/razorpay-partner';
+import { authorizeBookingForPayment } from '@/lib/payments/booking-payment-auth';
 import { normalizeVenuePaymentPolicy } from '@/lib/booking/payment-policy';
 import { clientKey, rateLimitAsync, retryAfterHeaders } from '@/lib/ratelimit';
 
@@ -16,6 +17,7 @@ export const runtime = 'nodejs';
 const bodySchema = z.object({
   merchantId: z.string().uuid(),
   bookingId: z.string().uuid().optional(),
+  lookupToken: z.string().trim().min(20).max(128).optional(),
   amount: z.number().int().min(100).max(10_000_000).optional(),
   receiptId: z.string().trim().min(2).max(40),
 });
@@ -39,7 +41,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid Razorpay Checkout request payload.' }, { status: 400 });
   }
 
-  const { merchantId, bookingId, receiptId } = parsed.data;
+  const { merchantId, bookingId, lookupToken, receiptId } = parsed.data;
   let resolvedVenueId = merchantId;
   let amountPaise = parsed.data.amount ?? 0;
   let venueName = 'BookTurfly Turf';
@@ -48,26 +50,19 @@ export async function POST(request: Request) {
     if (!isServiceRoleConfigured()) {
       return NextResponse.json({ error: 'Server payment configuration incomplete.' }, { status: 501 });
     }
-    const admin = supabaseAdminClient();
-    const { data: booking } = await admin
-      .from('bookings')
-      .select('id, venue_id, total_amount_paise, status, payment_status, venues(name, payment_policy, advance_percent)')
-      .eq('id', bookingId)
-      .maybeSingle();
-
-    if (!booking) {
-      return NextResponse.json({ error: 'Booking not found.' }, { status: 404 });
+    const authRes = await authorizeBookingForPayment({ bookingId, lookupToken });
+    if (!authRes.ok) {
+      return NextResponse.json(
+        { error: authRes.error, code: authRes.code },
+        { status: authRes.status }
+      );
     }
-    if (booking.payment_status === 'paid') {
-      return NextResponse.json({ error: 'Booking is already paid.' }, { status: 409 });
-    }
-    const venueMeta = Array.isArray(booking.venues) ? booking.venues[0] : booking.venues;
-    resolvedVenueId = String(booking.venue_id);
-    venueName = (venueMeta as { name?: string | null } | null)?.name || venueName;
+    resolvedVenueId = authRes.booking.venueId;
+    venueName = authRes.booking.venueName || venueName;
     amountPaise = calculatePayableAmountPaise(
-      Number(booking.total_amount_paise),
-      normalizeVenuePaymentPolicy((venueMeta as { payment_policy?: string | null } | null)?.payment_policy),
-      (venueMeta as { advance_percent?: number | null } | null)?.advance_percent ?? null
+      authRes.booking.totalAmountPaise,
+      normalizeVenuePaymentPolicy(authRes.booking.paymentPolicy),
+      authRes.booking.advancePercent
     );
   } else {
     const supabase = await supabaseServerActionClient();

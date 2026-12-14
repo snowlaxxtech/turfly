@@ -51,7 +51,7 @@ export function SundayLeagueTemplate({ data }: { data: VenueTemplateData }) {
 
       <section className="mx-auto max-w-6xl px-3.5 py-7 sm:px-6 sm:py-10">
         <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-          <div className="space-y-4">
+          <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               {data.isVerified ? (
                 <span
@@ -139,12 +139,12 @@ export function SundayLeagueTemplate({ data }: { data: VenueTemplateData }) {
         onSelectCourt={booking.setSelectedCourtId}
       />
 
-      <section id="slots" className="mx-auto max-w-6xl px-3.5 py-6 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div className="rounded-[24px] border bg-white p-4 sm:p-6" style={{ borderColor: archetype.border }}>
-            {data.bookingSlot ? (
-              data.bookingSlot
-            ) : (
+      <section id="slots" className="mx-auto max-w-6xl scroll-mt-20 px-3 py-6 sm:px-6">
+        {data.bookingSlot ? (
+          <div className="min-w-0">{data.bookingSlot}</div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+            <div className="min-w-0 rounded-[24px] border bg-white p-4 sm:p-6" style={{ borderColor: archetype.border }}>
               <div>
                 <h2 className="text-xl font-bold" style={{ fontFamily: archetype.headingFont }}>
                   Select your match slot
@@ -175,19 +175,19 @@ export function SundayLeagueTemplate({ data }: { data: VenueTemplateData }) {
                   })}
                 </div>
               </div>
-            )}
-          </div>
+            </div>
 
-          <SquadSplitCard
-            mode="preview"
-            venueName={data.name}
-            venueUrl={data.venueUrl}
-            totalPriceRupees={activePrice}
-            slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '7:00 PM'}
-            googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
-            className="rounded-[24px]"
-          />
-        </div>
+            <SquadSplitCard
+              mode="preview"
+              venueName={data.name}
+              venueUrl={data.venueUrl}
+              totalPriceRupees={activePrice}
+              slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '7:00 PM'}
+              googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
+              className="rounded-[24px]"
+            />
+          </div>
+        )}
       </section>
 
       <VenueExplorePagesStrip data={data} archetype={archetype} accent={accent} />

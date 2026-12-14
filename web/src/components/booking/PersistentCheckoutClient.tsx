@@ -66,8 +66,10 @@ function formatSlotWindow(startsAt: string, endsAt: string, timeZone: string) {
 
 export function PersistentCheckoutClient({
   initialBooking,
+  initialMode,
 }: {
   initialBooking: PersistentCheckoutBooking;
+  initialMode?: 'qr' | 'intent';
 }) {
   const [booking, setBooking] = React.useState<PersistentCheckoutBooking>(initialBooking);
   const [checking, setChecking] = React.useState(false);
@@ -289,7 +291,15 @@ export function PersistentCheckoutClient({
   const isAdvance = booking.payableAmountPaise > 0 && booking.payableAmountPaise < booking.amountPaise;
 
   return (
-    <div className="mx-auto max-w-xl space-y-5">
+    <div className="mx-auto max-w-xl space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          href={`${venueHref}#book`}
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden /> Back to {booking.venueName}
+        </Link>
+      </div>
       <div className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -327,9 +337,11 @@ export function PersistentCheckoutClient({
           <RazorpayUpiCheckout
             merchantId={booking.venueId}
             bookingId={booking.id}
+            lookupToken={booking.lookupToken}
             receiptId={booking.code}
             amountPaise={booking.payableAmountPaise}
             description={`${booking.venueName} booking ${booking.code}`}
+            initialMode={initialMode}
             onPaid={() => void checkStatus()}
           />
         </div>

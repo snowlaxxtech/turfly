@@ -2,18 +2,19 @@
 
 import * as React from 'react';
 import { useActionState } from 'react';
-import Link from 'next/link';
 import { AlertCircle, Lock, Mail, UserPlus } from 'lucide-react';
 import { signInWithGooglePlayer } from '@/app/auth/auth-actions';
 
 interface BookingAuthGateProps {
   slug: string;
   venueName?: string;
+  draftQuery?: string;
   onBeforeAuth?: () => void;
 }
 
-export function BookingAuthGate({ slug, venueName, onBeforeAuth }: BookingAuthGateProps) {
-  const [returnPath, setReturnPath] = React.useState(`/t/${slug}#book`);
+export function BookingAuthGate({ slug, venueName, draftQuery, onBeforeAuth }: BookingAuthGateProps) {
+  const querySuffix = draftQuery ? `?${draftQuery}` : '';
+  const [returnPath, setReturnPath] = React.useState(`/t/${slug}${querySuffix}#book`);
   const [googleState, googleAction, googlePending] = useActionState(
     async (_prev: unknown, fd: FormData) => (await signInWithGooglePlayer(_prev, fd)) ?? null,
     null as { error?: string } | null
@@ -23,16 +24,17 @@ export function BookingAuthGate({ slug, venueName, onBeforeAuth }: BookingAuthGa
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
     const rawPath = window.location.pathname || '/';
-    // On custom turf subdomains (`greenlaneturf.bookturfly.in/`), `/login` redirects to
+    // On custom turf subdomains (`vyan.bookturfly.in/`), `/login` redirects to
     // the main app origin (`bookturfly.in/login`). Always anchor `next` to `/t/<slug>`
-    // so post-login lands right back on this venue's booking widget instead of `/`.
+    // with the selected slot query parameters so post-login lands straight back on
+    // this venue's booking widget with the chosen slot pre-selected.
     const canonicalVenuePath = rawPath.startsWith(`/t/${slug}`)
       ? rawPath
       : rawPath === '/'
         ? `/t/${slug}`
         : `/t/${slug}${rawPath}`;
-    setReturnPath(`${canonicalVenuePath}#book`);
-  }, [slug]);
+    setReturnPath(`${canonicalVenuePath}${querySuffix}#book`);
+  }, [slug, querySuffix]);
 
   const encodedNext = encodeURIComponent(returnPath);
 
@@ -89,20 +91,20 @@ export function BookingAuthGate({ slug, venueName, onBeforeAuth }: BookingAuthGa
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Link
+        <a
           href={`/login?next=${encodedNext}`}
           onClick={() => onBeforeAuth?.()}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-xs font-bold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
         >
           <Mail className="size-3.5" aria-hidden /> Sign in with email
-        </Link>
-        <Link
+        </a>
+        <a
           href={`/signup?next=${encodedNext}`}
           onClick={() => onBeforeAuth?.()}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-xs font-bold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
         >
           <UserPlus className="size-3.5" aria-hidden /> Create account
-        </Link>
+        </a>
       </div>
 
       <p className="text-[11px] leading-4 text-muted-foreground">

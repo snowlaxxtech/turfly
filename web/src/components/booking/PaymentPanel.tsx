@@ -82,6 +82,8 @@ function PayOption({
 export function PaymentPanel({
   method,
   onMethodChange,
+  upiMode: controlledUpiMode,
+  onUpiModeChange,
   onlineEnabled,
   payAtVenueEnabled,
   availableMethods,
@@ -99,12 +101,15 @@ export function PaymentPanel({
   venueName,
   holdExpiresAtIso,
   holdId,
+  onHoldExtended,
   whatsappOptIn,
   onWhatsappOptInChange,
   onPay,
 }: {
   method: 'pay_at_venue' | 'online';
   onMethodChange: (method: 'pay_at_venue' | 'online') => void;
+  upiMode?: 'qr' | 'app';
+  onUpiModeChange?: (mode: 'qr' | 'app') => void;
   onlineEnabled: boolean;
   payAtVenueEnabled: boolean;
   availableMethods: string[];
@@ -122,19 +127,28 @@ export function PaymentPanel({
   venueName?: string;
   holdExpiresAtIso?: string | null;
   holdId?: string | null;
+  onHoldExtended?: (newExpiresAt: string) => void;
   whatsappOptIn?: boolean;
   onWhatsappOptInChange?: (checked: boolean) => void;
   onPay: () => void;
 }) {
-  const [upiMode, setUpiMode] = React.useState<'qr' | 'app'>('qr');
+  const [internalUpiMode, setInternalUpiMode] = React.useState<'qr' | 'app'>('qr');
+  const upiMode = controlledUpiMode ?? internalUpiMode;
+  const setUpiMode = React.useCallback(
+    (next: 'qr' | 'app') => {
+      setInternalUpiMode(next);
+      onUpiModeChange?.(next);
+    },
+    [onUpiModeChange]
+  );
 
   React.useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (controlledUpiMode || typeof window === 'undefined') return;
     const isMobile =
       window.matchMedia('(pointer: coarse)').matches ||
       /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     setUpiMode(isMobile ? 'app' : 'qr');
-  }, []);
+  }, [controlledUpiMode, setUpiMode]);
 
   const effectiveAdvancePct =
     paymentPolicy === 'advance_online' && onlineEnabled
@@ -160,7 +174,11 @@ export function PaymentPanel({
 
   return (
     <div className="space-y-4">
-      <HoldCountdownBanner expiresAtIso={holdExpiresAtIso} holdId={holdId} />
+      <HoldCountdownBanner
+        expiresAtIso={holdExpiresAtIso}
+        holdId={holdId}
+        onExtended={onHoldExtended}
+      />
 
       <fieldset>
         <legend className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">

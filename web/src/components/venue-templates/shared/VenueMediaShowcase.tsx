@@ -165,11 +165,11 @@ export function VenueMediaShowcase({
       }}
     >
       {/* Top Floating Stadium Switcher & Status Pills */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-2 p-3 sm:p-4">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-1.5 p-2.5 sm:gap-2 sm:p-4">
         <div
           role="tablist"
           aria-label="Venue media views"
-          className="pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-full border border-white/15 bg-black/70 p-1 backdrop-blur-md"
+          className="no-scrollbar pointer-events-auto inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/15 bg-black/75 p-1 backdrop-blur-md"
         >
           <button
             type="button"

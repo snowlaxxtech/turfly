@@ -186,10 +186,18 @@ export default function BookingWidget({
   const [teamSize, setTeamSize] = React.useState(10);
   const [coupon, setCoupon] = React.useState('');
   const [method, setMethod] = React.useState<Method>('pay_at_venue');
+  const [upiMode, setUpiMode] = React.useState<'qr' | 'app'>('qr');
   const [whatsappOptIn, setWhatsappOptIn] = React.useState(true);
   const [otpProof, setOtpProof] = React.useState('');
   const [otpPhone, setOtpPhone] = React.useState('');
   const [otpResetKey, setOtpResetKey] = React.useState(0);
+  const [activeHold, setActiveHold] = React.useState<{
+    holdId: string;
+    expiresAt: string;
+    amountPaise: number;
+    signature: string;
+  } | null>(null);
+  const [holdingSlot, setHoldingSlot] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [formError, setFormError] = React.useState('');
   const [fieldIssue, setFieldIssue] = React.useState<FieldIssue | null>(null);
@@ -202,6 +210,8 @@ export default function BookingWidget({
   const [checkoutNote, setCheckoutNote] = React.useState('');
 
   const detailsRef = React.useRef<HTMLFormElement>(null);
+  const didMountRef = React.useRef(false);
+  const activeHoldRef = React.useRef<string | null>(null);
   const idempotencyRef = React.useRef<{ signature: string; key: string } | null>(null);
   const viewedDatesRef = React.useRef(new Set<string>());
   const eventsRef = React.useRef(new Set<string>());
@@ -255,6 +265,7 @@ export default function BookingWidget({
 
   const primaryDisabled =
     courts.length === 0 ||
+    holdingSlot ||
     (step === 'time' && !liveSelection) ||
     (step === 'pay' && (optionsLoading || Boolean(conflict) || (otpRequired && !otpProof)));
 
@@ -350,27 +361,118 @@ export default function BookingWidget({
   }, [options]);
 
   React.useEffect(() => {
-    if (!user) return;
+    if (typeof window === 'undefined') return;
+    const isMobile =
+      window.matchMedia('(pointer: coarse)').matches ||
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    setUpiMode(isMobile ? 'app' : 'qr');
+  }, []);
+
+  const releaseActiveHold = React.useCallback((holdIdToRelease?: string | null) => {
+    const targetId = holdIdToRelease ?? activeHoldRef.current;
+    if (!targetId) return;
+    if (activeHoldRef.current === targetId) activeHoldRef.current = null;
+    setActiveHold((curr) => (curr?.holdId === targetId ? null : curr));
     try {
-      const raw = window.sessionStorage.getItem(SLOT_DRAFT_KEY);
-      if (!raw) return;
-      const draft = JSON.parse(raw) as SlotDraft;
-      if (draft.slug !== slug) return;
-      window.sessionStorage.removeItem(SLOT_DRAFT_KEY);
-      if (draft.courtId && courts.some((c) => c.id === draft.courtId)) {
-        setCourtId(draft.courtId);
-      }
-      if (draft.sport) setSport(draft.sport);
-      if (draft.date) {
-        setDate(draft.date);
-        setWeekOffset(weekOffsetForDate(draft.date));
-      }
-      if (draft.anchorId) setAnchorId(draft.anchorId);
-      if (draft.endId) setEndId(draft.endId);
+      void fetch(`/api/v1/booking-holds/${encodeURIComponent(targetId)}`, {
+        method: 'DELETE',
+        keepalive: true,
+      });
     } catch {
-      // Ignore storage errors
+      // Best-effort release; DB 5-minute TTL reaps automatically.
+    }
+  }, []);
+
+  React.useEffect(() => {
+    activeHoldRef.current = activeHold?.holdId ?? null;
+  }, [activeHold]);
+
+  // Restore slot draft either from query params (survives subdomain -> bookturfly.in login)
+  // or same-origin sessionStorage.
+  const pendingDraftRestoreRef = React.useRef<SlotDraft | null>(null);
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let draft: SlotDraft | null = null;
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const qCourt = sp.get('bw_court');
+      const qDate = sp.get('bw_date');
+      const qStart = sp.get('bw_start');
+      const qEnd = sp.get('bw_end');
+      const qSport = sp.get('bw_sport');
+      if (qCourt && qDate && qStart) {
+        draft = {
+          slug,
+          courtId: qCourt,
+          sport: qSport || '',
+          date: qDate,
+          anchorId: qStart,
+          endId: qEnd || qStart,
+        };
+        sp.delete('bw_court');
+        sp.delete('bw_sport');
+        sp.delete('bw_date');
+        sp.delete('bw_start');
+        sp.delete('bw_end');
+        const cleaned = `${window.location.pathname}${sp.toString() ? `?${sp.toString()}` : ''}${window.location.hash}`;
+        window.history.replaceState({}, '', cleaned);
+      } else if (user) {
+        const raw = window.sessionStorage.getItem(SLOT_DRAFT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as SlotDraft;
+          if (parsed.slug === slug) {
+            draft = parsed;
+            window.sessionStorage.removeItem(SLOT_DRAFT_KEY);
+          }
+        }
+      }
+    } catch {
+      // Ignore storage or URL parse errors
+    }
+
+    if (!draft) return;
+    if (draft.courtId && courts.some((c) => c.id === draft.courtId)) {
+      setCourtId(draft.courtId);
+    }
+    if (draft.sport) setSport(draft.sport);
+    if (draft.date && /^\d{4}-\d{2}-\d{2}$/.test(draft.date)) {
+      setDate(draft.date);
+      setWeekOffset(weekOffsetForDate(draft.date));
+    }
+    if (draft.anchorId) setAnchorId(draft.anchorId);
+    if (draft.endId) setEndId(draft.endId);
+    if (user) {
+      pendingDraftRestoreRef.current = draft;
     }
   }, [courts, slug, user]);
+
+  // Once restored day's slots finish loading for a newly signed-in user, advance right to details.
+  React.useEffect(() => {
+    const draft = pendingDraftRestoreRef.current;
+    if (!draft || !user || step !== 'time') return;
+    const loaded = availability[draft.date];
+    if (!loaded || loaded.loading) return;
+    pendingDraftRestoreRef.current = null;
+    const result = buildConsecutiveSlotSelection(loaded.slots, draft.anchorId, draft.endId);
+    if (result.ok) {
+      setChosen(result.selection);
+      setChosenDate(draft.date);
+      setStep('details');
+    }
+  }, [availability, step, user]);
+
+  function buildSlotDraftQuery(): string {
+    const sp = new URLSearchParams();
+    const targetDate = chosenDate || date;
+    const targetAnchor = chosen?.start_slot_id || anchorId;
+    const targetEnd = chosen?.end_slot_id || endId;
+    if (courtId) sp.set('bw_court', courtId);
+    if (sport) sp.set('bw_sport', sport);
+    if (targetDate) sp.set('bw_date', targetDate);
+    if (targetAnchor) sp.set('bw_start', targetAnchor);
+    if (targetEnd) sp.set('bw_end', targetEnd);
+    return sp.toString();
+  }
 
   function persistSlotDraft() {
     try {
@@ -491,6 +593,9 @@ export default function BookingWidget({
 
   React.useEffect(() => {
     if (!chosen || !chosenDate || step === 'time' || pending || confirmed || closedStatus) return;
+    // When this player owns the active server hold for the chosen slot, their own
+    // hold appears as `held` in `public_venue_day` - do NOT falsely flag it as stolen.
+    if (activeHold && step === 'pay') return;
     const fresh = availability[chosenDate]?.slots;
     if (!fresh || fresh.length === 0) return;
     const stillAvailable = chosen.slots.every((snapshot) =>
@@ -504,7 +609,7 @@ export default function BookingWidget({
       setLiveMessage('That time was just taken. Pick another slot.');
       trackBookingEvent({ event: 'slot_conflict_shown', properties: { reason_code: 'slot_taken' } });
     }
-  }, [availability, chosen, chosenDate, closedStatus, confirmed, conflict, pending, step]);
+  }, [activeHold, availability, chosen, chosenDate, closedStatus, confirmed, conflict, pending, step]);
 
   React.useEffect(() => {
     if (step !== 'time') return;
@@ -586,12 +691,40 @@ export default function BookingWidget({
   }, []);
 
   React.useEffect(() => {
+    const onSelectCourt = (event: Event) => {
+      const courtTarget = (event as CustomEvent<{ courtId?: string }>).detail?.courtId;
+      if (!courtTarget) return;
+      const found = courts.find((item) => item.id === courtTarget);
+      if (found) {
+        releaseActiveHold();
+        setCourtId(found.id);
+        setSport(found.supported_sports[0] || '');
+        setChosen(null);
+        setAnchorId('');
+        setEndId('');
+        setConflict(null);
+        setPartialNote('');
+        setStep('time');
+      }
+      document.getElementById('book')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    window.addEventListener('turfly:select-court', onSelectCourt);
+    return () => window.removeEventListener('turfly:select-court', onSelectCourt);
+  }, [courts, releaseActiveHold]);
+
+  React.useEffect(() => {
     return () => setBookingDockState({ phase: 'browse' });
   }, []);
 
   React.useEffect(() => {
+    // Never hijack scroll or paint a focus ring on initial page load; only move
+    // focus after the user actually transitions steps or finishes a booking.
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
     const target = confirmed ? 'booking-confirmed-title' : pending || closedStatus ? 'booking-pending-title' : 'booking-step-title';
-    const timer = window.setTimeout(() => document.getElementById(target)?.focus(), 0);
+    const timer = window.setTimeout(() => document.getElementById(target)?.focus({ preventScroll: false }), 0);
     return () => window.clearTimeout(timer);
   }, [closedStatus, confirmed, pending, step]);
 
@@ -630,7 +763,9 @@ export default function BookingWidget({
 
       if (payload.status === 'confirmed' || payload.status === 'checked_in' || payload.status === 'completed') {
         const next = confirmedFromStatus(payload, token);
-        setConfirmed(next);
+        activeHoldRef.current = null;
+      setActiveHold(null);
+      setConfirmed(next);
         setPending(null);
         setClosedStatus(null);
         clearPendingBooking();
@@ -728,6 +863,7 @@ export default function BookingWidget({
   }
 
   function startAnother() {
+    releaseActiveHold();
     idempotencyRef.current = null;
     setPending(null);
     setConfirmed(null);
@@ -753,6 +889,7 @@ export default function BookingWidget({
 
   function selectCourt(id: string, supportedSports: string[]) {
     if (id === courtId) return;
+    releaseActiveHold();
     setCourtId(id);
     setSport(supportedSports[0] || '');
     setChosen(null);
@@ -763,6 +900,7 @@ export default function BookingWidget({
   }
 
   function selectDate(key: string) {
+    releaseActiveHold();
     setDate(key);
     setWeekOffset(weekOffsetForDate(key));
     setChosen(null);
@@ -883,6 +1021,7 @@ export default function BookingWidget({
   }
 
   function changeTime() {
+    releaseActiveHold();
     if (chosen) {
       setAnchorId(chosen.start_slot_id);
       setEndId(chosen.end_slot_id);
@@ -939,16 +1078,93 @@ export default function BookingWidget({
     return true;
   }
 
-  function handleDetailsSubmit(event: React.FormEvent) {
+  async function handleDetailsSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (holdingSlot) return;
     setFormError('');
     if (!validateDetails()) return;
+    if (!chosen || !chosenDate) {
+      setStep('time');
+      return;
+    }
     saveRememberedDetails({ name: name.trim(), phone: cleanPhone, email: email.trim() });
     trackBookingEvent({
       event: 'details_submitted',
       properties: { has_email: Boolean(email.trim()) },
     });
-    setStep('pay');
+
+    // Lock a real 5-minute Postgres hold as the player enters payment so no other
+    // captain can steal the slot while they scan QR or approve UPI.
+    const holdSignature = `${chosen.slots[0].court_id}|${sport}|${chosenDate}|${chosen.start_time}|${chosen.duration_minutes}`;
+    if (
+      activeHold &&
+      activeHold.signature === holdSignature &&
+      Date.parse(activeHold.expiresAt) > Date.now() + 15_000
+    ) {
+      setStep('pay');
+      return;
+    }
+
+    setHoldingSlot(true);
+    try {
+      const res = await fetch('/api/v1/booking-holds', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug,
+          court_id: chosen.slots[0].court_id,
+          sport_slug: sport,
+          date: chosenDate,
+          start_time: chosen.start_time,
+          duration_minutes: chosen.duration_minutes,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        data?: { hold_id?: string; expires_at?: string; amount_paise?: number };
+        error?: { code?: string; message?: string };
+      };
+      if (res.ok && json.data?.hold_id && json.data?.expires_at) {
+        setActiveHold({
+          holdId: json.data.hold_id,
+          expiresAt: json.data.expires_at,
+          amountPaise: Number(json.data.amount_paise ?? chosen.total_paise),
+          signature: holdSignature,
+        });
+        setConflict(null);
+        setStep('pay');
+        return;
+      }
+      if (res.status === 401 || json.error?.code === 'unauthorized') {
+        setFormError('Your session expired. Sign in again to hold this slot.');
+        return;
+      }
+      if (res.status === 409) {
+        const code = json.error?.code || '';
+        if (code === 'slot_not_available' || code === 'slot_unavailable') {
+          const fresh = chosenDate ? await refreshDay(chosenDate) : [];
+          setConflict({
+            message: 'That slot was just taken. Pick another time.',
+            alternatives: nearestAvailableSlots(fresh, chosen.start_time, 3),
+          });
+          setStep('pay');
+          return;
+        }
+        setFormError(
+          code === 'outside_operating_hours'
+            ? 'That time is outside the venue opening hours. Pick another slot.'
+            : 'Could not hold that slot right now. Please pick another time.'
+        );
+        return;
+      }
+      // Transient hold failure: still allow advancing to pay, where POST /api/bookings will acquire the hold atomically.
+      setActiveHold(null);
+      setStep('pay');
+    } catch {
+      setActiveHold(null);
+      setStep('pay');
+    } finally {
+      setHoldingSlot(false);
+    }
   }
 
   async function handleBookingError(status: number, data: Record<string, unknown>) {
@@ -1116,6 +1332,13 @@ export default function BookingWidget({
     });
 
     const visitAttribution = readSessionVisitAttribution();
+    const holdSignature = `${chosen.slots[0].court_id}|${sport}|${chosenDate}|${chosen.start_time}|${chosen.duration_minutes}`;
+    const validHoldId =
+      activeHold &&
+      activeHold.signature === holdSignature &&
+      Date.parse(activeHold.expiresAt) > Date.now() + 5_000
+        ? activeHold.holdId
+        : undefined;
     const payload = {
       slug,
       court_id: chosen.slots[0].court_id,
@@ -1128,6 +1351,7 @@ export default function BookingWidget({
       customer_email: email.trim() || '',
       team_size: teamSize,
       coupon_code: coupon.trim() || undefined,
+      hold_id: validHoldId,
       payment_method: method === 'online' ? onlineMethod : 'pay_at_venue',
       otp_proof: method === 'online' && otpRequired ? otpProof : undefined,
       attribution: visitAttribution || undefined,
@@ -1185,7 +1409,6 @@ export default function BookingWidget({
           setFormError('Online payment started but the pass could not be saved. Contact the venue with your booking code.');
           return;
         }
-        setPending(pendingBooking);
         savePendingBooking({
           slug,
           code: pendingBooking.code,
@@ -1201,21 +1424,28 @@ export default function BookingWidget({
           lookupToken: pendingBooking.lookupToken,
           payment: pendingBooking.payment,
         });
-        toast.info('Slot reserved. Finish the payment to confirm your booking.', { id: toastId });
+        toast.info('Slot reserved. Redirecting to UPI checkout...', { id: toastId });
         const bookingId =
           typeof booking.id === 'string' && booking.id
             ? booking.id
             : typeof payment.config?.booking_id === 'string'
               ? payment.config.booking_id
               : '';
-        if (bookingId && payment.provider === 'razorpay_partner_upi') {
-          // Redirect to persistent /checkout/[bookingId] BEFORE launching GPay/PhonePe so
-          // mobile OS tab reloads never wipe the active booking session.
+        if (
+          bookingId &&
+          (payment.provider === 'razorpay_partner_upi' || payment.provider === 'direct_merchant_upi')
+        ) {
+          // Hold has been converted into a booking; clear local hold ref and redirect
+          // BEFORE calling setPending so BookingWidget never mounts a duplicate inline QR.
+          activeHoldRef.current = null;
+          setActiveHold(null);
+          const checkoutMode = upiMode === 'qr' ? 'qr' : 'app';
           window.location.assign(
-            `/checkout/${encodeURIComponent(bookingId)}?token=${encodeURIComponent(token)}`
+            `/checkout/${encodeURIComponent(bookingId)}?token=${encodeURIComponent(token)}&mode=${checkoutMode}`
           );
           return;
         }
+        setPending(pendingBooking);
         startProviderCheckout(pendingBooking, payment, token);
         return;
       }
@@ -1225,6 +1455,8 @@ export default function BookingWidget({
         setFormError('Booking confirmed but the pass could not be displayed. Contact the venue with your booking code.');
         return;
       }
+      activeHoldRef.current = null;
+      setActiveHold(null);
       setConfirmed(next);
       clearPendingBooking();
       trackBookingEvent({
@@ -1352,7 +1584,14 @@ export default function BookingWidget({
   ) : null;
 
   return (
-    <section id="book" aria-labelledby="booking-title" className={cn('rounded-lg border border-border bg-card pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0', standalone && 'pb-[calc(8rem+env(safe-area-inset-bottom))] lg:pb-0')}>
+    <section
+      id="book"
+      aria-labelledby="booking-title"
+      className={cn(
+        'w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-card pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0',
+        standalone && 'pb-[calc(8rem+env(safe-area-inset-bottom))] lg:pb-0'
+      )}
+    >
       <div className="flex items-start justify-between gap-2.5 border-b border-border px-3.5 py-4 min-[375px]:px-4 sm:px-5 sm:py-5">
         <div className="min-w-0">
           <h2 id="booking-title" className="font-display text-xl font-semibold text-foreground">Book a slot</h2>
@@ -1389,7 +1628,7 @@ export default function BookingWidget({
 
       <p className="sr-only" role="status" aria-live="polite">{liveMessage}</p>
 
-      <div className={cn('grid gap-5 p-3.5 min-[375px]:p-4 sm:p-5', step === 'time' && 'lg:grid-cols-[minmax(0,1fr)_18rem]')}>
+      <div className="grid min-w-0 gap-5 p-3.5 min-[375px]:p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
         <div key={step} className="min-w-0 space-y-5 motion-safe:animate-fade-up">
           {step === 'court' && (
             <div className="space-y-5">
@@ -1677,6 +1916,7 @@ export default function BookingWidget({
               <BookingAuthGate
                 slug={slug}
                 venueName={displayVenueName}
+                draftQuery={buildSlotDraftQuery()}
                 onBeforeAuth={persistSlotDraft}
               />
             </div>
@@ -1819,7 +2059,20 @@ export default function BookingWidget({
                 </div>
               )}
 
-              <button type="submit" className="sr-only">Continue to payment</button>
+              <Button
+                type="submit"
+                variant="premium"
+                size="lg"
+                className="hidden w-full lg:inline-flex"
+                loading={holdingSlot}
+                disabled={holdingSlot}
+              >
+                {holdingSlot ? 'Holding your slot...' : (
+                  <>
+                    Continue to payment <ArrowRight className="size-4" aria-hidden />
+                  </>
+                )}
+              </Button>
             </form>
           )}
 
@@ -1901,6 +2154,8 @@ export default function BookingWidget({
                     setMethod(next);
                     setFormError('');
                   }}
+                  upiMode={upiMode}
+                  onUpiModeChange={setUpiMode}
                   onlineEnabled={onlineEnabled}
                   payAtVenueEnabled={payAtVenueEnabled}
                   availableMethods={options?.methods || []}
@@ -1916,6 +2171,11 @@ export default function BookingWidget({
                   amountPaise={chosen.total_paise}
                   onlineFeePaise={options?.online_booking_fee_paise ?? 0}
                   venueName={displayVenueName}
+                  holdExpiresAtIso={activeHold?.expiresAt ?? null}
+                  holdId={activeHold?.holdId ?? null}
+                  onHoldExtended={(newExpiresAt) =>
+                    setActiveHold((curr) => (curr ? { ...curr, expiresAt: newExpiresAt } : curr))
+                  }
                   whatsappOptIn={whatsappOptIn}
                   onWhatsappOptInChange={setWhatsappOptIn}
                   onPay={() => void submitBooking()}
@@ -1925,29 +2185,31 @@ export default function BookingWidget({
           )}
         </div>
 
-        {step === 'time' && (
-          <BookingSummaryCard
-            venueName={displayVenueName}
-            dateText={activeSelection ? dateLabel(activeDate, { weekday: 'short', day: 'numeric', month: 'short' }) : ''}
-            timeText={
-              activeSelection
-                ? `${timeLabel(activeSelection.start_time)} to ${timeLabel(activeSelection.end_time)}`
-                : ''
-            }
-            courtName={court?.name || ''}
-            sportName={sport ? sportName(sport) : ''}
-            durationMinutes={activeSelection?.duration_minutes || 0}
-            totalPaise={activeSelection?.total_paise || 0}
-            primaryLabel={primaryLabel}
-            onPrimary={handlePrimaryAction}
-            primaryDisabled={primaryDisabled}
-            loading={submitting}
-            helperText={helperText}
-            priceNote="The venue confirms the final amount when the slot is held."
-            showAction={true}
-            standalone={standalone}
-          />
-        )}
+        <BookingSummaryCard
+          venueName={displayVenueName}
+          dateText={activeSelection ? dateLabel(activeDate, { weekday: 'short', day: 'numeric', month: 'short' }) : ''}
+          timeText={
+            activeSelection
+              ? `${timeLabel(activeSelection.start_time)} to ${timeLabel(activeSelection.end_time)}`
+              : ''
+          }
+          courtName={court?.name || ''}
+          sportName={sport ? sportName(sport) : ''}
+          durationMinutes={activeSelection?.duration_minutes || 0}
+          totalPaise={activeSelection?.total_paise || 0}
+          primaryLabel={primaryLabel}
+          onPrimary={handlePrimaryAction}
+          primaryDisabled={primaryDisabled}
+          loading={submitting || holdingSlot}
+          helperText={helperText}
+          priceNote={
+            activeHold && step === 'pay'
+              ? 'Your 5-minute server hold is active.'
+              : 'The venue confirms the final amount when the slot is held.'
+          }
+          showAction={step === 'time'}
+          standalone={standalone}
+        />
       </div>
 
       {step !== 'court' && !(step === 'details' && !user) && (
@@ -1962,10 +2224,10 @@ export default function BookingWidget({
           courtName={court?.name || ''}
           durationMinutes={activeSelection?.duration_minutes || 0}
           totalPaise={activeSelection?.total_paise || 0}
-          primaryLabel={primaryLabel}
+          primaryLabel={holdingSlot ? 'Holding slot...' : primaryLabel}
           onPrimary={handlePrimaryAction}
           primaryDisabled={primaryDisabled}
-          loading={submitting}
+          loading={submitting || holdingSlot}
           standalone={standalone}
         />
       )}

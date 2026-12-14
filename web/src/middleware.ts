@@ -420,6 +420,11 @@ export async function middleware(req: NextRequest) {
         }
         const publicPrefixes = [
           '/_vercel',
+          '/fonts',
+          '/icons',
+          '/brand',
+          '/images',
+          '/demo',
           '/owner',
           '/account',
           '/login',
@@ -435,10 +440,13 @@ export async function middleware(req: NextRequest) {
           '/pass',
           '/demo-website',
         ];
+        const isStaticAsset =
+          /\.(?:woff2?|ttf|otf|js|mjs|css|json|txt|xml|map|webmanifest|png|jpe?g|svg|webp|avif|gif|ico|mp4)$/i.test(pathname);
         const isSeoPath =
-          ['/sitemap.xml', '/robots.txt', '/llms.txt', '/llms-full.txt', '/d6363a94bae541099002922bbb7af704.txt'].includes(pathname) ||
+          ['/sitemap.xml', '/robots.txt', '/llms.txt', '/llms-full.txt', '/d6363a94bae541099002922bbb7af704.txt', '/manifest.webmanifest', '/manifest.json', '/sw.js', '/gtm-init.js'].includes(pathname) ||
           pathname.startsWith('/sitemaps/');
         const isPublicAppPath =
+          isStaticAsset ||
           isSeoPath ||
           isVenueManifestPath ||
           publicPrefixes.some(
@@ -470,6 +478,11 @@ export async function middleware(req: NextRequest) {
   if (tenantSlug && !RESERVED_SUBDOMAINS.has(tenantSlug)) {
     const appPrefixes = [
       '/_vercel',
+      '/fonts',
+      '/icons',
+      '/brand',
+      '/images',
+      '/demo',
       '/owner',
       '/account',
       '/login',
@@ -485,10 +498,13 @@ export async function middleware(req: NextRequest) {
       '/pass',
       '/demo-website',
     ];
+    const isStaticAsset =
+      /\.(?:woff2?|ttf|otf|js|mjs|css|json|txt|xml|map|webmanifest|png|jpe?g|svg|webp|avif|gif|ico|mp4)$/i.test(pathname);
     const isSeoPath =
-      ['/sitemap.xml', '/robots.txt', '/llms.txt', '/llms-full.txt', '/d6363a94bae541099002922bbb7af704.txt'].includes(pathname) ||
+      ['/sitemap.xml', '/robots.txt', '/llms.txt', '/llms-full.txt', '/d6363a94bae541099002922bbb7af704.txt', '/manifest.webmanifest', '/manifest.json', '/sw.js', '/gtm-init.js'].includes(pathname) ||
       pathname.startsWith('/sitemaps/');
     const isAppPath =
+      isStaticAsset ||
       isSeoPath ||
       isVenueManifestPath ||
       appPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
@@ -515,5 +531,5 @@ export async function middleware(req: NextRequest) {
 export const config = {
   // Webhook routes now pass through only to receive the request ID/security
   // headers; the webhook itself still verifies the provider signature.
-  matcher: ['/((?!_next|_vercel|favicon.ico|assets|google[a-z0-9]+\\.html|d6363a94bae541099002922bbb7af704\\.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico)).*)'],
+  matcher: ['/((?!_next|_vercel|favicon.ico|assets|fonts/|icons/|brand/|images/|demo/|gtm-init\\.js|sw\\.js|google[a-z0-9]+\\.html|d6363a94bae541099002922bbb7af704\\.txt|.*\\.(?:png|jpg|jpeg|svg|webp|avif|gif|ico|woff2?|ttf|otf|css|js|map)).*)'],
 };

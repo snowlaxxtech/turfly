@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
-import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
+import { isServiceRoleConfigured } from '@/lib/supabase/admin';
 import {
   calculatePayableAmountPaise,
   MIN_QR_CLOSE_BY_MINUTES,
@@ -11,6 +11,7 @@ import {
 import { createVenueSlotPayment } from '@/lib/payments/merchant-gateways/router';
 import { MerchantGatewayError } from '@/lib/payments/merchant-gateways/types';
 import { normalizeVenuePaymentPolicy } from '@/lib/booking/payment-policy';
+import { authorizeBookingForPayment } from '@/lib/payments/booking-payment-auth';
 import { clientKey, rateLimitAsync, retryAfterHeaders } from '@/lib/ratelimit';
 
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,7 @@ export const runtime = 'nodejs';
 const bodySchema = z.object({
   merchantId: z.string().uuid(),
   bookingId: z.string().uuid().optional(),
+  lookupToken: z.string().trim().min(20).max(128).optional(),
   amount: z.number().int().min(100).max(10_000_000).optional(),
   description: z.string().trim().min(2).max(200).default('BookTurfly slot booking'),
   closeByMinutes: z.number().int().min(MIN_QR_CLOSE_BY_MINUTES).max(MAX_QR_CLOSE_BY_MINUTES).optional(),
@@ -36,7 +38,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid Dynamic QR request payload.' }, { status: 400 });
   }
 
-  const { merchantId, bookingId, description, closeByMinutes } = parsed.data;
+  const { merchantId, bookingId, lookupToken, description, closeByMinutes } = parsed.data;
   const internalOrderId = parsed.data.internalOrderId || bookingId || `qr_${Date.now().toString(36)}`;
   let resolvedVenueId = merchantId;
   let amountPaise = parsed.data.amount ?? 0;
@@ -45,22 +47,18 @@ export async function POST(request: Request) {
     if (!isServiceRoleConfigured()) {
       return NextResponse.json({ error: 'Server payment configuration incomplete.' }, { status: 501 });
     }
-    const admin = supabaseAdminClient();
-    const { data: booking } = await admin
-      .from('bookings')
-      .select('id, venue_id, total_amount_paise, venues(payment_policy, advance_percent)')
-      .eq('id', bookingId)
-      .maybeSingle();
-
-    if (!booking) {
-      return NextResponse.json({ error: 'Booking not found.' }, { status: 404 });
+    const authRes = await authorizeBookingForPayment({ bookingId, lookupToken });
+    if (!authRes.ok) {
+      return NextResponse.json(
+        { error: authRes.error, code: authRes.code },
+        { status: authRes.status }
+      );
     }
-    const venueMeta = Array.isArray(booking.venues) ? booking.venues[0] : booking.venues;
-    resolvedVenueId = String(booking.venue_id);
+    resolvedVenueId = authRes.booking.venueId;
     amountPaise = calculatePayableAmountPaise(
-      Number(booking.total_amount_paise),
-      normalizeVenuePaymentPolicy(venueMeta?.payment_policy),
-      venueMeta?.advance_percent ?? null
+      authRes.booking.totalAmountPaise,
+      normalizeVenuePaymentPolicy(authRes.booking.paymentPolicy),
+      authRes.booking.advancePercent
     );
   } else {
     const supabase = await supabaseServerActionClient();

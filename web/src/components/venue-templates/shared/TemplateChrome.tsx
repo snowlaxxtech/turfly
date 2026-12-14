@@ -121,6 +121,22 @@ export interface VenueTemplateData {
 const ARCHETYPE_FONT_HREF =
   'https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&family=Inter:wght@400..700&family=JetBrains+Mono:wght@500..700&family=Oswald:wght@500..700&family=Outfit:wght@600..800&family=Plus+Jakarta+Sans:wght@500..800&family=Space+Grotesk:wght@500..700&display=swap';
 
+/**
+ * Returns a contrast-safe ink color for text/icons rendered on the template's
+ * background/surface. Light pastel accents (e.g. `#c9d9a6`) look great as button
+ * fills with dark text, but fail WCAG contrast as text on white surfaces.
+ */
+export function readableAccentInk(accent: string, mode: 'light' | 'dark'): string {
+  const isLightAccent = contrastTextForHex(accent) !== '#FFFFFF';
+  if (mode === 'light' && isLightAccent) {
+    return '#14533C';
+  }
+  if (mode === 'dark' && !isLightAccent) {
+    return '#4ADE80';
+  }
+  return accent;
+}
+
 export function buildDefaultTemplateNavPages(baseHref = ''): VenueTemplateNavPage[] {
   const base = baseHref.replace(/\/+$/, '');
   if (base === '/demo-website') {
@@ -201,6 +217,7 @@ export function VenueQuickSpecStrip({
 
   const isBrutalist = archetype.id === 'urban-cage';
   const isPill = archetype.id === 'sunset-social' || archetype.id === 'sunday-league';
+  const accentInk = readableAccentInk(accent, archetype.mode);
 
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)} aria-label="Venue highlights and amenities">
@@ -224,7 +241,7 @@ export function VenueQuickSpecStrip({
               color: archetype.text,
             }}
           >
-            <Icon className="size-3.5 shrink-0" style={{ color: accent }} aria-hidden />
+            <Icon className="size-3.5 shrink-0" style={{ color: accentInk }} aria-hidden />
             {spec}
           </span>
         );
@@ -248,6 +265,7 @@ export function VenueCourtCards({
 }) {
   if (data.courts.length === 0) return null;
   const accentFg = contrastTextForHex(accent);
+  const accentInk = readableAccentInk(accent, archetype.mode);
   const isBrutalist = archetype.id === 'urban-cage';
   const base = (data.baseHref || '').replace(/\/+$/, '');
   const isSinglePageDemo = base === '/demo-website';
@@ -255,8 +273,8 @@ export function VenueCourtCards({
   return (
     <section id="courts-showcase" className="mx-auto max-w-6xl px-3.5 py-6 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: accentInk }}>
             Pitches &amp; Courts
           </p>
           <h2 className="mt-1 text-xl font-bold sm:text-2xl" style={{ fontFamily: archetype.headingFont }}>
@@ -266,7 +284,7 @@ export function VenueCourtCards({
         <Link
           href={isSinglePageDemo ? `${base}#slots` : `${base}/courts`}
           className="inline-flex min-h-10 items-center gap-1 text-xs font-bold hover:underline"
-          style={{ color: accent }}
+          style={{ color: accentInk }}
         >
           All court specs <ArrowRight className="size-3.5" aria-hidden />
         </Link>
@@ -279,26 +297,26 @@ export function VenueCourtCards({
             <div
               key={court.id}
               className={cn(
-                'flex flex-col justify-between border p-4 transition-all sm:p-5',
+                'flex min-w-0 flex-col justify-between border p-4 transition-all sm:p-5',
                 isBrutalist && 'border-2 border-[#09090B]',
               )}
               style={{
                 backgroundColor: isBrutalist ? '#FFFFFF' : archetype.surface,
-                borderColor: isSelected ? accent : isBrutalist ? '#09090B' : archetype.border,
+                borderColor: isSelected ? accentInk : isBrutalist ? '#09090B' : archetype.border,
                 borderRadius: archetype.radius,
-                boxShadow: isBrutalist ? '4px 4px 0px #09090B' : isSelected ? `0 0 0 1px ${accent}` : undefined,
+                boxShadow: isBrutalist ? '4px 4px 0px #09090B' : isSelected ? `0 0 0 1px ${accentInk}` : undefined,
               }}
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <span
                       className="text-[10px] font-bold uppercase tracking-widest"
-                      style={{ color: accent, fontFamily: archetype.monoFont }}
+                      style={{ color: accentInk, fontFamily: archetype.monoFont }}
                     >
                       Arena 0{idx + 1}
                     </span>
-                    <h3 className="mt-0.5 text-base font-bold" style={{ fontFamily: archetype.headingFont }}>
+                    <h3 className="mt-0.5 truncate text-base font-bold" style={{ fontFamily: archetype.headingFont }}>
                       {court.name}
                     </h3>
                   </div>
@@ -339,8 +357,14 @@ export function VenueCourtCards({
                 </span>
                 {onSelectCourt ? (
                   <a
-                    href="#slots"
-                    onClick={() => onSelectCourt(court.id)}
+                    href="#book"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      onSelectCourt(court.id);
+                      window.dispatchEvent(
+                        new CustomEvent('turfly:select-court', { detail: { courtId: court.id } })
+                      );
+                    }}
                     className="inline-flex min-h-10 items-center gap-1 rounded-full px-3.5 text-xs font-bold transition-opacity hover:opacity-90"
                     style={{ backgroundColor: accent, color: accentFg }}
                   >
@@ -376,6 +400,7 @@ export function VenueExplorePagesStrip({
   const base = (data.baseHref || '').replace(/\/+$/, '');
   const isSinglePageDemo = base === '/demo-website';
   const isBrutalist = archetype.id === 'urban-cage';
+  const accentInk = readableAccentInk(accent, archetype.mode);
   const cards = [
     {
       id: 'gallery',
@@ -429,7 +454,7 @@ export function VenueExplorePagesStrip({
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em]"
-                    style={{ color: accent }}
+                    style={{ color: accentInk }}
                   >
                     <Icon className="size-3.5" aria-hidden />
                     {card.kicker}
@@ -443,7 +468,7 @@ export function VenueExplorePagesStrip({
                   {card.detail}
                 </p>
               </div>
-              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold" style={{ color: accent }}>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold" style={{ color: accentInk }}>
                 Open page <ArrowRight className="size-3.5" aria-hidden />
               </span>
             </Link>
@@ -468,7 +493,9 @@ export function VenueSubdomainHeader({
   activePageId?: string;
 }) {
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [logoBroken, setLogoBroken] = React.useState(false);
   const accentFg = contrastTextForHex(accent);
+  const accentInk = readableAccentInk(accent, archetype.mode);
   const base = (data.baseHref || '').replace(/\/+$/, '');
   const homeHref = base || '/';
   const telLink = phoneHref(data.publicPhone);
@@ -518,13 +545,14 @@ export function VenueSubdomainHeader({
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3.5 sm:gap-3 sm:px-6">
         <Link href={homeHref} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          {data.logoUrl ? (
+          {data.logoUrl && !logoBroken ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={data.logoUrl}
               alt=""
               width={36}
               height={36}
+              onError={() => setLogoBroken(true)}
               className="size-9 shrink-0 rounded-lg object-cover"
             />
           ) : (
@@ -574,12 +602,8 @@ export function VenueSubdomainHeader({
                   active ? 'font-bold' : 'hover:opacity-80',
                 )}
                 style={{
-                  color: active ? accent : archetype.muted,
-                  backgroundColor: active
-                    ? archetype.mode === 'dark'
-                      ? 'rgba(255,255,255,0.08)'
-                      : `${accent}14`
-                    : 'transparent',
+                  color: active ? accentFg : archetype.muted,
+                  backgroundColor: active ? accent : 'transparent',
                 }}
               >
                 {item.label}
@@ -649,13 +673,13 @@ export function VenueSubdomainHeader({
                   onClick={() => setMenuOpen(false)}
                   className="flex min-h-11 items-center justify-between rounded-xl border px-3 text-xs font-bold"
                   style={{
-                    borderColor: active ? accent : archetype.border,
+                    borderColor: active ? accentInk : archetype.border,
                     backgroundColor: active
-                      ? `${accent}18`
+                      ? accent
                       : archetype.mode === 'dark'
                         ? 'rgba(255,255,255,0.04)'
                         : '#FFFFFF',
-                    color: active ? accent : archetype.text,
+                    color: active ? accentFg : archetype.text,
                   }}
                 >
                   <span>{item.label}</span>

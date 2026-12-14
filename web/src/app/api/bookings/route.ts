@@ -55,6 +55,7 @@ const bodySchema = z.object({
   team_size: z.number().int().min(1).max(30),
   special_requests: z.string().max(300).optional(),
   coupon_code: z.string().max(24).optional(),
+  hold_id: z.string().uuid().optional(),
   payment_method: z.enum(['pay_at_venue', 'upi', 'card', 'netbanking', 'wallet']),
   otp_proof: z.string().max(1024).optional(),
   attribution: z
@@ -175,8 +176,14 @@ async function handleBooking(
   });
   const usingRazorpayPartner =
     body.payment_method === 'upi' && razorpayPartnerConnected && allowed.online_enabled;
+  const usingDirectMerchantPg =
+    !usingRazorpayPartner &&
+    body.payment_method === 'upi' &&
+    directPgConnected &&
+    allowed.online_enabled;
   const usingOwnerUpi =
     !usingRazorpayPartner &&
+    !usingDirectMerchantPg &&
     body.payment_method === 'upi' &&
     Boolean(ownerUpiMerchant) &&
     allowed.online_enabled;
@@ -193,21 +200,65 @@ async function handleBooking(
     if (!verifyOtpProof(body.otp_proof, body.customer_phone)) return failure(OTP_INVALID);
   }
 
-  const holdRes = await supabase.rpc('create_booking_hold', {
-    p_slug: body.slug,
-    p_court_id: body.court_id,
-    p_sport_slug: body.sport_slug,
-    p_date: body.date,
-    p_start_time: body.start_time,
-    p_duration_minutes: body.duration_minutes,
-  });
-  if (holdRes.error) {
-    return failure(publicBookingError(holdRes.error.message));
+  // Reuse a valid active hold owned by this exact user when passed from Step 3,
+  // avoiding a self-collision against their own 5-minute hold.
+  let hold: { hold_id: string; amount_paise: number } | null = null;
+  if (body.hold_id && isServiceRoleConfigured()) {
+    try {
+      const admin = supabaseAdminClient();
+      const { data: existingHold } = await admin
+        .from('booking_holds')
+        .select('id, venue_id, court_id, sport_slug, starts_at, ends_at, created_by, hold_expires_at, amount_paise')
+        .eq('id', body.hold_id)
+        .maybeSingle();
+      if (existingHold) {
+        const h = existingHold as {
+          id: string;
+          venue_id: string;
+          court_id: string;
+          sport_slug: string;
+          starts_at: string;
+          ends_at: string;
+          created_by: string | null;
+          hold_expires_at: string;
+          amount_paise: number | null;
+        };
+        const durationMin = Math.round((Date.parse(h.ends_at) - Date.parse(h.starts_at)) / 60_000);
+        const expiresMs = Date.parse(h.hold_expires_at);
+        const matchesRequest =
+          (!policyDetails.venueId || h.venue_id === policyDetails.venueId) &&
+          h.court_id === body.court_id &&
+          h.sport_slug === body.sport_slug &&
+          durationMin === body.duration_minutes &&
+          (!h.created_by || h.created_by === user.id) &&
+          Number.isFinite(expiresMs) &&
+          expiresMs > Date.now();
+        if (matchesRequest) {
+          hold = { hold_id: h.id, amount_paise: Number(h.amount_paise || 0) };
+        }
+      }
+    } catch {
+      hold = null;
+    }
   }
-  const hold = (Array.isArray(holdRes.data) ? holdRes.data[0] : holdRes.data) as {
-    hold_id: string;
-    amount_paise: number;
-  } | null;
+
+  if (!hold) {
+    const holdRes = await supabase.rpc('create_booking_hold', {
+      p_slug: body.slug,
+      p_court_id: body.court_id,
+      p_sport_slug: body.sport_slug,
+      p_date: body.date,
+      p_start_time: body.start_time,
+      p_duration_minutes: body.duration_minutes,
+    });
+    if (holdRes.error) {
+      return failure(publicBookingError(holdRes.error.message));
+    }
+    hold = (Array.isArray(holdRes.data) ? holdRes.data[0] : holdRes.data) as {
+      hold_id: string;
+      amount_paise: number;
+    } | null;
+  }
   if (!hold?.hold_id) {
     return failure(publicBookingError('hold_not_found'));
   }
@@ -297,7 +348,7 @@ async function handleBooking(
     expires_at: expiresAt,
   };
 
-  if (usingRazorpayPartner && policyDetails.venueId) {
+  if ((usingRazorpayPartner || usingDirectMerchantPg) && policyDetails.venueId) {
     const payableAmountPaise = calculatePayableAmountPaise(
       confirm.amount_paise,
       policyDetails.policy,
@@ -317,7 +368,7 @@ async function handleBooking(
         lookup_token: confirm.lookup_token,
         guest_token: confirm.lookup_token,
         payment: {
-          provider: 'razorpay_partner_upi',
+          provider: usingRazorpayPartner ? 'razorpay_partner_upi' : 'direct_merchant_upi',
           provider_order_id: confirm.public_code,
           checkout_url: null,
           amount_paise: payableAmountPaise,

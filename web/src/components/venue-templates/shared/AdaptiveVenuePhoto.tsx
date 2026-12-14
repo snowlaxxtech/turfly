@@ -26,6 +26,11 @@ export function AdaptiveVenuePhoto({
   className,
 }: AdaptiveVenuePhotoProps) {
   const [orientation, setOrientation] = React.useState<'landscape' | 'portrait'>('landscape');
+  const [failed, setFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   const handleLoad = (event: React.SyntheticEvent<HTMLImageElement>) => {
     const img = event.currentTarget;
@@ -33,6 +38,18 @@ export function AdaptiveVenuePhoto({
     const ratio = img.naturalWidth / img.naturalHeight;
     setOrientation(ratio < 1.15 ? 'portrait' : 'landscape');
   };
+
+  if (failed) {
+    return (
+      <div
+        aria-hidden
+        className={cn(
+          'absolute inset-0 bg-gradient-to-br from-[#071812] via-[#0F2A1F] to-[#081310]',
+          className
+        )}
+      />
+    );
+  }
 
   return (
     <div className={cn('absolute inset-0 overflow-hidden bg-[#06130E]', className)}>
@@ -54,6 +71,7 @@ export function AdaptiveVenuePhoto({
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         onLoad={handleLoad}
+        onError={() => setFailed(true)}
         className={cn(
           'relative h-full w-full transition-opacity duration-300',
           orientation === 'portrait'

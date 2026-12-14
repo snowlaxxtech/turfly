@@ -49,10 +49,10 @@ export function FloodlightProTemplate({ data }: { data: VenueTemplateData }) {
     >
       <VenueSubdomainHeader data={data} archetype={archetype} accent={accent} activePageId="home" />
 
-      <section className="mx-auto max-w-6xl px-3.5 py-6 sm:px-6 sm:py-10">
+      <section className="mx-auto max-w-6xl px-3.5 py-5 sm:px-6 sm:py-9">
         <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch">
           <div
-            className="rounded-[18px] p-[1px]"
+            className="min-w-0 rounded-[18px] p-[1px]"
             style={{
               background: `linear-gradient(135deg, ${accent}66 0%, rgba(255,255,255,0.12) 45%, ${accent}33 100%)`,
               boxShadow: `0 20px 55px -24px ${accent}55`,
@@ -68,7 +68,7 @@ export function FloodlightProTemplate({ data }: { data: VenueTemplateData }) {
           </div>
 
           <div
-            className="flex flex-col justify-between border p-5 backdrop-blur-xl sm:p-6"
+            className="flex min-w-0 flex-col justify-between border p-5 backdrop-blur-xl sm:p-6"
             style={{
               backgroundColor: 'rgba(15, 23, 38, 0.72)',
               borderColor: `${accent}44`,
@@ -206,19 +206,19 @@ export function FloodlightProTemplate({ data }: { data: VenueTemplateData }) {
         onSelectCourt={booking.setSelectedCourtId}
       />
 
-      <section id="slots" className="mx-auto max-w-6xl px-3.5 py-6 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div
-            className="border p-4 backdrop-blur-md sm:p-6"
-            style={{
-              backgroundColor: archetype.surface,
-              borderColor: `${accent}33`,
-              borderRadius: archetype.radius,
-            }}
-          >
-            {data.bookingSlot ? (
-              data.bookingSlot
-            ) : (
+      <section id="slots" className="mx-auto max-w-6xl scroll-mt-20 px-3 py-6 sm:px-6">
+        {data.bookingSlot ? (
+          <div className="min-w-0">{data.bookingSlot}</div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+            <div
+              className="min-w-0 border p-4 backdrop-blur-md sm:p-6"
+              style={{
+                backgroundColor: archetype.surface,
+                borderColor: `${accent}33`,
+                borderRadius: archetype.radius,
+              }}
+            >
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-xl font-bold" style={{ fontFamily: archetype.headingFont }}>
@@ -258,20 +258,20 @@ export function FloodlightProTemplate({ data }: { data: VenueTemplateData }) {
                   })}
                 </div>
               </div>
-            )}
-          </div>
+            </div>
 
-          <SquadSplitCard
-            mode="preview"
-            venueName={data.name}
-            venueUrl={data.venueUrl}
-            totalPriceRupees={activePrice}
-            courtName={booking.selectedSlot?.courtName || data.courts[0]?.name || 'Court 1'}
-            slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '7:00 PM'}
-            googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
-            className="border-white/10 bg-white/[0.04] text-white"
-          />
-        </div>
+            <SquadSplitCard
+              mode="preview"
+              venueName={data.name}
+              venueUrl={data.venueUrl}
+              totalPriceRupees={activePrice}
+              courtName={booking.selectedSlot?.courtName || data.courts[0]?.name || 'Court 1'}
+              slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '7:00 PM'}
+              googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
+              className="border-white/10 bg-white/[0.04] text-white"
+            />
+          </div>
+        )}
       </section>
 
       <VenueExplorePagesStrip data={data} archetype={archetype} accent={accent} />

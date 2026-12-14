@@ -42,8 +42,9 @@ export function TypewriterPreloader({
   tagline = 'Zero-commission turf bookings',
   logoUrl = null,
   accentColor = null,
-  minDurationMs = 2600,
+  minDurationMs,
 }: TypewriterPreloaderProps) {
+  const effectiveDuration = minDurationMs ?? (mode === 'venue' ? 450 : 1200);
   const [visible, setVisible] = React.useState(true);
   const [fading, setFading] = React.useState(false);
   const [logoFailed, setLogoFailed] = React.useState(false);
@@ -64,32 +65,37 @@ export function TypewriterPreloader({
   );
 
   React.useEffect(() => {
+    const seenKey = `turfly.preloader.seen.${mode}.${safeTitle.toLowerCase().slice(0, 32)}`;
     try {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         setVisible(false);
         return;
       }
+      if (mode === 'venue' && window.sessionStorage.getItem(seenKey) === '1') {
+        setVisible(false);
+        return;
+      }
+      window.sessionStorage.setItem(seenKey, '1');
     } catch {
-      // Ignore matchMedia errors in older browsers.
+      // Ignore storage or matchMedia errors in restricted browsers.
     }
 
     let minElapsed = false;
-    let windowLoaded = document.readyState === 'complete';
-    let fontsReady = typeof document === 'undefined' || !('fonts' in document);
+    let windowLoaded = document.readyState === 'complete' || mode === 'venue';
     let dismissed = false;
     let fadeTimer: number | undefined;
 
     const tryDismiss = () => {
-      if (dismissed || !minElapsed || !windowLoaded || !fontsReady) return;
+      if (dismissed || !minElapsed || !windowLoaded) return;
       dismissed = true;
       setFading(true);
-      fadeTimer = window.setTimeout(() => setVisible(false), 450);
+      fadeTimer = window.setTimeout(() => setVisible(false), 300);
     };
 
     const minTimer = window.setTimeout(() => {
       minElapsed = true;
       tryDismiss();
-    }, minDurationMs);
+    }, effectiveDuration);
 
     const onLoad = () => {
       windowLoaded = true;
@@ -99,24 +105,11 @@ export function TypewriterPreloader({
       window.addEventListener('load', onLoad, { once: true });
     }
 
-    if (!fontsReady && 'fonts' in document) {
-      document.fonts.ready
-        .then(() => {
-          fontsReady = true;
-          tryDismiss();
-        })
-        .catch(() => {
-          fontsReady = true;
-          tryDismiss();
-        });
-    }
-
     const failsafeTimer = window.setTimeout(() => {
       minElapsed = true;
       windowLoaded = true;
-      fontsReady = true;
       tryDismiss();
-    }, Math.max(minDurationMs + 1400, 4000));
+    }, Math.max(effectiveDuration + 550, 1100));
 
     return () => {
       window.removeEventListener('load', onLoad);
@@ -124,7 +117,7 @@ export function TypewriterPreloader({
       window.clearTimeout(failsafeTimer);
       if (fadeTimer !== undefined) window.clearTimeout(fadeTimer);
     };
-  }, [minDurationMs]);
+  }, [effectiveDuration, mode, safeTitle]);
 
   if (!visible) return null;
 

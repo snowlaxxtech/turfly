@@ -9,11 +9,13 @@ import { formatPaiseToRupees } from '@/lib/booking/pricing';
 export interface RazorpayUpiCheckoutProps {
   merchantId: string;
   bookingId?: string;
+  lookupToken?: string | null;
   receiptId: string;
   amountPaise: number;
   description?: string;
   customerEmail?: string;
   customerPhone?: string;
+  initialMode?: 'intent' | 'qr';
   onPaid?: (paymentId: string) => void;
 }
 
@@ -63,14 +65,23 @@ function loadRazorpayCheckoutScript(): Promise<boolean> {
 export function RazorpayUpiCheckout({
   merchantId,
   bookingId,
+  lookupToken,
   receiptId,
   amountPaise,
   description = 'BookTurfly slot booking',
   customerEmail,
   customerPhone,
+  initialMode,
   onPaid,
 }: RazorpayUpiCheckoutProps) {
-  const [mode, setMode] = React.useState<Mode>('intent');
+  const [mode, setMode] = React.useState<Mode>(initialMode ?? 'qr');
+  const [modeResolved, setModeResolved] = React.useState(Boolean(initialMode));
+  const autoQrAttemptedRef = React.useRef(false);
+  const inFlightQrRef = React.useRef(false);
+  const onPaidRef = React.useRef(onPaid);
+  React.useEffect(() => {
+    onPaidRef.current = onPaid;
+  }, [onPaid]);
   const [loading, setLoading] = React.useState(false);
   const [verifying, setVerifying] = React.useState(false);
   const [error, setError] = React.useState('');
@@ -81,11 +92,27 @@ export function RazorpayUpiCheckout({
   const [trackingId, setTrackingId] = React.useState<string | null>(null);
   const [intentUri, setIntentUri] = React.useState<string | null>(null);
   const [qrImageUrl, setQrImageUrl] = React.useState<string | null>(null);
+  const [qrImgState, setQrImgState] = React.useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
   const [qrString, setQrString] = React.useState<string | null>(null);
   const [qrProvider, setQrProvider] = React.useState<string | null>(null);
   const [qrId, setQrId] = React.useState<string | null>(null);
   const [closeByEpoch, setCloseByEpoch] = React.useState<number | null>(null);
   const [remainingSec, setRemainingSec] = React.useState<number>(0);
+
+  // Default to UPI App on mobile (auto-detect installed UPI app) and QR Code on desktop.
+  React.useEffect(() => {
+    if (initialMode) {
+      setMode(initialMode);
+      setModeResolved(true);
+      return;
+    }
+    if (typeof window === 'undefined') return;
+    const isMobile =
+      window.matchMedia('(pointer: coarse)').matches ||
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    setMode(isMobile ? 'intent' : 'qr');
+    setModeResolved(true);
+  }, [initialMode]);
 
   // Live countdown timer for Dynamic UPI QR
   React.useEffect(() => {
@@ -189,6 +216,7 @@ export function RazorpayUpiCheckout({
         body: JSON.stringify({
           merchantId,
           bookingId,
+          lookupToken: lookupToken || undefined,
           amount: amountPaise,
           receiptId,
         }),
@@ -250,13 +278,58 @@ export function RazorpayUpiCheckout({
         }
       }
 
-      // Fallback to S2S UPI Intent (when checkout.js or public_token is not active)
+      // Fallback 1: Direct merchant gateway (PhonePe Business / Dynamic QR with UPI intent URI)
+      const directRes = await fetch('/api/payments/dynamic-qr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          merchantId,
+          bookingId,
+          lookupToken: lookupToken || undefined,
+          amount: amountPaise,
+          description,
+          closeByMinutes: 15,
+          internalOrderId: receiptId,
+        }),
+      });
+      const directData = await directRes.json().catch(() => ({}));
+      if (directRes.ok && (directData.upi_intent_url || directData.qr_string || directData.image_url)) {
+        setQrId(directData.id || null);
+        setQrImageUrl(directData.image_url || null);
+        setQrImgState(directData.image_url ? 'loading' : 'idle');
+        setQrString(directData.qr_string || null);
+        setQrProvider(directData.provider || null);
+        setCloseByEpoch(typeof directData.close_by === 'number' ? directData.close_by : null);
+        setTrackingId(directData.id || null);
+        setStatus('created');
+        if (typeof directData.upi_intent_url === 'string' && directData.upi_intent_url.startsWith('upi://')) {
+          setIntentUri(directData.upi_intent_url);
+          window.location.href = directData.upi_intent_url;
+        } else {
+          setMode('qr');
+        }
+        return;
+      }
+      if (directData.fallback_to_pay_at_venue) {
+        setFallbackNotice(
+          directData.error ||
+            'Direct UPI is temporarily paused for this venue. Your slot has been switched to Pay at Venue.'
+        );
+        setStatus('pay_at_venue_fallback');
+        if (directData.booking_confirmed_pay_at_venue) {
+          onPaid?.('pay_at_venue_fallback');
+        }
+        return;
+      }
+
+      // Fallback 2: S2S Razorpay UPI Intent
       const res = await fetch('/api/payments/upi-intent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           merchantId,
           bookingId,
+          lookupToken: lookupToken || undefined,
           amount: amountPaise,
           currency: 'INR',
           receiptId,
@@ -282,7 +355,9 @@ export function RazorpayUpiCheckout({
     }
   }
 
-  async function generateDynamicQr() {
+  const generateDynamicQr = React.useCallback(async () => {
+    if (inFlightQrRef.current) return;
+    inFlightQrRef.current = true;
     setLoading(true);
     setError('');
     try {
@@ -292,6 +367,7 @@ export function RazorpayUpiCheckout({
         body: JSON.stringify({
           merchantId,
           bookingId,
+          lookupToken: lookupToken || undefined,
           amount: amountPaise,
           description,
           closeByMinutes: 15,
@@ -307,7 +383,7 @@ export function RazorpayUpiCheckout({
           );
           setStatus('pay_at_venue_fallback');
           if (data.booking_confirmed_pay_at_venue) {
-            onPaid?.('pay_at_venue_fallback');
+            onPaidRef.current?.('pay_at_venue_fallback');
           }
           return;
         }
@@ -316,6 +392,7 @@ export function RazorpayUpiCheckout({
       }
       setQrId(data.id || null);
       setQrImageUrl(data.image_url || null);
+      setQrImgState(data.image_url ? 'loading' : 'idle');
       setQrString(data.qr_string || null);
       setQrProvider(data.provider || null);
       if (typeof data.upi_intent_url === 'string' && data.upi_intent_url.startsWith('upi://')) {
@@ -327,9 +404,19 @@ export function RazorpayUpiCheckout({
     } catch {
       setError('Network error while generating Dynamic UPI QR.');
     } finally {
+      inFlightQrRef.current = false;
       setLoading(false);
     }
-  }
+  }, [amountPaise, bookingId, description, lookupToken, merchantId, receiptId]);
+
+  // Auto-generate QR code immediately when QR mode is active (default on desktop).
+  React.useEffect(() => {
+    if (!modeResolved || mode !== 'qr') return;
+    if (qrImageUrl || qrString || loading || status !== 'idle') return;
+    if (autoQrAttemptedRef.current) return;
+    autoQrAttemptedRef.current = true;
+    void generateDynamicQr();
+  }, [generateDynamicQr, loading, mode, modeResolved, qrImageUrl, qrString, status]);
 
   const mm = String(Math.floor(remainingSec / 60)).padStart(2, '0');
   const ss = String(remainingSec % 60).padStart(2, '0');
@@ -374,24 +461,29 @@ export function RazorpayUpiCheckout({
           <button
             type="button"
             role="tab"
+            aria-selected={mode === 'qr'}
+            onClick={() => {
+              setMode('qr');
+              if (!qrImageUrl && !qrString && !loading) {
+                void generateDynamicQr();
+              }
+            }}
+            className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-colors sm:min-h-10 ${
+              mode === 'qr' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <QrCode className="size-3.5" aria-hidden /> QR Code
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={mode === 'intent'}
             onClick={() => setMode('intent')}
             className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-colors sm:min-h-10 ${
               mode === 'intent' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
-            <Smartphone className="size-3.5" aria-hidden /> Pay with UPI
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'qr'}
-            onClick={() => setMode('qr')}
-            className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-colors sm:min-h-10 ${
-              mode === 'qr' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <QrCode className="size-3.5" aria-hidden /> Scan QR
+            <Smartphone className="size-3.5" aria-hidden /> Pay by UPI App
           </button>
         </div>
       </div>
@@ -459,15 +551,8 @@ export function RazorpayUpiCheckout({
         <div className="space-y-3 text-center">
           {qrImageUrl || qrString ? (
             <>
-              <div className="mx-auto w-full max-w-[320px] overflow-hidden rounded-2xl border border-border bg-white p-3 shadow-sm sm:max-w-[360px]">
-                {qrImageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={qrImageUrl}
-                    alt="Dynamic UPI QR code"
-                    className="mx-auto h-auto max-h-[460px] w-full object-contain sm:max-h-[500px]"
-                  />
-                ) : qrString ? (
+              <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-2xl border border-border bg-white p-3 shadow-sm sm:max-w-[380px]">
+                {qrString ? (
                   <div className="flex flex-col items-center gap-2 py-2">
                     <QrImage value={qrString} label="Dynamic UPI QR code" size={260} />
                     {qrProvider ? (
@@ -479,6 +564,57 @@ export function RazorpayUpiCheckout({
                             : 'Verified UPI QR'}
                       </span>
                     ) : null}
+                  </div>
+                ) : qrImageUrl ? (
+                  <div className="relative flex min-h-[300px] flex-col items-center justify-center">
+                    {qrImgState === 'loading' ? (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-white text-zinc-600">
+                        <Loader2 className="size-6 animate-spin text-primary" aria-hidden />
+                        <span className="text-xs font-semibold">Loading scannable UPI QR...</span>
+                      </div>
+                    ) : null}
+                    {qrImgState === 'error' ? (
+                      <div className="flex flex-col items-center gap-3 px-4 py-6 text-center">
+                        <p className="text-xs font-semibold text-zinc-800">
+                          Could not preview the QR image here.
+                        </p>
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                          <a
+                            href={qrImageUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-10 items-center justify-center rounded-lg bg-primary px-3.5 text-xs font-bold text-primary-foreground"
+                          >
+                            Open QR image
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => setMode('intent')}
+                            className="inline-flex min-h-10 items-center justify-center rounded-lg border border-zinc-300 px-3.5 text-xs font-semibold text-zinc-800"
+                          >
+                            Pay by UPI App
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        ref={(el) => {
+                          if (el && el.complete && el.naturalWidth > 0 && qrImgState !== 'loaded') {
+                            setQrImgState('loaded');
+                          }
+                        }}
+                        src={qrImageUrl}
+                        alt="Dynamic UPI QR code"
+                        fetchPriority="high"
+                        decoding="async"
+                        onLoad={() => setQrImgState('loaded')}
+                        onError={() => setQrImgState('error')}
+                        className={`mx-auto h-auto max-h-[520px] w-full object-contain transition-opacity duration-200 ${
+                          qrImgState === 'loaded' ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
+                    )}
                   </div>
                 ) : null}
               </div>

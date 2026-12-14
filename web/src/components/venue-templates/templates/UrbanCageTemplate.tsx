@@ -72,7 +72,7 @@ export function UrbanCageTemplate({ data }: { data: VenueTemplateData }) {
       <section className="mx-auto max-w-6xl px-3.5 py-7 sm:px-6 sm:py-10">
         <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
           <div
-            className="flex flex-col justify-between border-2 border-[#09090B] bg-white p-5 sm:p-7"
+            className="flex min-w-0 flex-col justify-between border-2 border-[#09090B] bg-white p-5 sm:p-7"
             style={{ boxShadow: '4px 4px 0px #09090B', borderRadius: archetype.radius }}
           >
             <div>
@@ -147,15 +147,15 @@ export function UrbanCageTemplate({ data }: { data: VenueTemplateData }) {
         onSelectCourt={booking.setSelectedCourtId}
       />
 
-      <section id="slots" className="mx-auto max-w-6xl px-3.5 py-6 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div
-            className="border-2 border-[#09090B] bg-white p-4 sm:p-6"
-            style={{ boxShadow: '4px 4px 0px #09090B', borderRadius: archetype.radius }}
-          >
-            {data.bookingSlot ? (
-              data.bookingSlot
-            ) : (
+      <section id="slots" className="mx-auto max-w-6xl scroll-mt-20 px-3 py-6 sm:px-6">
+        {data.bookingSlot ? (
+          <div className="min-w-0">{data.bookingSlot}</div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+            <div
+              className="min-w-0 border-2 border-[#09090B] bg-white p-4 sm:p-6"
+              style={{ boxShadow: '4px 4px 0px #09090B', borderRadius: archetype.radius }}
+            >
               <div>
                 <h2 className="text-2xl font-bold uppercase" style={{ fontFamily: archetype.headingFont }}>
                   Pick a time slot
@@ -189,19 +189,19 @@ export function UrbanCageTemplate({ data }: { data: VenueTemplateData }) {
                   })}
                 </div>
               </div>
-            )}
-          </div>
+            </div>
 
-          <SquadSplitCard
-            mode="preview"
-            venueName={data.name}
-            venueUrl={data.venueUrl}
-            totalPriceRupees={activePrice}
-            slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '8:00 PM'}
-            googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
-            className="border-2 border-[#09090B] shadow-[4px_4px_0px_#09090B]"
-          />
-        </div>
+            <SquadSplitCard
+              mode="preview"
+              venueName={data.name}
+              venueUrl={data.venueUrl}
+              totalPriceRupees={activePrice}
+              slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '8:00 PM'}
+              googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
+              className="border-2 border-[#09090B] shadow-[4px_4px_0px_#09090B]"
+            />
+          </div>
+        )}
       </section>
 
       <VenueExplorePagesStrip data={data} archetype={archetype} accent={accent} />

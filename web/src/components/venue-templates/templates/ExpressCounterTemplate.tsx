@@ -48,7 +48,7 @@ export function ExpressCounterTemplate({ data }: { data: VenueTemplateData }) {
     >
       <VenueSubdomainHeader data={data} archetype={archetype} accent={accent} compact activePageId="home" />
 
-      <section id="slots" className="mx-auto max-w-3xl px-3.5 py-5 sm:px-6">
+      <section id="slots" className="mx-auto max-w-6xl scroll-mt-20 px-3 py-5 sm:px-6">
         <div
           className="mb-4 space-y-3 rounded-2xl border bg-white p-4"
           style={{ borderColor: archetype.border }}
@@ -115,9 +115,7 @@ export function ExpressCounterTemplate({ data }: { data: VenueTemplateData }) {
         </div>
 
         {data.bookingSlot ? (
-          <div className="rounded-2xl border bg-white p-3.5 sm:p-5" style={{ borderColor: archetype.border }}>
-            {data.bookingSlot}
-          </div>
+          <div className="min-w-0">{data.bookingSlot}</div>
         ) : (
           <div className="space-y-4">
             <div className="no-scrollbar flex snap-x gap-2 overflow-x-auto pb-1">
@@ -201,17 +199,19 @@ export function ExpressCounterTemplate({ data }: { data: VenueTemplateData }) {
           </div>
         )}
 
-        <div className="mt-5">
-          <SquadSplitCard
-            mode="preview"
-            venueName={data.name}
-            venueUrl={data.venueUrl}
-            totalPriceRupees={activePrice}
-            slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '7:00 PM'}
-            googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
-            compact
-          />
-        </div>
+        {!data.bookingSlot ? (
+          <div className="mt-5">
+            <SquadSplitCard
+              mode="preview"
+              venueName={data.name}
+              venueUrl={data.venueUrl}
+              totalPriceRupees={activePrice}
+              slotTime={booking.selectedSlot ? formatShortTime(booking.selectedSlot.startTime) : '7:00 PM'}
+              googleMapsUrl={data.googleMapsDirectionsUrl || data.googleMapsUrl}
+              compact
+            />
+          </div>
+        ) : null}
 
         <p className="mt-4 text-xs leading-5 text-[#64748B]">{buildTemplateAutoAbout(data)}</p>
       </section>
