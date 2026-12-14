@@ -7,7 +7,7 @@ import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/adm
 import { createDynamicUpiQr, UpiQrError } from '@/lib/payments/upi-qr';
 import { getVenueUpiMerchant } from '@/lib/payments/venue-merchant';
 import { calculatePayableAmountPaise } from '@/lib/payments/razorpay-partner';
-import { isDirectMerchantPgEnabled } from '@/lib/payments/merchant-gateways/types';
+import { isDirectMerchantProviderEnabled } from '@/lib/payments/merchant-gateways/types';
 import { validateVerificationConfig } from '@/lib/verification/config';
 import { verifyOtpProof } from '@/lib/booking/otp-proof';
 import { readAttributionCookie } from '@/lib/analytics/attribution';
@@ -150,7 +150,10 @@ async function handleBooking(
           .maybeSingle(),
       ]);
       razorpayPartnerConnected = Boolean(rzpRes.data);
-      directPgConnected = isDirectMerchantPgEnabled() && Boolean(pgRes.data);
+      const pgProvider = (pgRes.data as { provider?: string } | null)?.provider;
+      directPgConnected =
+        (pgProvider === 'PHONEPE' || pgProvider === 'PAYTM') &&
+        isDirectMerchantProviderEnabled(pgProvider);
     } catch {
       razorpayPartnerConnected = false;
       directPgConnected = false;

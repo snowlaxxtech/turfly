@@ -78,14 +78,29 @@ export class MerchantGatewayError extends Error {
 export const RAZORPAY_STANDARD_GATEWAY_FEE_PERCENT = 0.8;
 
 /**
- * Direct PhonePe Business & Paytm for Business merchant APIs remain in the
- * codebase behind this server flag, disabled by default so Razorpay is the
- * sole primary online gateway (alongside Pay at Venue).
+ * PhonePe Business is enabled by default for pilot venues (2 months free promo),
+ * while Paytm for Business stays gated behind PAYTM_BUSINESS_ENABLED / DIRECT_MERCHANT_PG_ENABLED.
  */
+export function isDirectMerchantProviderEnabled(
+  provider: 'PHONEPE' | 'PAYTM',
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  if ((env.DIRECT_MERCHANT_PG_ENABLED || '').trim().toLowerCase() === 'true') {
+    return true;
+  }
+  if (provider === 'PHONEPE') {
+    return (env.PHONEPE_BUSINESS_ENABLED || '').trim().toLowerCase() !== 'false';
+  }
+  return (env.PAYTM_BUSINESS_ENABLED || '').trim().toLowerCase() === 'true';
+}
+
 export function isDirectMerchantPgEnabled(
   env: Record<string, string | undefined> = process.env
 ): boolean {
-  return (env.DIRECT_MERCHANT_PG_ENABLED || '').trim().toLowerCase() === 'true';
+  return (
+    isDirectMerchantProviderEnabled('PHONEPE', env) ||
+    isDirectMerchantProviderEnabled('PAYTM', env)
+  );
 }
 
 export function maskMerchantId(value: string | null | undefined): string | null {

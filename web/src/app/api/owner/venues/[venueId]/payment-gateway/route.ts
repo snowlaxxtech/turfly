@@ -10,7 +10,10 @@ import {
 import { testPhonePeCredentials } from '@/lib/payments/merchant-gateways/phonepe';
 import { testPaytmCredentials } from '@/lib/payments/merchant-gateways/paytm';
 import { getVenueGatewaySummary } from '@/lib/payments/merchant-gateways/router';
-import { isDirectMerchantPgEnabled } from '@/lib/payments/merchant-gateways/types';
+import {
+  isDirectMerchantPgEnabled,
+  isDirectMerchantProviderEnabled,
+} from '@/lib/payments/merchant-gateways/types';
 import { clientKey, rateLimitAsync, retryAfterHeaders } from '@/lib/ratelimit';
 
 export const dynamic = 'force-dynamic';
@@ -61,7 +64,12 @@ export async function GET(
   if (!auth.ok) return auth.response;
 
   const summary = await getVenueGatewaySummary(venueId);
-  return NextResponse.json({ summary, directPgEnabled: isDirectMerchantPgEnabled() });
+  return NextResponse.json({
+    summary,
+    directPgEnabled: isDirectMerchantPgEnabled(),
+    phonepeEnabled: isDirectMerchantProviderEnabled('PHONEPE'),
+    paytmEnabled: isDirectMerchantProviderEnabled('PAYTM'),
+  });
 }
 
 export async function POST(
@@ -106,14 +114,16 @@ export async function POST(
     });
   }
 
-  if (!isDirectMerchantPgEnabled()) {
+  if (!isDirectMerchantProviderEnabled(provider)) {
     const summary = await getVenueGatewaySummary(venueId);
     return NextResponse.json(
       {
         ok: false,
         code: 'provider_disabled',
         error:
-          'PhonePe Business and Paytm for Business direct setup is currently disabled. Use Razorpay (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)) or Pay at Venue.',
+          provider === 'PAYTM'
+            ? 'Paytm for Business direct setup is currently disabled. Use PhonePe Business (pilot 2 months free), Razorpay, or Pay at Venue.'
+            : 'PhonePe Business direct setup is disabled in this environment. Use Razorpay or Pay at Venue.',
         summary,
       },
       { status: 503 }

@@ -9,7 +9,10 @@ import {
   verifyRazorpayCheckoutSignature,
 } from './platform-subscription';
 import { getVenueDecryptedGateway } from './merchant-gateways/router';
-import { isDirectMerchantPgEnabled } from './merchant-gateways/types';
+import {
+  isDirectMerchantPgEnabled,
+  isDirectMerchantProviderEnabled,
+} from './merchant-gateways/types';
 import { POST as razorpayWebhookPost } from '@/app/api/webhooks/razorpay/route';
 import { POST as razorpayVerifyPost } from '@/app/api/payments/razorpay-verify/route';
 import { POST as razorpayCheckoutPost } from '@/app/api/payments/razorpay-checkout/route';
@@ -144,6 +147,7 @@ describe('Platform Razorpay Subscription, Payment APIs, Webhooks & Disabled Phon
     vi.stubEnv('RAZORPAY_KEY_ID', KEY_ID);
     vi.stubEnv('RAZORPAY_KEY_SECRET', KEY_SECRET);
     vi.stubEnv('DIRECT_MERCHANT_PG_ENABLED', '');
+    vi.stubEnv('ENCRYPTION_KEY', 'a'.repeat(64));
     mockState.duplicateWebhook = false;
     mockState.authUserId = USER_ID;
     mockState.memberRole = 'owner';
@@ -383,20 +387,27 @@ describe('Platform Razorpay Subscription, Payment APIs, Webhooks & Disabled Phon
     expect(badRes.status).toBe(400);
   });
 
-  it('disables PhonePe Business and Paytm for Business by default while keeping Razorpay active', async () => {
-    expect(isDirectMerchantPgEnabled()).toBe(false);
+  it('enables PhonePe Business for pilot turfs and keeps Paytm disabled by default alongside Razorpay', async () => {
+    expect(isDirectMerchantProviderEnabled('PHONEPE')).toBe(true);
+    expect(isDirectMerchantProviderEnabled('PAYTM')).toBe(false);
+    expect(isDirectMerchantPgEnabled()).toBe(true);
     expect(await getVenueDecryptedGateway(VENUE_ID)).toBeNull();
 
     const phonepeRes = await ownerGatewayPost(
       new Request(`https://bookturfly.in/api/owner/venues/${VENUE_ID}/payment-gateway`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ provider: 'PHONEPE', merchantId: 'M22TEST', secretKey: 'secret123456' }),
+        body: JSON.stringify({
+          provider: 'PHONEPE',
+          merchantId: 'M22TEST',
+          secretKey: 'secret123456',
+          verifyNow: false,
+        }),
       }),
       { params: Promise.resolve({ venueId: VENUE_ID }) }
     );
-    expect(phonepeRes.status).toBe(503);
-    expect((await phonepeRes.json()).code).toBe('provider_disabled');
+    expect(phonepeRes.status).toBe(200);
+    expect((await phonepeRes.json()).ok).toBe(true);
 
     const paytmRes = await ownerGatewayPost(
       new Request(`https://bookturfly.in/api/owner/venues/${VENUE_ID}/payment-gateway`, {
@@ -407,6 +418,7 @@ describe('Platform Razorpay Subscription, Payment APIs, Webhooks & Disabled Phon
       { params: Promise.resolve({ venueId: VENUE_ID }) }
     );
     expect(paytmRes.status).toBe(503);
+    expect((await paytmRes.json()).code).toBe('provider_disabled');
 
     const razorpayRes = await ownerGatewayPost(
       new Request(`https://bookturfly.in/api/owner/venues/${VENUE_ID}/payment-gateway`, {

@@ -7,7 +7,10 @@ import { type RazorpayConnectionSummary } from '@/components/owner/RazorpayConne
 import { RazorpayOnboardingCard } from '@/components/owner/RazorpayOnboardingCard';
 import { getRazorpayPartnerConfig } from '@/lib/payments/razorpay-partner';
 import { getVenueGatewaySummary } from '@/lib/payments/merchant-gateways/router';
-import { isDirectMerchantPgEnabled } from '@/lib/payments/merchant-gateways/types';
+import {
+  isDirectMerchantPgEnabled,
+  isDirectMerchantProviderEnabled,
+} from '@/lib/payments/merchant-gateways/types';
 import { resolveAppUrl } from '@/lib/app-url';
 import {
   getAggregatorAccountSummary,
@@ -132,6 +135,8 @@ export default async function PaymentSetupPage({
         appUrl={resolveAppUrl()}
         initialSummary={gatewaySummary}
         directPgEnabled={isDirectMerchantPgEnabled()}
+        phonepeEnabled={isDirectMerchantProviderEnabled('PHONEPE')}
+        paytmEnabled={isDirectMerchantProviderEnabled('PAYTM')}
       />
       <details className="rounded-2xl border border-border bg-card p-4">
         <summary className="cursor-pointer text-xs font-bold text-muted-foreground">

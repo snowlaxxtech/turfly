@@ -26,6 +26,8 @@ interface PaymentGatewaySelectorCardProps {
   appUrl: string;
   initialSummary: VenueGatewaySummary;
   directPgEnabled?: boolean;
+  phonepeEnabled?: boolean;
+  paytmEnabled?: boolean;
 }
 
 const PROVIDERS: {
@@ -45,8 +47,8 @@ const PROVIDERS: {
   {
     id: 'PHONEPE',
     title: 'PhonePe Business',
-    badge: 'Paused',
-    subtitle: 'Direct PhonePe merchant integration is currently disabled. Use Razorpay above or Pay at Venue.',
+    badge: 'Pilot · 2 Mo Free',
+    subtitle: 'Connect your PhonePe Business PG merchant credentials for pilot turfs (2 months free promo). Switch to Razorpay or Easebuzz anytime.',
     portalUrl: 'https://business.phonepe.com/',
     portalLabel: 'business.phonepe.com',
   },
@@ -65,11 +67,23 @@ export function PaymentGatewaySelectorCard({
   canEdit,
   appUrl,
   initialSummary,
-  directPgEnabled = false,
+  directPgEnabled = true,
+  phonepeEnabled = directPgEnabled,
+  paytmEnabled = false,
 }: PaymentGatewaySelectorCardProps) {
+  const isProviderEnabled = React.useCallback(
+    (id: VenuePaymentProvider) => {
+      if (id === 'RAZORPAY') return true;
+      if (id === 'PHONEPE') return phonepeEnabled;
+      if (id === 'PAYTM') return paytmEnabled;
+      return false;
+    },
+    [phonepeEnabled, paytmEnabled]
+  );
+
   const [summary, setSummary] = React.useState<VenueGatewaySummary>(initialSummary);
   const [provider, setProvider] = React.useState<VenuePaymentProvider>(
-    directPgEnabled ? initialSummary.provider : 'RAZORPAY'
+    isProviderEnabled(initialSummary.provider) ? initialSummary.provider : 'RAZORPAY'
   );
   const [merchantId, setMerchantId] = React.useState('');
   const [secretKey, setSecretKey] = React.useState('');
@@ -150,7 +164,8 @@ export function PaymentGatewaySelectorCard({
     }
   }
 
-  const isDirectProvider = directPgEnabled && (provider === 'PHONEPE' || provider === 'PAYTM');
+  const isDirectProvider =
+    (provider === 'PHONEPE' && phonepeEnabled) || (provider === 'PAYTM' && paytmEnabled);
   const sameSavedProvider = summary.provider === provider && summary.hasSecretKey;
 
   return (
@@ -168,7 +183,9 @@ export function PaymentGatewaySelectorCard({
           </p>
         </div>
 
-        {directPgEnabled && summary.isVerified && summary.provider !== 'RAZORPAY' ? (
+        {summary.isVerified &&
+        summary.provider !== 'RAZORPAY' &&
+        isProviderEnabled(summary.provider) ? (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
             <CheckCircle2 className="size-3.5" aria-hidden />
             ACTIVE: {summary.provider === 'PHONEPE' ? 'PhonePe Business' : 'Paytm for Business'}
@@ -190,7 +207,9 @@ export function PaymentGatewaySelectorCard({
           <div className="grid gap-2.5 sm:grid-cols-3">
             {PROVIDERS.map((item) => {
               const selected = provider === item.id;
-              const providerDisabled = !directPgEnabled && item.id !== 'RAZORPAY';
+              const providerDisabled = !isProviderEnabled(item.id);
+              const badgeLabel =
+                item.id === 'PHONEPE' && !phonepeEnabled ? 'Paused' : item.badge;
               return (
                 <button
                   key={item.id}
@@ -218,10 +237,12 @@ export function PaymentGatewaySelectorCard({
                         'shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider',
                         item.id === 'RAZORPAY'
                           ? 'bg-primary text-primary-foreground'
-                          : 'bg-muted text-muted-foreground'
+                          : item.id === 'PHONEPE' && phonepeEnabled
+                            ? 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-muted text-muted-foreground'
                       )}
                     >
-                      {item.badge}
+                      {badgeLabel}
                     </span>
                   </div>
                   <p className="mt-2 text-[11px] leading-4 text-muted-foreground">{item.subtitle}</p>

@@ -8,7 +8,7 @@ import { decryptMerchantSecret } from './crypto';
 import { createPhonePeDynamicQr, fetchPhonePeTransactionStatus } from './phonepe';
 import { createPaytmDynamicQr, fetchPaytmTransactionStatus } from './paytm';
 import {
-  isDirectMerchantPgEnabled,
+  isDirectMerchantProviderEnabled,
   maskMerchantId,
   MerchantGatewayError,
   type DynamicQrPaymentResult,
@@ -317,7 +317,6 @@ export async function getVenueDecryptedGateway(
   venueId: string,
   options?: { allowDisabled?: boolean }
 ): Promise<MerchantGatewayCredentials | null> {
-  if (!options?.allowDisabled && !isDirectMerchantPgEnabled()) return null;
   if (!isServiceRoleConfigured()) return null;
   const admin = supabaseAdminClient();
   const { data } = await admin
@@ -328,6 +327,9 @@ export async function getVenueDecryptedGateway(
 
   const row = data as VenuePgRow | null;
   if (!row || !row.is_verified || (row.provider !== 'PHONEPE' && row.provider !== 'PAYTM')) {
+    return null;
+  }
+  if (!options?.allowDisabled && !isDirectMerchantProviderEnabled(row.provider)) {
     return null;
   }
   if (!row.merchant_id || !row.secret_key_encrypted) return null;
