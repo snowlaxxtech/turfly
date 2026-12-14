@@ -2,299 +2,350 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check } from 'lucide-react';
-import { TrackedCtaLink } from '@/components/home/HomeTrackers';
 import {
-  annualMonthlyEquivalent,
-  annualSaving,
-  calculatePlanMonthlyInr,
-  formatInr,
-  PRICING_TIERS,
-  SITE_CONFIG,
-  type PricingTier,
-} from '@/lib/site-config';
+  ArrowRight,
+  BellRing,
+  Building2,
+  Check,
+  MessageCircle,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import { BRAND_CONFIG, brandWhatsAppHref } from '@/config/brand';
+import { TrackedCtaLink } from '@/components/home/HomeTrackers';
+import { formatInr } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
-const SLOT_RATES = [1000, 1200, 1500] as const;
+const CORE_FEATURES = [
+  'Own branded website + fast /book link for Google Maps & Instagram',
+  'Unified Owner Ops Console (Online UPI + Walk-ins + Phone holds)',
+  'Caretaker staff roles with cash-leakage tracking & nightly ledger',
+  'Automated WhatsApp booking confirmations, 2-hr reminders & EOD summary',
+  'Direct Razorpay UPI payouts (0% BookTurfly cut) or Pay at Venue',
+];
+
+const DFY_FEATURES = [
+  'Google Maps "Book Online" button setup on your profile',
+  'Printable counter & dugout QR standee design ready for print',
+  'Full court, weekday/weekend slot & pricing onboarding by our team',
+];
 
 export function HomePricingSavings() {
-  const [monthlyBookings, setMonthlyBookings] = React.useState(160);
-  const [slotRate, setSlotRate] = React.useState<(typeof SLOT_RATES)[number]>(1000);
   const [billing, setBilling] = React.useState<'monthly' | 'annual'>('monthly');
-  const [selectedTierId, setSelectedTierId] = React.useState<PricingTier['id']>('core');
+  const [quoteOpen, setQuoteOpen] = React.useState(false);
+  const [quoteTurf, setQuoteTurf] = React.useState('');
+  const [quoteCourts, setQuoteCourts] = React.useState('2');
+  const [quoteMode, setQuoteMode] = React.useState<'multi-turf' | 'per-booking'>('multi-turf');
 
-  const activeTier = PRICING_TIERS.find((t) => t.id === selectedTierId) ?? PRICING_TIERS[0];
   const isAnnual = billing === 'annual';
+  const monthlyCore = BRAND_CONFIG.pricing.coreMonthlyInr;
+  const annualCore = BRAND_CONFIG.pricing.coreAnnualInr;
+  const addonMonthly = BRAND_CONFIG.pricing.growthAlertsAddonMonthlyInr;
+  const annualSaving = monthlyCore * 12 - annualCore;
 
-  const activeMonthlyPrice =
-    activeTier.id === 'enterprise'
-      ? calculatePlanMonthlyInr(10, 4).monthlyInr
-      : activeTier.monthlyPriceInr;
+  const customQuoteWaUrl = React.useMemo(() => {
+    const modeText =
+      quoteMode === 'per-booking'
+        ? 'zero-fixed-cost per-booking pricing'
+        : `multi-turf pricing (${quoteCourts || '2+'} courts/venues)`;
+    const namePart = quoteTurf.trim() ? ` for ${quoteTurf.trim()}` : '';
+    return brandWhatsAppHref(
+      `Hi BookTurfly, I want a Custom Quote${namePart} for ${modeText}.`
+    );
+  }, [quoteCourts, quoteMode, quoteTurf]);
 
-  const activeAnnualPrice =
-    activeTier.annualPriceInr ?? Math.round(activeMonthlyPrice * 12 * 0.85);
-
-  const effectiveTurflyMonthly = isAnnual
-    ? activeTier.id === 'core'
-      ? annualMonthlyEquivalent()
-      : Math.round(activeAnnualPrice / 12)
-    : activeMonthlyPrice;
-
-  const monthlyGmv = monthlyBookings * slotRate;
-  const commissionCost = Math.round(monthlyGmv * 0.15);
-  const monthlySaved = Math.max(0, commissionCost - effectiveTurflyMonthly);
-  const yearlySaved = monthlySaved * 12;
-  const annualPlanSaving =
-    activeTier.id === 'core'
-      ? annualSaving()
-      : Math.max(0, activeMonthlyPrice * 12 - activeAnnualPrice);
+  const dfyWaUrl = brandWhatsAppHref(
+    'Hi BookTurfly, I want the Done-For-You Launch Pack (Google Maps Book button + QR standee + full onboarding).'
+  );
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.06fr_0.94fr] lg:items-start lg:gap-14">
-      {/* Left: Interactive Commission Savings Calculator */}
-      <div>
-        <h2 className="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
-          Stop paying 15% on teams who already know your turf.
-        </h2>
-        <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">
-          Adjust your monthly slots and pick your court tier to compare 15% marketplace fees against
-          a flat BookTurfly plan.
-        </p>
+    <div className="space-y-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-2xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+            Simple Flat Pricing · 0% Commission
+          </p>
+          <h2 className="mt-1.5 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
+            One clear plan. Zero commission surprises.
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Online UPI payments go straight to your bank at the {BRAND_CONFIG.razorpayPartnerFeeLabel}.
+          </p>
+        </div>
 
-        <div className="mt-8 rounded-2xl border border-border bg-secondary/45 p-5 sm:p-7">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <label htmlFor="monthly-slots-slider" className="text-sm font-semibold text-foreground">
-              Monthly bookings
-            </label>
-            <span className="font-display text-2xl font-semibold tabular-nums text-primary">
-              {monthlyBookings} slots
-            </span>
+        <div
+          role="tablist"
+          aria-label="Billing interval"
+          className="grid w-full grid-cols-2 rounded-xl border border-border bg-secondary p-1 sm:inline-flex sm:w-auto"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isAnnual}
+            onClick={() => setBilling('monthly')}
+            className={cn(
+              'min-h-11 rounded-lg px-4 text-xs font-semibold transition-colors sm:min-h-9',
+              !isAnnual
+                ? 'bg-card text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            Monthly
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isAnnual}
+            onClick={() => setBilling('annual')}
+            className={cn(
+              'min-h-11 rounded-lg px-4 text-xs font-semibold transition-colors sm:min-h-9',
+              isAnnual
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            Annual · Save {formatInr(annualSaving)}
+          </button>
+        </div>
+      </div>
+
+      {/* Main Pricing Cards */}
+      <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+        {/* Core Plan */}
+        <article className="flex flex-col rounded-2xl border-2 border-primary/40 bg-card p-5 shadow-md sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="inline-flex items-center rounded-full bg-primary/12 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-primary">
+                Core Plan
+              </span>
+              <h3 className="mt-2 font-display text-xl font-bold text-foreground sm:text-2xl">
+                Complete Turf Website &amp; Ops Desk
+              </h3>
+            </div>
+            <div className="text-left sm:text-right">
+              <p className="font-display text-3xl font-bold tracking-[-0.03em] tabular-nums text-foreground sm:text-4xl">
+                {isAnnual ? formatInr(annualCore) : formatInr(monthlyCore)}
+                <span className="text-sm font-semibold text-muted-foreground">
+                  {isAnnual ? '/yr' : '/mo'}
+                </span>
+              </p>
+              <p className="text-[11px] font-medium text-muted-foreground">
+                {isAnnual
+                  ? `Only ${formatInr(Math.round(annualCore / 12))}/mo · Save ${formatInr(annualSaving)}/yr`
+                  : `Or ${formatInr(annualCore)}/yr billed annually`}
+              </p>
+            </div>
           </div>
 
-          <input
-            id="monthly-slots-slider"
-            type="range"
-            min={40}
-            max={300}
-            step={10}
-            value={monthlyBookings}
-            onChange={(event) => setMonthlyBookings(Number(event.target.value))}
-            className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-border accent-primary"
-          />
-          <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-muted-foreground">
-            <span>40 / mo</span>
-            <span>160 / mo</span>
-            <span>300 / mo</span>
-          </div>
+          <ul className="mt-5 space-y-2.5 border-t border-border pt-5">
+            {CORE_FEATURES.map((item) => (
+              <li key={item} className="flex items-start gap-2.5 text-sm leading-5 text-foreground/90">
+                <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
 
-          <div className="mt-5 flex flex-col gap-2.5 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Average hourly rate</span>
-            <div className="grid w-full grid-cols-3 rounded-lg border border-border bg-background p-0.5 sm:inline-flex sm:w-auto">
-              {SLOT_RATES.map((rate) => (
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+            <TrackedCtaLink
+              href="/owner/signup"
+              event="cta_get_turf_online"
+              location="pricing_core"
+              size="lg"
+              className="min-h-12 flex-1 rounded-xl bg-primary px-6 text-primary-foreground hover:bg-primary/90"
+            >
+              Launch My Turf <ArrowRight className="size-4" aria-hidden />
+            </TrackedCtaLink>
+            <Link
+              href="#live-preview"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border bg-background px-5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary"
+            >
+              Try Demo First
+            </Link>
+          </div>
+        </article>
+
+        {/* Right Stack: Growth Alerts Add-on + DFY Launch Pack */}
+        <div className="flex flex-col gap-5">
+          <article className="rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <BellRing className="size-5" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+                    Optional Add-on
+                  </p>
+                  <h3 className="font-display text-lg font-bold text-foreground">
+                    Growth Alerts Add-on
+                  </h3>
+                </div>
+              </div>
+              <p className="font-display text-xl font-bold tabular-nums text-foreground">
+                +{formatInr(addonMonthly)}
+                <span className="text-xs font-medium text-muted-foreground">/mo</span>
+              </p>
+            </div>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              Automated post-match Google Review WhatsApp pings 30 minutes after checkout plus custom alert templates to grow 5-star reviews automatically.
+            </p>
+          </article>
+
+          <article className="rounded-2xl border border-border bg-secondary/45 p-5 shadow-xs sm:p-6">
+            <div className="flex items-center gap-2.5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary">
+                <Sparkles className="size-5" aria-hidden />
+              </span>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+                  Done-For-You (DFY)
+                </p>
+                <h3 className="font-display text-lg font-bold text-foreground">
+                  Launch Pack Onboarding
+                </h3>
+              </div>
+            </div>
+            <ul className="mt-3.5 space-y-2">
+              {DFY_FEATURES.map((item) => (
+                <li key={item} className="flex items-start gap-2 text-xs leading-5 text-foreground/85">
+                  <Check className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <a
+              href={dfyWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-xs font-bold text-foreground transition-colors hover:border-primary/45 hover:text-primary"
+            >
+              <MessageCircle className="size-4 text-primary" aria-hidden />
+              Ask About DFY Setup on WhatsApp
+            </a>
+          </article>
+        </div>
+      </div>
+
+      {/* Custom Quote / Multi-Turf / Zero-Fixed-Cost Banner */}
+      <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-background p-5 sm:flex-row sm:items-center sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Building2 className="size-5" aria-hidden />
+          </span>
+          <div>
+            <h3 className="font-display text-base font-bold text-foreground sm:text-lg">
+              Prefer per-booking pricing or manage multiple turfs?
+            </h3>
+            <p className="mt-0.5 text-xs leading-5 text-muted-foreground sm:text-sm">
+              Get a custom quote for multi-branch chains, academies, or zero-fixed-cost arrangements.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setQuoteOpen(true)}
+          className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-primary/40 bg-primary/10 px-5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground sm:w-auto"
+        >
+          Get a Custom Quote <ArrowRight className="size-4" aria-hidden />
+        </button>
+      </div>
+
+      {/* Lightweight Custom Quote Modal */}
+      {quoteOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="custom-quote-title"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 backdrop-blur-xs sm:items-center sm:p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-2xl sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+                  Custom Plan
+                </p>
+                <h3 id="custom-quote-title" className="mt-1 font-display text-lg font-bold text-foreground">
+                  Get a Custom Quote
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQuoteOpen(false)}
+                aria-label="Close custom quote dialog"
+                className="grid size-10 place-items-center rounded-xl border border-border text-muted-foreground hover:text-foreground"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              <div className="grid grid-cols-2 gap-2">
                 <button
-                  key={rate}
                   type="button"
-                  onClick={() => setSlotRate(rate)}
+                  onClick={() => setQuoteMode('multi-turf')}
                   className={cn(
-                    'min-h-11 rounded-md px-3 text-xs font-semibold tabular-nums transition-colors sm:min-h-9',
-                    slotRate === rate
-                      ? 'bg-card text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground'
+                    'min-h-11 rounded-xl border px-3 text-xs font-bold transition-colors',
+                    quoteMode === 'multi-turf'
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border bg-background text-muted-foreground'
                   )}
                 >
-                  {formatInr(rate)}
+                  Multi-Turf Chain
                 </button>
-              ))}
-            </div>
-          </div>
+                <button
+                  type="button"
+                  onClick={() => setQuoteMode('per-booking')}
+                  className={cn(
+                    'min-h-11 rounded-xl border px-3 text-xs font-bold transition-colors',
+                    quoteMode === 'per-booking'
+                      ? 'border-primary bg-primary/10 text-primary'
+                      : 'border-border bg-background text-muted-foreground'
+                  )}
+                >
+                  Per-Booking Model
+                </button>
+              </div>
 
-          <dl className="mt-6 space-y-3 border-t border-border pt-5 text-sm">
-            <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-muted-foreground">15% booking commission</dt>
-              <dd className="font-semibold tabular-nums text-destructive">
-                {formatInr(commissionCost)} / mo
-              </dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-4">
-              <dt className="text-muted-foreground">
-                BookTurfly ({activeTier.name}) {isAnnual ? '(annual avg)' : ''}
-              </dt>
-              <dd className="font-semibold tabular-nums text-primary">
-                {formatInr(effectiveTurflyMonthly)} / mo
-              </dd>
-            </div>
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-border pt-3.5">
-              <dt className="font-semibold text-foreground">
-                You save every month
-                <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-                  {activeTier.capacityLabel} · {formatInr(effectiveTurflyMonthly)}/mo
-                </span>
-              </dt>
-              <dd className="text-right">
-                <span className="block font-display text-2xl font-semibold tracking-[-0.03em] tabular-nums text-primary">
-                  {formatInr(monthlySaved)}/mo
-                </span>
-                <span className="text-xs tabular-nums text-muted-foreground">
-                  {formatInr(yearlySaved)} saved per year
-                </span>
-              </dd>
-            </div>
-          </dl>
-        </div>
+              <label className="block">
+                <span className="text-xs font-semibold text-foreground">Turf / Brand Name</span>
+                <input
+                  type="text"
+                  value={quoteTurf}
+                  onChange={(e) => setQuoteTurf(e.target.value)}
+                  placeholder="e.g. Greenlane Arena"
+                  className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground"
+                />
+              </label>
 
-        <div className="mt-4 flex flex-wrap items-center gap-5 text-xs font-semibold text-primary">
-          <Link href="/compare/commission-vs-flat-fee" className="inline-flex min-h-11 items-center gap-1 hover:underline">
-            Full commission breakdown <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
-          <Link href="/tools/turf-pricing-calculator" className="inline-flex min-h-11 items-center gap-1 text-muted-foreground hover:text-foreground hover:underline">
-            Open pricing calculator
-          </Link>
-        </div>
-      </div>
+              {quoteMode === 'multi-turf' ? (
+                <label className="block">
+                  <span className="text-xs font-semibold text-foreground">Number of Courts / Branches</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={50}
+                    value={quoteCourts}
+                    onChange={(e) => setQuoteCourts(e.target.value)}
+                    className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground"
+                  />
+                </label>
+              ) : null}
 
-      {/* Right: Unified 3-Tier Monotonic Pricing Card */}
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-md sm:p-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-primary">
-              0% Commission · Transparent Tiers
-            </p>
-            <h3 className="mt-0.5 font-display text-xl font-semibold text-foreground">
-              {activeTier.name}
-            </h3>
-          </div>
-          <div
-            role="tablist"
-            aria-label="Billing interval"
-            className="grid w-full grid-cols-2 rounded-xl border border-border bg-secondary p-1 sm:inline-flex sm:w-auto"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!isAnnual}
-              onClick={() => setBilling('monthly')}
-              className={cn(
-                'min-h-11 rounded-lg px-3 text-xs font-semibold transition-colors sm:min-h-9',
-                !isAnnual ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              Monthly
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={isAnnual}
-              onClick={() => setBilling('annual')}
-              className={cn(
-                'min-h-11 rounded-lg px-3 text-xs font-semibold transition-colors sm:min-h-9',
-                isAnnual ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              Annual · 2 mo free
-            </button>
-          </div>
-        </div>
-
-        {/* Interactive 3-Tier Selector */}
-        <div className="mt-4 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Select venue tier">
-          {PRICING_TIERS.map((tier) => {
-            const selected = tier.id === activeTier.id;
-            const labelShort =
-              tier.id === 'core' ? '1-3 Courts' : tier.id === 'growth' ? '4-9 Courts' : '10+ Courts';
-            const rateShort =
-              tier.id === 'enterprise'
-                ? `${formatInr(calculatePlanMonthlyInr(10, 4).monthlyInr)}+`
-                : formatInr(tier.monthlyPriceInr);
-            return (
-              <button
-                key={tier.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => setSelectedTierId(tier.id)}
-                className={cn(
-                  'flex min-h-14 flex-col items-center justify-center rounded-xl border px-2 py-2 text-center transition-all',
-                  selected
-                    ? 'border-2 border-primary bg-primary/10 text-foreground shadow-xs'
-                    : 'border-border bg-secondary/40 text-muted-foreground hover:border-primary/40 hover:text-foreground'
-                )}
+              <a
+                href={customQuoteWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setQuoteOpen(false)}
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/90"
               >
-                <span className="text-[11px] font-bold leading-tight">{labelShort}</span>
-                <span className="mt-0.5 font-display text-xs font-extrabold tabular-nums text-primary">
-                  {rateShort}/mo
-                </span>
-              </button>
-            );
-          })}
+                <MessageCircle className="size-4" aria-hidden />
+                Send Quote Request on WhatsApp
+              </a>
+            </div>
+          </div>
         </div>
-
-        <div className="mt-5 flex flex-wrap items-baseline gap-2">
-          <span className="font-display text-4xl font-semibold tracking-[-0.04em] tabular-nums text-foreground sm:text-5xl">
-            {isAnnual ? formatInr(activeAnnualPrice) : formatInr(activeMonthlyPrice)}
-          </span>
-          <span className="text-sm text-muted-foreground">
-            {activeTier.id === 'enterprise'
-              ? isAnnual
-                ? '/ year (from 10 courts)'
-                : '/ month (from 10 courts)'
-              : isAnnual
-                ? '/ year'
-                : '/ month'}
-          </span>
-        </div>
-
-        <p className="mt-1.5 text-xs font-semibold text-primary">
-          {activeTier.capacityLabel}
-          {activeTier.id === 'enterprise'
-            ? ' · ₹2,499 + ₹500/court above 9 (capped ₹9,999/mo)'
-            : activeTier.id === 'core'
-              ? ' · Founding Tier-2/3 Lock: ₹11,988/yr (₹999/mo)'
-              : ''}
-        </p>
-
-        <p className="mt-1.5 text-sm text-muted-foreground">
-          {isAnnual
-            ? `Works out to ${formatInr(effectiveTurflyMonthly)}/month. Save ${formatInr(annualPlanSaving)} every year.`
-            : 'Billed monthly. Cancel anytime before the next billing cycle.'}
-        </p>
-
-        <TrackedCtaLink
-          href={
-            activeTier.id === 'enterprise'
-              ? '/contact'
-              : isAnnual
-                ? `/owner/signup?plan=annual&tier=${activeTier.code}`
-                : `/owner/signup?plan=monthly&tier=${activeTier.code}`
-          }
-          event={isAnnual ? 'cta_start_annual' : 'cta_start_monthly'}
-          location={isAnnual ? 'pricing_annual' : 'pricing_monthly'}
-          size="lg"
-          className="mt-5 min-h-12 w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
-        >
-          {activeTier.id === 'enterprise'
-            ? 'Talk to Founder Desk'
-            : isAnnual
-              ? `Start ${activeTier.name.split(' ')[0]} Annual & save ${formatInr(annualPlanSaving)}`
-              : `Start ${activeTier.name.split(' ')[0]} Monthly`}{' '}
-          <ArrowRight className="size-4" aria-hidden />
-        </TrackedCtaLink>
-
-        <ul className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm text-foreground/90">
-          {activeTier.features.map((feature) => (
-            <li key={feature} className="flex items-start gap-2.5">
-              <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-              <span>{feature}</span>
-            </li>
-          ))}
-        </ul>
-
-        <p className="mt-5 text-xs leading-5 text-muted-foreground">
-          {SITE_CONFIG.showGstNote ? 'GST extra where applicable. ' : ''}
-          BookTurfly takes 0% commission. Online UPI/card payments via your connected Razorpay merchant
-          account carry the negotiated 0.8% + GST partner rate (vs 2.0% + GST published standard;
-          effectively ~0.33% of full GMV on 35% advance bookings); Pay at Venue is free.
-        </p>
-      </div>
+      ) : null}
     </div>
   );
 }

@@ -305,6 +305,35 @@ export default async function VenueCashPage({
             </p>
           </form>
 
+          {/* 4-Bucket Anti-Leakage Revenue & Cash Ledger */}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <CashKpi
+              label="1. Online Advance (UPI)"
+              value={formatInr(Number((totals as any).online_paise ?? (totals as any).online_collected_paise ?? 0))}
+              hint="Direct UPI / card settled to your bank"
+            />
+            <CashKpi
+              label="2. Balance Cash Expected"
+              value={formatInr(Number(totals.expected_cash_paise) || 0)}
+              hint="Pay-at-venue & advance balance due"
+            />
+            <CashKpi
+              label="3. Cash Marked by Staff"
+              value={formatInr(cashIn)}
+              tone={cashIn === (Number(totals.expected_cash_paise) || 0) ? 'positive' : 'warn'}
+              hint={
+                cashIn === (Number(totals.expected_cash_paise) || 0)
+                  ? 'Matches expected venue cash'
+                  : `Variance: ${formatInr(cashIn - (Number(totals.expected_cash_paise) || 0))}`
+              }
+            />
+            <CashKpi
+              label="4. Cancellations / No-Shows"
+              value={String(Number((totals as any).cancelled_count ?? 0) + Number((totals as any).no_show_count ?? 0))}
+              hint="Tracked for audit & refund review"
+            />
+          </div>
+
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <CashKpi
               label="Expected cash in drawer"

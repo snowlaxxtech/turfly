@@ -70,22 +70,22 @@ export const metadata: Metadata = {
 
 const VALUE_CARDS = [
   {
-    icon: IndianRupee,
-    kicker: '0% Commission',
-    title: 'Keep 100% of direct bookings',
-    body: 'Put your link on Google Maps, Instagram bio, and WhatsApp captain groups. Pay a flat ₹1,499/month instead of losing 15% per match.',
+    icon: Landmark,
+    kicker: 'Cash Control',
+    title: 'Stop Caretaker Cash Leakage',
+    body: 'Track online UPI advances, expected balance cash, and staff-marked cash every single night.',
   },
   {
     icon: CalendarCheck2,
-    kicker: 'Zero Clashes',
-    title: 'Walk-in + online slot sync',
-    body: 'Every checkout locks the court for 5 minutes in Postgres. Phone bookings, desk walk-ins, and online slots share one live grid.',
+    kicker: 'Live Sync',
+    title: 'Zero Double-Bookings',
+    body: 'Online 5-minute UPI holds, phone calls, and gate walk-ins share one unified court calendar.',
   },
   {
-    icon: Landmark,
-    kicker: 'Direct Payouts',
-    title: 'Money straight to your bank',
-    body: 'Connect your Razorpay account for direct UPI and card payouts, or launch immediately with Pay at Venue at ₹0 online fee.',
+    icon: IndianRupee,
+    kicker: '0% Commission',
+    title: 'Own Your Repeat Players',
+    body: 'Take direct bookings from Google Maps, Instagram, and WhatsApp while keeping 100% of your player list.',
   },
 ];
 
@@ -99,23 +99,23 @@ const FREE_LINKS = [
 const FAQS = [
   {
     q: 'Is BookTurfly really zero commission?',
-    a: 'Yes. Single Venue (1 venue, 1-3 courts) is ₹1,499/mo (₹14,999/yr), Multi-Venue / Growth (up to 3 venues, 4-9 courts) is ₹2,499/mo (₹24,990/yr), and Arena Chain / Enterprise adds ₹500/court above 9 capped at ₹9,999/mo. We never take a percentage cut from your bookings.',
+    a: 'Yes. The Core Plan is a flat ₹1,499/mo (or ₹11,999/yr) with 0% booking commission, plus an optional +₹299/mo Growth Alerts add-on for automated post-match Google Review WhatsApp pings.',
   },
   {
     q: 'Who receives the booking money and what are the gateway fees?',
-    a: "Your venue receives payouts directly into your bank account. BookTurfly takes 0% commission. Online UPI and card payments via your connected Razorpay account carry the negotiated 0.8% + GST Razorpay partner rate, while Pay at Venue has zero online fee.",
+    a: 'Payments settle straight into your own bank account. BookTurfly takes 0% commission. Online UPI and card payments via your connected Razorpay account carry the negotiated 0.8% + GST Razorpay partner rate, while Pay at Venue has ₹0 online fee.',
+  },
+  {
+    q: 'How long are slots held during checkout?',
+    a: 'Every online checkout locks the slot for 5 minutes while the captain completes UPI payment. If they abandon checkout, the slot reopens automatically.',
   },
   {
     q: 'Do I need payment gateway KYC before going live?',
-    a: 'No. You can go live today with Pay at Venue and connect online UPI payments whenever your merchant account is ready.',
+    a: 'No. Launch immediately with Pay at Venue and connect direct UPI payouts whenever your merchant account is ready.',
   },
   {
     q: 'Can I use my own domain like book.yourturf.in?',
-    a: 'Yes. Your included yourname.bookturfly.in site works from day one, and you can connect your own custom domain from venue settings anytime.',
-  },
-  {
-    q: 'What happens if I cancel?',
-    a: 'Your customer list and booking history belong to you. Export your data anytime before closing your account, and confirmed bookings are never silently cancelled.',
+    a: 'Yes. Your included yourname.bookturfly.in site works from day one, and you can connect your own custom domain anytime.',
   },
 ];
 

@@ -66,6 +66,11 @@ export const PUBLIC_KEY_PAGES = [
     label: 'Box cricket booking software',
     description: 'Zero-commission box cricket software with 11 PM to 2 AM night slots, 5-minute UPI holds, and rain credits.',
   },
+  {
+    path: '/venues',
+    label: 'Published turfs directory',
+    description: 'Browse verified sports turfs across Indian cities with live direct booking links.',
+  },
   { path: '/for-players', label: 'For players', description: 'How to book through a venue\'s own booking link.' },
   { path: '/how-it-works', label: 'How it works', description: 'How venue publishing, availability and booking work.' },
   { path: '/tools', label: 'Owner tools', description: 'Free tools for sports venue owners.' },
@@ -113,7 +118,7 @@ export const PUBLIC_KEY_PAGES = [
   {
     path: '/vs/turf-captain',
     label: 'BookTurfly vs Turf Captain',
-    description: 'Compare BookTurfly branded turf websites and Postgres slot locks against Turf Captain.',
+    description: 'Compare BookTurfly branded turf websites and live slot locks against Turf Captain.',
   },
   {
     path: '/vs/playzo',
@@ -177,6 +182,7 @@ export const STATIC_INDEXABLE_PATHS = [
   { path: '/for-owners', priority: 1, changeFrequency: 'weekly' as const },
   { path: '/turf-booking-software', priority: 0.9, changeFrequency: 'weekly' as const },
   { path: '/box-cricket-booking-software', priority: 0.9, changeFrequency: 'weekly' as const },
+  { path: '/venues', priority: 0.9, changeFrequency: 'daily' as const },
   { path: '/for-players', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/how-it-works', priority: 0.8, changeFrequency: 'monthly' as const },
   { path: '/tools', priority: 0.7, changeFrequency: 'monthly' as const },
@@ -215,6 +221,10 @@ export const STATIC_BREADCRUMB_TRAILS: Record<string, { name: string; path: stri
   '/turf-booking-software': [
     { name: 'Home', path: '/' },
     { name: 'Turf booking software', path: '/turf-booking-software' },
+  ],
+  '/venues': [
+    { name: 'Home', path: '/' },
+    { name: 'Published turfs', path: '/venues' },
   ],
   '/for-players': [
     { name: 'Home', path: '/' },
@@ -439,8 +449,9 @@ export function venueCanonicalUrl(context: RequestHostContext, program: VenueCan
 export function venueCanonicalUrl(context: RequestHostContext, slug: string): string;
 export function venueCanonicalUrl(context: RequestHostContext, input: VenueCanonicalInput | string): string {
   const slug = typeof input === 'string' ? input : input.venue.slug;
-  if (!context.isMainHost) return context.baseUrl;
-  if (supportsTenantSubdomains(context)) return venueSubdomainUrl(context, slug);
+  // Paid verified custom domains keep their own canonical origin;
+  // both {slug}.bookturfly.in and bookturfly.in/t/{slug} consolidate onto bookturfly.in/t/{slug}.
+  if (context.isCustomDomain && !context.isMainHost) return context.baseUrl;
   return `${context.appUrl}/t/${slug}`;
 }
 
@@ -616,7 +627,7 @@ export function buildVenueJsonLd(
       '@type': 'ReserveAction',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: `${url}#book`,
+        urlTemplate: `${url}/book`,
         actionPlatform: 'https://schema.org/DesktopWebPlatform',
       },
       result: { '@type': 'Reservation', name: `${venue.name} booking` },

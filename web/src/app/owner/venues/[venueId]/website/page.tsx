@@ -8,6 +8,7 @@ import { PromoBannerEditor } from '@/components/owner/website/PromoBannerEditor'
 import { SitePagesEditor } from '@/components/owner/website/SitePagesEditor';
 import { DomainSetupList, type VenueDomainRow } from '@/components/owner/website/DomainSetupList';
 import { normalizeEnabledSitePages } from '@/lib/venue-site/pages';
+import { ENABLE_CUSTOM_STUDIO } from '@/config/features';
 import BrandingEditor from '@/components/owner/BrandingEditor';
 import { getEnv } from '@/lib/env-init';
 import QRCode from 'qrcode';
@@ -119,13 +120,17 @@ export default async function VenueWebsitePage({ params }: { params: Promise<{ v
             faviconUrl={(venue as any).favicon_url || null}
           />
 
-          <PromoBannerEditor
-            venueId={venueId}
-            venueName={(venue as any).name}
-            banner={banner}
-          />
+          {ENABLE_CUSTOM_STUDIO ? (
+            <>
+              <PromoBannerEditor
+                venueId={venueId}
+                venueName={(venue as any).name}
+                banner={banner}
+              />
 
-          <SitePagesEditor venueId={venueId} enabled={enabledPages} />
+              <SitePagesEditor venueId={venueId} enabled={enabledPages} />
+            </>
+          ) : null}
 
           <div className="rounded-2xl border border-border bg-card p-4">
             <h2 className="font-display text-sm font-bold text-foreground">Custom domain</h2>

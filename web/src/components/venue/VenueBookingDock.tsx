@@ -10,7 +10,13 @@ import {
   subscribeBookingDock,
 } from './booking-dock-state';
 
-export default function VenueBookingDock({ fromPricePaise }: { fromPricePaise: number }) {
+export default function VenueBookingDock({
+  fromPricePaise,
+  bookHref = '#book',
+}: {
+  fromPricePaise: number;
+  bookHref?: string;
+}) {
   const dock = React.useSyncExternalStore(
     subscribeBookingDock,
     getBookingDockState,
@@ -33,8 +39,8 @@ export default function VenueBookingDock({ fromPricePaise }: { fromPricePaise: n
             <span className="text-[10px] font-semibold text-muted-foreground">/hr</span>
           </p>
         </div>
-        <a href="#book" className={cn(buttonVariants({ variant: 'premium' }), 'h-12 max-w-56 flex-1')}>
-          Pick a slot
+        <a href={bookHref} className={cn(buttonVariants({ variant: 'premium' }), 'h-12 max-w-56 flex-1')}>
+          Book a Slot
         </a>
       </div>
     </div>

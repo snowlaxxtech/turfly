@@ -36,19 +36,34 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     seoTitle: venue.venue.seo_title,
     seoDescription: venue.venue.seo_description,
   });
+  const area = [venue.venue.locality, venue.venue.city].filter(Boolean).join(', ');
+  const sportList = (venue.venue.sports || [])
+    .slice(0, 3)
+    .map((s) => s.replace(/-/g, ' '))
+    .join(', ');
+  const startRupees = Math.max(1, Math.round((venue.venue.starting_price_paise || 0) / 100));
   const title =
     config.content.seoTitle ||
     brand.seo.title ||
     venue.venue.seo_title ||
-    `${venue.venue.name}, ${venue.venue.locality}, ${venue.venue.city}`;
+    `${venue.venue.name}${area ? ` ${area}` : ''} - Online Slot Booking, Timings & Price`;
   const description =
     config.content.seoDescription ||
     brand.seo.description ||
     venue.venue.seo_description ||
     venue.venue.tagline ||
-    venue.venue.about?.slice(0, 160) ||
-    `Book ${venue.venue.name} in ${venue.venue.city} on BookTurfly.`;
+    `Book ${sportList || 'sports turf'} slots at ${venue.venue.name}${area ? ` in ${area}` : ''}${startRupees > 1 ? ` starting ₹${startRupees}/hr` : ''}. Direct UPI or Pay at Venue with instant confirmation.`;
   const canonical = venueCanonicalUrl(context, slug);
+  const heroOgCandidate =
+    venue.venue.cover_image ||
+    venue.venue.gallery_urls?.[0] ||
+    venue.venue.gallery_images?.[0] ||
+    brand.heroImage ||
+    null;
+  const ogImageUrl =
+    heroOgCandidate && /^https?:\/\//i.test(heroOgCandidate)
+      ? heroOgCandidate
+      : `${context.appUrl}/t/${slug}/opengraph-image`;
   const indexingReady = isSiteIndexingReady(config);
   const isVerified = venue.venue.verified === true;
   const faviconUrl =
@@ -93,11 +108,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: canonical,
       images: [
         {
-          url: `${context.appUrl}/t/${slug}/opengraph-image`,
+          url: ogImageUrl,
           width: 1200,
           height: 630,
-          type: 'image/png',
-          alt: `${venue.venue.name} - Live booking on BookTurfly`,
+          alt: `${venue.venue.name} - Online slot booking on BookTurfly`,
         },
       ],
     },
@@ -105,7 +119,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       card: 'summary_large_image',
       title,
       description,
-      images: [`${context.appUrl}/t/${slug}/opengraph-image`],
+      images: [ogImageUrl],
     },
   };
 }

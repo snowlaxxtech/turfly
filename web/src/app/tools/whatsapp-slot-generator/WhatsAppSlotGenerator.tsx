@@ -1,8 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { Check, Copy, ExternalLink, MessageCircle, Moon, RotateCcw, Sun } from 'lucide-react';
+import { Check, Copy, ExternalLink, FileText, MessageCircle, Moon, RotateCcw, Sun } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useToolLeadGate } from '@/components/tools/ToolLeadGateModal';
+import { escapeHtml, openWatermarkedPdfPrint } from '@/components/tools/WatermarkedPdfSheet';
 
 interface SlotOption {
   hour: number;
@@ -58,6 +60,7 @@ export default function WhatsAppSlotGenerator() {
   const [nightPrice, setNightPrice] = React.useState('1400');
   const [selectedHours, setSelectedHours] = React.useState<number[]>(DEFAULT_SELECTED_HOURS);
   const [copied, setCopied] = React.useState(false);
+  const { requireLeadThen, modal } = useToolLeadGate('whatsapp-slot-generator', turfName);
 
   const toggleHour = (hour: number) => {
     setSelectedHours((prev) =>
@@ -121,25 +124,47 @@ export default function WhatsAppSlotGenerator() {
     [message]
   );
 
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(message);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      // Fallback copy for older mobile browsers
-      const textarea = document.createElement('textarea');
-      textarea.value = message;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2200);
-    }
+  function handleCopy() {
+    requireLeadThen(async () => {
+      try {
+        await navigator.clipboard.writeText(message);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2200);
+      } catch {
+        const textarea = document.createElement('textarea');
+        textarea.value = message;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2200);
+      }
+    }, 'copy WhatsApp message');
+  }
+
+  function handleOpenWhatsApp() {
+    requireLeadThen(() => {
+      window.open(whatsappShareUrl, '_blank', 'noopener,noreferrer');
+    }, 'share on WhatsApp');
+  }
+
+  function handleDownloadPdf() {
+    requireLeadThen(() => {
+      openWatermarkedPdfPrint({
+        title: `${turfName || 'Your Turf'} - Open Slots (${dateLabel || 'Today'})`,
+        subtitle: [cityArea, sportLabel].filter(Boolean).join(' · '),
+        bodyHtml: `
+          <div class="card">
+            <p class="label">Formatted WhatsApp Broadcast & Counter Sheet</p>
+            <pre style="white-space:pre-wrap;font-family:system-ui,sans-serif;font-size:13px;line-height:1.65;margin:10px 0 0;color:#0F172A;">${escapeHtml(message)}</pre>
+          </div>
+        `,
+      });
+    }, 'download PDF sheet');
   }
 
   return (
@@ -381,20 +406,28 @@ export default function WhatsAppSlotGenerator() {
             )}
           </button>
 
-          <a
-            href={whatsappShareUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={handleOpenWhatsApp}
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/15"
           >
             Open in WhatsApp <ExternalLink className="size-4" aria-hidden />
-          </a>
+          </button>
         </div>
+
+        <button
+          type="button"
+          onClick={handleDownloadPdf}
+          className="mt-2.5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.06] px-4 text-xs font-bold text-white transition-colors hover:bg-white/12"
+        >
+          <FileText className="size-4 text-[#C8F169]" aria-hidden /> Download Watermarked PDF Sheet
+        </button>
 
         <p className="mt-4 text-[11px] leading-5 text-[#FAF8F4]/60">
           Tip: Pin your BookTurfly URL in your WhatsApp Business profile description so captains can check live availability anytime without waiting for a reply.
         </p>
       </div>
+      {modal}
     </div>
   );
 }

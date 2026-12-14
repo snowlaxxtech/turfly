@@ -1,3 +1,4 @@
+import { BRAND_CONFIG, brandEmailHref, brandPhoneHref, brandWhatsAppHref } from '@/config/brand';
 import { BRAND_DOMAIN, BRAND_NAME } from '@/lib/brand';
 
 export interface PricingTier {
@@ -20,38 +21,35 @@ export interface PricingTier {
 export const SITE_CONFIG = {
   brandName: BRAND_NAME,
   brandDomain: BRAND_DOMAIN,
-  legalEntityName:
-    (process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME || '').trim() || 'BookTurfly',
-  registeredAddress:
-    (process.env.NEXT_PUBLIC_REGISTERED_ADDRESS || '').trim() ||
-    'Mumbai Metropolitan Region, Maharashtra, India',
-  grievanceOfficerName:
-    (process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER || '').trim() ||
-    'BookTurfly Founder Desk',
-  founderName: 'BookTurfly Team',
-  founderRole: 'Founder Desk',
-  businessEmail: 'founder@bookturfly.in',
-  businessPhone: '+919225133102',
-  businessPhoneDisplay: '+91 92251 33102',
-  whatsappNumber: '919225133102',
-  pricePerMonth: 1499,
-  annualPrice: 14999,
-  annualListPrice: 17988,
-  foundingTier2AnnualPrice: 11988,
-  growthPricePerMonth: 2499,
-  growthAnnualPrice: 24990,
-  enterpriseExtraCourtPrice: 500,
-  enterpriseBaseCourts: 9,
-  enterpriseMonthlyCap: 9999,
-  annualFreeMonths: 2,
+  legalEntityName: BRAND_CONFIG.legalEntityName,
+  registeredAddress: BRAND_CONFIG.registeredAddress,
+  grievanceOfficerName: BRAND_CONFIG.grievanceOfficerName,
+  founderName: BRAND_CONFIG.founderName,
+  founderRole: BRAND_CONFIG.founderRole,
+  businessEmail: BRAND_CONFIG.email,
+  reportsEmail: BRAND_CONFIG.reportsEmail,
+  businessPhone: BRAND_CONFIG.phoneE164,
+  businessPhoneDisplay: BRAND_CONFIG.phoneDisplay,
+  whatsappNumber: BRAND_CONFIG.whatsappDigits,
+  pricePerMonth: BRAND_CONFIG.pricing.coreMonthlyInr,
+  annualPrice: BRAND_CONFIG.pricing.coreAnnualInr,
+  annualListPrice: BRAND_CONFIG.pricing.coreMonthlyInr * 12,
+  foundingTier2AnnualPrice: BRAND_CONFIG.pricing.coreAnnualInr,
+  growthAlertsAddonPrice: BRAND_CONFIG.pricing.growthAlertsAddonMonthlyInr,
+  growthPricePerMonth: BRAND_CONFIG.pricing.multiVenueMonthlyInr,
+  growthAnnualPrice: BRAND_CONFIG.pricing.multiVenueAnnualInr,
+  enterpriseExtraCourtPrice: BRAND_CONFIG.pricing.extraCourtMonthlyInr,
+  enterpriseBaseCourts: BRAND_CONFIG.pricing.enterpriseBaseCourts,
+  enterpriseMonthlyCap: BRAND_CONFIG.pricing.enterpriseMonthlyCapInr,
+  annualFreeMonths: 4,
   foundingSlots: 50,
-  defaultAdvancePercent: 35,
-  holdDurationMinutes: 5,
-  paymentExpiryMinutes: 6,
+  defaultAdvancePercent: BRAND_CONFIG.defaultAdvancePercent,
+  holdDurationMinutes: BRAND_CONFIG.holdDurationMinutes,
+  paymentExpiryMinutes: BRAND_CONFIG.paymentExpiryMinutes,
   guaranteeEnabled: false,
   showGstNote: true,
   setupIncluded: true,
-  commissionPercent: 0,
+  commissionPercent: BRAND_CONFIG.commissionPercent,
 } as const;
 
 export const PRICING_TIERS: readonly PricingTier[] = [
@@ -172,18 +170,15 @@ export function annualMonthlyEquivalent(): number {
 }
 
 export function businessEmailHref(subject?: string): string {
-  if (!subject) return `mailto:${SITE_CONFIG.businessEmail}`;
-  return `mailto:${SITE_CONFIG.businessEmail}?subject=${encodeURIComponent(subject)}`;
+  return brandEmailHref(subject);
 }
 
 export function businessPhoneHref(): string {
-  return `tel:${SITE_CONFIG.businessPhone}`;
+  return brandPhoneHref();
 }
 
 export function whatsappHref(message = 'Hi BookTurfly, I want to get my turf online.'): string | null {
-  const number = SITE_CONFIG.whatsappNumber.replace(/\D/g, '');
-  if (!number) return null;
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  return brandWhatsAppHref(message);
 }
 
 export function formatInr(amount: number): string {

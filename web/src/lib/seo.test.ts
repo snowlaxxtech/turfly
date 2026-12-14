@@ -167,8 +167,22 @@ describe('venue indexing gate', () => {
 });
 
 describe('venue canonical URL', () => {
-  it('prefers the tenant subdomain when it is supported', () => {
-    expect(venueCanonicalUrl(MAIN_CONTEXT, venueProgram())).toBe('https://arena.turfly.in');
+  it('consolidates both main-host and vanity subdomain onto bookturfly.in/t/{slug}', () => {
+    expect(venueCanonicalUrl(MAIN_CONTEXT, venueProgram())).toBe('https://turfly.in/t/arena');
+    expect(
+      venueCanonicalUrl(
+        {
+          ...MAIN_CONTEXT,
+          hostname: 'arena.turfly.in',
+          origin: 'https://arena.turfly.in',
+          baseUrl: 'https://arena.turfly.in',
+          isMainHost: false,
+          tenantSlug: 'arena',
+          isCustomDomain: false,
+        },
+        venueProgram()
+      )
+    ).toBe('https://turfly.in/t/arena');
   });
 
   it('keeps a verified custom-domain venue on its own host', () => {

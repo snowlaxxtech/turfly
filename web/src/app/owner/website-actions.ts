@@ -16,6 +16,7 @@ import {
   parseVenueWallTime,
 } from '@/lib/venue-site/pages';
 import { verifyVenueDomainForManager } from '@/lib/venue-domain/verify';
+import { notifyIndexNowForVenue } from '@/lib/seo/indexnow';
 
 export interface WebsiteActionState {
   ok?: boolean;
@@ -94,7 +95,11 @@ async function writeAudit(
 
 function revalidateWebsite(venueId: string, slug: string): void {
   revalidatePath(`/owner/venues/${venueId}/website`);
-  if (slug) revalidatePath(`/t/${slug}`);
+  if (slug) {
+    revalidatePath(`/t/${slug}`);
+    revalidatePath('/venues');
+    void notifyIndexNowForVenue(slug);
+  }
 }
 
 function optionalText(

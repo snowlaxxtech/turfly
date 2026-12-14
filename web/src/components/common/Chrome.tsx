@@ -10,7 +10,6 @@ import {
   ArrowUpRight,
   CalendarCheck2,
   ChevronDown,
-  Globe,
   Home,
   IndianRupee,
   KeyRound,
@@ -72,9 +71,8 @@ export function TurflyLogo({ className, compact = false, light = false }: { clas
 }
 
 const DESKTOP_NAV = [
-  { href: '/demo-website', label: 'Live Site Preview', icon: Globe },
-  { href: '/demo/console', label: 'Owner Console Demo', icon: LayoutDashboard },
-  { href: '/for-owners', label: 'Pricing & Plans', icon: IndianRupee },
+  { href: '/#live-preview', label: 'Live Demo', icon: Smartphone },
+  { href: '/#pricing', label: 'Pricing', icon: IndianRupee },
   { href: '/tools', label: 'Free Tools', icon: Wrench },
 ] as const;
 
@@ -152,7 +150,7 @@ export function PublicNavbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl print:hidden">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[70] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
@@ -270,20 +268,32 @@ export function PublicNavbar({
             ) : (
               <>
                 <Link
-                  href="/login"
+                  href="/owner/login"
                   className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-secondary/70 px-3.5 text-xs font-bold text-foreground transition-colors hover:bg-secondary active:scale-95 sm:px-4 sm:text-[13px]"
                 >
                   <User2 className="size-3.5 text-primary" aria-hidden />
-                  Sign in
+                  Owner Login
                 </Link>
-                <ButtonLink
-                  href="/owner/signup"
-                  variant="default"
-                  size="sm"
-                  className="hidden min-h-10 rounded-full bg-primary px-4 text-[13px] font-bold text-primary-foreground hover:bg-primary/90 lg:inline-flex"
-                >
-                  Create Turf Site
-                </ButtonLink>
+                {waUrl ? (
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hidden min-h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-[13px] font-bold text-primary-foreground transition-colors hover:bg-primary/90 lg:inline-flex"
+                  >
+                    <MessageCircle className="size-3.5" aria-hidden />
+                    WhatsApp Us
+                  </a>
+                ) : (
+                  <ButtonLink
+                    href="/owner/signup"
+                    variant="default"
+                    size="sm"
+                    className="hidden min-h-10 rounded-full bg-primary px-4 text-[13px] font-bold text-primary-foreground hover:bg-primary/90 lg:inline-flex"
+                  >
+                    Get Started
+                  </ButtonLink>
+                )}
               </>
             )}
 
@@ -601,6 +611,7 @@ const FOOTER_COLS: { titleKey: 'owners' | 'bookingHelp' | 'platform'; links: { l
     titleKey: 'bookingHelp',
     links: [
       { label: 'How it works', href: '/how-it-works' },
+      { label: 'Published turfs', href: '/venues' },
       { label: 'Find my booking', href: '/booking/lookup' },
       { label: 'For players', href: '/for-players' },
       { label: 'Owner guides & blog', href: '/blog' },
@@ -624,7 +635,7 @@ export function PublicFooter({ locale = 'en' }: { locale?: Locale }) {
   const copy = getDictionary(locale).marketing.footer;
   const waUrl = whatsappHref();
   return (
-    <footer className="relative mt-auto overflow-hidden border-t border-border bg-card">
+    <footer className="relative mt-auto overflow-hidden border-t border-border bg-card print:hidden">
       <div className="container-wide relative z-10 grid gap-9 py-12 sm:grid-cols-2 md:grid-cols-[1.4fr_repeat(3,1fr)] md:gap-8 md:py-14">
         <div className="max-w-sm sm:col-span-2 md:col-span-1">
           <TurflyLogo />

@@ -15,6 +15,12 @@ const cls = 'w-full px-3 py-2.5 rounded-xl border border-border bg-background te
 export default function PriceRuleManager({ venueId, basePricePaise, rules, courts }: { venueId: string; basePricePaise: number; rules: any[]; courts: any[] }) {
   const [addState, addAction, adding] = useActionState(async (_: unknown, fd: FormData) => updatePriceRule(null, fd), null as any);
   const [gridCourtId, setGridCourtId] = React.useState<string>(courts[0]?.id || '');
+  const [bulkDayMode, setBulkDayMode] = React.useState<'weekday' | 'weekend'>('weekday');
+  const [bulkMorning, setBulkMorning] = React.useState(() => String(Math.max(400, Math.round((basePricePaise || 100000) / 100 * 0.7))));
+  const [bulkAfternoon, setBulkAfternoon] = React.useState(() => String(Math.max(400, Math.round((basePricePaise || 100000) / 100 * 0.85))));
+  const [bulkPrime, setBulkPrime] = React.useState(() => String(Math.max(500, Math.round((basePricePaise || 100000) / 100))));
+  const [bulkSaving, setBulkSaving] = React.useState(false);
+  const [bulkMsg, setBulkMsg] = React.useState('');
 
   const activeCourtName = courts.find((c) => c.id === gridCourtId)?.name || 'All grounds';
   const initialPrices = React.useMemo<Partial<PriceMatrixMap>>(() => {
@@ -71,8 +77,125 @@ export default function PriceRuleManager({ venueId, basePricePaise, rules, court
     [venueId, gridCourtId]
   );
 
+  const handleApplyBulkBands = React.useCallback(async () => {
+    setBulkSaving(true);
+    setBulkMsg('');
+    const days = bulkDayMode === 'weekend' ? [0, 6] : [1, 2, 3, 4, 5];
+    const dayLabel = bulkDayMode === 'weekend' ? 'Weekend' : 'Weekday';
+    const bands = [
+      { label: 'Morning', start: '06:00', end: '12:00', price: Number(bulkMorning) || 0, type: bulkDayMode },
+      { label: 'Afternoon', start: '12:00', end: '17:00', price: Number(bulkAfternoon) || 0, type: bulkDayMode },
+      { label: 'Prime Evening', start: '17:00', end: '23:59', price: Number(bulkPrime) || 0, type: 'peak_hours' },
+    ].filter((b) => b.price >= 100);
+
+    try {
+      for (const b of bands) {
+        const fd = new FormData();
+        fd.set('venue_id', venueId);
+        fd.set('name', `${dayLabel} ${b.label}`);
+        fd.set('rule_type', b.type);
+        fd.set('start_time', b.start);
+        fd.set('end_time', b.end);
+        fd.set('price_per_hour_rupees', String(Math.round(b.price)));
+        if (gridCourtId) fd.set('court_id', gridCourtId);
+        days.forEach((d) => fd.append('days_of_week', String(d)));
+        const res = (await updatePriceRule(null, fd)) as { ok?: boolean; error?: string } | null;
+        if (!res?.ok) {
+          setBulkMsg(res?.error || `Could not save ${b.label} band.`);
+          return;
+        }
+      }
+      setBulkMsg(`Saved ${dayLabel} Morning, Afternoon, and Prime Evening bands.`);
+    } finally {
+      setBulkSaving(false);
+    }
+  }, [bulkAfternoon, bulkDayMode, bulkMorning, bulkPrime, gridCourtId, venueId]);
+
   return (
     <div className="space-y-6 max-w-3xl">
+      {/* 3-Click Bulk Pricing Bar */}
+      <div className="rounded-2xl border border-primary/25 bg-card p-4 shadow-xs sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+              Quick 3-Click Bulk Pricing
+            </p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Set Morning, Afternoon, and Prime Evening rates for {activeCourtName} in one tap.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 rounded-xl border border-border bg-secondary p-1">
+            <button
+              type="button"
+              onClick={() => setBulkDayMode('weekday')}
+              className={`min-h-9 rounded-lg px-3 text-xs font-bold transition-colors ${
+                bulkDayMode === 'weekday' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground'
+              }`}
+            >
+              Weekday (Mon-Fri)
+            </button>
+            <button
+              type="button"
+              onClick={() => setBulkDayMode('weekend')}
+              className={`min-h-9 rounded-lg px-3 text-xs font-bold transition-colors ${
+                bulkDayMode === 'weekend' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground'
+              }`}
+            >
+              Weekend (Sat-Sun)
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <label className="block">
+            <span className="text-[11px] font-semibold text-foreground">Morning (6 AM - 12 PM) ₹</span>
+            <input
+              type="number"
+              min={100}
+              step={50}
+              value={bulkMorning}
+              onChange={(e) => setBulkMorning(e.target.value)}
+              className={`mt-1 ${cls}`}
+            />
+          </label>
+          <label className="block">
+            <span className="text-[11px] font-semibold text-foreground">Afternoon (12 PM - 5 PM) ₹</span>
+            <input
+              type="number"
+              min={100}
+              step={50}
+              value={bulkAfternoon}
+              onChange={(e) => setBulkAfternoon(e.target.value)}
+              className={`mt-1 ${cls}`}
+            />
+          </label>
+          <label className="block">
+            <span className="text-[11px] font-semibold text-foreground">Prime Evening (5 PM - Close) ₹</span>
+            <input
+              type="number"
+              min={100}
+              step={50}
+              value={bulkPrime}
+              onChange={(e) => setBulkPrime(e.target.value)}
+              className={`mt-1 ${cls}`}
+            />
+          </label>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            disabled={bulkSaving}
+            onClick={() => void handleApplyBulkBands()}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+          >
+            {bulkSaving ? <Loader2 className="size-4 animate-spin" /> : null}
+            Apply All 3 {bulkDayMode === 'weekend' ? 'Weekend' : 'Weekday'} Bands
+          </button>
+          {bulkMsg ? <p className="text-xs font-semibold text-primary">{bulkMsg}</p> : null}
+        </div>
+      </div>
+
       <div className="space-y-3">
         {courts.length > 1 ? (
           <div className="flex flex-wrap items-center gap-2">

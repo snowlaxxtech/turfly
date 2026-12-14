@@ -105,15 +105,16 @@ export async function GET() {
       }[]
     | null) || []) {
     const brandingRow = brandingByVenue.get(venue.id);
-    if (!brandingRow) continue;
-    const resolved = resolveSiteConfigFromBranding(brandingRow.config, {
-      about: venue.about,
-      seoTitle: venue.seo_title,
-      seoDescription: venue.seo_description,
-    });
-    if (!isSiteIndexingReady(resolved)) continue;
+    if (brandingRow) {
+      const resolved = resolveSiteConfigFromBranding(brandingRow.config, {
+        about: venue.about,
+        seoTitle: venue.seo_title,
+        seoDescription: venue.seo_description,
+      });
+      if (!isSiteIndexingReady(resolved)) continue;
+    }
     indexableVenueCount += 1;
-    const candidateLastmod = [venue.published_at, venue.created_at, brandingRow.published_at]
+    const candidateLastmod = [venue.published_at, venue.created_at, brandingRow?.published_at]
       .filter((v): v is string => typeof v === 'string' && v.length > 0)
       .sort()
       .at(-1);

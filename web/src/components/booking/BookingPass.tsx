@@ -1,4 +1,4 @@
-import { CalendarDays, Download, MapPin, Phone, Share2, Ticket } from 'lucide-react';
+import { CalendarDays, Download, MapPin, MessageCircle, Phone, Share2, Star, Ticket } from 'lucide-react';
 import { buildBookingShareUrl } from '@/components/growth/share';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 import { icsHrefFromIso } from '@/lib/calendar/ics';
@@ -22,6 +22,7 @@ export interface BookingPassVenue {
   favicon_url: string | null;
   theme_color: string | null;
   maps_url: string | null;
+  google_review_url?: string | null;
   timezone: string | null;
   cancellation_hours: number | null;
   refund_percentage: number | null;
@@ -117,6 +118,18 @@ export function BookingPass({ pass, venueUrl }: { pass: BookingPassData; venueUr
     url: venueUrl || null,
   });
   const phoneHref = venue.phone ? `tel:${venue.phone.replace(/[^+\d]/g, '')}` : null;
+  const venueWaDigits = (() => {
+    const d = (venue.phone || '').replace(/\D/g, '');
+    if (d.length === 10 && /^[6-9]/.test(d)) return `91${d}`;
+    if (d.length === 12 && d.startsWith('91')) return d;
+    return null;
+  })();
+  const contactTurfWaHref = venueWaDigits
+    ? `https://wa.me/${venueWaDigits}?text=${encodeURIComponent(
+        `Hi ${venue.name}, regarding my booking ${pass.code} (${whenLabel}).`
+      )}`
+    : null;
+  const reviewHref = venue.google_review_url || mapsHref;
 
   return (
     <div className="mx-auto w-full max-w-md print:max-w-none">
@@ -270,6 +283,26 @@ export function BookingPass({ pass, venueUrl }: { pass: BookingPassData; venueUr
           </span>
         )}
         <PrintButton className="col-span-2" />
+        {contactTurfWaHref ? (
+          <a
+            href={contactTurfWaHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#16A34A] px-3 text-xs font-bold text-white transition-opacity hover:opacity-95"
+          >
+            <MessageCircle className="size-4" aria-hidden /> Contact Turf on WhatsApp
+          </a>
+        ) : null}
+        {reviewHref ? (
+          <a
+            href={reviewHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 text-xs font-bold text-amber-900 transition-colors hover:bg-amber-500/15 dark:text-amber-200"
+          >
+            <Star className="size-4 fill-amber-400 text-amber-400" aria-hidden /> Rate Your Match on Google
+          </a>
+        ) : null}
       </div>
 
       <p className="mt-3 flex items-center justify-center gap-1.5 text-[10px] font-medium text-muted-foreground print:hidden">

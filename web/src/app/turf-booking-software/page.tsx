@@ -72,8 +72,8 @@ const CORE_PILLARS = [
   },
   {
     icon: Clock3,
-    title: '5-minute Postgres holds stop double bookings',
-    body: 'Online slots, walk-in register bookings, and maintenance blocks share one database schedule so two squads never pay for the same prime hour.',
+    title: '5-minute slot holds stop double bookings',
+    body: 'Online slots, walk-in register bookings, and maintenance blocks share one live calendar so two squads never pay for the same prime hour.',
   },
   {
     icon: Globe,

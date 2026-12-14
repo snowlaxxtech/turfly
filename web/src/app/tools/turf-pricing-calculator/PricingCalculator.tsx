@@ -3,8 +3,11 @@
 import * as React from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Calculator, Check, IndianRupee } from 'lucide-react';
+import { AlertCircle, Calculator, Check, FileText, IndianRupee } from 'lucide-react';
 import { calculateTurfPricing, TURF_PRICING_LIMITS } from '@/components/growth/turf-pricing';
+import { Button } from '@/components/ui/Button';
+import { useToolLeadGate } from '@/components/tools/ToolLeadGateModal';
+import { escapeHtml, openWatermarkedPdfPrint } from '@/components/tools/WatermarkedPdfSheet';
 
 const INITIAL_FORM = {
   courts: '2',
@@ -41,6 +44,7 @@ function toNumber(value: string): number {
 
 export default function PricingCalculator() {
   const [form, setForm] = React.useState(INITIAL_FORM);
+  const { requireLeadThen, modal } = useToolLeadGate('turf-pricing-calculator');
 
   const setField = (key: FormKey, value: string) => {
     setForm((current) => ({ ...current, [key]: value }));
@@ -60,6 +64,26 @@ export default function PricingCalculator() {
       monthlyRunningCostRupees: monthlyRunningCost,
     });
   }, [form]);
+
+  function exportPdfReport() {
+    if (!projection) return;
+    requireLeadThen(() => {
+      const beLine = projection.breakEven
+        ? `${decimalFormatter.format(projection.breakEven.breakEvenOccupancyPercent)}% occupancy (${formatHours(projection.breakEven.breakEvenHours)} needed to cover ${formatRupees(projection.breakEven.monthlyRunningCostRupees)})`
+        : 'Not entered';
+      openWatermarkedPdfPrint({
+        title: 'Turf Pricing & Break-Even Report',
+        subtitle: `${form.courts} court(s) · ${form.hoursPerDay} hrs/day · ${form.daysPerMonth} days/mo · ${formatRupees(Number(form.pricePerHourRupees) || 0)}/hr`,
+        bodyHtml: `
+          <div class="grid-2">
+            <div class="card"><p class="label">Monthly Gross Potential</p><p class="value">${escapeHtml(formatRupees(projection.monthlyGrossPotentialRupees))}</p><p class="muted">At 100% occupancy across ${escapeHtml(formatHours(projection.potentialHoursPerMonth))}.</p></div>
+            <div class="card"><p class="label">Target Revenue (${escapeHtml(form.occupancyPercent)}%)</p><p class="value">${escapeHtml(formatRupees(projection.revenueAtTargetRupees))}</p><p class="muted">${escapeHtml(formatHours(projection.bookedHoursAtTarget))} sold per month.</p></div>
+            <div class="card" style="grid-column:span 2;"><p class="label">Break-Even Summary</p><p class="value" style="font-size:15px;">${escapeHtml(beLine)}</p></div>
+          </div>
+        `,
+      });
+    }, 'download PDF report');
+  }
 
   return (
     <div className="grid gap-5 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
@@ -207,7 +231,12 @@ export default function PricingCalculator() {
         )}
 
         <div className="rounded-2xl border border-border bg-muted/40 p-4">
-          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">How to read this</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">Export &amp; notes</p>
+            <Button type="button" size="sm" variant="outline" onClick={exportPdfReport} disabled={!projection} className="min-h-10">
+              <FileText className="size-3.5" aria-hidden /> Download PDF Report
+            </Button>
+          </div>
           <ul className="mt-2 space-y-1.5 text-[11px] leading-relaxed text-muted-foreground">
             <li>Gross potential assumes every open court-hour is sold. Real schedules have gaps.</li>
             <li>Revenue at your target is gross potential × the occupancy you typed.</li>
@@ -216,6 +245,7 @@ export default function PricingCalculator() {
           </ul>
         </div>
       </div>
+      {modal}
     </div>
   );
 }

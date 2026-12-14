@@ -38,8 +38,34 @@ export const ROLE_LABELS: Record<VenueRole, string> = {
   owner: 'Owner',
   manager: 'Manager',
   staff: 'Staff',
-  bookings_only: 'Bookings only',
+  bookings_only: 'Caretaker (Front Desk)',
 };
+
+export type RestrictedCaretakerAction =
+  | 'delete_booking'
+  | 'edit_past_date'
+  | 'manage_pricing'
+  | 'refund'
+  | 'manage_payouts';
+
+/**
+ * Caretakers (bookings_only / staff without explicit owner overrides) can manage
+ * today's walk-ins, QR check-in, and collect balance cash, but are strictly blocked
+ * from deleting bookings, editing past dates, changing pricing, or issuing refunds.
+ */
+export function isCaretakerBlockedAction(
+  role: VenueRole | null | undefined,
+  action: RestrictedCaretakerAction
+): boolean {
+  if (role === 'owner' || role === 'manager') return false;
+  return [
+    'delete_booking',
+    'edit_past_date',
+    'manage_pricing',
+    'refund',
+    'manage_payouts',
+  ].includes(action);
+}
 
 export type PermissionGroupKey = 'bookings' | 'money' | 'venue' | 'team' | 'guest';
 

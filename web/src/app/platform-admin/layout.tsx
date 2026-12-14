@@ -10,6 +10,7 @@ const NAV: ShellNavItem[] = [
   { label: 'Overview', href: '/platform-admin/overview', icon: 'overview', exact: true, section: 'Platform' },
   { label: 'Approvals', href: '/platform-admin/approvals', icon: 'passes', section: 'Platform' },
   { label: 'Venues', href: '/platform-admin/venues', icon: 'venues', section: 'Platform' },
+  { label: 'Tool Leads', href: '/platform-admin/tool-leads', icon: 'customers', section: 'Platform' },
   { label: 'Billing', href: '/platform-admin/subscriptions', icon: 'payments', section: 'Platform' },
   { label: 'Security', href: '/platform-admin/security', icon: 'audit', section: 'Platform' },
 ];

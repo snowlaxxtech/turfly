@@ -381,7 +381,7 @@ export function DemoBookingSection(context: VenueSectionContext) {
                           {confirmedPass.court_name}
                         </h3>
                       </div>
-                      <Badge variant="default">Locked in Postgres</Badge>
+                      <Badge variant="default">Slot Locked</Badge>
                     </div>
                     <dl className="mt-3 grid grid-cols-2 gap-3 text-xs">
                       <div>
@@ -900,8 +900,8 @@ export function DemoBookingSection(context: VenueSectionContext) {
         </div>
 
         <SectionNote>
-          In production, holds are locked in Postgres for 10 minutes via exclusion constraints so
-          two players can never double-book the same court.
+          In production, checkout locks the slot for 5 minutes so two players can never double-book
+          the same court.
         </SectionNote>
       </SectionContainer>
     </section>

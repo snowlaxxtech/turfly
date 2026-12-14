@@ -79,7 +79,7 @@ const BOX_CRICKET_FEATURES = [
   {
     icon: Check,
     title: 'Combined cage locking (Box A + Box B)',
-    body: 'Running two small box cricket cages that merge into one large turf? Postgres parent-child exclusion rules automatically block overlapping slots.',
+    body: 'Running two small box cricket cages that merge into one large turf? Smart combined-pitch locking automatically blocks overlapping slots.',
   },
 ];
 

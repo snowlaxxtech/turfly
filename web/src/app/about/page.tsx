@@ -46,8 +46,8 @@ const AUDIENCES = [
 
 const PRINCIPLES = [
   {
-    title: 'Availability is enforced in Postgres',
-    body: 'Holds, confirmed bookings and maintenance blocks share one database exclusion rule per court so overlapping bookings are impossible.',
+    title: 'Zero double-bookings, guaranteed',
+    body: 'Online holds, phone bookings, walk-ins, and maintenance blocks share one live schedule per court so two teams can never book the same hour.',
   },
   {
     title: 'Approved venues, never scraped listings',

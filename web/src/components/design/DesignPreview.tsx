@@ -263,11 +263,11 @@ export function DesignPreview() {
                       <p className="mt-1 text-xs font-bold">Court A / 7:00 PM</p>
                       <PriceTag amountPaise={120000} size="sm" className="mt-1" />
                     </div>
-                    <CountdownRing seconds={600} autoStart={false} label="Finish checkout" />
+                    <CountdownRing seconds={300} autoStart={false} label="Finish checkout" />
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Button onClick={() => setSheetOpen(true)}>Review selection</Button>
-                    <Button variant="outline" onClick={() => toast.success('Slot held for 10 minutes', { description: 'Preview only. No booking was created.' })}>
+                    <Button variant="outline" onClick={() => toast.success('Slot held for 5 minutes', { description: 'Preview only. No booking was created.' })}>
                       <Sparkles className="size-4" aria-hidden /> Show toast
                     </Button>
                   </div>

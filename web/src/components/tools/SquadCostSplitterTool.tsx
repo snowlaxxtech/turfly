@@ -1,8 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { Check, Copy, MessageCircle, Minus, Plus, Smartphone, Users } from 'lucide-react';
+import { Check, Copy, FileText, MessageCircle, Minus, Plus, Smartphone, Users } from 'lucide-react';
 import { buildCaptainUpiDeepLink } from '@/lib/venue-templates/hooks';
+import { useToolLeadGate } from '@/components/tools/ToolLeadGateModal';
+import { escapeHtml, openWatermarkedPdfPrint } from '@/components/tools/WatermarkedPdfSheet';
 
 export function SquadCostSplitterTool() {
   const [venueName, setVenueName] = React.useState('Greenlane Turf');
@@ -12,6 +14,7 @@ export function SquadCostSplitterTool() {
   const [matchTime, setMatchTime] = React.useState('Tonight · 8:00 PM - 9:00 PM');
   const [captainUpi, setCaptainUpi] = React.useState('');
   const [copied, setCopied] = React.useState(false);
+  const { requireLeadThen, modal } = useToolLeadGate('squad-cost-splitter', venueName);
 
   const totalCost = Math.max(0, Math.round((Number(slotCost) || 0) + (Number(extrasCost) || 0)));
   const safePlayers = Math.max(2, Math.min(24, Math.round(players || 10)));
@@ -36,14 +39,42 @@ export function SquadCostSplitterTool() {
     return lines.join('\n');
   }, [captainUpi, matchTime, perPlayer, safePlayers, totalCost, venueName]);
 
-  const copySummary = async () => {
-    try {
-      await navigator.clipboard.writeText(shareMessage);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard blocked.
-    }
+  const copySummary = () => {
+    requireLeadThen(async () => {
+      try {
+        await navigator.clipboard.writeText(shareMessage);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      } catch {
+        // Clipboard blocked.
+      }
+    }, 'copy split card');
+  };
+
+  const shareWhatsApp = () => {
+    requireLeadThen(() => {
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareMessage)}`, '_blank', 'noopener,noreferrer');
+    }, 'share on WhatsApp');
+  };
+
+  const downloadPdf = () => {
+    requireLeadThen(() => {
+      openWatermarkedPdfPrint({
+        title: `Squad Cost Split - ${venueName || 'Match Night'}`,
+        subtitle: matchTime || 'Tonight',
+        bodyHtml: `
+          <div class="grid-3">
+            <div class="card"><p class="label">Total Match Cost</p><p class="value">₹${totalCost.toLocaleString('en-IN')}</p></div>
+            <div class="card"><p class="label">Squad Size</p><p class="value">${safePlayers} Players</p></div>
+            <div class="card"><p class="label">Per Player Share</p><p class="value" style="color:#14532D;">₹${perPlayer.toLocaleString('en-IN')}</p></div>
+          </div>
+          <div class="card" style="margin-top:14px;">
+            <p class="label">WhatsApp Split Card</p>
+            <pre style="white-space:pre-wrap;font-family:system-ui,sans-serif;font-size:13px;line-height:1.6;margin:8px 0 0;color:#0F172A;">${escapeHtml(shareMessage)}</pre>
+          </div>
+        `,
+      });
+    }, 'download PDF sheet');
   };
 
   return (
@@ -181,14 +212,13 @@ export function SquadCostSplitterTool() {
         </div>
 
         <div className="mt-5 space-y-2.5">
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(shareMessage)}`}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={shareWhatsApp}
             className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#16A34A] px-4 text-sm font-bold text-white hover:opacity-95"
           >
             <MessageCircle className="size-4" aria-hidden /> Share Split on WhatsApp
-          </a>
+          </button>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
@@ -198,21 +228,25 @@ export function SquadCostSplitterTool() {
               {copied ? <Check className="size-3.5 text-[#c9f16c]" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
               {copied ? 'Copied' : 'Copy text'}
             </button>
-            {upiLink ? (
-              <a
-                href={upiLink}
-                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#c9f16c] px-3 text-xs font-extrabold text-[#0b160d]"
-              >
-                <Smartphone className="size-3.5" aria-hidden /> Test UPI Pay
-              </a>
-            ) : (
-              <span className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/10 px-3 text-[11px] text-white/45">
-                Add UPI for pay link
-              </span>
-            )}
+            <button
+              type="button"
+              onClick={downloadPdf}
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 text-xs font-bold text-white"
+            >
+              <FileText className="size-3.5 text-[#c9f16c]" aria-hidden /> PDF Sheet
+            </button>
           </div>
+          {upiLink ? (
+            <a
+              href={upiLink}
+              className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#c9f16c] px-3 text-xs font-extrabold text-[#0b160d]"
+            >
+              <Smartphone className="size-3.5" aria-hidden /> Test Captain UPI Pay
+            </a>
+          ) : null}
         </div>
       </div>
+      {modal}
     </div>
   );
 }

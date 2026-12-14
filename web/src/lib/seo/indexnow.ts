@@ -1,4 +1,5 @@
 import { resolveAppUrl } from '@/lib/app-url';
+import { structuredLog } from '@/lib/analytics/logger';
 import { BLOG_ARTICLES } from '@/lib/blog/articles';
 import { normalizeRootDomain } from '@/lib/security/host';
 import {
@@ -140,4 +141,27 @@ export async function submitIndexNowUrls(
       error: 'indexnow_network_error',
     };
   }
+}
+
+/**
+ * Non-blocking IndexNow ping invoked whenever a turf is published, approved,
+ * or updated. Logs submission status safely and never throws.
+ */
+export async function notifyIndexNowForVenue(slug: string): Promise<IndexNowSubmissionResult | null> {
+  const cleanSlug = (slug || '').trim().toLowerCase();
+  if (!cleanSlug) return null;
+  if (process.env.NODE_ENV !== 'production' && process.env.INDEXNOW_FORCE_ENABLE !== 'true') {
+    return null;
+  }
+  const appUrl = resolveAppUrl();
+  const urls = [absoluteUrl(appUrl, `/t/${cleanSlug}`), absoluteUrl(appUrl, '/venues')];
+  const result = await submitIndexNowUrls(urls);
+  structuredLog(result.ok ? 'info' : 'warn', 'seo.indexnow_venue_ping', {
+    slug: cleanSlug,
+    ok: result.ok,
+    status: result.status,
+    submitted_count: result.submittedCount,
+    error: result.error ?? null,
+  });
+  return result;
 }

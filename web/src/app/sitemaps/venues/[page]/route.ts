@@ -75,15 +75,16 @@ export async function GET(
   const entries: string[] = [];
   for (const venue of rows) {
     const brandingRow = brandingByVenue.get(venue.id);
-    if (!brandingRow) continue;
-    const resolved = resolveSiteConfigFromBranding(brandingRow.config, {
-      about: venue.about,
-      seoTitle: venue.seo_title,
-      seoDescription: venue.seo_description,
-    });
-    if (!isSiteIndexingReady(resolved)) continue;
+    if (brandingRow) {
+      const resolved = resolveSiteConfigFromBranding(brandingRow.config, {
+        about: venue.about,
+        seoTitle: venue.seo_title,
+        seoDescription: venue.seo_description,
+      });
+      if (!isSiteIndexingReady(resolved)) continue;
+    }
 
-    const timestamps = [venue.published_at, venue.created_at, brandingRow.published_at].filter(
+    const timestamps = [venue.published_at, venue.created_at, brandingRow?.published_at].filter(
       (value): value is string => typeof value === 'string' && value.length > 0
     );
     const lastmod = timestamps.sort().at(-1);

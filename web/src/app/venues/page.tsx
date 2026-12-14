@@ -1,0 +1,204 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowRight, CalendarCheck2, MapPin } from 'lucide-react';
+import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
+import { getGuardContext } from '@/lib/auth/guards';
+import { supabaseServerReadClient } from '@/lib/supabase/clients';
+import { resolveAppUrl } from '@/lib/app-url';
+import { breadcrumbJsonLd, SITE_NAME } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
+
+const TITLE = 'Published Sports Turfs Directory | Book Direct with 0% Commission';
+const DESCRIPTION =
+  'Browse live box cricket, 5v5/7v7 football, pickleball, and multi-sport turfs powered by BookTurfly across Indian cities. Book slots directly with instant confirmation.';
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: '/venues' },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    url: '/venues',
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'BookTurfly Published Turfs' }],
+  },
+};
+
+interface PublicVenueCard {
+  id: string;
+  slug: string;
+  name: string;
+  city: string | null;
+  locality: string | null;
+  sports: string[] | null;
+  starting_price_paise: number | null;
+  cover_image: string | null;
+}
+
+export default async function VenuesDirectoryPage() {
+  const [ctx, supabase] = await Promise.all([getGuardContext(), supabaseServerReadClient()]);
+  const { data } = await supabase
+    .from('public_venues')
+    .select('id, slug, name, city, locality, sports, starting_price_paise, cover_image')
+    .order('city', { ascending: true })
+    .order('name', { ascending: true })
+    .limit(500);
+
+  const venues = (data as PublicVenueCard[] | null) || [];
+  const byCity = new Map<string, PublicVenueCard[]>();
+  for (const v of venues) {
+    const cityKey = (v.city || 'India').trim();
+    const list = byCity.get(cityKey) || [];
+    list.push(v);
+    byCity.set(cityKey, list);
+  }
+  const cityEntries = Array.from(byCity.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+
+  const appUrl = resolveAppUrl();
+  const itemListJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Published Sports Turfs on BookTurfly',
+    numberOfItems: venues.length,
+    itemListElement: venues.map((v, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: v.name,
+      url: `${appUrl}/t/${v.slug}`,
+    })),
+  };
+
+  return (
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd('/venues')).replace(/</g, '\\u003c'),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(itemListJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
+      <PublicNavbar user={ctx.user} isPlatformAdmin={ctx.isPlatformAdmin} hasVenues={ctx.memberships.length > 0} />
+
+      <main id="main-content" className="flex-1 py-10 sm:py-16">
+        <div className="container-wide space-y-10">
+          <header className="max-w-3xl">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
+              Live Direct-Booking Directory
+            </p>
+            <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-foreground sm:text-5xl">
+              Published turfs powered by BookTurfly
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
+              Every venue below runs its own zero-commission direct booking website with live court availability and instant UPI or Pay at Venue confirmation.
+            </p>
+          </header>
+
+          {cityEntries.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
+              <p className="text-sm font-semibold text-foreground">New partner turfs are onboarding now.</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Own a turf? Launch your direct booking website in 2-3 hours.
+              </p>
+              <Link
+                href="/owner/signup"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground"
+              >
+                List your turf <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-10">
+              {cityEntries.map(([city, list]) => (
+                <section key={city} aria-labelledby={`city-${city.toLowerCase().replace(/\s+/g, '-')}`}>
+                  <div className="mb-4 flex items-baseline justify-between gap-2 border-b border-border pb-2">
+                    <h2
+                      id={`city-${city.toLowerCase().replace(/\s+/g, '-')}`}
+                      className="font-display text-xl font-bold text-foreground sm:text-2xl"
+                    >
+                      {city}
+                    </h2>
+                    <span className="text-xs font-semibold text-muted-foreground">
+                      {list.length} {list.length === 1 ? 'turf' : 'turfs'}
+                    </span>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {list.map((venue) => {
+                      const startInr = Math.max(0, Math.round((venue.starting_price_paise || 0) / 100));
+                      const where = [venue.locality, venue.city].filter(Boolean).join(', ');
+                      return (
+                        <article
+                          key={venue.id}
+                          className="flex flex-col rounded-2xl border border-border bg-card p-4 shadow-xs transition-colors hover:border-primary/40"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h3 className="truncate font-display text-lg font-bold text-foreground">
+                                <Link href={`/t/${venue.slug}`} className="hover:text-primary">
+                                  {venue.name}
+                                </Link>
+                              </h3>
+                              {where ? (
+                                <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
+                                  <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden />
+                                  <span className="truncate">{where}</span>
+                                </p>
+                              ) : null}
+                            </div>
+                            {startInr > 0 ? (
+                              <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold tabular-nums text-primary">
+                                ₹{startInr}/hr
+                              </span>
+                            ) : null}
+                          </div>
+
+                          {Array.isArray(venue.sports) && venue.sports.length > 0 ? (
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                              {venue.sports.slice(0, 4).map((sport) => (
+                                <span
+                                  key={sport}
+                                  className="rounded-md border border-border bg-background px-2 py-0.5 text-[11px] font-medium capitalize text-muted-foreground"
+                                >
+                                  {sport.replace(/-/g, ' ')}
+                                </span>
+                              ))}
+                            </div>
+                          ) : null}
+
+                          <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
+                            <Link
+                              href={`/t/${venue.slug}`}
+                              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-background px-3 text-xs font-bold text-foreground hover:border-primary/40 hover:text-primary"
+                            >
+                              View Turf
+                            </Link>
+                            <Link
+                              href={`/t/${venue.slug}/book`}
+                              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-xs font-bold text-primary-foreground hover:bg-primary/90"
+                            >
+                              <CalendarCheck2 className="size-3.5" aria-hidden /> Book Slot
+                            </Link>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+
+      <PublicFooter />
+    </div>
+  );
+}

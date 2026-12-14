@@ -5,6 +5,7 @@ import { buttonVariants } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import { resolveSiteConfigFromBranding, SITE_TEMPLATES } from '@/lib/venue-site';
 import { isVenueArchetypeId, VENUE_ARCHETYPES } from '@/lib/venue-templates/archetypes';
+import { ACTIVE_TEMPLATE_IDS, ENABLE_CUSTOM_STUDIO } from '@/config/features';
 
 const HIGHLIGHTS = [
   { icon: LayoutTemplate, label: 'Eight structural venue archetypes across distinct UI styles' },
@@ -49,13 +50,20 @@ export default function BrandingEditor({
         </div>
         <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.03em]">{venue?.name ?? 'Your venue website'}</h3>
         <p className="mt-1 max-w-xl text-[11px] leading-5 text-white/65">
-          Current template: {archetypeName}. Open the Studio to switch archetypes, edit content and publish a
-          version.
+          Current template: {archetypeName}.{' '}
+          {ENABLE_CUSTOM_STUDIO
+            ? 'Open the Studio to switch archetypes, edit content and publish a version.'
+            : `Showing ${ACTIVE_TEMPLATE_IDS.length} mobile-verified primary templates. Preview or open your live booking link anytime.`}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href={`/owner/venues/${venueId}/website/studio`} className={cn(buttonVariants({ variant: 'premium' }), 'h-11')}>
-            Open Site Studio <ArrowRight className="size-4" aria-hidden />
-          </Link>
+          {ENABLE_CUSTOM_STUDIO ? (
+            <Link href={`/owner/venues/${venueId}/website/studio`} className={cn(buttonVariants({ variant: 'premium' }), 'h-11')}>
+              Open Site Studio <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          ) : null}
+          <a href={`/t/${slug}/book`} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'premium' }), 'h-11')}>
+            Open Direct /book Link <ExternalLink className="size-4" aria-hidden />
+          </a>
           <Link href={`/owner/venues/${venueId}/website/preview`} className={cn(buttonVariants({ variant: 'glass' }), 'h-11')}>
             <Eye className="size-4" aria-hidden /> Preview saved draft
           </Link>

@@ -150,7 +150,7 @@ export default async function ForOwnersPage() {
                 </h2>
                 <p className="mt-4 max-w-lg text-base leading-7 text-white/70">
                   Most of your bookings never touch an app. Add a walk-in or phone hold in two taps
-                  and Postgres locks the slot just like an online UPI booking.
+                  and the live calendar locks the slot just like an online UPI booking.
                 </p>
                 <ul className="mt-6 space-y-3 text-sm font-medium text-white/85">
                   {[

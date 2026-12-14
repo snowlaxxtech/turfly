@@ -33,12 +33,12 @@ const PLAYER_STEPS = [
   {
     step: 'Tap 2 · Date & Time',
     title: 'Select hours on live availability',
-    body: 'Availability reads straight from Postgres with Morning, Afternoon, Evening, and Late Night (up to 2 AM) filters. Picking consecutive hours totals the exact rate instantly.',
+    body: 'Availability reads straight from your live turf schedule with Morning, Afternoon, Evening, and Late Night (up to 2 AM) filters. Picking consecutive hours totals the exact rate instantly.',
   },
   {
     step: 'Tap 3 · Lock & Share',
     title: '5-minute UPI hold & squad pass',
-    body: 'Checkout places a 5-minute atomic hold (with a conditional +2 min extension if uncontested). Players pay 35% advance via GPay, PhonePe, or Paytm, get a QR pass, and rally their squad with live IN/OUT splits.',
+    body: 'Checkout places a 5-minute slot hold while players pay their advance via GPay, PhonePe, or Paytm, get a QR check-in pass, and share match details with their squad.',
   },
 ];
 
@@ -119,12 +119,12 @@ export function HowItWorksRoleFlow() {
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
         <div>
           <h3 className="font-display text-base font-semibold text-foreground">
-            Why double-booking is blocked at the database level
+            Why double-booking cannot happen
           </h3>
           <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
-            Every 5-minute active hold, 6-minute UPI verification window, and confirmed booking lives in Postgres with
-            time-range exclusion constraints and combined-pitch locks (5v5 + 5v5 to 7v7). If two teams tap Friday 8:00
-            PM at the exact same millisecond, one succeeds and the other sees open alternative times immediately.
+            Every 5-minute checkout hold, confirmed UPI booking, walk-in entry, and combined-pitch lock (5v5 + 5v5 into 7v7)
+            shares one live court lock. If two captains tap Friday 8:00 PM at the exact same moment, one locks the slot and
+            the other immediately sees open alternative times.
           </p>
         </div>
       </div>

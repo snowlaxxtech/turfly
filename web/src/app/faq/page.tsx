@@ -39,12 +39,12 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'How do I know a slot is really available?',
         answer:
-          "Availability on a venue page is read directly from that venue's live Postgres schedule, including online bookings, phone and walk-in bookings recorded by staff, and maintenance blocks. When a player picks a slot, the hold step guarantees no one else can grab it.",
+          "Availability on a venue page is read from that turf's live unified calendar, including online bookings, phone and walk-in bookings recorded by staff, and maintenance blocks. When a player picks a slot, the 5-minute hold stops anyone else from grabbing it.",
       },
       {
         question: 'What is a slot hold, and how long does it last?',
         answer:
-          'When a player starts checkout, BookTurfly locks the slot in Postgres for 5 minutes (with one conditional +2 min extension when uncontested) while they complete UPI payment. If payment finishes, the slot confirms automatically; if abandoned, it releases automatically for other teams.',
+          'When a player starts checkout, BookTurfly locks the slot for 5 minutes while they finish UPI payment. If payment completes, the booking confirms automatically; if abandoned, the slot reopens automatically for other teams.',
       },
       {
         question: 'Do players need an account to browse or book?',
@@ -69,7 +69,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'How can turf owners avoid 15% marketplace commissions?',
         answer:
-          'BookTurfly charges transparent flat pricing with 0% booking commission: Single Venue (1 venue, 1-3 courts) is ₹1,499/month or ₹14,999/year (2 months free; Founding Tier-2/3 Annual Lock ₹11,988/yr); Multi-Venue / Growth (up to 3 venues, 4-9 courts) is ₹2,499/month or ₹24,990/year; Arena Chain / Enterprise (10+ courts or 4+ venues) is ₹2,499/month + ₹500 per court above 9, capped at ₹9,999/month.',
+          'BookTurfly charges a flat ₹1,499/month (or ₹11,999/year) Core Plan with 0% booking commission, plus an optional +₹299/month Growth Alerts add-on for automated post-match Google Review WhatsApp pings. Multi-turf chains and custom per-booking options are available via Custom Quote.',
       },
     ],
   },

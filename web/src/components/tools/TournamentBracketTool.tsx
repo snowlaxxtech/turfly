@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { Copy, Check, MessageCircle, Printer, Shuffle, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useToolLeadGate } from '@/components/tools/ToolLeadGateModal';
+import { escapeHtml, openWatermarkedPdfPrint } from '@/components/tools/WatermarkedPdfSheet';
 
 type BracketSize = 4 | 8 | 16;
 
@@ -62,6 +64,7 @@ export function TournamentBracketTool() {
   const [entryFee, setEntryFee] = React.useState('1500');
   const [teams, setTeams] = React.useState<string[]>(() => DEFAULT_TEAMS.slice(0, 16));
   const [copied, setCopied] = React.useState(false);
+  const { requireLeadThen, modal } = useToolLeadGate('tournament-bracket', turfName);
 
   const activeTeams = React.useMemo(() => teams.slice(0, size), [teams, size]);
   const rounds = React.useMemo(() => buildRounds(activeTeams), [activeTeams]);
@@ -93,14 +96,53 @@ export function TournamentBracketTool() {
     return lines.join('\n');
   }, [entryFee, rounds, tournamentName, turfName]);
 
-  const copyFixtures = async () => {
-    try {
-      await navigator.clipboard.writeText(whatsappText);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard blocked.
-    }
+  const copyFixtures = () => {
+    requireLeadThen(async () => {
+      try {
+        await navigator.clipboard.writeText(whatsappText);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      } catch {
+        // Clipboard blocked.
+      }
+    }, 'copy fixtures');
+  };
+
+  const shareWhatsApp = () => {
+    requireLeadThen(() => {
+      window.open(`https://wa.me/?text=${encodeURIComponent(whatsappText)}`, '_blank', 'noopener,noreferrer');
+    }, 'share on WhatsApp');
+  };
+
+  const printWatermarkedPdf = () => {
+    requireLeadThen(() => {
+      const roundsHtml = rounds
+        .map(
+          (round) => `
+          <div>
+            <p class="label" style="margin-bottom:8px;color:#14532D;">${escapeHtml(round.title)}</p>
+            ${round.matches
+              .map(
+                ([a, b], idx) => `
+                <div class="match-box">
+                  <p class="match-title">Match ${idx + 1}</p>
+                  <p class="team">${escapeHtml(a)}</p>
+                  <p class="vs">vs</p>
+                  <p class="team">${escapeHtml(b)}</p>
+                </div>`
+              )
+              .join('')}
+          </div>`
+        )
+        .join('');
+
+      openWatermarkedPdfPrint({
+        title: tournamentName || 'Box Cricket Knockout Bracket',
+        subtitle: `${turfName || 'Local Turf'} · ${size} Teams · Entry Pool ₹${((Number(entryFee) || 0) * size).toLocaleString('en-IN')}`,
+        bodyHtml: `<div class="grid-${Math.min(4, rounds.length)}">${roundsHtml}</div>`,
+        landscape: size >= 8,
+      });
+    }, 'download PDF poster');
   };
 
   return (
@@ -226,20 +268,19 @@ export function TournamentBracketTool() {
               {copied ? <Check className="size-3.5 text-[#c9f16c]" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
               {copied ? 'Copied' : 'Copy fixtures'}
             </button>
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={shareWhatsApp}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#16A34A] px-3.5 text-xs font-bold text-white hover:opacity-95"
             >
               <MessageCircle className="size-3.5" aria-hidden /> Share on WhatsApp
-            </a>
+            </button>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={printWatermarkedPdf}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#c9f16c] px-3.5 text-xs font-extrabold text-[#0b160d]"
             >
-              <Printer className="size-3.5" aria-hidden /> Print poster
+              <Printer className="size-3.5" aria-hidden /> Download PDF Poster
             </button>
           </div>
         </div>
@@ -267,6 +308,7 @@ export function TournamentBracketTool() {
           ))}
         </div>
       </div>
+      {modal}
     </div>
   );
 }

@@ -167,7 +167,7 @@ describe('Platform Razorpay Subscription, Payment APIs, Webhooks & Disabled Phon
     expect(cfg.keyId).toBe(KEY_ID);
 
     expect(resolveSubscriptionAmountPaise('monthly')).toBe(149900);
-    expect(resolveSubscriptionAmountPaise('annual')).toBe(1499900);
+    expect(resolveSubscriptionAmountPaise('annual')).toBe(1199900);
     expect(resolveSubscriptionAmountPaise('monthly', { monthly_price_paise: 199900 })).toBe(199900);
 
     const validSig = createHmac('sha256', KEY_SECRET)

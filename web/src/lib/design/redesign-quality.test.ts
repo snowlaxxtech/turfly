@@ -105,7 +105,7 @@ describe('Matchday White & Navy-Turf redesign regression guards', () => {
     expect(hero).toContain('/brand/hero-floodlit-turf.jpg');
     expect(hero).toContain('prefers-reduced-motion: reduce');
     expect(hero).toContain('scale(');
-    expect(hero).toContain('Create Your Turf Site');
+    expect(hero).toContain('See Your Turf Demo');
   });
 
   it('uses a mobile-first native app header (compact desktop language dropdown, no top mobile pills, mobile bottom tab bar) and interactive demos', () => {

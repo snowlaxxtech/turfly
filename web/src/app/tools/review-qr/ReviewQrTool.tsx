@@ -2,11 +2,13 @@
 
 import * as React from 'react';
 import QRCode from 'qrcode';
-import { AlertCircle, Check, Copy, Download, ExternalLink, Loader2, QrCode, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Check, Copy, Download, ExternalLink, FileText, Loader2, QrCode, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { resolveReviewQrTarget, type ReviewQrTarget } from '@/components/growth/review-target';
+import { useToolLeadGate } from '@/components/tools/ToolLeadGateModal';
+import { escapeHtml, openWatermarkedPdfPrint } from '@/components/tools/WatermarkedPdfSheet';
 
 export default function ReviewQrTool() {
   const [input, setInput] = React.useState('');
@@ -15,6 +17,7 @@ export default function ReviewQrTool() {
   const [error, setError] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
+  const { requireLeadThen, modal } = useToolLeadGate('review-qr');
 
   const reset = (value: string) => {
     setInput(value);
@@ -56,23 +59,49 @@ export default function ReviewQrTool() {
 
   function download() {
     if (!dataUrl) return;
-    const link = document.createElement('a');
-    link.href = dataUrl;
-    link.download = 'turfly-google-review-qr.png';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    requireLeadThen(() => {
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = 'bookturfly-google-review-qr.png';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }, 'download PNG');
+  }
+
+  function downloadPdfPoster() {
+    if (!dataUrl || !target) return;
+    requireLeadThen(() => {
+      openWatermarkedPdfPrint({
+        title: 'Scan to Rate Your Match on Google',
+        subtitle: 'Place this QR standee at your turf counter, dugout, or gate.',
+        bodyHtml: `
+          <div class="qr-wrap">
+            <p class="label" style="margin-bottom:8px;">Loved playing here? Leave a quick Google review</p>
+            <img src="${dataUrl}" alt="Google Review QR" />
+            <p class="muted" style="margin-top:12px;word-break:break-all;font-family:monospace;">${escapeHtml(target.url)}</p>
+          </div>
+          <div class="grid-3" style="margin-top:16px;">
+            <div class="card"><p class="label">Step 1</p><p class="muted">Open your phone camera or Google Lens</p></div>
+            <div class="card"><p class="label">Step 2</p><p class="muted">Scan the QR code above</p></div>
+            <div class="card"><p class="label">Step 3</p><p class="muted">Share your 5-star match review</p></div>
+          </div>
+        `,
+      });
+    }, 'download PDF poster');
   }
 
   async function copyLink() {
     if (!target) return;
-    try {
-      await navigator.clipboard.writeText(target.url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setError('Copying was blocked by the browser. Select the link manually instead.');
-    }
+    requireLeadThen(async () => {
+      try {
+        await navigator.clipboard.writeText(target.url);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      } catch {
+        setError('Copying was blocked by the browser. Select the link manually instead.');
+      }
+    }, 'copy review link');
   }
 
   return (
@@ -116,9 +145,14 @@ export default function ReviewQrTool() {
             {busy ? 'Generating' : 'Generate QR'}
           </Button>
           {dataUrl && (
-            <Button type="button" variant="outline" onClick={download} className="min-h-11 w-full sm:w-auto">
-              <Download /> Download PNG
-            </Button>
+            <>
+              <Button type="button" variant="outline" onClick={downloadPdfPoster} className="min-h-11 w-full sm:w-auto">
+                <FileText /> Download PDF Poster
+              </Button>
+              <Button type="button" variant="outline" onClick={download} className="min-h-11 w-full sm:w-auto">
+                <Download /> Download PNG
+              </Button>
+            </>
           )}
         </div>
 
@@ -201,6 +235,7 @@ export default function ReviewQrTool() {
           where players can scan comfortably. Test the final print with two phones.
         </div>
       </div>
+      {modal}
     </div>
   );
 }

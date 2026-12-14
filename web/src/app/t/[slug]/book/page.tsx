@@ -1,23 +1,33 @@
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { ArrowLeft, MapPin, Star } from 'lucide-react';
 import { getGuardContext } from '@/lib/auth/guards';
 import { getPublicVenueBySlug } from '@/lib/supabase/queries';
 import { getRequestHostContext } from '@/lib/host';
+import { venueCanonicalUrl } from '@/lib/seo';
 import { paymentProvider } from '@/lib/payments/adapter';
 import BookingWidget from '@/components/venue/BookingWidget';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
-  title: 'Book your slot',
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const [program, context] = await Promise.all([
+    getPublicVenueBySlug(slug).catch(() => null),
+    getRequestHostContext(),
+  ]);
+  const parentCanonical = venueCanonicalUrl(context, slug);
+  return {
+    title: program ? `Book a slot at ${program.venue.name}` : 'Book your slot',
+    alternates: { canonical: parentCanonical },
+    robots: { index: false, follow: true },
+  };
+}
 
 export default async function VenueBookPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const context = await getRequestHostContext();
-  if (!context.isMainHost) redirect('/#book');
+  const backHref = context.isMainHost ? `/t/${slug}` : '/';
 
   const program = await getPublicVenueBySlug(slug).catch(() => null);
   if (!program) notFound();
@@ -36,7 +46,7 @@ export default async function VenueBookPage({ params }: { params: Promise<{ slug
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-3 px-4">
           <Link
-            href={`/t/${venue.slug}`}
+            href={backHref}
             className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground transition-colors hover:text-primary"
           >
             <ArrowLeft className="size-4 shrink-0" aria-hidden />
