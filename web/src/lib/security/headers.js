@@ -19,6 +19,11 @@ const DEFAULT_PERMISSIONS_POLICY =
 const RAZORPAY_SCRIPT = 'https://checkout.razorpay.com';
 const RAZORPAY_API = 'https://api.razorpay.com';
 const RAZORPAY_LUMBERJACK = 'https://lumberjack.razorpay.com';
+const PHONEPE_CHECKOUT_PROD = 'https://mercury.phonepe.com';
+const PHONEPE_CHECKOUT_UAT = 'https://mercury-uat.phonepe.com';
+const PHONEPE_API_PROD = 'https://api.phonepe.com';
+const PHONEPE_API_PREPROD = 'https://api-preprod.phonepe.com';
+const PHONEPE_IMG_WILDCARD = 'https://*.phonepe.com';
 const VERCEL_SCRIPTS = 'https://va.vercel-scripts.com';
 const VERCEL_VITALS = 'https://vitals.vercel-insights.com';
 const GTM_ORIGIN = 'https://www.googletagmanager.com';
@@ -117,6 +122,10 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
     RAZORPAY_API,
     RAZORPAY_LUMBERJACK,
     RAZORPAY_SCRIPT,
+    PHONEPE_CHECKOUT_PROD,
+    PHONEPE_CHECKOUT_UAT,
+    PHONEPE_API_PROD,
+    PHONEPE_API_PREPROD,
     VERCEL_VITALS,
     GTM_ORIGIN,
     GA_ORIGIN,
@@ -145,6 +154,7 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
     'https://*.tile.openstreetmap.org',
     'https://*.razorpay.com',
     'https://rzp.io',
+    PHONEPE_IMG_WILDCARD,
     GTM_ORIGIN,
     GA_ORIGIN,
     CLARITY_ORIGIN,
@@ -163,6 +173,8 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
   }
   scriptSrc.push(
     RAZORPAY_SCRIPT,
+    PHONEPE_CHECKOUT_PROD,
+    PHONEPE_CHECKOUT_UAT,
     VERCEL_SCRIPTS,
     GTM_ORIGIN,
     CLARITY_ORIGIN,
@@ -184,10 +196,10 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
     "media-src 'self'",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
-    `frame-src ${RAZORPAY_API} ${RAZORPAY_SCRIPT} ${GOOGLE_MAPS_EMBED} ${GOOGLE_MAPS_ALT}`,
+    `frame-src ${RAZORPAY_API} ${RAZORPAY_SCRIPT} ${PHONEPE_CHECKOUT_PROD} ${PHONEPE_CHECKOUT_UAT} ${GOOGLE_MAPS_EMBED} ${GOOGLE_MAPS_ALT}`,
     "object-src 'none'",
     "base-uri 'self'",
-    `form-action 'self' ${RAZORPAY_API} ${RAZORPAY_SCRIPT}`,
+    `form-action 'self' ${RAZORPAY_API} ${RAZORPAY_SCRIPT} ${PHONEPE_CHECKOUT_PROD} ${PHONEPE_CHECKOUT_UAT}`,
     "frame-ancestors 'none'",
   ];
 

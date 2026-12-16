@@ -95,6 +95,58 @@ export function verifyPhonePeCallbackChecksum(
   }
 }
 
+/**
+ * PhonePe Payment Gateway v2 S2S Webhook Authorization hash:
+ * Lowercase hex SHA-256 of `${username}:${password}` configured in PhonePe Dashboard.
+ */
+export function computePhonePeV2WebhookHash(username: string, password: string): string {
+  return createHash('sha256')
+    .update(`${username}:${password}`, 'utf8')
+    .digest('hex')
+    .toLowerCase();
+}
+
+/**
+ * Constant-time verification of PhonePe Payment Gateway v2 `Authorization` header.
+ * PhonePe sends either `<64-char-sha256-hex>` or `SHA256 <64-char-sha256-hex>`.
+ */
+export function verifyPhonePeV2WebhookAuth(
+  authorizationHeader: string | null | undefined,
+  username: string | null | undefined,
+  password: string | null | undefined
+): boolean {
+  if (!authorizationHeader || !username || !password) return false;
+  const cleanedHeader = authorizationHeader
+    .trim()
+    .replace(/^sha256\s+/i, '')
+    .trim()
+    .toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(cleanedHeader)) return false;
+
+  const expectedHex = computePhonePeV2WebhookHash(username, password);
+  try {
+    const a = Buffer.from(cleanedHeader, 'hex');
+    const b = Buffer.from(expectedHex, 'hex');
+    if (a.length === 0 || a.length !== b.length) return false;
+    return timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Generates a venue-scoped PhonePe PG v2 webhook username & random strong password.
+ */
+export function generatePhonePeWebhookCredentials(venueId: string): {
+  username: string;
+  password: string;
+} {
+  const cleanVenue = venueId.replace(/[^a-zA-Z0-9]/g, '').toLowerCase().slice(0, 12);
+  const username = `bt_pp_${cleanVenue}`;
+  const password = `btwh_${randomBytes(18).toString('base64url')}`;
+  return { username, password };
+}
+
 function paytmCipherAlgo(key: Buffer): 'aes-128-cbc' | 'aes-192-cbc' | 'aes-256-cbc' {
   if (key.length === 16) return 'aes-128-cbc';
   if (key.length === 24) return 'aes-192-cbc';

@@ -3,16 +3,21 @@ import { createHash } from 'node:crypto';
 import {
   computePhonePeChecksum,
   computePhonePeStatusChecksum,
+  computePhonePeV2WebhookHash,
   decryptMerchantSecret,
   encryptMerchantSecret,
   generatePaytmSignature,
+  generatePhonePeWebhookCredentials,
   serializePaytmFormParams,
   verifyPaytmSignature,
   verifyPhonePeCallbackChecksum,
+  verifyPhonePeV2WebhookAuth,
 } from './crypto';
 import {
+  clearPhonePeOAuthTokenCache,
   createPhonePeDynamicQr,
   fetchPhonePeTransactionStatus,
+  initiatePhonePePgRefund,
   testPhonePeCredentials,
 } from './phonepe';
 import {
@@ -80,6 +85,21 @@ describe('merchant gateway crypto & checksums', () => {
     expect(verifyPhonePeCallbackChecksum(base64, validCallbackVerify, 'wrong-salt-key', '1')).toBe(false);
     expect(verifyPhonePeCallbackChecksum(base64, validCallbackVerify, PHONEPE_CREDS.secretKey, '2')).toBe(false);
     expect(verifyPhonePeCallbackChecksum(`${base64}X`, validCallbackVerify, PHONEPE_CREDS.secretKey, '1')).toBe(false);
+  });
+
+  it('computes and verifies PhonePe PG v2 SHA256(username:password) webhook Authorization headers', () => {
+    const generated = generatePhonePeWebhookCredentials(VENUE_ID);
+    expect(generated.username).toMatch(/^bt_pp_/);
+    expect(generated.password.length).toBeGreaterThanOrEqual(20);
+
+    const hash = computePhonePeV2WebhookHash(generated.username, generated.password);
+    expect(hash).toMatch(/^[a-f0-9]{64}$/);
+    expect(verifyPhonePeV2WebhookAuth(hash, generated.username, generated.password)).toBe(true);
+    expect(verifyPhonePeV2WebhookAuth(`SHA256 ${hash.toUpperCase()}`, generated.username, generated.password)).toBe(
+      true
+    );
+    expect(verifyPhonePeV2WebhookAuth(hash, generated.username, 'wrong_password')).toBe(false);
+    expect(verifyPhonePeV2WebhookAuth('invalid_header', generated.username, generated.password)).toBe(false);
   });
 
   it('generates and verifies Paytm AES-CBC + SHA-256 signatures for JSON and form callbacks', () => {
@@ -162,6 +182,195 @@ describe('PhonePe Business adapter', () => {
     expect(status.status).toBe('captured');
     expect(status.providerTransactionId).toBe('T2612011234');
     expect(status.amountPaise).toBe(120000);
+  });
+});
+
+describe('PhonePe Payment Gateway v2 (OAuth, UPI_INTENT + UPI_QR only, Partner Sub-Merchants)', () => {
+  const PHONEPE_V2_CREDS: MerchantGatewayCredentials = {
+    venueId: VENUE_ID,
+    provider: 'PHONEPE',
+    merchantId: 'M22TURFLYV2',
+    clientId: 'SU2612TURFLYCLIENT',
+    clientVersion: '1',
+    secretKey: 'pp_v2_secret_key_example_123456',
+    saltIndex: '1',
+    onboardingMode: 'direct_oauth',
+    checkoutFlow: 'standard_v2',
+    environment: 'sandbox',
+  };
+
+  it('acquires & caches OAuth token, restricts Standard Checkout v2 strictly to UPI_INTENT and UPI_QR, and checks v2 order status', async () => {
+    clearPhonePeOAuthTokenCache();
+    let oauthCalls = 0;
+
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const target = String(url);
+      if (target.endsWith('/v1/oauth/token')) {
+        oauthCalls += 1;
+        expect(String(init?.body)).toContain('grant_type=client_credentials');
+        expect(String(init?.body)).toContain('client_id=SU2612TURFLYCLIENT');
+        return mockJsonResponse({
+          access_token: 'pp_oauth_token_abc123',
+          expires_at: Math.floor(Date.now() / 1000) + 1800,
+          token_type: 'O-Bearer',
+        });
+      }
+
+      if (target.endsWith('/checkout/v2/pay')) {
+        const headers = (init?.headers || {}) as Record<string, string>;
+        expect(headers.Authorization).toBe('O-Bearer pp_oauth_token_abc123');
+        const body = JSON.parse(String(init?.body || '{}')) as {
+          amount: number;
+          expireAfter: number;
+          paymentFlow: {
+            type: string;
+            paymentModeConfig: { enabledPaymentModes: Array<{ type: string }> };
+          };
+        };
+        expect(body.paymentFlow.type).toBe('PG_CHECKOUT');
+        expect(body.paymentFlow.paymentModeConfig.enabledPaymentModes).toEqual([
+          { type: 'UPI_INTENT' },
+          { type: 'UPI_QR' },
+        ]);
+        expect(body.expireAfter).toBeGreaterThanOrEqual(300);
+        return mockJsonResponse({
+          orderId: 'OMO2612160001',
+          state: 'PENDING',
+          expireAt: Date.now() + 300_000,
+          redirectUrl: 'https://mercury-uat.phonepe.com/transact/pg_v2?token=tok_xyz',
+        });
+      }
+
+      if (target.includes('/checkout/v2/order/') && target.includes('/status')) {
+        const headers = (init?.headers || {}) as Record<string, string>;
+        expect(headers.Authorization).toBe('O-Bearer pp_oauth_token_abc123');
+        return mockJsonResponse({
+          orderId: 'OMO2612160001',
+          state: 'COMPLETED',
+          amount: 140000,
+          paymentDetails: [
+            {
+              paymentMode: 'UPI_QR',
+              transactionId: 'OM2612169999',
+              amount: 140000,
+              state: 'COMPLETED',
+            },
+          ],
+        });
+      }
+
+      if (target.endsWith('/payments/v2/refund')) {
+        return mockJsonResponse({
+          refundId: 'OMR261216001',
+          state: 'PENDING',
+        });
+      }
+
+      throw new Error(`Unexpected URL: ${target}`);
+    });
+
+    const order = await createPhonePeDynamicQr({
+      credentials: PHONEPE_V2_CREDS,
+      bookingId: '22222222-2222-4222-8222-222222222222',
+      lookupToken: 'tok_lookup_12345678901234567890',
+      merchantTransactionId: 'BT_V2_ORDER_1',
+      amountPaise: 140000,
+      description: 'Evening Football Slot',
+      expirySeconds: 300,
+      callbackBaseUrl: 'https://bookturfly.in',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    expect(order.provider).toBe('PHONEPE');
+    expect(order.providerOrderId).toBe('OMO2612160001');
+    expect(order.checkoutUrl).toContain('mercury-uat.phonepe.com/transact/pg_v2');
+
+    // Second API call reuses cached OAuth token (oauthCalls remains 1)
+    const status = await fetchPhonePeTransactionStatus({
+      credentials: PHONEPE_V2_CREDS,
+      merchantTransactionId: 'BT_V2_ORDER_1',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+    expect(oauthCalls).toBe(1);
+    expect(status.status).toBe('captured');
+    expect(status.providerTransactionId).toBe('OM2612169999');
+    expect(status.amountPaise).toBe(140000);
+
+    const testCheck = await testPhonePeCredentials({
+      credentials: PHONEPE_V2_CREDS,
+      callbackBaseUrl: 'https://bookturfly.in',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+    expect(testCheck.ok).toBe(true);
+    expect(oauthCalls).toBe(1);
+
+    const refund = await initiatePhonePePgRefund({
+      credentials: PHONEPE_V2_CREDS,
+      merchantRefundId: 'BT_REFUND_1',
+      originalMerchantOrderId: 'BT_V2_ORDER_1',
+      amountPaise: 140000,
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+    expect(refund.refundId).toBe('OMR261216001');
+  });
+
+  it('injects X-MERCHANT-ID header in Partner Sub-Merchant mode and supports Custom Checkout v2 QR/Intent with fallback', async () => {
+    clearPhonePeOAuthTokenCache();
+    process.env.PHONEPE_PARTNER_CLIENT_ID = 'PARTNER_CLIENT_01';
+    process.env.PHONEPE_PARTNER_CLIENT_SECRET = 'PARTNER_SECRET_0123456789';
+    process.env.PHONEPE_PARTNER_ENV = 'sandbox';
+
+    const partnerCreds: MerchantGatewayCredentials = {
+      venueId: VENUE_ID,
+      provider: 'PHONEPE',
+      merchantId: 'M22SUBMERCHANT99',
+      secretKey: '',
+      saltIndex: '1',
+      onboardingMode: 'partner_submerchant',
+      checkoutFlow: 'custom_v2',
+      environment: 'sandbox',
+    };
+
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const target = String(url);
+      if (target.endsWith('/v1/oauth/token')) {
+        return mockJsonResponse({
+          access_token: 'partner_token_xyz',
+          expires_at: Math.floor(Date.now() / 1000) + 1800,
+        });
+      }
+      if (target.endsWith('/payments/v2/pay')) {
+        const headers = (init?.headers || {}) as Record<string, string>;
+        expect(headers['X-MERCHANT-ID']).toBe('M22SUBMERCHANT99');
+        expect(headers.Authorization).toBe('O-Bearer partner_token_xyz');
+        return mockJsonResponse({
+          orderId: 'OMO_CUSTOM_99',
+          state: 'PENDING',
+          intentUrl: 'upi://pay?pa=submerchant@ybl&pn=Turf&am=700.00&cu=INR',
+          qrData: 'upi://pay?pa=submerchant@ybl&pn=Turf&am=700.00&cu=INR',
+        });
+      }
+      throw new Error(`Unexpected URL: ${target}`);
+    });
+
+    const res = await createPhonePeDynamicQr({
+      credentials: partnerCreds,
+      merchantTransactionId: 'BT_SUB_1',
+      amountPaise: 70000,
+      description: 'Advance UPI',
+      expirySeconds: 300,
+      callbackBaseUrl: 'https://bookturfly.in',
+      preferredMode: 'qr',
+      fetchImpl: fetchMock as unknown as typeof fetch,
+    });
+
+    expect(res.qrString).toContain('upi://pay?');
+    expect(res.upiIntentUrl).toContain('upi://pay?');
+    expect(res.providerOrderId).toBe('OMO_CUSTOM_99');
+
+    delete process.env.PHONEPE_PARTNER_CLIENT_ID;
+    delete process.env.PHONEPE_PARTNER_CLIENT_SECRET;
+    delete process.env.PHONEPE_PARTNER_ENV;
   });
 });
 

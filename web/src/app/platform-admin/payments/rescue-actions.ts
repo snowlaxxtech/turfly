@@ -269,3 +269,91 @@ export async function switchVenuePaymentModeAction(
         : `Venue payment provider set to ${mode} (logged to audit_logs).`,
   };
 }
+
+const activatePhonePeSubMerchantSchema = z.object({
+  venue_id: z.string().uuid(),
+  sub_merchant_id: z.string().trim().min(3, 'Enter the PhonePe Sub-Merchant MID.').max(120),
+  environment: z.enum(['production', 'sandbox']).default('production'),
+});
+
+export async function activatePhonePeSubMerchantAction(
+  _prev: RescueActionResult | null,
+  formData: FormData
+): Promise<RescueActionResult> {
+  const ctx = await requireAal2PlatformAdmin();
+  if (!ctx.ok) return { error: ctx.error };
+
+  const parsed = activatePhonePeSubMerchantSchema.safeParse({
+    venue_id: String(formData.get('venue_id') ?? ''),
+    sub_merchant_id: String(formData.get('sub_merchant_id') ?? ''),
+    environment: String(formData.get('environment') ?? 'production') || 'production',
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message || 'Invalid PhonePe sub-merchant activation payload.' };
+  }
+
+  const admin = supabaseAdminClient();
+  const now = new Date().toISOString();
+  const { venue_id: venueId, sub_merchant_id: subMid, environment } = parsed.data;
+
+  await Promise.all([
+    admin.from('sub_merchant_phonepe_accounts').upsert(
+      {
+        venue_id: venueId,
+        sub_merchant_id: subMid,
+        legal_business_name: `Venue ${venueId.slice(0, 8)}`,
+        onboarding_status: 'activated',
+        approved_by: ctx.userId,
+        activated_at: now,
+        updated_at: now,
+      },
+      { onConflict: 'venue_id' }
+    ),
+    admin.from('venue_pg_credentials').upsert(
+      {
+        venue_id: venueId,
+        provider: 'PHONEPE',
+        merchant_id: subMid,
+        secret_key_encrypted: '',
+        salt_index: '1',
+        client_id: null,
+        client_version: '1',
+        onboarding_mode: 'partner_submerchant',
+        checkout_flow: 'standard_v2',
+        environment,
+        is_verified: true,
+        last_verified_at: now,
+        last_error: null,
+        updated_by: ctx.userId,
+        updated_at: now,
+      },
+      { onConflict: 'venue_id' }
+    ),
+    admin
+      .from('venues')
+      .update({
+        payment_provider: 'PHONEPE',
+        pg_is_verified: true,
+        updated_at: now,
+      })
+      .eq('id', venueId),
+  ]);
+
+  await admin.from('audit_logs').insert({
+    actor: ctx.userId,
+    action: 'admin.phonepe_submerchant_activated',
+    entity: 'sub_merchant_phonepe_accounts',
+    entity_id: venueId,
+    venue_id: venueId,
+    metadata: {
+      sub_merchant_id: subMid,
+      environment,
+    },
+  });
+
+  revalidatePath('/platform-admin/payments');
+  return {
+    ok: true,
+    message: `PhonePe PG Sub-Merchant MID (${subMid}) activated for venue.`,
+  };
+}

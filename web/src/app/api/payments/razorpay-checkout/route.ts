@@ -7,6 +7,7 @@ import {
   createSubMerchantCheckoutOrder,
   RazorpayPartnerError,
 } from '@/lib/payments/razorpay-partner';
+import { getVenueDecryptedGateway } from '@/lib/payments/merchant-gateways/router';
 import { authorizeBookingForPayment } from '@/lib/payments/booking-payment-auth';
 import { normalizeVenuePaymentPolicy } from '@/lib/booking/payment-policy';
 import { clientKey, rateLimitAsync, retryAfterHeaders } from '@/lib/ratelimit';
@@ -85,6 +86,19 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Respect venue's active PhonePe PG / direct gateway selection so mobile checkout
+    // routes directly through PhonePe PG instead of Razorpay when PhonePe is active.
+    const activeDirect = await getVenueDecryptedGateway(resolvedVenueId);
+    if (activeDirect) {
+      return NextResponse.json(
+        {
+          use_direct_gateway: true,
+          provider: activeDirect.provider,
+        },
+        { status: 200 }
+      );
+    }
+
     const order = await createSubMerchantCheckoutOrder({
       venueId: resolvedVenueId,
       amountPaise,

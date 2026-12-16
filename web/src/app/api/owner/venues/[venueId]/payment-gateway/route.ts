@@ -6,13 +6,19 @@ import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/adm
 import {
   decryptMerchantSecret,
   encryptMerchantSecret,
+  generatePhonePeWebhookCredentials,
 } from '@/lib/payments/merchant-gateways/crypto';
 import { testPhonePeCredentials } from '@/lib/payments/merchant-gateways/phonepe';
 import { testPaytmCredentials } from '@/lib/payments/merchant-gateways/paytm';
-import { getVenueGatewaySummary } from '@/lib/payments/merchant-gateways/router';
+import {
+  getVenueGatewaySummary,
+  getVenueSubMerchantPhonePeSummary,
+} from '@/lib/payments/merchant-gateways/router';
 import {
   isDirectMerchantPgEnabled,
   isDirectMerchantProviderEnabled,
+  type PhonePeCheckoutFlow,
+  type PhonePeOnboardingMode,
 } from '@/lib/payments/merchant-gateways/types';
 import { clientKey, rateLimitAsync, retryAfterHeaders } from '@/lib/ratelimit';
 
@@ -24,8 +30,16 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const saveSchema = z.object({
   provider: z.enum(['PHONEPE', 'PAYTM', 'RAZORPAY']),
   merchantId: z.string().trim().max(120).optional(),
+  clientId: z.string().trim().max(160).optional(),
+  clientSecret: z.string().trim().max(256).optional(),
   secretKey: z.string().trim().max(256).optional(),
+  clientVersion: z.string().trim().regex(/^\d{1,4}$/).default('1'),
   saltIndex: z.string().trim().regex(/^\d{1,4}$/).default('1'),
+  onboardingMode: z.enum(['direct_oauth', 'partner_submerchant', 'legacy_salt']).optional(),
+  checkoutFlow: z.enum(['standard_v2', 'custom_v2']).default('standard_v2'),
+  webhookUsername: z.string().trim().max(120).optional(),
+  webhookPassword: z.string().trim().max(256).optional(),
+  rotateWebhookCredentials: z.boolean().default(false),
   environment: z.enum(['production', 'sandbox']).default('production'),
   verifyNow: z.boolean().default(true),
 });
@@ -49,7 +63,10 @@ async function requireVenueOwner(venueId: string) {
   if (!member || member.role !== 'owner') {
     return {
       ok: false as const,
-      response: NextResponse.json({ error: 'Only the venue owner can manage payment gateway credentials.' }, { status: 403 }),
+      response: NextResponse.json(
+        { error: 'Only the venue owner can manage payment gateway credentials.' },
+        { status: 403 }
+      ),
     };
   }
   return { ok: true as const, userId: auth.user.id };
@@ -63,9 +80,14 @@ export async function GET(
   const auth = await requireVenueOwner(venueId);
   if (!auth.ok) return auth.response;
 
-  const summary = await getVenueGatewaySummary(venueId);
+  const [summary, phonepeSubMerchant] = await Promise.all([
+    getVenueGatewaySummary(venueId),
+    getVenueSubMerchantPhonePeSummary(venueId),
+  ]);
+
   return NextResponse.json({
     summary,
+    phonepeSubMerchant,
     directPgEnabled: isDirectMerchantPgEnabled(),
     phonepeEnabled: isDirectMerchantProviderEnabled('PHONEPE'),
     paytmEnabled: isDirectMerchantProviderEnabled('PAYTM'),
@@ -109,7 +131,8 @@ export async function POST(
     return NextResponse.json({
       ok: true,
       verified: true,
-      message: 'Razorpay is active as your primary online payment gateway (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).',
+      message:
+        'Razorpay is active as your primary online payment gateway (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).',
       summary,
     });
   }
@@ -122,18 +145,20 @@ export async function POST(
         code: 'provider_disabled',
         error:
           provider === 'PAYTM'
-            ? 'Paytm for Business direct setup is currently disabled. Use PhonePe Business (pilot 2 months free), Razorpay, or Pay at Venue.'
-            : 'PhonePe Business direct setup is disabled in this environment. Use Razorpay or Pay at Venue.',
+            ? 'Paytm for Business direct setup is currently disabled. Use PhonePe Payment Gateway, Razorpay, or Pay at Venue.'
+            : 'PhonePe Payment Gateway setup is disabled in this environment. Use Razorpay or Pay at Venue.',
         summary,
       },
       { status: 503 }
     );
   }
 
-  // Load any previously saved credentials so owner can re-test without retyping the secret
+  // Load any previously saved credentials so owner can re-test without retyping secrets
   const { data: existingRow } = await admin
     .from('venue_pg_credentials')
-    .select('provider, merchant_id, secret_key_encrypted')
+    .select(
+      'provider, merchant_id, secret_key_encrypted, client_id, client_version, onboarding_mode, checkout_flow, webhook_username, webhook_password_encrypted'
+    )
     .eq('venue_id', venueId)
     .maybeSingle();
 
@@ -141,13 +166,216 @@ export async function POST(
     provider?: string;
     merchant_id?: string;
     secret_key_encrypted?: string;
+    client_id?: string | null;
+    client_version?: string | null;
+    onboarding_mode?: PhonePeOnboardingMode | null;
+    checkout_flow?: PhonePeCheckoutFlow | null;
+    webhook_username?: string | null;
+    webhook_password_encrypted?: string | null;
   } | null;
 
+  const sameProvider = existing?.provider === provider;
+
+  if (provider === 'PHONEPE') {
+    const onboardingMode: PhonePeOnboardingMode =
+      parsed.data.onboardingMode ||
+      (sameProvider && existing?.onboarding_mode ? existing.onboarding_mode : 'direct_oauth');
+    const checkoutFlow: PhonePeCheckoutFlow =
+      parsed.data.checkoutFlow ||
+      (sameProvider && existing?.checkout_flow ? existing.checkout_flow : 'standard_v2');
+    const clientVersion =
+      parsed.data.clientVersion ||
+      (sameProvider && existing?.client_version ? existing.client_version : '1') ||
+      '1';
+
+    const clientId =
+      parsed.data.clientId ||
+      (sameProvider && existing?.client_id ? existing.client_id : '') ||
+      (onboardingMode === 'direct_oauth' ? parsed.data.merchantId || '' : '') ||
+      '';
+    const merchantId =
+      parsed.data.merchantId ||
+      (sameProvider && existing?.merchant_id ? existing.merchant_id : '') ||
+      clientId;
+
+    let clientSecret = parsed.data.clientSecret || parsed.data.secretKey || '';
+    if (!clientSecret && sameProvider && existing?.secret_key_encrypted) {
+      try {
+        clientSecret = decryptMerchantSecret(existing.secret_key_encrypted);
+      } catch {
+        clientSecret = '';
+      }
+    }
+
+    if (onboardingMode === 'partner_submerchant') {
+      if (!merchantId || merchantId.length < 3) {
+        return NextResponse.json(
+          { error: 'Enter your PhonePe Sub-Merchant ID (MID, e.g. M22XXXXXXX).' },
+          { status: 400 }
+        );
+      }
+    } else if (onboardingMode === 'direct_oauth') {
+      if (!clientId || clientId.length < 3) {
+        return NextResponse.json(
+          { error: 'Enter your PhonePe PG Client ID (from PhonePe Dashboard -> Developer Settings).' },
+          { status: 400 }
+        );
+      }
+      if (!clientSecret || clientSecret.length < 8) {
+        return NextResponse.json(
+          { error: 'Enter your PhonePe PG Client Secret.' },
+          { status: 400 }
+        );
+      }
+    } else {
+      if (!merchantId || !clientSecret) {
+        return NextResponse.json(
+          { error: 'Enter your PhonePe credentials.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Webhook username & password (auto-generated on first setup or rotation unless explicitly supplied)
+    let webhookUsername =
+      parsed.data.webhookUsername ||
+      (sameProvider && existing?.webhook_username ? existing.webhook_username : '') ||
+      '';
+    let webhookPasswordPlain = parsed.data.webhookPassword || '';
+    let generatedWebhookPasswordOnce: string | undefined;
+
+    if (
+      parsed.data.rotateWebhookCredentials ||
+      !webhookUsername ||
+      (!webhookPasswordPlain && !(sameProvider && existing?.webhook_password_encrypted))
+    ) {
+      const fresh = generatePhonePeWebhookCredentials(venueId);
+      if (!parsed.data.webhookUsername) webhookUsername = fresh.username;
+      if (!parsed.data.webhookPassword) {
+        webhookPasswordPlain = fresh.password;
+        generatedWebhookPasswordOnce = fresh.password;
+      }
+    } else if (!webhookPasswordPlain && sameProvider && existing?.webhook_password_encrypted) {
+      try {
+        webhookPasswordPlain = decryptMerchantSecret(existing.webhook_password_encrypted);
+      } catch {
+        const fresh = generatePhonePeWebhookCredentials(venueId);
+        webhookPasswordPlain = fresh.password;
+        generatedWebhookPasswordOnce = fresh.password;
+      }
+    }
+
+    let encryptedSecret = '';
+    let encryptedWebhookPassword = '';
+    try {
+      encryptedSecret = clientSecret ? encryptMerchantSecret(clientSecret) : '';
+      encryptedWebhookPassword = encryptMerchantSecret(webhookPasswordPlain);
+    } catch {
+      return NextResponse.json(
+        {
+          error:
+            'Encryption key is not configured on the server (set ENCRYPTION_KEY, PAYMENT_ENCRYPTION_KEY, or RAZORPAY_TOKEN_ENCRYPTION_KEY).',
+        },
+        { status: 501 }
+      );
+    }
+
+    let isVerified = false;
+    let testMessage = 'PhonePe PG credentials saved. Run Test Connection to activate UPI Intent & Dynamic QR.';
+    let lastError: string | null = null;
+
+    if (verifyNow) {
+      const callbackBaseUrl = resolveAppUrl();
+      const testResult = await testPhonePeCredentials({
+        credentials: {
+          venueId,
+          provider: 'PHONEPE',
+          merchantId: merchantId || clientId,
+          secretKey: clientSecret,
+          saltIndex: clientVersion,
+          environment,
+          clientId: onboardingMode === 'direct_oauth' ? clientId : null,
+          clientVersion,
+          onboardingMode,
+          checkoutFlow,
+          webhookUsername,
+          webhookPassword: webhookPasswordPlain,
+        },
+        callbackBaseUrl,
+      });
+
+      isVerified = testResult.ok;
+      testMessage = testResult.message;
+      lastError = testResult.ok ? null : testResult.message;
+    }
+
+    const { error: upsertErr } = await admin.from('venue_pg_credentials').upsert(
+      {
+        venue_id: venueId,
+        provider: 'PHONEPE',
+        merchant_id: merchantId || clientId,
+        secret_key_encrypted: encryptedSecret,
+        salt_index: clientVersion,
+        client_id: onboardingMode === 'direct_oauth' ? clientId : null,
+        client_version: clientVersion,
+        onboarding_mode: onboardingMode,
+        checkout_flow: checkoutFlow,
+        webhook_username: webhookUsername,
+        webhook_password_encrypted: encryptedWebhookPassword,
+        environment,
+        is_verified: isVerified,
+        last_verified_at: isVerified ? now : null,
+        last_error: lastError,
+        updated_by: auth.userId,
+        updated_at: now,
+      },
+      { onConflict: 'venue_id' }
+    );
+
+    if (upsertErr) {
+      return NextResponse.json(
+        { error: 'Could not save encrypted PhonePe PG credentials.' },
+        { status: 500 }
+      );
+    }
+
+    await admin
+      .from('venues')
+      .update({
+        payment_provider: isVerified ? 'PHONEPE' : 'RAZORPAY',
+        pg_is_verified: isVerified,
+        updated_at: now,
+      })
+      .eq('id', venueId);
+
+    const summary = await getVenueGatewaySummary(venueId);
+
+    return NextResponse.json(
+      {
+        ok: isVerified || !verifyNow,
+        verified: isVerified,
+        message: testMessage,
+        error: isVerified ? undefined : lastError || undefined,
+        summary,
+        webhookCredentials: generatedWebhookPasswordOnce
+          ? {
+              username: webhookUsername,
+              password: generatedWebhookPasswordOnce,
+            }
+          : undefined,
+      },
+      { status: isVerified || !verifyNow ? 200 : 422 }
+    );
+  }
+
+  // =========================================================================
+  // Paytm for Business branch (preserved unchanged)
+  // =========================================================================
   const merchantId =
-    parsed.data.merchantId || (existing?.provider === provider ? existing.merchant_id || '' : '');
+    parsed.data.merchantId || (sameProvider ? existing?.merchant_id || '' : '');
   let secretKey = parsed.data.secretKey || '';
 
-  if (!secretKey && existing?.provider === provider && existing.secret_key_encrypted) {
+  if (!secretKey && sameProvider && existing?.secret_key_encrypted) {
     try {
       secretKey = decryptMerchantSecret(existing.secret_key_encrypted);
     } catch {
@@ -156,18 +384,9 @@ export async function POST(
   }
 
   if (!merchantId || merchantId.length < 3) {
-    return NextResponse.json(
-      { error: provider === 'PHONEPE' ? 'Enter your PhonePe Merchant ID.' : 'Enter your Paytm Production MID.' },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: 'Enter your Paytm Production MID.' }, { status: 400 });
   }
-  if (!secretKey || secretKey.length < 8) {
-    return NextResponse.json(
-      { error: provider === 'PHONEPE' ? 'Enter your PhonePe Salt Key.' : 'Enter your Paytm Merchant Key.' },
-      { status: 400 }
-    );
-  }
-  if (provider === 'PAYTM' && ![16, 24, 32].includes(Buffer.byteLength(secretKey, 'utf8'))) {
+  if (!secretKey || ![16, 24, 32].includes(Buffer.byteLength(secretKey, 'utf8'))) {
     return NextResponse.json(
       { error: 'Paytm Merchant Key must be 16, 24, or 32 characters long.' },
       { status: 400 }
@@ -179,7 +398,10 @@ export async function POST(
     encryptedSecret = encryptMerchantSecret(secretKey);
   } catch {
     return NextResponse.json(
-      { error: 'Encryption key is not configured on the server (set PAYMENT_ENCRYPTION_KEY or RAZORPAY_TOKEN_ENCRYPTION_KEY).' },
+      {
+        error:
+          'Encryption key is not configured on the server (set PAYMENT_ENCRYPTION_KEY or RAZORPAY_TOKEN_ENCRYPTION_KEY).',
+      },
       { status: 501 }
     );
   }
@@ -190,19 +412,17 @@ export async function POST(
 
   if (verifyNow) {
     const callbackBaseUrl = resolveAppUrl();
-    const creds = {
-      venueId,
-      provider,
-      merchantId,
-      secretKey,
-      saltIndex,
-      environment,
-    };
-    const testResult =
-      provider === 'PHONEPE'
-        ? await testPhonePeCredentials({ credentials: creds, callbackBaseUrl })
-        : await testPaytmCredentials({ credentials: creds, callbackBaseUrl });
-
+    const testResult = await testPaytmCredentials({
+      credentials: {
+        venueId,
+        provider: 'PAYTM',
+        merchantId,
+        secretKey,
+        saltIndex,
+        environment,
+      },
+      callbackBaseUrl,
+    });
     isVerified = testResult.ok;
     testMessage = testResult.message;
     lastError = testResult.ok ? null : testResult.message;
@@ -211,7 +431,7 @@ export async function POST(
   const { error: upsertErr } = await admin.from('venue_pg_credentials').upsert(
     {
       venue_id: venueId,
-      provider,
+      provider: 'PAYTM',
       merchant_id: merchantId,
       secret_key_encrypted: encryptedSecret,
       salt_index: saltIndex,
@@ -232,7 +452,7 @@ export async function POST(
   await admin
     .from('venues')
     .update({
-      payment_provider: isVerified ? provider : 'RAZORPAY',
+      payment_provider: isVerified ? 'PAYTM' : 'RAZORPAY',
       pg_is_verified: isVerified,
       updated_at: now,
     })

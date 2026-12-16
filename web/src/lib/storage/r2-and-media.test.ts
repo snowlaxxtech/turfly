@@ -85,6 +85,8 @@ describe('Cloudflare R2 storage & media safety', () => {
     expect(csp).toContain('https://media.bookturfly.in');
     expect(csp).toContain('https://*.r2.cloudflarestorage.com');
     expect(csp).toContain('https://cdn.example-turf.in');
-    expect(csp).toContain('frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.google.com https://maps.google.com');
+    expect(csp).toContain(
+      'frame-src https://api.razorpay.com https://checkout.razorpay.com https://mercury.phonepe.com https://mercury-uat.phonepe.com https://www.google.com https://maps.google.com'
+    );
   });
 });

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useActionState } from 'react';
 import { AlertTriangle, CheckCircle2, ShieldAlert, Terminal, Wrench } from 'lucide-react';
 import {
+  activatePhonePeSubMerchantAction,
   forceConfirmStuckBookingAction,
   switchVenuePaymentModeAction,
   type RescueActionResult,
@@ -124,6 +125,10 @@ export function GatewayRescueConsole({
     forceConfirmStuckBookingAction,
     null
   );
+  const [subMidState, subMidAction, subMidPending] = useActionState<RescueActionResult | null, FormData>(
+    activatePhonePeSubMerchantAction,
+    null
+  );
   const [activeTab, setActiveTab] = React.useState<'webhooks' | 'transactions'>('webhooks');
 
   return (
@@ -191,6 +196,73 @@ export function GatewayRescueConsole({
             {confirmState?.ok && confirmState.message ? (
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
                 <CheckCircle2 className="size-3.5" aria-hidden /> {confirmState.message}
+              </span>
+            ) : null}
+          </div>
+        </form>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h3 className="font-display text-sm font-bold text-foreground">
+              Activate PhonePe PG Sub-Merchant MID (Partner X-MERCHANT-ID)
+            </h3>
+            <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
+              Once PhonePe Partner Portal approves a turf&apos;s KYC and assigns their Sub-Merchant MID, activate it here in 1 click.
+            </p>
+          </div>
+          <Badge variant="outline">PhonePe PG v2</Badge>
+        </div>
+        <form action={subMidAction} className="mt-3 grid gap-3 sm:grid-cols-3">
+          <div>
+            <label htmlFor="pp-sub-venue" className="block text-[11px] font-semibold text-foreground">
+              Venue UUID
+            </label>
+            <input
+              id="pp-sub-venue"
+              name="venue_id"
+              required
+              placeholder="11111111-2222-3333-4444-555555555555"
+              className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 font-mono text-xs text-foreground outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label htmlFor="pp-sub-mid" className="block text-[11px] font-semibold text-foreground">
+              PhonePe Sub-Merchant MID
+            </label>
+            <input
+              id="pp-sub-mid"
+              name="sub_merchant_id"
+              required
+              placeholder="M22XXXXXXX"
+              className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 font-mono text-xs text-foreground outline-none focus:border-primary"
+            />
+          </div>
+          <div>
+            <label htmlFor="pp-sub-env" className="block text-[11px] font-semibold text-foreground">
+              Environment
+            </label>
+            <select
+              id="pp-sub-env"
+              name="environment"
+              defaultValue="production"
+              className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3 text-xs text-foreground outline-none focus:border-primary"
+            >
+              <option value="production">Production</option>
+              <option value="sandbox">Sandbox</option>
+            </select>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
+            <Button type="submit" size="sm" variant="secondary" className="min-h-11 px-5" loading={subMidPending}>
+              Activate Sub-Merchant MID
+            </Button>
+            {subMidState?.error ? (
+              <span className="text-xs font-semibold text-destructive">{subMidState.error}</span>
+            ) : null}
+            {subMidState?.ok && subMidState.message ? (
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                <CheckCircle2 className="size-3.5" aria-hidden /> {subMidState.message}
               </span>
             ) : null}
           </div>

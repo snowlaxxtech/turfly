@@ -25,6 +25,8 @@ const bodySchema = z.object({
   description: z.string().trim().min(2).max(200).default('BookTurfly slot booking'),
   closeByMinutes: z.number().int().min(MIN_QR_CLOSE_BY_MINUTES).max(MAX_QR_CLOSE_BY_MINUTES).optional(),
   internalOrderId: z.string().trim().min(2).max(64).optional(),
+  preferredMode: z.enum(['qr', 'intent']).optional(),
+  deviceOS: z.enum(['ANDROID', 'IOS']).optional(),
 });
 
 export async function POST(request: Request) {
@@ -38,7 +40,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid Dynamic QR request payload.' }, { status: 400 });
   }
 
-  const { merchantId, bookingId, lookupToken, description, closeByMinutes } = parsed.data;
+  const { merchantId, bookingId, lookupToken, description, closeByMinutes, preferredMode, deviceOS } =
+    parsed.data;
   const internalOrderId = parsed.data.internalOrderId || bookingId || `qr_${Date.now().toString(36)}`;
   let resolvedVenueId = merchantId;
   let amountPaise = parsed.data.amount ?? 0;
@@ -88,12 +91,17 @@ export async function POST(request: Request) {
       closeByMinutes,
       internalOrderId,
       bookingId: bookingId || null,
+      lookupToken: lookupToken || null,
+      preferredMode,
+      deviceOS,
     });
     return NextResponse.json({
       id: qr.id,
       provider: qr.provider,
+      provider_order_id: qr.providerOrderId || null,
       qr_string: qr.qrString,
       upi_intent_url: qr.upiIntentUrl,
+      checkout_url: qr.checkoutUrl || null,
       image_url: qr.imageUrl,
       status: qr.status,
       close_by: qr.closeBy,

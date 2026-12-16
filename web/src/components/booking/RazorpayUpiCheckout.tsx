@@ -32,13 +32,31 @@ interface RazorpayCheckoutInstance {
   on: (event: string, handler: (response: Record<string, any>) => void) => void;
 }
 
+interface PhonePeCheckoutGlobal {
+  transact: (options: {
+    tokenUrl: string;
+    type?: 'IFRAME' | 'REDIRECT';
+    callback?: (response: 'USER_CANCEL' | 'CONCLUDED' | string) => void;
+  }) => void;
+  closePage?: () => void;
+}
+
 declare global {
   interface Window {
     Razorpay?: new (options: Record<string, unknown>) => RazorpayCheckoutInstance;
+    PhonePeCheckout?: PhonePeCheckoutGlobal;
   }
 }
 
 const RAZORPAY_CHECKOUT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
+const PHONEPE_CHECKOUT_SRC = 'https://mercury.phonepe.com/web/bundle/checkout.js';
+
+function applyExistingCspNonce(script: HTMLScriptElement) {
+  const nonced = document.querySelector<HTMLScriptElement>('script[nonce]');
+  if (nonced?.nonce) {
+    script.nonce = nonced.nonce;
+  }
+}
 
 function loadRazorpayCheckoutScript(): Promise<boolean> {
   if (typeof window === 'undefined') return Promise.resolve(false);
@@ -56,7 +74,35 @@ function loadRazorpayCheckoutScript(): Promise<boolean> {
     const script = document.createElement('script');
     script.src = RAZORPAY_CHECKOUT_SRC;
     script.async = true;
+    applyExistingCspNonce(script);
     script.onload = () => resolve(typeof window.Razorpay === 'function');
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+}
+
+function loadPhonePeCheckoutScript(): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false);
+  if (typeof window.PhonePeCheckout?.transact === 'function') return Promise.resolve(true);
+
+  return new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${PHONEPE_CHECKOUT_SRC}"]`
+    );
+    if (existing) {
+      existing.addEventListener(
+        'load',
+        () => resolve(typeof window.PhonePeCheckout?.transact === 'function'),
+        { once: true }
+      );
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = PHONEPE_CHECKOUT_SRC;
+    script.async = true;
+    applyExistingCspNonce(script);
+    script.onload = () => resolve(typeof window.PhonePeCheckout?.transact === 'function');
     script.onerror = () => resolve(false);
     document.head.appendChild(script);
   });
@@ -94,6 +140,7 @@ export function RazorpayUpiCheckout({
   const [qrImageUrl, setQrImageUrl] = React.useState<string | null>(null);
   const [qrImgState, setQrImgState] = React.useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
   const [qrString, setQrString] = React.useState<string | null>(null);
+  const [phonepeCheckoutUrl, setPhonepeCheckoutUrl] = React.useState<string | null>(null);
   const [qrProvider, setQrProvider] = React.useState<string | null>(null);
   const [qrId, setQrId] = React.useState<string | null>(null);
   const [closeByEpoch, setCloseByEpoch] = React.useState<number | null>(null);
@@ -167,6 +214,52 @@ export function RazorpayUpiCheckout({
       window.removeEventListener('focus', onFocus);
     };
   }, [trackingId, status, onPaid]);
+
+  const verifyGatewayStatusNow = React.useCallback(
+    async (orderOrPaymentId: string) => {
+      setVerifying(true);
+      try {
+        const res = await fetch(`/api/payments/${encodeURIComponent(orderOrPaymentId)}/status`, {
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = await res.json().catch(() => ({}));
+        if (data.status === 'captured') {
+          setStatus('captured');
+          onPaidRef.current?.(data.payment_id || orderOrPaymentId);
+        } else if (data.status === 'failed' || data.status === 'closed' || data.status === 'expired') {
+          setStatus(data.status === 'failed' ? 'failed' : 'closed');
+        }
+      } catch {
+        // Background 3s polling continues automatically
+      } finally {
+        setVerifying(false);
+      }
+    },
+    []
+  );
+
+  const openPhonePePayPage = React.useCallback(
+    async (tokenUrl: string, orderRef: string | null) => {
+      const ready = await loadPhonePeCheckoutScript();
+      if (ready && typeof window.PhonePeCheckout?.transact === 'function') {
+        window.PhonePeCheckout.transact({
+          tokenUrl,
+          type: 'IFRAME',
+          callback: (response) => {
+            if (response === 'CONCLUDED' && orderRef) {
+              // Never mark paid on client callback alone - verify server-side with PhonePe Order Status API
+              void verifyGatewayStatusNow(orderRef);
+            }
+          },
+        });
+        return;
+      }
+      // Fallback to direct PayPage redirect if IFrame bundle is blocked
+      window.location.assign(tokenUrl);
+    },
+    [verifyGatewayStatusNow]
+  );
 
   async function verifyRazorpayPaymentServerSide(orderId: string, paymentId?: string) {
     setVerifying(true);
@@ -278,7 +371,11 @@ export function RazorpayUpiCheckout({
         }
       }
 
-      // Fallback 1: Direct merchant gateway (PhonePe Business / Dynamic QR with UPI intent URI)
+      // Fallback 1 / Active Direct Gateway: PhonePe Payment Gateway (PG v2 UPI Intent & Dynamic QR)
+      const detectedOS: 'IOS' | 'ANDROID' =
+        typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent)
+          ? 'IOS'
+          : 'ANDROID';
       const directRes = await fetch('/api/payments/dynamic-qr', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -288,16 +385,25 @@ export function RazorpayUpiCheckout({
           lookupToken: lookupToken || undefined,
           amount: amountPaise,
           description,
-          closeByMinutes: 15,
+          closeByMinutes: 5,
           internalOrderId: receiptId,
+          preferredMode: 'intent',
+          deviceOS: detectedOS,
         }),
       });
       const directData = await directRes.json().catch(() => ({}));
-      if (directRes.ok && (directData.upi_intent_url || directData.qr_string || directData.image_url)) {
+      if (
+        directRes.ok &&
+        (directData.upi_intent_url ||
+          directData.checkout_url ||
+          directData.qr_string ||
+          directData.image_url)
+      ) {
         setQrId(directData.id || null);
         setQrImageUrl(directData.image_url || null);
         setQrImgState(directData.image_url ? 'loading' : 'idle');
         setQrString(directData.qr_string || null);
+        setPhonepeCheckoutUrl(directData.checkout_url || null);
         setQrProvider(directData.provider || null);
         setCloseByEpoch(typeof directData.close_by === 'number' ? directData.close_by : null);
         setTrackingId(directData.id || null);
@@ -305,6 +411,8 @@ export function RazorpayUpiCheckout({
         if (typeof directData.upi_intent_url === 'string' && directData.upi_intent_url.startsWith('upi://')) {
           setIntentUri(directData.upi_intent_url);
           window.location.href = directData.upi_intent_url;
+        } else if (typeof directData.checkout_url === 'string' && directData.checkout_url.startsWith('https://')) {
+          await openPhonePePayPage(directData.checkout_url, directData.id || null);
         } else {
           setMode('qr');
         }
@@ -355,68 +463,83 @@ export function RazorpayUpiCheckout({
     }
   }
 
-  const generateDynamicQr = React.useCallback(async () => {
-    if (inFlightQrRef.current) return;
-    inFlightQrRef.current = true;
-    setLoading(true);
-    setError('');
-    try {
-      const res = await fetch('/api/payments/dynamic-qr', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          merchantId,
-          bookingId,
-          lookupToken: lookupToken || undefined,
-          amount: amountPaise,
-          description,
-          closeByMinutes: 15,
-          internalOrderId: receiptId,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        if (data.fallback_to_pay_at_venue) {
-          setFallbackNotice(
-            data.error ||
-              'Direct UPI is temporarily paused for this venue. Your slot has been switched to Pay at Venue.'
-          );
-          setStatus('pay_at_venue_fallback');
-          if (data.booking_confirmed_pay_at_venue) {
-            onPaidRef.current?.('pay_at_venue_fallback');
+  const generateDynamicQr = React.useCallback(
+    async (openPayPageIfHosted = false) => {
+      if (inFlightQrRef.current) return;
+      inFlightQrRef.current = true;
+      setLoading(true);
+      setError('');
+      try {
+        const res = await fetch('/api/payments/dynamic-qr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            merchantId,
+            bookingId,
+            lookupToken: lookupToken || undefined,
+            amount: amountPaise,
+            description,
+            closeByMinutes: 5,
+            internalOrderId: receiptId,
+            preferredMode: 'qr',
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (data.fallback_to_pay_at_venue) {
+            setFallbackNotice(
+              data.error ||
+                'Direct UPI is temporarily paused for this venue. Your slot has been switched to Pay at Venue.'
+            );
+            setStatus('pay_at_venue_fallback');
+            if (data.booking_confirmed_pay_at_venue) {
+              onPaidRef.current?.('pay_at_venue_fallback');
+            }
+            return;
           }
+          setError(data.error || 'Could not generate Dynamic UPI QR.');
           return;
         }
-        setError(data.error || 'Could not generate Dynamic UPI QR.');
-        return;
+        setQrId(data.id || null);
+        setQrImageUrl(data.image_url || null);
+        setQrImgState(data.image_url ? 'loading' : 'idle');
+        setQrString(data.qr_string || null);
+        setPhonepeCheckoutUrl(data.checkout_url || null);
+        setQrProvider(data.provider || null);
+        if (typeof data.upi_intent_url === 'string' && data.upi_intent_url.startsWith('upi://')) {
+          setIntentUri(data.upi_intent_url);
+        }
+        setCloseByEpoch(typeof data.close_by === 'number' ? data.close_by : null);
+        setTrackingId(data.id || null);
+        setStatus('created');
+
+        if (
+          openPayPageIfHosted &&
+          !data.qr_string &&
+          !data.image_url &&
+          typeof data.checkout_url === 'string' &&
+          data.checkout_url.startsWith('https://')
+        ) {
+          await openPhonePePayPage(data.checkout_url, data.id || null);
+        }
+      } catch {
+        setError('Network error while generating Dynamic UPI QR.');
+      } finally {
+        inFlightQrRef.current = false;
+        setLoading(false);
       }
-      setQrId(data.id || null);
-      setQrImageUrl(data.image_url || null);
-      setQrImgState(data.image_url ? 'loading' : 'idle');
-      setQrString(data.qr_string || null);
-      setQrProvider(data.provider || null);
-      if (typeof data.upi_intent_url === 'string' && data.upi_intent_url.startsWith('upi://')) {
-        setIntentUri(data.upi_intent_url);
-      }
-      setCloseByEpoch(typeof data.close_by === 'number' ? data.close_by : null);
-      setTrackingId(data.id || null);
-      setStatus('created');
-    } catch {
-      setError('Network error while generating Dynamic UPI QR.');
-    } finally {
-      inFlightQrRef.current = false;
-      setLoading(false);
-    }
-  }, [amountPaise, bookingId, description, lookupToken, merchantId, receiptId]);
+    },
+    [amountPaise, bookingId, description, lookupToken, merchantId, openPhonePePayPage, receiptId]
+  );
 
   // Auto-generate QR code immediately when QR mode is active (default on desktop).
   React.useEffect(() => {
     if (!modeResolved || mode !== 'qr') return;
-    if (qrImageUrl || qrString || loading || status !== 'idle') return;
+    if (qrImageUrl || qrString || phonepeCheckoutUrl || loading || status !== 'idle') return;
     if (autoQrAttemptedRef.current) return;
     autoQrAttemptedRef.current = true;
-    void generateDynamicQr();
-  }, [generateDynamicQr, loading, mode, modeResolved, qrImageUrl, qrString, status]);
+    void generateDynamicQr(false);
+  }, [generateDynamicQr, loading, mode, modeResolved, phonepeCheckoutUrl, qrImageUrl, qrString, status]);
 
   const mm = String(Math.floor(remainingSec / 60)).padStart(2, '0');
   const ss = String(remainingSec % 60).padStart(2, '0');
@@ -464,8 +587,8 @@ export function RazorpayUpiCheckout({
             aria-selected={mode === 'qr'}
             onClick={() => {
               setMode('qr');
-              if (!qrImageUrl && !qrString && !loading) {
-                void generateDynamicQr();
+              if (!qrImageUrl && !qrString && !phonepeCheckoutUrl && !loading) {
+                void generateDynamicQr(false);
               }
             }}
             className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-bold transition-colors sm:min-h-10 ${
@@ -501,14 +624,14 @@ export function RazorpayUpiCheckout({
       {verifying ? (
         <div className="flex items-center justify-center gap-2 rounded-xl border border-primary/25 bg-primary/[0.06] p-3 text-xs font-semibold text-primary">
           <Loader2 className="size-4 animate-spin" aria-hidden />
-          Verifying payment directly with Razorpay...
+          Verifying payment status with bank gateway...
         </div>
       ) : null}
 
       {mode === 'intent' ? (
         <div className="space-y-3">
           <p className="text-xs text-muted-foreground">
-            Pay via GPay, PhonePe, Paytm, BHIM, or cards. Money goes directly to the turf&apos;s bank account.
+            Pay via PhonePe, GPay, Paytm, or BHIM UPI. Money settles directly to the turf&apos;s bank account.
           </p>
           <Button
             type="button"
@@ -517,27 +640,43 @@ export function RazorpayUpiCheckout({
             onClick={startUpiCheckout}
             loading={loading || verifying}
           >
-            <Smartphone className="size-4" aria-hidden /> Pay {formatPaiseToRupees(amountPaise)} Now
+            <Smartphone className="size-4" aria-hidden /> Pay {formatPaiseToRupees(amountPaise)} via UPI
           </Button>
           <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
             <ShieldCheck className="size-3.5 text-primary" aria-hidden />
-            Secured by Razorpay · 0% BookTurfly fee
+            {qrProvider === 'PHONEPE'
+              ? 'Secured by PhonePe PG · UPI Intent & Dynamic QR · 0% BookTurfly fee'
+              : 'Verified Direct UPI · 0% BookTurfly fee'}
           </p>
-          {intentUri ? (
+          {intentUri || phonepeCheckoutUrl ? (
             <div className="rounded-xl border border-border bg-background p-3 text-xs">
-              <p className="font-semibold text-foreground">Waiting for payment confirmation...</p>
+              <p className="font-semibold text-foreground">Waiting for UPI payment confirmation...</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <a
-                  href={intentUri}
-                  className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 bg-primary/5 px-3 font-bold text-primary"
-                >
-                  Re-open UPI app
-                </a>
+                {intentUri ? (
+                  <a
+                    href={intentUri}
+                    className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 bg-primary/5 px-3 font-bold text-primary"
+                  >
+                    Re-open UPI app
+                  </a>
+                ) : phonepeCheckoutUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => void openPhonePePayPage(phonepeCheckoutUrl, trackingId)}
+                    className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 bg-primary/5 px-3 font-bold text-primary"
+                  >
+                    Re-open PhonePe UPI PayPage
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => {
                     setMode('qr');
-                    void generateDynamicQr();
+                    if (phonepeCheckoutUrl) {
+                      void openPhonePePayPage(phonepeCheckoutUrl, trackingId);
+                    } else {
+                      void generateDynamicQr(true);
+                    }
                   }}
                   className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 font-semibold text-muted-foreground hover:text-foreground"
                 >
@@ -558,7 +697,7 @@ export function RazorpayUpiCheckout({
                     {qrProvider ? (
                       <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-500">
                         {qrProvider === 'PHONEPE'
-                          ? 'PhonePe Business Direct UPI'
+                          ? 'PhonePe PG Dynamic UPI QR'
                           : qrProvider === 'PAYTM'
                             ? 'Paytm for Business Direct UPI'
                             : 'Verified UPI QR'}
@@ -639,16 +778,47 @@ export function RazorpayUpiCheckout({
                 <p className="font-mono text-[10px] text-muted-foreground">QR ref: {qrId}</p>
               ) : null}
             </>
+          ) : phonepeCheckoutUrl ? (
+            <div className="space-y-3 rounded-2xl border border-border bg-card p-4 text-center">
+              <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <QrCode className="size-6" aria-hidden />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-foreground">PhonePe PG Dynamic UPI QR Ready</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Scan Dynamic QR with any UPI app (PhonePe, GPay, Paytm, BHIM) inside the secure PhonePe PayPage.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="premium"
+                className="h-12 w-full"
+                onClick={() => void openPhonePePayPage(phonepeCheckoutUrl, trackingId)}
+              >
+                <QrCode className="size-4" aria-hidden /> Open Scannable UPI QR ({formatPaiseToRupees(amountPaise)})
+              </Button>
+              <div className="flex items-center justify-center gap-2 text-xs font-bold tabular-nums text-foreground">
+                <Clock className="size-4 text-primary" aria-hidden />
+                Expires in {mm}:{ss}
+              </div>
+              <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                <Loader2 className="size-3.5 animate-spin text-primary" aria-hidden />
+                Waiting for UPI payment confirmation...
+              </p>
+              {qrId ? (
+                <p className="font-mono text-[10px] text-muted-foreground">Order ref: {qrId}</p>
+              ) : null}
+            </div>
           ) : (
             <>
               <p className="text-xs text-muted-foreground">
-                Generates a fixed-amount single-use UPI QR code valid for 15 minutes.
+                Generates a fixed-amount single-use Dynamic UPI QR code.
               </p>
               <Button
                 type="button"
                 variant="premium"
                 className="h-12 w-full"
-                onClick={generateDynamicQr}
+                onClick={() => void generateDynamicQr(true)}
                 loading={loading}
               >
                 <QrCode className="size-4" aria-hidden /> Generate UPI QR ({formatPaiseToRupees(amountPaise)})

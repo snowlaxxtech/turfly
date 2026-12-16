@@ -4,6 +4,7 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildConsecutiveSlotSelection, type SelectableSlot } from '@/lib/booking/selection';
 import {
+  computePhonePeV2WebhookHash,
   encryptMerchantSecret,
   generatePaytmSignature,
   serializePaytmFormParams,
@@ -17,6 +18,7 @@ import {
 import { MerchantGatewayError } from '@/lib/payments/merchant-gateways/types';
 import type { EmailMessage } from '@/lib/notifications/email';
 import { POST as phonePeWebhookPost } from '@/app/api/webhooks/phonepe/[venueId]/route';
+import { POST as phonePePartnerWebhookPost } from '@/app/api/webhooks/phonepe/route';
 import { POST as paytmWebhookPost } from '@/app/api/webhooks/paytm/[venueId]/route';
 
 vi.mock('server-only', () => ({}));
@@ -470,5 +472,112 @@ describe('BookTurfly Money Path (5 production reliability invariants)', () => {
     ).toBe(true);
     expect(sendEmailMock).toHaveBeenCalledTimes(1);
     expect(sendEmailMock.mock.calls[0]?.[0]?.to).toBe('owner@greenlane.in');
+  });
+
+  it('6. PhonePe PG v2 checkout.order.completed webhooks verify SHA256(username:password), block tampering, and support Partner master webhooks', async () => {
+    const whUser = 'bt_pp_greenlane';
+    const whPass = 'btwh_super_secret_v2_password';
+    mockDb.credentialRow = {
+      venue_id: VENUE_ID,
+      provider: 'PHONEPE',
+      merchant_id: 'M22TURFLYV2',
+      client_id: 'SU2612CLIENT',
+      client_version: '1',
+      onboarding_mode: 'direct_oauth',
+      checkout_flow: 'standard_v2',
+      secret_key_encrypted: encryptMerchantSecret('client_secret_v2_value', ENC_KEY),
+      webhook_username: whUser,
+      webhook_password_encrypted: encryptMerchantSecret(whPass, ENC_KEY),
+      salt_index: '1',
+      environment: 'production',
+      is_verified: true,
+    };
+    mockDb.txRow = {
+      venue_id: VENUE_ID,
+      booking_id: BOOKING_ID,
+      provider: 'PHONEPE',
+      merchant_transaction_id: 'BT_V2_OK_99',
+      amount_paise: 140000,
+    };
+
+    const v2Body = {
+      event: 'checkout.order.completed',
+      payload: {
+        orderId: 'OMO2612160099',
+        merchantId: 'M22TURFLYV2',
+        merchantOrderId: 'BT_V2_OK_99',
+        state: 'COMPLETED',
+        amount: 140000,
+        metaInfo: { udf1: VENUE_ID, udf2: BOOKING_ID },
+        paymentDetails: [
+          {
+            paymentMode: 'UPI_QR',
+            transactionId: 'OM2612168888',
+            amount: 140000,
+            state: 'COMPLETED',
+          },
+        ],
+      },
+    };
+
+    // Wrong Authorization hash -> 401
+    const unauthRes = await phonePeWebhookPost(
+      new Request(`https://bookturfly.in/api/webhooks/phonepe/${VENUE_ID}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          authorization: computePhonePeV2WebhookHash(whUser, 'wrong_password'),
+        },
+        body: JSON.stringify(v2Body),
+      }),
+      { params: Promise.resolve({ venueId: VENUE_ID }) }
+    );
+    expect(unauthRes.status).toBe(401);
+    expect(mockDb.updates.filter((u) => u.table === 'bookings')).toHaveLength(0);
+
+    // Valid Authorization hash -> 200 & booking confirmed
+    const validAuth = computePhonePeV2WebhookHash(whUser, whPass);
+    const okRes = await phonePeWebhookPost(
+      new Request(`https://bookturfly.in/api/webhooks/phonepe/${VENUE_ID}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          authorization: validAuth,
+        },
+        body: JSON.stringify(v2Body),
+      }),
+      { params: Promise.resolve({ venueId: VENUE_ID }) }
+    );
+    expect(okRes.status).toBe(200);
+    expect(
+      mockDb.updates.some(
+        (u) => u.table === 'bookings' && u.values.status === 'confirmed' && u.values.payment_status === 'paid'
+      )
+    ).toBe(true);
+
+    // Master Partner Webhook (/api/webhooks/phonepe)
+    process.env.PHONEPE_WEBHOOK_USERNAME = 'bt_partner_master';
+    process.env.PHONEPE_WEBHOOK_PASSWORD = 'partner_master_wh_secret_123';
+    mockDb.updates = [];
+
+    const partnerRes = await phonePePartnerWebhookPost(
+      new Request('https://bookturfly.in/api/webhooks/phonepe', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          authorization: computePhonePeV2WebhookHash('bt_partner_master', 'partner_master_wh_secret_123'),
+        },
+        body: JSON.stringify(v2Body),
+      })
+    );
+    expect(partnerRes.status).toBe(200);
+    expect(
+      mockDb.updates.some(
+        (u) => u.table === 'bookings' && u.values.status === 'confirmed' && u.values.payment_status === 'paid'
+      )
+    ).toBe(true);
+
+    delete process.env.PHONEPE_WEBHOOK_USERNAME;
+    delete process.env.PHONEPE_WEBHOOK_PASSWORD;
   });
 });

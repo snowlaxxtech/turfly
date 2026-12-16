@@ -57,6 +57,7 @@ describe('security headers', () => {
     expect(csp).toContain('https://demo.supabase.co');
     expect(csp).toContain('wss://demo.supabase.co');
     expect(csp).toContain('https://checkout.razorpay.com');
+    expect(csp).toContain('https://mercury.phonepe.com');
     expect(csp).toContain('https://www.clarity.ms');
     expect(csp).toContain('https://scripts.clarity.ms');
     expect(csp).toContain('https://*.clarity.ms');

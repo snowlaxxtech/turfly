@@ -8,6 +8,7 @@ import { decryptMerchantSecret } from './crypto';
 import { createPhonePeDynamicQr, fetchPhonePeTransactionStatus } from './phonepe';
 import { createPaytmDynamicQr, fetchPaytmTransactionStatus } from './paytm';
 import {
+  getPhonePePartnerConfig,
   isDirectMerchantProviderEnabled,
   maskMerchantId,
   MerchantGatewayError,
@@ -15,6 +16,9 @@ import {
   type GatewayEnvironment,
   type GatewayStatusResult,
   type MerchantGatewayCredentials,
+  type PhonePeCheckoutFlow,
+  type PhonePeOnboardingMode,
+  type PhonePeSubMerchantSummary,
   type VenueGatewaySummary,
   type VenuePaymentProvider,
 } from './types';
@@ -65,12 +69,16 @@ export function evaluateHoldReconciliation(input: {
 const CREDENTIAL_FAILURE_CODES = new Set([
   'paytm_invalid_key',
   'phonepe_qr_failed',
+  'phonepe_pg_order_failed',
+  'PHONEPE_PARTNER_NOT_CONFIGURED',
+  'SUBMERCHANT_ID_MISSING',
   'paytm_qr_failed',
   'KEY_NOT_CONFIGURED',
   'UNAUTHORIZED',
   'BAD_REQUEST',
   'INVALID_CHECKSUM',
   'AUTHORIZATION_FAILED',
+  'INVALID_CLIENT',
   'MERCHANT_NOT_CONFIGURED',
   '330',
   '331',
@@ -88,6 +96,8 @@ export function isMerchantGatewayFallbackError(err: unknown): boolean {
   const message = err instanceof Error ? err.message.toLowerCase() : '';
   return (
     message.includes('salt key') ||
+    message.includes('client secret') ||
+    message.includes('oauth') ||
     message.includes('merchant key') ||
     message.includes('checksum') ||
     message.includes('unauthorized') ||
@@ -214,7 +224,7 @@ export async function handleBrokenMerchantGateway(params: {
 
     if (ownerEmail) {
       const venueName = (venueRow as { name?: string | null } | null)?.name || 'your venue';
-      const providerLabel = params.provider === 'PHONEPE' ? 'PhonePe Business' : 'Paytm for Business';
+      const providerLabel = params.provider === 'PHONEPE' ? 'PhonePe Payment Gateway' : 'Paytm for Business';
       const settingsUrl = `${resolveAppUrl().replace(/\/+$/, '')}/owner/venues/${params.venueId}/settings`;
       const sendEmail = params.sendEmailImpl ?? sendTransactionalEmail;
       const emailRes = await sendEmail({
@@ -253,18 +263,33 @@ interface VenuePgRow {
   is_verified: boolean;
   last_verified_at: string | null;
   last_error: string | null;
+  client_id?: string | null;
+  client_version?: string | null;
+  onboarding_mode?: PhonePeOnboardingMode | null;
+  checkout_flow?: PhonePeCheckoutFlow | null;
+  webhook_username?: string | null;
+  webhook_password_encrypted?: string | null;
 }
 
 export async function getVenueGatewaySummary(venueId: string): Promise<VenueGatewaySummary> {
+  const partnerCfg = getPhonePePartnerConfig();
   const fallback: VenueGatewaySummary = {
     provider: 'RAZORPAY',
     merchantIdMasked: null,
+    clientIdMasked: null,
+    clientVersion: '1',
+    onboardingMode: 'direct_oauth',
+    checkoutFlow: 'standard_v2',
+    webhookUsername: null,
+    hasWebhookPassword: false,
     saltIndex: '1',
     environment: 'production',
     isVerified: false,
     lastVerifiedAt: null,
     lastError: null,
     hasSecretKey: false,
+    partnerConfigured: partnerCfg.configured,
+    partnerOnboardingUrl: partnerCfg.onboardingUrl,
   };
 
   if (!isServiceRoleConfigured()) return fallback;
@@ -279,7 +304,9 @@ export async function getVenueGatewaySummary(venueId: string): Promise<VenueGate
         .maybeSingle(),
       admin
         .from('venue_pg_credentials')
-        .select('venue_id, provider, merchant_id, secret_key_encrypted, salt_index, environment, is_verified, last_verified_at, last_error')
+        .select(
+          'venue_id, provider, merchant_id, secret_key_encrypted, salt_index, environment, is_verified, last_verified_at, last_error, client_id, client_version, onboarding_mode, checkout_flow, webhook_username, webhook_password_encrypted'
+        )
         .eq('venue_id', venueId)
         .maybeSingle(),
     ]);
@@ -301,46 +328,162 @@ export async function getVenueGatewaySummary(venueId: string): Promise<VenueGate
     return {
       provider: venueProvider,
       merchantIdMasked: maskMerchantId(cred.merchant_id),
+      clientIdMasked: maskMerchantId(cred.client_id),
+      clientVersion: cred.client_version || '1',
+      onboardingMode: cred.onboarding_mode || (cred.client_id ? 'direct_oauth' : 'legacy_salt'),
+      checkoutFlow: cred.checkout_flow || 'standard_v2',
+      webhookUsername: cred.webhook_username || null,
+      hasWebhookPassword: Boolean(cred.webhook_password_encrypted),
       saltIndex: cred.salt_index || '1',
       environment: cred.environment || 'production',
       isVerified: Boolean(cred.is_verified),
       lastVerifiedAt: cred.last_verified_at,
       lastError: cred.last_error,
       hasSecretKey: Boolean(cred.secret_key_encrypted),
+      partnerConfigured: partnerCfg.configured,
+      partnerOnboardingUrl: partnerCfg.onboardingUrl,
     };
   } catch {
     return fallback;
   }
 }
 
+export async function getVenueSubMerchantPhonePeSummary(
+  venueId: string
+): Promise<PhonePeSubMerchantSummary> {
+  const partnerCfg = getPhonePePartnerConfig();
+  const empty: PhonePeSubMerchantSummary = {
+    venueId,
+    subMerchantId: null,
+    legalBusinessName: null,
+    businessType: 'proprietorship',
+    panMasked: null,
+    gstin: null,
+    contactName: null,
+    contactEmail: null,
+    contactPhone: null,
+    bankAccountLast4: null,
+    bankIfsc: null,
+    beneficiaryName: null,
+    onboardingStatus: 'not_started',
+    onboardingUrl: partnerCfg.onboardingUrl,
+    notes: null,
+    activatedAt: null,
+    updatedAt: null,
+  };
+  if (!isServiceRoleConfigured()) return empty;
+  try {
+    const admin = supabaseAdminClient();
+    const { data } = await admin
+      .from('sub_merchant_phonepe_accounts')
+      .select(
+        'venue_id, sub_merchant_id, legal_business_name, business_type, pan_masked, gstin, contact_name, contact_email, contact_phone, bank_account_last4, bank_ifsc, beneficiary_name, onboarding_status, onboarding_url, notes, activated_at, updated_at'
+      )
+      .eq('venue_id', venueId)
+      .maybeSingle();
+    if (!data) return empty;
+    const row = data as Record<string, any>;
+    return {
+      venueId,
+      subMerchantId: row.sub_merchant_id || null,
+      legalBusinessName: row.legal_business_name || null,
+      businessType: row.business_type || 'proprietorship',
+      panMasked: row.pan_masked || null,
+      gstin: row.gstin || null,
+      contactName: row.contact_name || null,
+      contactEmail: row.contact_email || null,
+      contactPhone: row.contact_phone || null,
+      bankAccountLast4: row.bank_account_last4 || null,
+      bankIfsc: row.bank_ifsc || null,
+      beneficiaryName: row.beneficiary_name || null,
+      onboardingStatus: row.onboarding_status || 'submitted',
+      onboardingUrl: row.onboarding_url || partnerCfg.onboardingUrl,
+      notes: row.notes || null,
+      activatedAt: row.activated_at || null,
+      updatedAt: row.updated_at || null,
+    };
+  } catch {
+    return empty;
+  }
+}
+
 export async function getVenueDecryptedGateway(
   venueId: string,
-  options?: { allowDisabled?: boolean }
+  options?: { allowDisabled?: boolean; allowUnverified?: boolean; ignoreVenueProvider?: boolean }
 ): Promise<MerchantGatewayCredentials | null> {
   if (!isServiceRoleConfigured()) return null;
   const admin = supabaseAdminClient();
-  const { data } = await admin
-    .from('venue_pg_credentials')
-    .select('venue_id, provider, merchant_id, secret_key_encrypted, salt_index, environment, is_verified')
-    .eq('venue_id', venueId)
-    .maybeSingle();
+  const [{ data }, { data: venueData }] = await Promise.all([
+    admin
+      .from('venue_pg_credentials')
+      .select(
+        'venue_id, provider, merchant_id, secret_key_encrypted, salt_index, environment, is_verified, client_id, client_version, onboarding_mode, checkout_flow, webhook_username, webhook_password_encrypted'
+      )
+      .eq('venue_id', venueId)
+      .maybeSingle(),
+    options?.ignoreVenueProvider
+      ? Promise.resolve({ data: null })
+      : admin.from('venues').select('payment_provider').eq('id', venueId).maybeSingle(),
+  ]);
+
+  const activeVenueProvider = (venueData as { payment_provider?: string } | null)?.payment_provider;
+  if (!options?.ignoreVenueProvider && activeVenueProvider === 'RAZORPAY') {
+    return null;
+  }
 
   const row = data as VenuePgRow | null;
-  if (!row || !row.is_verified || (row.provider !== 'PHONEPE' && row.provider !== 'PAYTM')) {
+  if (!row || (!options?.allowUnverified && !row.is_verified)) {
+    return null;
+  }
+  if (row.provider !== 'PHONEPE' && row.provider !== 'PAYTM') {
     return null;
   }
   if (!options?.allowDisabled && !isDirectMerchantProviderEnabled(row.provider)) {
     return null;
   }
-  if (!row.merchant_id || !row.secret_key_encrypted) return null;
+
+  const onboardingMode: PhonePeOnboardingMode =
+    row.onboarding_mode || (row.client_id ? 'direct_oauth' : 'legacy_salt');
+
+  if (row.provider === 'PHONEPE' && onboardingMode === 'partner_submerchant') {
+    if (!row.merchant_id) return null;
+  } else if (row.provider === 'PHONEPE' && onboardingMode === 'direct_oauth') {
+    if (!row.client_id || !row.secret_key_encrypted) return null;
+  } else if (!row.merchant_id || !row.secret_key_encrypted) {
+    return null;
+  }
+
+  let secretKey = '';
+  if (row.secret_key_encrypted) {
+    try {
+      secretKey = decryptMerchantSecret(row.secret_key_encrypted);
+    } catch {
+      if (onboardingMode !== 'partner_submerchant') return null;
+    }
+  }
+
+  let webhookPassword: string | null = null;
+  if (row.webhook_password_encrypted) {
+    try {
+      webhookPassword = decryptMerchantSecret(row.webhook_password_encrypted);
+    } catch {
+      webhookPassword = null;
+    }
+  }
 
   return {
     venueId: row.venue_id,
     provider: row.provider,
-    merchantId: row.merchant_id,
-    secretKey: decryptMerchantSecret(row.secret_key_encrypted),
+    merchantId: row.merchant_id || row.client_id || '',
+    secretKey,
     saltIndex: row.salt_index || '1',
     environment: row.environment || 'production',
+    clientId: row.client_id || null,
+    clientVersion: row.client_version || '1',
+    onboardingMode,
+    checkoutFlow: row.checkout_flow || 'standard_v2',
+    webhookUsername: row.webhook_username || null,
+    webhookPassword,
   };
 }
 
@@ -354,14 +497,17 @@ export async function getVenueDecryptedGateway(
 export async function createVenueSlotPayment(params: {
   venueId: string;
   bookingId?: string | null;
+  lookupToken?: string | null;
   amountPaise: number;
   description: string;
   internalOrderId: string;
   closeByMinutes?: number;
+  preferredMode?: 'qr' | 'intent';
+  deviceOS?: 'ANDROID' | 'IOS';
   fetchImpl?: typeof fetch;
   sendEmailImpl?: (msg: EmailMessage) => Promise<EmailResult>;
 }): Promise<DynamicQrPaymentResult> {
-  const expirySeconds = Math.max(120, Math.min(900, (params.closeByMinutes ?? 10) * 60));
+  const expirySeconds = Math.max(300, Math.min(900, (params.closeByMinutes ?? 5) * 60));
   const activeGateway = await getVenueDecryptedGateway(params.venueId);
 
   if (activeGateway) {
@@ -380,11 +526,14 @@ export async function createVenueSlotPayment(params: {
           ? await createPhonePeDynamicQr({
               credentials: activeGateway,
               bookingId: params.bookingId,
+              lookupToken: params.lookupToken,
               merchantTransactionId,
               amountPaise: params.amountPaise,
               description: params.description,
               expirySeconds,
               callbackBaseUrl,
+              preferredMode: params.preferredMode,
+              deviceOS: params.deviceOS,
               fetchImpl: params.fetchImpl,
             })
           : await createPaytmDynamicQr({
@@ -432,10 +581,12 @@ export async function createVenueSlotPayment(params: {
         provider: activeGateway.provider,
         merchant_transaction_id: result.merchantTransactionId,
         provider_transaction_id: result.providerTransactionId || null,
+        provider_order_id: result.providerOrderId || null,
         amount_paise: params.amountPaise,
         currency: 'INR',
         qr_string: result.qrString,
         upi_intent_url: result.upiIntentUrl,
+        checkout_url: result.checkoutUrl || null,
         status: 'created',
         expires_at: new Date(result.closeBy * 1000).toISOString(),
       });
@@ -555,7 +706,9 @@ export async function pollVenueSlotPaymentStatus(
     .select(
       'venue_id, booking_id, provider, merchant_transaction_id, provider_transaction_id, amount_paise, currency, status, created_at, expires_at'
     )
-    .or(`merchant_transaction_id.eq.${paymentId},provider_transaction_id.eq.${paymentId}`)
+    .or(
+      `merchant_transaction_id.eq.${paymentId},provider_transaction_id.eq.${paymentId},provider_order_id.eq.${paymentId}`
+    )
     .maybeSingle();
 
   if (!tx) return null;
@@ -586,7 +739,7 @@ export async function pollVenueSlotPaymentStatus(
   }
 
   const expiresAtMs = row.expires_at ? Date.parse(row.expires_at) : null;
-  const creds = await getVenueDecryptedGateway(row.venue_id);
+  const creds = await getVenueDecryptedGateway(row.venue_id, { ignoreVenueProvider: true });
   let live: GatewayStatusResult | null = null;
 
   if (creds && creds.provider === row.provider) {
