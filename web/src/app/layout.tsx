@@ -115,6 +115,8 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const rawGtmId = (process.env.NEXT_PUBLIC_GTM_ID || 'GTM-5XNKLHMG').trim();
+  const gtmId = /^GTM-[A-Z0-9]+$/i.test(rawGtmId) ? rawGtmId : 'GTM-5XNKLHMG';
   return (
     <html
       lang="en"
@@ -126,7 +128,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Script id="gtm-init" src="/gtm-init.js" strategy="afterInteractive" />
         <Script
           id="gtm-loader"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-5XNKLHMG"
+          src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
           strategy="afterInteractive"
         />
         <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-readable index" />
@@ -137,7 +139,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen font-sans">
         <noscript>
           <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-5XNKLHMG"
+            src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
             height="0"
             width="0"
             style={{ display: 'none', visibility: 'hidden' }}

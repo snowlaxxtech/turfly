@@ -4,7 +4,6 @@ import { supabaseServerActionClient } from '@/lib/supabase/clients';
 import { isServiceRoleConfigured } from '@/lib/supabase/admin';
 import {
   calculatePayableAmountPaise,
-  MIN_QR_CLOSE_BY_MINUTES,
   MAX_QR_CLOSE_BY_MINUTES,
   RazorpayPartnerError,
 } from '@/lib/payments/razorpay-partner';
@@ -23,7 +22,7 @@ const bodySchema = z.object({
   lookupToken: z.string().trim().min(20).max(128).optional(),
   amount: z.number().int().min(100).max(10_000_000).optional(),
   description: z.string().trim().min(2).max(200).default('BookTurfly slot booking'),
-  closeByMinutes: z.number().int().min(MIN_QR_CLOSE_BY_MINUTES).max(MAX_QR_CLOSE_BY_MINUTES).optional(),
+  closeByMinutes: z.number().int().min(5).max(MAX_QR_CLOSE_BY_MINUTES).optional(),
   internalOrderId: z.string().trim().min(2).max(64).optional(),
   preferredMode: z.enum(['qr', 'intent']).optional(),
   deviceOS: z.enum(['ANDROID', 'IOS']).optional(),

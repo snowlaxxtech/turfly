@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Lock, MessageCircle, ShieldCheck, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { pushDataLayerEvent } from '@/lib/analytics';
 
 const STORAGE_KEY = 'bookturfly_tool_lead_verified_v1';
 
@@ -39,6 +40,7 @@ export function useToolLeadGate(toolSlug: string, defaultTurfName = '') {
 
   const requireLeadThen = React.useCallback(
     (action: () => void, label = 'download') => {
+      pushDataLayerEvent('free_tool_used', { tool_slug: toolSlug, action: label });
       const existing = verifiedLead || readStoredLead();
       if (existing) {
         action();
@@ -48,7 +50,7 @@ export function useToolLeadGate(toolSlug: string, defaultTurfName = '') {
       setActionLabel(label);
       setOpen(true);
     },
-    [verifiedLead]
+    [toolSlug, verifiedLead]
   );
 
   const handleVerified = React.useCallback((lead: StoredLead) => {

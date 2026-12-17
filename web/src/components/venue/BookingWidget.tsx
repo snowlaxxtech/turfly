@@ -1017,6 +1017,18 @@ export default function BookingWidget({
     setLiveMessage(
       `Selected ${result.selection.duration_minutes} minutes from ${timeLabel(result.selection.start_time)} to ${timeLabel(result.selection.end_time)}.`
     );
+
+    const hasValidSavedContact =
+      Boolean(user) &&
+      validatePhoneStrict(phone, 'IN').valid &&
+      !validateMeaningfulText(name, 'Name', 2, 120) &&
+      (!email.trim() || validateEmailStrict(email).valid);
+
+    if (hasValidSavedContact) {
+      void acquireHoldAndAdvance(result.selection, date);
+      return;
+    }
+
     setStep('details');
   }
 
@@ -1078,15 +1090,12 @@ export default function BookingWidget({
     return true;
   }
 
-  async function handleDetailsSubmit(event: React.FormEvent) {
-    event.preventDefault();
+  async function acquireHoldAndAdvance(
+    selection: SlotSelection<Slot>,
+    selectionDate: string
+  ) {
     if (holdingSlot) return;
     setFormError('');
-    if (!validateDetails()) return;
-    if (!chosen || !chosenDate) {
-      setStep('time');
-      return;
-    }
     saveRememberedDetails({ name: name.trim(), phone: cleanPhone, email: email.trim() });
     trackBookingEvent({
       event: 'details_submitted',
@@ -1095,7 +1104,7 @@ export default function BookingWidget({
 
     // Lock a real 5-minute Postgres hold as the player enters payment so no other
     // captain can steal the slot while they scan QR or approve UPI.
-    const holdSignature = `${chosen.slots[0].court_id}|${sport}|${chosenDate}|${chosen.start_time}|${chosen.duration_minutes}`;
+    const holdSignature = `${selection.slots[0].court_id}|${sport}|${selectionDate}|${selection.start_time}|${selection.duration_minutes}`;
     if (
       activeHold &&
       activeHold.signature === holdSignature &&
@@ -1112,11 +1121,11 @@ export default function BookingWidget({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           slug,
-          court_id: chosen.slots[0].court_id,
+          court_id: selection.slots[0].court_id,
           sport_slug: sport,
-          date: chosenDate,
-          start_time: chosen.start_time,
-          duration_minutes: chosen.duration_minutes,
+          date: selectionDate,
+          start_time: selection.start_time,
+          duration_minutes: selection.duration_minutes,
         }),
       });
       const json = (await res.json().catch(() => ({}))) as {
@@ -1127,7 +1136,7 @@ export default function BookingWidget({
         setActiveHold({
           holdId: json.data.hold_id,
           expiresAt: json.data.expires_at,
-          amountPaise: Number(json.data.amount_paise ?? chosen.total_paise),
+          amountPaise: Number(json.data.amount_paise ?? selection.total_paise),
           signature: holdSignature,
         });
         setConflict(null);
@@ -1136,15 +1145,16 @@ export default function BookingWidget({
       }
       if (res.status === 401 || json.error?.code === 'unauthorized') {
         setFormError('Your session expired. Sign in again to hold this slot.');
+        setStep('details');
         return;
       }
       if (res.status === 409) {
         const code = json.error?.code || '';
         if (code === 'slot_not_available' || code === 'slot_unavailable') {
-          const fresh = chosenDate ? await refreshDay(chosenDate) : [];
+          const fresh = selectionDate ? await refreshDay(selectionDate) : [];
           setConflict({
             message: 'That slot was just taken. Pick another time.',
-            alternatives: nearestAvailableSlots(fresh, chosen.start_time, 3),
+            alternatives: nearestAvailableSlots(fresh, selection.start_time, 3),
           });
           setStep('pay');
           return;
@@ -1154,6 +1164,7 @@ export default function BookingWidget({
             ? 'That time is outside the venue opening hours. Pick another slot.'
             : 'Could not hold that slot right now. Please pick another time.'
         );
+        setStep('details');
         return;
       }
       // Transient hold failure: still allow advancing to pay, where POST /api/bookings will acquire the hold atomically.
@@ -1165,6 +1176,18 @@ export default function BookingWidget({
     } finally {
       setHoldingSlot(false);
     }
+  }
+
+  async function handleDetailsSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    if (holdingSlot) return;
+    setFormError('');
+    if (!validateDetails()) return;
+    if (!chosen || !chosenDate) {
+      setStep('time');
+      return;
+    }
+    await acquireHoldAndAdvance(chosen, chosenDate);
   }
 
   async function handleBookingError(status: number, data: Record<string, unknown>) {
@@ -2078,17 +2101,26 @@ export default function BookingWidget({
 
           {step === 'pay' && chosen && (
             <div className="space-y-4">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
                 <h3 id="booking-step-title" tabIndex={-1} className="font-display text-lg font-semibold text-foreground">
                   Pay and confirm
                 </h3>
-                <button
-                  type="button"
-                  onClick={changeTime}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-                >
-                  <ArrowLeft className="size-3.5" aria-hidden /> Back to calendar
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStep('details')}
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                  >
+                    Edit details
+                  </button>
+                  <button
+                    type="button"
+                    onClick={changeTime}
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                  >
+                    <ArrowLeft className="size-3.5" aria-hidden /> Back to calendar
+                  </button>
+                </div>
               </div>
 
               <SelectedSummary selection={chosen} dateStr={chosenDate} courtName={court?.name || ''} sport={sport} />

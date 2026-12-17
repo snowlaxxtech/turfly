@@ -4,17 +4,26 @@ import * as React from 'react';
 import Link from 'next/link';
 import { type VariantProps } from 'class-variance-authority';
 import { buttonVariants } from '@/components/ui/Button';
+import { pushDataLayerEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 
 export type HomeGaEvent =
   | 'cta_get_turf_online'
   | 'cta_start_monthly'
   | 'cta_start_annual'
-  | 'demo_website_opened';
+  | 'demo_website_opened'
+  | 'whatsapp_cta_clicked';
 
 export function trackHomeEvent(event: HomeGaEvent, location: string): void {
   if (typeof window === 'undefined') return;
-  const gtag = (window as { gtag?: (...args: unknown[]) => void }).gtag;
+  if (event === 'whatsapp_cta_clicked') {
+    pushDataLayerEvent('whatsapp_cta_clicked', { location });
+  } else if (event === 'demo_website_opened') {
+    pushDataLayerEvent('demo_turf_created', { location });
+  } else {
+    pushDataLayerEvent('signup_started', { location, action: event });
+  }
+  const gtag = window.gtag;
   if (typeof gtag !== 'function') return;
   try {
     gtag('event', event, {

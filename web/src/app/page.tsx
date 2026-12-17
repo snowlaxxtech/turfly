@@ -150,7 +150,7 @@ export default async function HomePage() {
         />
       ) : null}
 
-      <main id="main-content">
+      <main id="main-content" className="pb-20 md:pb-0">
         {/* 2. Floodlit Parallax Zoom & Darken Hero */}
         <FloodlitParallaxHero
           titleLine1={copy.hero.titleLine1}
@@ -332,6 +332,33 @@ export default async function HomePage() {
       </main>
 
       <PublicFooter locale={locale} />
+
+      {/* Sticky Mobile Bottom CTA Bar (<768px) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 px-3 py-2.5 backdrop-blur-md md:hidden">
+        <div className="mx-auto flex max-w-md items-center gap-2">
+          <TrackedCtaLink
+            href="#live-demo"
+            event="demo_website_opened"
+            location="mobile_sticky_bar"
+            size="default"
+            className="min-h-11 flex-1 rounded-xl bg-primary px-4 text-xs font-bold text-primary-foreground shadow-sm"
+          >
+            Try Your Turf Demo <ArrowRight className="size-3.5" aria-hidden />
+          </TrackedCtaLink>
+          {waUrl ? (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-4 text-xs font-bold text-foreground shadow-xs hover:bg-muted"
+              aria-label="WhatsApp BookTurfly"
+            >
+              <MessageCircle className="size-4 text-primary" aria-hidden />
+              WhatsApp Us
+            </a>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }
