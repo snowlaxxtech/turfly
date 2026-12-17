@@ -1,4 +1,4 @@
-import { timeToMinutes } from './slots';
+import { timeToMinutes } from './time';
 
 export interface PriceRuleInput {
   court_id?: string | null;
