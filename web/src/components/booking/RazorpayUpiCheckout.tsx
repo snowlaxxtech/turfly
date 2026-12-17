@@ -261,36 +261,39 @@ export function RazorpayUpiCheckout({
     [verifyGatewayStatusNow]
   );
 
-  async function verifyRazorpayPaymentServerSide(orderId: string, paymentId?: string) {
-    setVerifying(true);
-    setError('');
-    try {
-      const res = await fetch('/api/payments/razorpay-verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          merchantId,
-          bookingId,
-          razorpayOrderId: orderId,
-          razorpayPaymentId: paymentId,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.verified) {
-        setStatus('captured');
-        onPaid?.(data.payment_id || paymentId || orderId);
-        return;
+  const verifyRazorpayPaymentServerSide = React.useCallback(
+    async (orderId: string, paymentId?: string) => {
+      setVerifying(true);
+      setError('');
+      try {
+        const res = await fetch('/api/payments/razorpay-verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            merchantId,
+            bookingId,
+            razorpayOrderId: orderId,
+            razorpayPaymentId: paymentId,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.verified) {
+          setStatus('captured');
+          onPaidRef.current?.(data.payment_id || paymentId || orderId);
+          return;
+        }
+        // Keep polling via orderId in case Razorpay capture finishes asynchronously
+        setTrackingId(paymentId || orderId);
+        setStatus('created');
+      } catch {
+        setTrackingId(paymentId || orderId);
+        setStatus('created');
+      } finally {
+        setVerifying(false);
       }
-      // Keep polling via orderId in case Razorpay capture finishes asynchronously
-      setTrackingId(paymentId || orderId);
-      setStatus('created');
-    } catch {
-      setTrackingId(paymentId || orderId);
-      setStatus('created');
-    } finally {
-      setVerifying(false);
-    }
-  }
+    },
+    [bookingId, merchantId]
+  );
 
   /**
    * Primary UPI flow:
@@ -497,6 +500,59 @@ export function RazorpayUpiCheckout({
             }
             return;
           }
+          // If Razorpay Dynamic QR API fails (e.g. 502), seamlessly fall back to
+          // Razorpay Standard Checkout (`checkout.js`), which includes UPI QR & UPI Intent.
+          if (openPayPageIfHosted) {
+            const checkoutRes = await fetch('/api/payments/razorpay-checkout', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                merchantId,
+                bookingId,
+                lookupToken: lookupToken || undefined,
+                amount: amountPaise,
+                receiptId,
+              }),
+            });
+            const checkoutData = await checkoutRes.json().catch(() => ({}));
+            if (
+              checkoutRes.ok &&
+              typeof checkoutData.order_id === 'string' &&
+              typeof checkoutData.public_token === 'string'
+            ) {
+              const scriptReady = await loadRazorpayCheckoutScript();
+              if (scriptReady && typeof window.Razorpay === 'function') {
+                setTrackingId(checkoutData.order_id);
+                setStatus('created');
+                const rzp = new window.Razorpay({
+                  key: checkoutData.public_token,
+                  amount: checkoutData.amount_paise ?? amountPaise,
+                  currency: checkoutData.currency || 'INR',
+                  order_id: checkoutData.order_id,
+                  name: checkoutData.venue_name || 'BookTurfly',
+                  description,
+                  prefill: {
+                    ...(customerEmail ? { email: customerEmail } : {}),
+                    ...(customerPhone ? { contact: customerPhone } : {}),
+                  },
+                  theme: { color: '#14533C' },
+                  handler: (response: RazorpayCheckoutResponse) => {
+                    void verifyRazorpayPaymentServerSide(
+                      response.razorpay_order_id || checkoutData.order_id,
+                      response.razorpay_payment_id
+                    );
+                  },
+                  modal: {
+                    ondismiss: () => {
+                      setTrackingId(checkoutData.order_id);
+                    },
+                  },
+                });
+                rzp.open();
+                return;
+              }
+            }
+          }
           setError(data.error || 'Could not generate Dynamic UPI QR.');
           return;
         }
@@ -529,7 +585,18 @@ export function RazorpayUpiCheckout({
         setLoading(false);
       }
     },
-    [amountPaise, bookingId, description, lookupToken, merchantId, openPhonePePayPage, receiptId]
+    [
+      amountPaise,
+      bookingId,
+      customerEmail,
+      customerPhone,
+      description,
+      lookupToken,
+      merchantId,
+      openPhonePePayPage,
+      receiptId,
+      verifyRazorpayPaymentServerSide,
+    ]
   );
 
   // Auto-generate QR code immediately when QR mode is active (default on desktop).

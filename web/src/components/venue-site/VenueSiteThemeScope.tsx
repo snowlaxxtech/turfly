@@ -22,10 +22,6 @@ function readStoredPreference(key: string): SiteModePreference | null {
   }
 }
 
-function storedPreferenceScript(key: string): string {
-  return `(function(){try{var s=document.currentScript;var el=s&&s.closest? s.closest('[data-venue-site-scope]'):null;if(!el)return;var v=localStorage.getItem(${JSON.stringify(key)});if(v!=='light'&&v!=='dark'&&v!=='system')return;var m=v==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):v;el.setAttribute('data-venue-mode',m);el.classList.toggle('dark',m==='dark');}catch(e){}})();`;
-}
-
 export function VenueSiteThemeScope({
   config,
   scopeId,
@@ -90,7 +86,6 @@ export function VenueSiteThemeScope({
           className,
         )}
       >
-        <script dangerouslySetInnerHTML={{ __html: storedPreferenceScript(storageKey) }} />
         <style dangerouslySetInnerHTML={{ __html: css }} />
         {children}
       </div>

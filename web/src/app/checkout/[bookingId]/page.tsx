@@ -9,6 +9,7 @@ import {
   pollRazorpayBookingPayment,
 } from '@/lib/payments/razorpay-partner';
 import { normalizeVenuePaymentPolicy } from '@/lib/booking/payment-policy';
+import { getRequestHostContext } from '@/lib/host';
 import { resolveMapsHref } from '@/lib/maps';
 import {
   PersistentCheckoutClient,
@@ -200,8 +201,10 @@ export default async function PersistentCheckoutPage({
     }
   }
 
+  const context = await getRequestHostContext();
   const venue = Array.isArray(row.venues) ? row.venues[0] : row.venues;
   const court = Array.isArray(row.courts) ? row.courts[0] : row.courts;
+  const venueHomeHref = context.isMainHost ? (venue?.slug ? `/t/${venue.slug}` : '/') : '/';
   const totalAmountPaise = Number(row.total_amount_paise ?? row.amount_paise ?? 0);
   const payableAmountPaise = calculatePayableAmountPaise(
     totalAmountPaise,
@@ -224,6 +227,7 @@ export default async function PersistentCheckoutPage({
     venueId: row.venue_id,
     venueName: venue?.name || 'Turf venue',
     venueSlug: venue?.slug || null,
+    venueHomeHref,
     venueTimezone: venue?.timezone || 'Asia/Kolkata',
     courtName: court?.name || '',
     address: venue?.address || '',

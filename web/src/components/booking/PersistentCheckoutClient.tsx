@@ -31,6 +31,7 @@ export interface PersistentCheckoutBooking {
   venueId: string;
   venueName: string;
   venueSlug: string | null;
+  venueHomeHref?: string;
   venueTimezone: string;
   courtName: string;
   address: string;
@@ -160,7 +161,7 @@ export function PersistentCheckoutClient({
   );
   const mm = String(Math.floor(remainingSec / 60)).padStart(2, '0');
   const ss = String(remainingSec % 60).padStart(2, '0');
-  const venueHref = booking.venueSlug ? `/t/${booking.venueSlug}` : '/';
+  const venueHref = booking.venueHomeHref || (booking.venueSlug ? `/t/${booking.venueSlug}` : '/');
 
   if (isConfirmed) {
     const isPayAtVenue =
@@ -294,7 +295,7 @@ export function PersistentCheckoutClient({
     <div className="mx-auto max-w-xl space-y-4">
       <div className="flex items-center justify-between gap-3">
         <Link
-          href={`${venueHref}#book`}
+          href={`${venueHref === '/' ? '' : venueHref}/#slots`.replace('//', '/')}
           className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" aria-hidden /> Back to {booking.venueName}

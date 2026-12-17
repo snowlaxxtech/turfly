@@ -1582,6 +1582,12 @@ export async function createSubMerchantDynamicQr(params: {
   });
   const data = (await res.json().catch(() => ({}))) as Record<string, any>;
   if (!res.ok || !data.id) {
+    structuredLog('error', 'razorpay_qr_failed', {
+      venue_id: params.venueId,
+      http_status: res.status,
+      error_code: data?.error?.code || data?.code || null,
+      error_description: typeof data?.error?.description === 'string' ? data.error.description.slice(0, 180) : null,
+    });
     throw new RazorpayPartnerError(
       'PROVIDER_ERROR',
       sanitizeRazorpayError(data, 'Could not generate dynamic UPI QR code.'),
