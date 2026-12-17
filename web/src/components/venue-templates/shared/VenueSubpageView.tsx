@@ -166,7 +166,7 @@ export function VenueSubpageView({
             </div>
 
             <Link
-              href={`${base}#slots`}
+              href={`${base || '/'}#slots`}
               className={cn(
                 'inline-flex min-h-12 shrink-0 items-center justify-center gap-2 px-6 text-xs font-bold transition-opacity hover:opacity-90',
                 isBrutalist ? 'border-2 border-[#09090B] uppercase' : 'rounded-full',
@@ -466,7 +466,7 @@ export function VenueSubpageView({
                 Book any open hour directly with 5-minute UPI slot holds and instant WhatsApp squad split invites.
               </p>
               <Link
-                href={`${base}#slots`}
+                href={`${base || '/'}#slots`}
                 className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-xs font-bold"
                 style={{ backgroundColor: accent, color: accentFg }}
               >
@@ -510,7 +510,7 @@ export function VenueSubpageView({
               </p>
               <div className="mt-4 flex flex-col gap-2.5">
                 <Link
-                  href={`${base}#slots`}
+                  href={`${base || '/'}#slots`}
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold"
                   style={{ backgroundColor: accent, color: accentFg }}
                 >

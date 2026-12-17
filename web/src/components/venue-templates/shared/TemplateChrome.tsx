@@ -141,7 +141,7 @@ export function buildDefaultTemplateNavPages(baseHref = ''): VenueTemplateNavPag
   const base = baseHref.replace(/\/+$/, '');
   if (base === '/demo-website') {
     return [
-      { id: 'slots', label: 'Slots', href: `${base}#slots` },
+      { id: 'slots', label: 'Slots', href: `${base || '/'}#slots` },
       { id: 'pricing', label: 'Rates', href: `${base}#pricing` },
       { id: 'contact', label: 'Location', href: `${base}#contact` },
     ];
@@ -282,7 +282,7 @@ export function VenueCourtCards({
           </h2>
         </div>
         <Link
-          href={isSinglePageDemo ? `${base}#slots` : `${base}/courts`}
+          href={isSinglePageDemo ? `${base || '/'}#slots` : `${base}/courts`}
           className="inline-flex min-h-10 items-center gap-1 text-xs font-bold hover:underline"
           style={{ color: accentInk }}
         >
@@ -372,7 +372,7 @@ export function VenueCourtCards({
                   </a>
                 ) : (
                   <Link
-                    href={`${base}#slots`}
+                    href={`${base || '/'}#slots`}
                     className="inline-flex min-h-10 items-center gap-1 rounded-full px-3.5 text-xs font-bold transition-opacity hover:opacity-90"
                     style={{ backgroundColor: accent, color: accentFg }}
                   >
@@ -409,7 +409,7 @@ export function VenueExplorePagesStrip({
       detail: data.panorama360Url
         ? 'Swipe high-res photos and drag around our interactive 360° pitch view.'
         : 'Browse daylight and floodlight photos of the ground and dugouts.',
-      href: isSinglePageDemo ? `${base}#slots` : `${base}/gallery`,
+      href: isSinglePageDemo ? `${base || '/'}#slots` : `${base}/gallery`,
       icon: Compass,
     },
     {
@@ -625,7 +625,7 @@ export function VenueSubdomainHeader({
           ) : null}
 
           <Link
-            href={`${base}#slots`}
+            href={`${base || '/'}#slots`}
             className={cn(
               'inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap px-3.5 text-xs font-bold transition-transform active:scale-[0.98] sm:px-4',
               archetype.id === 'urban-cage'
@@ -997,7 +997,7 @@ export function VenueSubdomainFooter({
                 Policies &amp; Rules
               </Link>
               <Link
-                href={`${base}#slots`}
+                href={`${base || '/'}#slots`}
                 className="inline-flex min-h-9 items-center text-xs font-bold hover:underline"
                 style={{ color: accent }}
               >
