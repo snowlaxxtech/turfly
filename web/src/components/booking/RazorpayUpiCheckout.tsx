@@ -240,7 +240,19 @@ export function RazorpayUpiCheckout({
   );
 
   const openPhonePePayPage = React.useCallback(
-    async (tokenUrl: string, orderRef: string | null) => {
+    async (tokenUrl: string, orderRef: string | null, useTopLevelRedirect = false) => {
+      const isMobileDevice =
+        typeof window !== 'undefined' &&
+        (window.matchMedia('(pointer: coarse)').matches ||
+          /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+
+      // On mobile browsers, top-level navigation to PhonePe PayPage ensures native
+      // UPI Intent deep-links (PhonePe/GPay/Paytm) are never blocked by iframe sandboxing.
+      if (useTopLevelRedirect || isMobileDevice) {
+        window.location.assign(tokenUrl);
+        return;
+      }
+
       const ready = await loadPhonePeCheckoutScript();
       if (ready && typeof window.PhonePeCheckout?.transact === 'function') {
         window.PhonePeCheckout.transact({
@@ -415,7 +427,7 @@ export function RazorpayUpiCheckout({
           setIntentUri(directData.upi_intent_url);
           window.location.href = directData.upi_intent_url;
         } else if (typeof directData.checkout_url === 'string' && directData.checkout_url.startsWith('https://')) {
-          await openPhonePePayPage(directData.checkout_url, directData.id || null);
+          await openPhonePePayPage(directData.checkout_url, directData.id || null, true);
         } else {
           setMode('qr');
         }
