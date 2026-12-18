@@ -6,12 +6,13 @@ import { Reveal } from '@/components/ui/Reveal';
 import { Badge } from '@/components/ui/badge';
 import { ButtonLink } from '@/components/ui/Button';
 import { ArrowRight, Calculator, CheckCircle2, MessageCircle, QrCode, ShieldCheck } from 'lucide-react';
+import { resolveAppUrl } from '@/lib/app-url';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import ReviewQrTool from './ReviewQrTool';
 
-const TITLE = 'Google review QR poster generator';
+const TITLE = 'Google Review QR Poster Generator';
 const DESCRIPTION =
-  'Turn your Google review link or Place ID into a printable QR poster. Generated locally in your browser with no BookTurfly redirect, account, upload or stored link.';
+  'Turn your Google Business review link or Place ID into a printable PNG QR poster for your turf counter. Zero redirect, zero login.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -28,12 +29,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'BookTurfly',
-    title: TITLE,
+    title: `${TITLE} | BookTurfly`,
     description: DESCRIPTION,
     url: '/tools/review-qr',
-    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'BookTurfly' }],
+    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'Google Review QR Poster Generator' }],
   },
-  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/brand/turfly-og.png'] },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${TITLE} | BookTurfly`,
+    description: DESCRIPTION,
+    images: ['/brand/turfly-og.png'],
+  },
 };
 
 const FAQS = [
@@ -64,45 +70,34 @@ const FAQS = [
   },
 ];
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebApplication',
-      name: TITLE,
-      url: `${appUrl}/tools/review-qr`,
-      description: DESCRIPTION,
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Any',
-      browserRequirements: 'Requires JavaScript and a browser that supports downloading images',
-      isAccessibleForFree: true,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
-      featureList: [
-        'Generate a QR code from an allow-listed Google review URL',
-        'Generate a QR code from a Google Place ID',
-        'Download the QR as a PNG',
-        'Runs locally with no account or upload',
-      ],
-    },
-    {
-      '@type': 'FAQPage',
-      mainEntity: FAQS.map((faq) => ({
-        '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-      })),
-    },
-  ],
-};
-
 export default async function ReviewQrPage() {
   const ctx = await getGuardContext();
+  const appUrl = resolveAppUrl();
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        name: TITLE,
+        url: `${appUrl}/tools/review-qr`,
+        description: DESCRIPTION,
+        inLanguage: 'en-IN',
+        isAccessibleForFree: true,
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: FAQS.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
+      },
+    ],
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd('/tools/review-qr')).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd('/tools/review-qr', appUrl)).replace(/</g, '\\u003c') }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
@@ -188,7 +183,7 @@ export default async function ReviewQrPage() {
         <section className="container-wide py-12">
           <Reveal className="mx-auto max-w-2xl text-center">
             <Badge variant="secondary">Questions</Badge>
-            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-foreground">Straight answers</h2>
+            <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-foreground">Google review QR questions</h2>
           </Reveal>
           <div className="mx-auto mt-6 max-w-3xl space-y-2">
             {FAQS.map((faq) => (
@@ -216,6 +211,9 @@ export default async function ReviewQrPage() {
                 <ButtonLink href="/owner/signup" variant="premium" size="lg">Launch your turf in 2-3 hours <ArrowRight /></ButtonLink>
                 <Link href="/tools/turf-pricing-calculator" className="inline-flex h-12 items-center gap-2 rounded-2xl border border-border px-5 text-[13px] font-bold text-foreground transition-colors hover:border-primary/50 hover:text-primary">
                   <Calculator className="size-4" /> Pricing calculator
+                </Link>
+                <Link href="/blog/collect-100-google-reviews-turf-qr-code" className="inline-flex h-12 items-center gap-2 rounded-2xl border border-border px-5 text-[13px] font-bold text-foreground transition-colors hover:border-primary/50 hover:text-primary">
+                  Review QR playbook
                 </Link>
               </div>
             </div>

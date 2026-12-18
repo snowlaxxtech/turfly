@@ -4,9 +4,9 @@ import { ArrowRight, CalendarCheck2, Link2, QrCode, ShieldCheck } from 'lucide-r
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
 import { getGuardContext } from '@/lib/auth/guards';
 
-const TITLE = 'For players';
+const TITLE = 'Direct Turf Booking for Players in India';
 const DESCRIPTION =
-  'Every turf on BookTurfly has its own booking link. Open the link your turf shares, pick an open slot, pay via UPI or at the venue, and get your booking pass.';
+  'Book directly through your local turf website. Check live slots, hold a court for 5 minutes, pay via UPI or at venue, and get your match pass.';
 
 export const metadata: Metadata = {
   title: TITLE,

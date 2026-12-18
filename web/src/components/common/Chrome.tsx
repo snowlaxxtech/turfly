@@ -40,6 +40,7 @@ import { ScrollProgress } from '@/components/shell/ScrollProgress';
 import { getDictionary, type Locale } from '@/i18n';
 import { LOCALE_COOKIE, isLocale } from '@/i18n/config';
 import { signOut } from '@/app/auth/auth-actions';
+import { WhatsAppActionButton } from '@/components/common/WhatsAppAction';
 import { businessEmailHref, businessPhoneHref, SITE_CONFIG, whatsappHref } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
@@ -50,7 +51,8 @@ export function TurflyLogo({ className, compact = false, light = false }: { clas
     <Link href="/" className={cn('group inline-flex min-h-11 items-center gap-2', className)} aria-label="BookTurfly home">
       <Image
         src="/brand/turfly-mark.svg"
-        alt=""
+        alt="BookTurfly logo"
+        title="BookTurfly"
         width={36}
         height={36}
         priority
@@ -275,15 +277,14 @@ export function PublicNavbar({
                   Owner Login
                 </Link>
                 {waUrl ? (
-                  <a
+                  <WhatsAppActionButton
                     href={waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    location="navbar_desktop"
                     className="hidden min-h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-[13px] font-bold text-primary-foreground transition-colors hover:bg-primary/90 lg:inline-flex"
                   >
                     <MessageCircle className="size-3.5" aria-hidden />
                     WhatsApp Us
-                  </a>
+                  </WhatsAppActionButton>
                 ) : (
                   <ButtonLink
                     href="/owner/signup"
@@ -445,16 +446,15 @@ export function PublicNavbar({
                         <span>Find My Pass</span>
                       </Link>
                       {waUrl ? (
-                        <a
+                        <WhatsAppActionButton
                           href={waUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={() => setOpen(false)}
-                          className="flex min-h-14 flex-col justify-center gap-1 rounded-2xl border border-border bg-card p-3 text-xs font-bold text-foreground transition-colors hover:border-primary/40"
+                          location="navbar_mobile_sheet"
+                          onAfterClick={() => setOpen(false)}
+                          className="flex min-h-14 flex-col justify-center gap-1 rounded-2xl border border-border bg-card p-3 text-left text-xs font-bold text-foreground transition-colors hover:border-primary/40"
                         >
                           <MessageCircle className="size-4 text-primary" aria-hidden />
                           <span>WhatsApp Us</span>
-                        </a>
+                        </WhatsAppActionButton>
                       ) : (
                         <Link
                           href="/contact"
@@ -604,7 +604,10 @@ const FOOTER_COLS: { titleKey: 'owners' | 'bookingHelp' | 'platform'; links: { l
       { label: 'BookTurfly vs Playo', href: '/vs/playo' },
       { label: 'BookTurfly vs Hudle', href: '/vs/hudle' },
       { label: 'Turf software by city', href: '/turf-booking-software' },
+      { label: 'Box cricket software', href: '/box-cricket-booking-software' },
       { label: 'Free owner tools', href: '/tools' },
+      { label: 'Squad cost splitter', href: '/tools/squad-cost-splitter' },
+      { label: 'Tournament bracket', href: '/tools/tournament-bracket' },
     ],
   },
   {
@@ -615,6 +618,7 @@ const FOOTER_COLS: { titleKey: 'owners' | 'bookingHelp' | 'platform'; links: { l
       { label: 'Find my booking', href: '/booking/lookup' },
       { label: 'For players', href: '/for-players' },
       { label: 'Owner guides & blog', href: '/blog' },
+      { label: 'Editorial team', href: '/authors/bookturfly-team' },
       { label: 'FAQ', href: '/faq' },
     ],
   },
@@ -623,6 +627,7 @@ const FOOTER_COLS: { titleKey: 'owners' | 'bookingHelp' | 'platform'; links: { l
     links: [
       { label: 'About', href: '/about' },
       { label: 'Contact', href: '/contact' },
+      { label: 'Cookies', href: '/cookies' },
       { label: 'Privacy', href: '/privacy' },
       { label: 'Terms', href: '/terms' },
       { label: 'Refunds', href: '/refund' },
@@ -656,15 +661,14 @@ export function PublicFooter({ locale = 'en' }: { locale?: Locale }) {
               <span className="break-all">{SITE_CONFIG.businessEmail}</span>
             </a>
             {waUrl ? (
-              <a
+              <WhatsAppActionButton
                 href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                location="footer"
                 className="inline-flex min-h-11 items-center gap-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary lg:min-h-0 lg:py-1"
               >
                 <MessageCircle className="size-3.5 shrink-0 text-primary" aria-hidden />
                 <span>WhatsApp BookTurfly</span>
-              </a>
+              </WhatsAppActionButton>
             ) : null}
           </div>
           <div className="mt-4 inline-flex items-center gap-2 border border-border bg-background px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">

@@ -4,22 +4,31 @@ import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
 import { TournamentBracketTool } from '@/components/tools/TournamentBracketTool';
 import { getGuardContext } from '@/lib/auth/guards';
-import { breadcrumbJsonLd, SITE_NAME } from '@/lib/seo';
+import { breadcrumbJsonLd, buildFaqJsonLd, SITE_NAME } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
+const TITLE = 'Box Cricket Tournament Bracket Maker';
+const DESCRIPTION =
+  'Generate random 4, 8, or 16-team knockout brackets for box cricket and 5v5 turf tournaments. Print a poster or share fixtures on WhatsApp.';
+
 export const metadata: Metadata = {
-  title: 'Free Box Cricket Tournament Bracket Generator (4, 8, 16 Teams)',
-  description:
-    'Generate random 4, 8, or 16-team knockout fixtures for box cricket and 5v5 turf tournaments in seconds. Free browser tool with WhatsApp share and print poster.',
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: '/tools/tournament-bracket' },
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
     url: '/tools/tournament-bracket',
-    title: `Free Box Cricket Tournament Bracket Generator | ${SITE_NAME}`,
-    description: 'Create printable and WhatsApp-ready knockout brackets for Indian turf tournaments with zero signup.',
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Box Cricket Tournament Bracket Generator' }],
+    title: `${TITLE} | ${SITE_NAME}`,
+    description: DESCRIPTION,
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Box Cricket Tournament Bracket Maker' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${TITLE} | ${SITE_NAME}`,
+    description: DESCRIPTION,
+    images: ['/opengraph-image'],
   },
 };
 
@@ -58,6 +67,7 @@ const FAQS = [
 
 export default async function TournamentBracketPage() {
   const ctx = await getGuardContext();
+  const faqSchema = buildFaqJsonLd(FAQS.map((f) => ({ question: f.q, answer: f.a })));
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
@@ -67,6 +77,14 @@ export default async function TournamentBracketPage() {
           __html: JSON.stringify(breadcrumbJsonLd('/tools/tournament-bracket')).replace(/</g, '\\u003c'),
         }}
       />
+      {faqSchema ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c'),
+          }}
+        />
+      ) : null}
       <PublicNavbar user={ctx.user} />
 
       <main id="main-content" className="flex-1 py-8 sm:py-14">
@@ -111,7 +129,7 @@ export default async function TournamentBracketPage() {
 
           <section aria-labelledby="bracket-faq-heading" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
             <h2 id="bracket-faq-heading" className="font-display text-lg font-bold text-foreground">
-              Quick answers
+              Tournament bracket questions
             </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               {FAQS.map((faq) => (

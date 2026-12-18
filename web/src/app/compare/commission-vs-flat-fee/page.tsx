@@ -13,17 +13,32 @@ import {
 import { formatInr, SITE_CONFIG } from '@/lib/site-config';
 
 export const metadata: Metadata = {
-  title: 'Commission Apps vs Flat-Fee Turf Booking Website',
+  title: 'Commission Apps vs Flat-Fee Turf Software',
   description:
-    'Compare 10% marketplace commissions against BookTurfly flat-fee direct booking software (₹1,499/month). Calculate your 15-booking break-even point for Indian sports turfs.',
+    'Compare 10% aggregator commissions against BookTurfly ₹1,499/mo flat booking software. Calculate break-even bookings for your turf.',
   alternates: { canonical: '/compare/commission-vs-flat-fee' },
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
     url: '/compare/commission-vs-flat-fee',
-    title: 'Commission Marketplaces vs Flat-Fee Direct Booking | BookTurfly',
+    title: 'Commission Apps vs Flat-Fee Turf Software | BookTurfly',
     description:
-      'Interactive 15-booking break-even calculator and feature comparison for Indian turf and box cricket owners.',
+      'Compare 10% aggregator commissions against BookTurfly ₹1,499/mo flat booking software. Calculate break-even bookings for your turf.',
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: 'Commission Apps vs Flat-Fee Turf Software | BookTurfly',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Commission Apps vs Flat-Fee Turf Software | BookTurfly',
+    description:
+      'Compare 10% aggregator commissions against BookTurfly ₹1,499/mo flat booking software.',
+    images: ['/opengraph-image'],
   },
 };
 

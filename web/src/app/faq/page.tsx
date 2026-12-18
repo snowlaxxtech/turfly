@@ -6,9 +6,9 @@ import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { SITE_CONFIG } from '@/lib/site-config';
 
-const TITLE = 'Frequently asked questions';
+const TITLE = 'Turf Booking Software & Direct UPI FAQs';
 const DESCRIPTION =
-  'Answers about live availability, 5-minute slot holds, Razorpay direct bank settlement (0% BookTurfly commission, negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), pay at venue, custom domains and owner support on BookTurfly.';
+  'Answers on 0% commission direct bookings, 5-min UPI holds, Razorpay 0.8% + GST partner payouts, Pay at Venue, and custom turf domains.';
 
 export const metadata: Metadata = {
   title: TITLE,

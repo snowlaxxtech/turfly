@@ -42,10 +42,11 @@ describe('SEO title, NAP consistency, blog crawlability, and competitor pages', 
     vi.unstubAllEnvs();
   });
 
-  it('uses the commercial homepage title tag without duplicating brand name', () => {
+  it('uses the commercial homepage title tag without duplicating brand name and stays under 60 chars', () => {
     expect(HOME_SEO_TITLE).toBe(
-      'Zero-Commission Turf Booking Software & Website for India | BookTurfly'
+      '0% Commission Turf Booking Software India | BookTurfly'
     );
+    expect(HOME_SEO_TITLE.length).toBeLessThanOrEqual(60);
   });
 
   it('emits a single canonical NAP phone (+919225133102) across Organization and ContactPage JSON-LD', () => {

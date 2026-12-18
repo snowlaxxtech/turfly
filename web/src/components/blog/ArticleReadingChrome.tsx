@@ -11,6 +11,7 @@ import {
   MessageSquareText,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { WhatsAppActionButton } from '@/components/common/WhatsAppAction';
 import { trackVercelEvent } from '@/lib/analytics/vercel';
 import { cn } from '@/lib/utils';
 
@@ -284,15 +285,15 @@ export function ShareArticleBar({
 
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
-      <a
+      <WhatsAppActionButton
         href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
+        event="blog_share_clicked"
+        location={`blog_${slug}`}
         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 text-xs font-semibold text-primary transition-colors hover:border-primary/50 hover:bg-primary/15"
       >
         <MessageCircle className="size-3.5 shrink-0" aria-hidden />
         Share on WhatsApp
-      </a>
+      </WhatsAppActionButton>
 
       <button
         type="button"

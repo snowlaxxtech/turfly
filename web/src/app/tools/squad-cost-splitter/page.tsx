@@ -4,22 +4,31 @@ import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
 import { SquadCostSplitterTool } from '@/components/tools/SquadCostSplitterTool';
 import { getGuardContext } from '@/lib/auth/guards';
-import { breadcrumbJsonLd, SITE_NAME } from '@/lib/seo';
+import { breadcrumbJsonLd, buildFaqJsonLd, SITE_NAME } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
+const TITLE = 'Turf Squad Cost Splitter & UPI Card';
+const DESCRIPTION =
+  'Split box cricket, 5v5 football, or pickleball turf fees across 2 to 24 players and copy a WhatsApp split card with captain UPI ID. Free.';
+
 export const metadata: Metadata = {
-  title: 'Free Turf Squad Cost Splitter & WhatsApp UPI Calculator',
-  description:
-    'Split box cricket, 5v5 football, or pickleball turf slot costs per player in seconds. Copy a WhatsApp squad split card with optional captain UPI ID.',
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: '/tools/squad-cost-splitter' },
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
     url: '/tools/squad-cost-splitter',
-    title: `Free Turf Squad Cost Splitter | ${SITE_NAME}`,
-    description: 'Split turf slot cost + extras across 2 to 24 players and share a ready-to-forward WhatsApp card.',
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Turf Squad Cost Splitter' }],
+    title: `${TITLE} | ${SITE_NAME}`,
+    description: DESCRIPTION,
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Turf Squad Cost Splitter & UPI Card' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${TITLE} | ${SITE_NAME}`,
+    description: DESCRIPTION,
+    images: ['/opengraph-image'],
   },
 };
 
@@ -58,6 +67,7 @@ const FAQS = [
 
 export default async function SquadCostSplitterPage() {
   const ctx = await getGuardContext();
+  const faqSchema = buildFaqJsonLd(FAQS.map((f) => ({ question: f.q, answer: f.a })));
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
@@ -67,6 +77,14 @@ export default async function SquadCostSplitterPage() {
           __html: JSON.stringify(breadcrumbJsonLd('/tools/squad-cost-splitter')).replace(/</g, '\\u003c'),
         }}
       />
+      {faqSchema ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqSchema).replace(/</g, '\\u003c'),
+          }}
+        />
+      ) : null}
       <PublicNavbar user={ctx.user} />
 
       <main id="main-content" className="flex-1 py-8 sm:py-14">
@@ -111,7 +129,7 @@ export default async function SquadCostSplitterPage() {
 
           <section aria-labelledby="splitter-faq-heading" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
             <h2 id="splitter-faq-heading" className="font-display text-lg font-bold text-foreground">
-              Quick answers
+              Squad cost splitter questions
             </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-3">
               {FAQS.map((faq) => (

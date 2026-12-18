@@ -214,7 +214,17 @@ export function LiveTurfSitePreview({
   const activeSport = SPORT_CATEGORIES[sport];
   const theme = TEMPLATE_STYLES[styleId];
 
-  const signupHref = `/owner/signup?venue=${encodeURIComponent(displayName)}&sport=${encodeURIComponent(sport)}&style=${encodeURIComponent(styleId)}`;
+  const saveDraftAndTrack = (location: string) => {
+    try {
+      window.sessionStorage.setItem(
+        'turfly:signup_draft',
+        JSON.stringify({ venue: displayName, sport, style: styleId, plan: '' })
+      );
+    } catch {
+      // Ignore storage errors in private browsing.
+    }
+    trackHomeEvent('cta_get_turf_online', location);
+  };
 
   return (
     <div className="grid gap-5 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-10">
@@ -323,8 +333,8 @@ export function LiveTurfSitePreview({
         </div>
 
         <Link
-          href={signupHref}
-          onClick={() => trackHomeEvent('cta_get_turf_online', 'live_preview_cta')}
+          href="/owner/signup"
+          onClick={() => saveDraftAndTrack('live_preview_cta')}
           className="mt-5 hidden min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 lg:inline-flex"
         >
           <span className="truncate">Launch &ldquo;{displayName}&rdquo;</span>
@@ -517,8 +527,8 @@ export function LiveTurfSitePreview({
                 Powered by bookturfly.in
               </span>
               <Link
-                href={signupHref}
-                onClick={() => trackHomeEvent('cta_get_turf_online', 'live_preview_mobile_cta')}
+                href="/owner/signup"
+                onClick={() => saveDraftAndTrack('live_preview_mobile_cta')}
                 className="inline-flex items-center gap-1 font-bold text-primary hover:underline lg:hidden"
               >
                 Use this site <ArrowRight className="size-3.5" aria-hidden />

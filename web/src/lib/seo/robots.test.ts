@@ -27,11 +27,13 @@ describe('robots.txt builder', () => {
     }
   });
 
-  it('closes booking passes and demo samples and names real public routes only', () => {
+  it('closes booking passes and internal admin/auth/api routes while opening public and demo paths', () => {
     const txt = buildRobotsTxt({ siteUrl: SITE });
     expect(txt).toContain('Disallow: /b/');
-    expect(txt).toContain('Disallow: /demo/');
-    expect(txt).toContain('Disallow: /demo-website');
+    expect(txt).toContain('Disallow: /admin/');
+    expect(txt).toContain('Disallow: /auth/');
+    expect(txt).not.toContain('Disallow: /demo/');
+    expect(txt).not.toContain('Disallow: /demo-website');
     // /pricing and /legal do not exist as routes and must not be advertised.
     expect(ROBOTS_EXPLICIT_PUBLIC_PATHS).not.toContain('/pricing' as never);
     expect(ROBOTS_EXPLICIT_PUBLIC_PATHS).not.toContain('/legal' as never);

@@ -14,7 +14,6 @@ import { designFontVariables } from '@/lib/design/fonts';
 import {
   buildItemListJsonLd,
   buildOrganizationJsonLd,
-  buildSoftwareApplicationJsonLd,
   buildWebsiteJsonLd,
   HOME_SEO_TITLE,
   SITE_DESCRIPTION,
@@ -81,7 +80,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: HOME_SEO_TITLE,
-    description: '0% booking commission. Branded turf booking software, live calendar, and direct UPI payouts in 2-3 hours.',
+    description: '0% booking commission. Branded turf booking website, live calendar & direct UPI payouts in 2-3 hours.',
     images: ['/opengraph-image'],
   },
   robots: indexingEnabled
@@ -159,10 +158,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(buildItemListJsonLd(appUrl)).replace(/</g, '\\u003c') }}
-            />
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{ __html: JSON.stringify(buildSoftwareApplicationJsonLd(appUrl)).replace(/</g, '\\u003c') }}
             />
             {children}
             <DeferredBrowserChrome />

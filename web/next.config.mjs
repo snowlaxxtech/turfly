@@ -22,6 +22,7 @@ const nextConfig = {
   outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
   productionBrowserSourceMaps: canUploadSourceMaps,
+  htmlLimitedBots: /.*/,
   images: {
     // Cache optimized venue photos for 31 days at the CDN/edge to minimize Supabase Storage egress.
     minimumCacheTTL: 2678400,

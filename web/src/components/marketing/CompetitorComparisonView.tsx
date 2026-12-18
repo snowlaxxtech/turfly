@@ -381,7 +381,7 @@ export function CompetitorComparisonView({ profile }: CompetitorComparisonViewPr
               {formatInr(annualMonthlyEquivalent())}/mo annual
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
-              Own your direct turf bookings in 2-3 hours.
+              Switch from {profile.name} in 2-3 hours.
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">
               Create unlimited free venue drafts, test your live mobile calendar, and publish your branded booking site with direct Razorpay payouts or Pay at Venue.

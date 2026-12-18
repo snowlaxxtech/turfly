@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
+import { WhatsAppActionButton } from '@/components/common/WhatsAppAction';
 import { resolveAppUrl } from '@/lib/app-url';
 import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd, buildContactPageJsonLd } from '@/lib/seo';
@@ -194,11 +195,10 @@ export default async function ContactPage() {
               </a>
 
               {waUrl ? (
-                <a
+                <WhatsAppActionButton
                   href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex min-h-11 flex-col justify-between rounded-3xl border border-primary bg-primary p-5 text-primary-foreground transition-colors hover:bg-primary/90"
+                  location="contact_card"
+                  className="group flex min-h-11 flex-col justify-between rounded-3xl border border-primary bg-primary p-5 text-left text-primary-foreground transition-colors hover:bg-primary/90"
                 >
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-primary-foreground/85">
                     <MessageCircle className="size-4 shrink-0" aria-hidden />
@@ -208,7 +208,7 @@ export default async function ContactPage() {
                   <p className="mt-1 text-xs text-primary-foreground/85">
                     Quick onboarding on {SITE_CONFIG.businessPhoneDisplay}
                   </p>
-                </a>
+                </WhatsAppActionButton>
               ) : null}
             </div>
           </div>

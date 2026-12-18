@@ -10,6 +10,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
+import { WhatsAppActionButton } from '@/components/common/WhatsAppAction';
 import { FloodlitParallaxHero } from '@/components/home/FloodlitParallaxHero';
 import { HomeInteractiveShowcase } from '@/components/home/HomeInteractiveShowcase';
 import { HomePricingSavings } from '@/components/home/HomePricingSavings';
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     absolute: HOME_SEO_TITLE,
   },
   description:
-    'Zero-commission turf booking software and branded booking website for Indian box cricket, football, and multi-sport arenas. Flat ₹1,499/month, 5-minute UPI slot holds, and direct bank payouts.',
+    'Zero-commission turf booking software for Indian sports turfs. Branded website, 5-min UPI holds & cash desk at ₹1,499/mo.',
   keywords: [
     'turf booking software India',
     'zero commission turf booking website',
@@ -49,21 +50,21 @@ export const metadata: Metadata = {
     url: '/',
     title: HOME_SEO_TITLE,
     description:
-      'Zero-commission turf booking software for Indian arenas. Branded booking website, 5-minute UPI holds, walk-in caretaker sync, and direct bank payouts live in 2-3 hours.',
+      'Zero-commission turf booking software for Indian sports turfs. Branded website, 5-min UPI holds & cash desk at ₹1,499/mo.',
     images: [
       {
         url: '/opengraph-image',
         width: 1200,
         height: 630,
         type: 'image/png',
-        alt: 'BookTurfly - Zero-Commission Turf Booking Software & Website for India',
+        alt: 'BookTurfly Zero-Commission Turf Booking Software',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
     title: HOME_SEO_TITLE,
-    description: 'Zero-commission turf booking software & branded booking website for India. Flat ₹1,499/mo.',
+    description: 'Zero-commission turf booking software & website for Indian arenas. Flat ₹1,499/mo.',
     images: ['/opengraph-image'],
   },
 };
@@ -310,14 +311,13 @@ export default async function HomePage() {
               </TrackedCtaLink>
 
               {waUrl ? (
-                <a
+                <WhatsAppActionButton
                   href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  location="footer_cta"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
                 >
                   <MessageCircle className="size-4" aria-hidden /> WhatsApp
-                </a>
+                </WhatsAppActionButton>
               ) : null}
 
               <a
@@ -346,16 +346,15 @@ export default async function HomePage() {
             Try Your Turf Demo <ArrowRight className="size-3.5" aria-hidden />
           </TrackedCtaLink>
           {waUrl ? (
-            <a
+            <WhatsAppActionButton
               href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              location="mobile_sticky_bar"
               className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-4 text-xs font-bold text-foreground shadow-xs hover:bg-muted"
               aria-label="WhatsApp BookTurfly"
             >
               <MessageCircle className="size-4 text-primary" aria-hidden />
               WhatsApp Us
-            </a>
+            </WhatsAppActionButton>
           ) : null}
         </div>
       </div>

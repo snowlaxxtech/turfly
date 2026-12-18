@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import AuthForm from '@/components/common/AuthForm';
 import { getGuardContext, resolveAuthenticatedHome } from '@/lib/auth/guards';
 
-export const metadata = { title: 'Owner sign-in' };
+export const metadata = { title: 'Owner sign-in', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function OwnerLoginPage({

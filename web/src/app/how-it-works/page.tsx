@@ -9,7 +9,7 @@ import { breadcrumbJsonLd } from '@/lib/seo';
 export const metadata = {
   title: 'How BookTurfly works',
   description:
-    'See how a venue shares its own booking link and how players open it, hold a slot, pay via UPI or at venue and get a pass. Owners run the schedule from one console.',
+    'See how a turf shares its own booking link so players pick a live court, hold a slot for 5 minutes, pay via UPI or at venue, and avoid double bookings.',
   alternates: { canonical: '/how-it-works' },
   openGraph: {
     title: 'How BookTurfly works',

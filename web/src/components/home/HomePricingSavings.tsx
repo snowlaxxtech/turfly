@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { BRAND_CONFIG, brandWhatsAppHref } from '@/config/brand';
+import { WhatsAppActionButton } from '@/components/common/WhatsAppAction';
 import { TrackedCtaLink } from '@/components/home/HomeTrackers';
 import { formatInr } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
@@ -214,15 +215,14 @@ export function HomePricingSavings() {
                 </li>
               ))}
             </ul>
-            <a
+            <WhatsAppActionButton
               href={dfyWaUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              location="pricing_dfy"
               className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-xs font-bold text-foreground transition-colors hover:border-primary/45 hover:text-primary"
             >
               <MessageCircle className="size-4 text-primary" aria-hidden />
               Ask About DFY Setup on WhatsApp
-            </a>
+            </WhatsAppActionButton>
           </article>
         </div>
       </div>
@@ -332,16 +332,15 @@ export function HomePricingSavings() {
                 </label>
               ) : null}
 
-              <a
+              <WhatsAppActionButton
                 href={customQuoteWaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setQuoteOpen(false)}
+                location="pricing_custom_quote"
+                onAfterClick={() => setQuoteOpen(false)}
                 className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/90"
               >
                 <MessageCircle className="size-4" aria-hidden />
                 Send Quote Request on WhatsApp
-              </a>
+              </WhatsAppActionButton>
             </div>
           </div>
         </div>

@@ -5,23 +5,23 @@ import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
 import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd } from '@/lib/seo';
 
-const TITLE = 'Free tools for turf owners';
+const TITLE = 'Free Turf Owner Tools & Calculators';
 const DESCRIPTION =
-  'Five free BookTurfly tools for venue owners and captains: WhatsApp slot generator, turf pricing calculator, Google review QR poster, box cricket tournament bracket generator, and squad cost splitter. Zero login required.';
+  'Five free browser tools for turf owners & captains: WhatsApp slot generator, pricing calculator, review QR, tournament bracket & split.';
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: '/tools' },
   openGraph: {
-    title: TITLE,
+    title: `${TITLE} | BookTurfly`,
     description: DESCRIPTION,
     url: '/tools',
-    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'BookTurfly' }],
+    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'BookTurfly Free Turf Owner Tools' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: TITLE,
+    title: `${TITLE} | BookTurfly`,
     description: DESCRIPTION,
     images: ['/brand/turfly-og.png'],
   },

@@ -4,6 +4,7 @@ import * as React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, IndianRupee, MessageCircle, ShieldCheck, Smartphone } from 'lucide-react';
+import { WhatsAppActionButton } from '@/components/common/WhatsAppAction';
 import { brandWhatsAppHref, BRAND_CONFIG } from '@/config/brand';
 
 export interface FloodlitParallaxHeroProps {
@@ -76,12 +77,14 @@ export function FloodlitParallaxHero({ monthlyPrice }: FloodlitParallaxHeroProps
       >
         <Image
           src="/brand/hero-floodlit-turf.jpg"
-          alt=""
-          fill
+          alt="Floodlit Indian football and box cricket sports turf at night"
+          title="Floodlit Indian sports turf on BookTurfly"
+          width={1600}
+          height={900}
           priority
           sizes="100vw"
-          quality={85}
-          className="object-cover object-[center_62%]"
+          quality={80}
+          className="h-full w-full object-cover object-[center_62%]"
         />
       </div>
 
@@ -127,15 +130,14 @@ export function FloodlitParallaxHero({ monthlyPrice }: FloodlitParallaxHeroProps
               See Your Turf Demo <ArrowRight className="size-4" aria-hidden />
             </Link>
 
-            <a
+            <WhatsAppActionButton
               href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              location="hero_floodlit"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/[0.08] px-5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/[0.15]"
             >
               <MessageCircle className="size-4 text-[#4ADE80]" aria-hidden />
               WhatsApp Us
-            </a>
+            </WhatsAppActionButton>
           </div>
 
           <p className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs font-medium text-slate-300 lg:justify-start">

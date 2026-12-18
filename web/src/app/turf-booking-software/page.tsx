@@ -25,9 +25,9 @@ import {
 import { CITY_HUBS, CITY_REGIONS } from '@/lib/seo/city-hubs';
 import { annualMonthlyEquivalent, formatInr, SITE_CONFIG } from '@/lib/site-config';
 
-const PAGE_TITLE = 'Turf Booking Software Across India - 0% Commission';
+const PAGE_TITLE = 'Turf Booking Software Across India (0% Fee)';
 const PAGE_DESCRIPTION =
-  'Compare zero-commission turf booking software across India\'s 24 highest-demand turf markets. Live 5-minute UPI holds, direct bank settlement, and flat ₹1,499/month pricing.';
+  'Zero-commission turf booking software for 24 Indian cities. Live 5-min UPI holds, direct bank payouts, and flat ₹1,499/month pricing.';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -195,7 +195,7 @@ export default async function TurfBookingSoftwarePillarPage() {
 
             <div className="max-w-4xl">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
-                12 Indian turf markets / {SITE_CONFIG.commissionPercent}% booking commission
+                24 Indian turf markets / {SITE_CONFIG.commissionPercent}% booking commission
               </p>
               <h1 className="mt-3 font-display text-4xl font-bold leading-[1.06] tracking-[-0.03em] text-foreground sm:text-5xl">
                 Turf booking software built for{' '}
@@ -303,24 +303,24 @@ export default async function TurfBookingSoftwarePillarPage() {
                               {hub.name}
                             </Link>
                           </h4>
-                          <p className="mt-0.5 text-xs font-medium text-muted-foreground">{hub.state}</p>
+                          <p className="mt-0.5 text-xs font-medium text-muted-foreground">{hub.state}.</p>
                         </div>
                         <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">
-                          0% commission
+                          0% commission.
                         </span>
                       </div>
 
                       <div className="mt-4 rounded-2xl border border-border bg-secondary/50 p-3.5">
                         <div className="flex items-baseline justify-between gap-2 text-xs">
-                          <span className="font-semibold text-muted-foreground">Typical prime range</span>
+                          <span className="font-semibold text-muted-foreground">Prime hours:</span>
                           <span className="font-display text-sm font-bold text-foreground">
-                            {hub.typicalPrimeRateInr}
+                            {hub.typicalPrimeRateInr}.
                           </span>
                         </div>
                         <div className="mt-1.5 flex items-baseline justify-between gap-2 text-xs">
-                          <span className="text-muted-foreground">Typical day range</span>
+                          <span className="text-muted-foreground">Day hours:</span>
                           <span className="font-semibold text-muted-foreground">
-                            {hub.typicalDayRateInr}
+                            {hub.typicalDayRateInr}.
                           </span>
                         </div>
                       </div>

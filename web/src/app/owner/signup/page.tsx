@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import OwnerSignupForm from '@/components/owner/OwnerSignupForm';
 import { getGuardContext } from '@/lib/auth/guards';
 
-export const metadata = { title: "Let's get your venue online" };
+export const metadata = { title: "Let's get your venue online", robots: { index: false, follow: false } };
 export const maxDuration = 30;
 export const dynamic = 'force-dynamic';
 

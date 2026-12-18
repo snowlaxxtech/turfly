@@ -10,9 +10,9 @@ import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import WhatsAppSlotGenerator from './WhatsAppSlotGenerator';
 
-const TITLE = 'WhatsApp turf slot availability message generator';
+const TITLE = 'WhatsApp Turf Slot Broadcast Generator';
 const DESCRIPTION =
-  'Free WhatsApp slot availability broadcast generator for Indian turf owners. Pick open hours from 6 AM to 11 PM, set day and floodlight prices, and copy or share in one tap.';
+  'Create formatted WhatsApp turf slot availability updates for 6 AM to 11 PM with day and floodlight rates in INR. Free, no signup.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -29,14 +29,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: 'BookTurfly',
-    title: TITLE,
+    title: `${TITLE} | BookTurfly`,
     description: DESCRIPTION,
     url: '/tools/whatsapp-slot-generator',
-    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'BookTurfly' }],
+    images: [{ url: '/brand/turfly-og.png', width: 1200, height: 630, alt: 'WhatsApp Turf Slot Broadcast Generator' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: TITLE,
+    title: `${TITLE} | BookTurfly`,
     description: DESCRIPTION,
     images: ['/brand/turfly-og.png'],
   },
@@ -73,21 +73,12 @@ export default async function WhatsAppSlotGeneratorPage() {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'WebApplication',
+        '@type': 'WebPage',
         name: TITLE,
         url: `${appUrl}/tools/whatsapp-slot-generator`,
         description: DESCRIPTION,
-        applicationCategory: 'BusinessApplication',
-        operatingSystem: 'Any',
-        browserRequirements: 'Requires JavaScript',
+        inLanguage: 'en-IN',
         isAccessibleForFree: true,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
-        featureList: [
-          'Toggle open hourly slots from 6 AM to 11 PM',
-          'Separate day and evening floodlight pricing in INR',
-          'One-tap copy or direct Open in WhatsApp link',
-          'Runs locally in your browser with no account required',
-        ],
       },
       {
         '@type': 'FAQPage',
@@ -165,7 +156,7 @@ export default async function WhatsAppSlotGeneratorPage() {
             <div className="mx-auto max-w-2xl text-center">
               <Badge variant="secondary">Questions</Badge>
               <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-foreground">
-                Straight answers
+                WhatsApp slot generator questions
               </h2>
             </div>
             <div className="mx-auto mt-6 max-w-3xl space-y-2">
@@ -206,6 +197,12 @@ export default async function WhatsAppSlotGeneratorPage() {
                 className="inline-flex h-12 items-center gap-2 rounded-2xl border border-border px-4 text-xs font-bold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
               >
                 <Calculator className="size-4" aria-hidden /> Pricing calculator
+              </Link>
+              <Link
+                href="/blog/whatsapp-business-setup-and-quick-replies-for-turfs"
+                className="inline-flex h-12 items-center gap-2 rounded-2xl border border-border px-4 text-xs font-bold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+              >
+                WhatsApp playbook
               </Link>
             </div>
           </div>

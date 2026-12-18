@@ -6,9 +6,9 @@ import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { businessEmailHref, businessPhoneHref, SITE_CONFIG } from '@/lib/site-config';
 
-const TITLE = 'About BookTurfly';
+const TITLE = 'About BookTurfly Direct Turf Booking Platform';
 const DESCRIPTION =
-  'BookTurfly builds branded booking websites and one calm operations console for turf and sports venue owners in India.';
+  'BookTurfly builds zero-commission turf booking websites and calm walk-in calendars for Indian box cricket, football, and multi-sport arenas.';
 
 export const metadata: Metadata = {
   title: TITLE,

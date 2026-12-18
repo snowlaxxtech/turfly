@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { BlogCoverArt } from '@/components/blog/BlogCoverArt';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
+import { WhatsAppActionButton } from '@/components/common/WhatsAppAction';
 import { getGuardContext } from '@/lib/auth/guards';
 import { BLOG_ARTICLES, type BlogArticle } from '@/lib/blog/articles';
 import { resolveAppUrl } from '@/lib/app-url';
@@ -30,8 +31,8 @@ type RichBlogArticle = BlogArticle & {
 };
 
 const AUTHOR_PATH = '/authors/bookturfly-team';
-const AUTHOR_TITLE = `${SITE_CONFIG.founderName} - ${SITE_CONFIG.founderRole}, ${SITE_NAME}`;
-const AUTHOR_DESCRIPTION = `${SITE_CONFIG.founderName} (${SITE_CONFIG.founderRole}) publishes practical playbooks on 0% commission direct turf booking systems, Indian UPI settlement, and local SEO for sports venues at ${SITE_CONFIG.brandDomain}.`;
+const AUTHOR_TITLE = `${SITE_CONFIG.founderName} - Editorial & Product Desk`;
+const AUTHOR_DESCRIPTION = `Guides by the ${SITE_CONFIG.founderName} on 0% commission direct turf booking websites, UPI settlement, and local Google Maps SEO at ${SITE_CONFIG.brandDomain}.`;
 
 export const metadata: Metadata = {
   title: AUTHOR_TITLE,
@@ -247,15 +248,14 @@ export default async function BookTurflyTeamAuthorPage() {
                     </Link>
 
                     {waLink ? (
-                      <a
+                      <WhatsAppActionButton
                         href={waLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        location="author_page"
                         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 text-xs font-semibold text-primary transition-colors hover:border-primary/50"
                       >
                         <MessageCircle className="size-3.5" aria-hidden />
                         WhatsApp Business
-                      </a>
+                      </WhatsAppActionButton>
                     ) : null}
 
                     <a

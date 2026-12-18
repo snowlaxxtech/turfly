@@ -26,13 +26,16 @@ export function resolveBlogCoverAlt(
   category: BlogCategory | string,
   coverAlt?: string
 ): string {
-  if (coverAlt && coverAlt.trim().length > 0) {
-    return coverAlt.trim();
-  }
-  if (title && title.trim().length > 0) {
-    return `${title.trim()} - BookTurfly ${category} guide for Indian turf owners`;
-  }
-  return `BookTurfly ${category} playbook photography`;
+  const raw =
+    coverAlt && coverAlt.trim().length > 0
+      ? coverAlt.trim()
+      : title && title.trim().length > 0
+        ? `${title.trim()} - BookTurfly`
+        : `BookTurfly ${category} guide`;
+  if (raw.length <= 92) return raw;
+  const trimmed = raw.slice(0, 89);
+  const lastSpace = trimmed.lastIndexOf(' ');
+  return (lastSpace > 45 ? trimmed.slice(0, lastSpace) : trimmed).trim();
 }
 
 export interface BlogCoverArtProps {
@@ -75,8 +78,9 @@ export function BlogCoverArt({
       <img
         src={src}
         alt={alt}
-        width={1376}
-        height={768}
+        title={alt}
+        width={1080}
+        height={603}
         loading={priority ? 'eager' : 'lazy'}
         decoding={priority ? 'sync' : 'async'}
         fetchPriority={priority ? 'high' : undefined}

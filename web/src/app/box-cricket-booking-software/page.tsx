@@ -11,9 +11,9 @@ import { SITE_CONFIG, formatInr } from '@/lib/site-config';
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: 'Box Cricket Booking Software & Website for India (0% Commission)',
+  title: 'Box Cricket Booking Software (0% Commission)',
   description:
-    'Built for Indian box cricket arenas: cross-midnight 11 PM to 2 AM slots, 5-minute UPI holds, 35% advance, combined pitch locks, and caretaker cash handovers at ₹1,499/month flat.',
+    'Box cricket turf software for India: late-night 2 AM slots, 5-min UPI holds, 35% advance, combined cages & cash desk at ₹1,499/mo.',
   keywords: [
     'box cricket booking software India',
     'box cricket turf website',
@@ -36,16 +36,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: '/box-cricket-booking-software',
-    title: `Box Cricket Booking Software & Website for India | ${SITE_NAME}`,
+    title: `Box Cricket Booking Software (0% Commission) | ${SITE_NAME}`,
     description:
-      '0% booking commission, late-night 2 AM box cricket scheduling, 5-minute UPI holds, and direct Razorpay bank settlement.',
+      'Box cricket turf software for India: late-night 2 AM slots, 5-min UPI holds, 35% advance & cash tracking.',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'BookTurfly Box Cricket Booking Software' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `Box Cricket Booking Software & Website for India | ${SITE_NAME}`,
+    title: `Box Cricket Booking Software (0% Commission) | ${SITE_NAME}`,
     description:
-      '0% commission box cricket software with 2 AM night-slot pricing, 5-minute UPI holds, and caretaker cash handovers.',
+      'Box cricket turf software with 2 AM night-slot pricing, 5-min UPI holds, and caretaker cash handovers.',
     images: ['/opengraph-image'],
   },
 };
@@ -134,9 +134,9 @@ export default function BoxCricketBookingSoftwarePage() {
               Built for Indian Box Cricket Arenas
             </p>
             <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-foreground sm:text-5xl">
-              Box cricket booking software
+              Box cricket booking software{' '}
               <span className="mt-1.5 block font-serif font-normal italic text-primary">
-                made for night floodlights &amp; zero commission.
+                for night floodlights.
               </span>
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
@@ -202,7 +202,7 @@ export default function BoxCricketBookingSoftwarePage() {
         <section className="bg-card py-14 sm:py-20">
           <div className="container-wide max-w-3xl space-y-4">
             <h2 className="font-display text-2xl font-semibold text-foreground sm:text-3xl">
-              Frequently asked questions
+              Box cricket software questions
             </h2>
             {FAQS.map((faq) => (
               <div key={faq.question} className="rounded-2xl border border-border bg-background p-5">

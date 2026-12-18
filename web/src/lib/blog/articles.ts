@@ -361,7 +361,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         id: 'multi-sport-scheduling-without-double-bookings',
-        heading: 'Scheduling cricket, football, and pickleball on one clash-free calendar',
+        heading: 'Cricket, football, and pickleball on one live calendar',
         paragraphs: [
           'Multi-sport venues fail operationally when caretakers juggle separate notebooks for Cricket Bay 1, Football 7v7 (which combines Bay 1 + Bay 2), and Pickleball Courts A & B. One Friday evening mix-up wipes out an entire week of goodwill.',
           'Configure each physical court cleanly on your [BookTurfly turf booking software](/turf-booking-software) with sport-specific hourly grids, clear lighting surcharges, and [5-minute Postgres slot holds](/blog/stop-double-bookings-with-upi-slot-holds). When a captain selects "Pickleball Court 1" on your branded website, they see only pickleball rates and availability while your caretaker sees all courts side-by-side on one mobile screen.',
@@ -543,7 +543,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     excerpt:
       'Keep discovery apps for empty Tuesday afternoons if you want, and move regular Friday-night squads onto your own 0% commission turf booking link.',
     description:
-      'Practical playbook for Indian turf owners to shift repeat evening and weekend squads from 15% commission apps to their own 0% commission direct booking URL.',
+      'Shift repeat weekend teams off 15% commission apps onto your own 0% commission direct turf booking website without losing new discovery.',
     category: 'Revenue & Pricing',
     coverTheme: 'direct-bookings',
     coverImage: '/blog/revenue-pricing-turf.jpg',
@@ -681,7 +681,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       'Double bookings happen when static WhatsApp UPI QR codes and paper registers operate out of sync. Replacing static QRs with a live Postgres-backed calendar and automatic 5-minute UPI slot holds locks a court during checkout and releases it automatically if payment is abandoned.',
     takeaways: [
       'Most double bookings happen when one captain sends a WhatsApp UPI screenshot while desk staff writes another team into the paper notebook.',
-      'A 10-minute automatic Postgres slot hold locks the exact court during checkout and reopens it cleanly if payment is not completed.',
+      'A 5-minute automatic Postgres slot hold locks the exact court during checkout and reopens it cleanly if payment is not completed.',
       'Logging walk-ins and online bookings on one shared live calendar stops morning-to-evening shift-change clashes.',
     ],
     sections: [
@@ -705,7 +705,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           headers: ['Failure point', 'Paper register + Static QR', 'BookTurfly live calendar + 5-min hold'],
           rows: [
             ['Two teams paying at once', 'Both QR payments succeed -> clash', 'Second captain sees slot locked immediately'],
-            ['Abandoned UPI checkout', 'Owner manually chases WhatsApp status', 'Hold auto-expires after 10 mins -> slot reopens'],
+            ['Abandoned UPI checkout', 'Owner manually chases WhatsApp status', 'Hold auto-expires after 5 mins -> slot reopens'],
             ['Caretaker walk-in cash', 'Written in notebook; owner unaware', '2-tap desk entry blocks public website instantly'],
             ['Payment verification', 'Easy-to-fake payment screenshots', 'Signed webhook confirms exact paise amount'],
           ],
@@ -719,7 +719,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         ],
         steps: [
           {
-            title: 'Player taps an open slot -> exclusive 10-minute lock starts',
+            title: 'Player taps an open slot -> exclusive 5-minute lock starts',
             detail:
               'The moment a captain selects 8:00 PM to 9:00 PM on Court 1, Postgres places an exclusive **5-minute hold** on that court and hour. Neither another online player nor your front desk can book over it.',
           },
@@ -734,9 +734,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
               'Once captured, the hold converts into a confirmed booking with an opaque pass link and updates the caretaker live schedule immediately.',
           },
           {
-            title: 'Abandoned checkouts auto-release at minute 10',
+            title: 'Abandoned checkouts auto-release at minute 5',
             detail:
-              'If the captain gets distracted or cancels inside their UPI app, the lock expires cleanly after **10 minutes** and the slot goes back live with zero manual cleanup.',
+              'If the captain gets distracted or cancels inside their UPI app, the lock expires cleanly after **5 minutes** and the slot goes back live with zero manual cleanup.',
           },
         ],
       },
@@ -757,7 +757,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       {
         question: 'What happens if a player starts booking and never completes UPI payment?',
         answer:
-          'The 10-minute database hold automatically expires and the slot becomes bookable again without any manual cleanup by your staff.',
+          'The 5-minute database hold automatically expires and the slot becomes bookable again without any manual cleanup by your staff.',
       },
       {
         question: 'Can my caretaker still take cash walk-in bookings without causing clashes?',
@@ -889,7 +889,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     excerpt:
       'New captains hesitate to pay advances for a turf they have not seen. Shoot and upload a 5-point Google 360 virtual tour of your grass and floodlights.',
     description:
-      'Practical guide for Indian turf owners to shoot, stitch, and upload a 5-point 360-degree virtual tour of their turf onto Google Maps for higher booking trust.',
+      'Step-by-step guide to shoot, stitch, and upload a 5-point 360-degree virtual tour of your turf onto Google Maps to lift advance booking trust.',
     category: 'Local SEO & Maps',
     coverTheme: 'virtual-tour',
     coverImage: '/blog/local-seo-maps-turf.jpg',
@@ -1841,7 +1841,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     excerpt:
       'Flat all-day rates leave Tuesday afternoons empty and underprice Saturday 8 PM nights. Use this 3-tier Indian turf pricing grid to lift profit 25%.',
     description:
-      'Data-backed 3-tier turf slot pricing strategy for Indian box cricket and football venues to balance weekday off-peak fill rates and weekend floodlight revenue.',
+      '3-tier turf slot pricing strategy for Indian box cricket and football venues to fill weekday off-peak slots and maximize floodlight revenue.',
     category: 'Revenue & Pricing',
     coverTheme: 'dynamic-pricing',
     coverImage: '/blog/revenue-pricing-turf.jpg',
@@ -2198,7 +2198,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     excerpt:
       'Skip 3-week agency delays. Follow BookTurfly same-day 2-3 hour checklist to go live with a branded booking site, 5-minute slot holds, and caretaker desk.',
     description:
-      'Hour-by-hour same-day 2-3 hour launch checklist showing how Indian turf owners get their branded website, live calendar, and direct UPI desk live on BookTurfly.',
+      'Same-day 2-3 hour checklist showing how Indian turf owners launch their branded booking website, live calendar, and direct UPI desk cleanly.',
     category: 'Brand & Setup',
     coverTheme: 'launch-48h',
     coverImage: '/blog/brand-setup-turf.jpg',
@@ -2283,7 +2283,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         callout: {
           variant: 'tip',
           title: 'Day-1 Pay-at-Venue fallback means zero launch delays',
-          body: 'Do not wait two weeks for bank or gateway paperwork to launch your booking website. Pay-at-Venue works cleanly out of the box on Day 1 with real 10-minute calendar locks, and online UPI activates the moment your venue merchant connection finishes.',
+          body: 'Do not wait two weeks for bank or gateway paperwork to launch your booking website. Pay-at-Venue works cleanly out of the box on Day 1 with real 5-minute calendar locks, and online UPI activates the moment your venue merchant connection finishes.',
         },
       },
     ],
@@ -2308,6 +2308,36 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     ctaLabel: 'Launch your turf website in 2-3 hours',
   },
 ];
+
+export const BLOG_SEO_TITLES: Record<string, string> = {
+  'razorpay-direct-upi-settlement-indian-turf-owners': 'Razorpay OAuth Direct UPI for Turfs (2026)',
+  'box-cricket-pickleball-multi-sport-turf-roi-india': 'Box Cricket & Pickleball Turf ROI (2026)',
+  'monsoon-off-peak-turf-pricing-playbook-india': 'Monsoon & Off-Peak Turf Pricing Playbook',
+  'zero-commission-direct-bookings-indian-turfs': 'Get Direct Turf Bookings at 0% Commission',
+  'stop-double-bookings-with-upi-slot-holds': 'Stop Turf Double Bookings with UPI Holds',
+  'google-business-profile-booking-link-for-turfs': 'Google Business Profile Book Link for Turfs',
+  'google-360-virtual-tour-for-turf-google-maps': 'Shoot a Google 360 Virtual Tour for Turfs',
+  'rank-number-one-google-maps-turf-near-me': 'Rank #1 on Google Maps for Turf Near Me',
+  'instagram-bio-link-24-7-turf-booking-desk': 'Instagram Bio Link to 24/7 Turf Booking',
+  'instagram-reels-and-photos-fill-weekday-turf-slots': '7 Instagram Reels to Fill Weekday Turfs',
+  'whatsapp-business-setup-and-quick-replies-for-turfs': 'WhatsApp Business & Quick Replies for Turfs',
+  'collect-100-google-reviews-turf-qr-code': 'Collect 100+ Google Reviews with Desk QR',
+  'playo-hudle-alternative-flat-fee-vs-commission': 'Playo & Hudle Alternative: ₹1,499 Flat',
+  'manage-walk-in-cash-and-upi-turf-payments-cleanly': 'Manage Turf Walk-In Cash & UPI Cleanly',
+  'weekday-morning-vs-weekend-floodlight-turf-pricing': 'Price Weekday vs Weekend Floodlight Slots',
+  'free-tools-every-indian-turf-owner-should-use': 'Free Browser Tools for Indian Turf Owners',
+  'why-every-turf-needs-its-own-branded-website': 'Why Every Indian Turf Needs Its Own Site',
+  'launch-turf-website-live-calendar-upi-desk-48-hours': 'Launch Your Turf Website in 2-3 Hours',
+};
+
+export function getBlogSeoTitle(article: Pick<BlogArticle, 'slug' | 'title'>): string {
+  const mapped = BLOG_SEO_TITLES[article.slug];
+  if (mapped) return mapped;
+  if (article.title.length <= 46) return article.title;
+  const trimmed = article.title.slice(0, 44);
+  const lastSpace = trimmed.lastIndexOf(' ');
+  return (lastSpace > 24 ? trimmed.slice(0, lastSpace) : trimmed).trim();
+}
 
 export function getBlogArticle(slug: string): BlogArticle | undefined {
   return BLOG_ARTICLES.find((article) => article.slug === slug);

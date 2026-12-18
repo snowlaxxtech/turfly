@@ -151,7 +151,7 @@ export function CompetitorPricingView({ profile }: CompetitorPricingViewProps) {
                 Cost anatomy
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
-                Four cost factors turf owners should check in a {profile.name} agreement
+                {profile.name} cost factors for turf owners
               </h2>
             </div>
 
@@ -181,7 +181,7 @@ export function CompetitorPricingView({ profile }: CompetitorPricingViewProps) {
               Illustrative annual scenarios
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
-              Illustrative 10% to 15% partner math vs BookTurfly flat {formatInr(SITE_CONFIG.pricePerMonth)}/month
+              10%-15% {profile.name} fees vs flat {formatInr(SITE_CONFIG.pricePerMonth)}/mo
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Actual {profile.name} terms vary by venue negotiation. These examples illustrate how percentage fees compound as your turf occupancy grows while a flat plan stays fixed.
@@ -298,7 +298,7 @@ export function CompetitorPricingView({ profile }: CompetitorPricingViewProps) {
                 Rate card clarity
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
-                Negotiated partner quotes vs published flat pricing
+                {profile.name} quotes vs BookTurfly flat pricing
               </h2>
             </div>
 
@@ -403,7 +403,7 @@ export function CompetitorPricingView({ profile }: CompetitorPricingViewProps) {
               {formatInr(annualMonthlyEquivalent())}/mo)
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
-              Stop paying a percentage cut on your own regulars.
+              Keep 100% of repeat bookings outside {profile.name}.
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">
               Start free with unlimited venue drafts and launch your branded booking site with 5-minute UPI holds and direct Razorpay payouts in 2-3 hours.

@@ -87,11 +87,11 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     name: 'Playo',
     vsPath: '/vs/playo',
     pricingPath: '/playo-pricing',
-    vsTitle: 'BookTurfly vs Playo for Turf Owners (0% Commission vs Marketplace)',
+    vsTitle: 'BookTurfly vs Playo (0% Commission Software)',
     vsHeadlinePrefix: 'BookTurfly vs Playo for Indian ',
     vsHeadlineItalic: 'turf owners.',
     vsDescription:
-      'Fair 2026 comparison of BookTurfly flat-fee turf booking software (₹1,499/mo, 0% commission) vs Playo marketplace bookings. Note: Playo partner terms vary by venue negotiation.',
+      'Fair 2026 comparison of BookTurfly flat-fee software (₹1,499/mo, 0% fee) vs Playo commissions. Playo partner terms vary by venue negotiation.',
     vsKeywords: [
       'BookTurfly vs Playo',
       'Playo alternative for turf owners',
@@ -99,11 +99,11 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       'zero commission turf booking software India',
       'box cricket booking portal India',
     ],
-    pricingTitle: 'Playo Pricing for Turf Owners in India (2026 Fee Breakdown & Calculator)',
+    pricingTitle: 'Playo Pricing for Turf Owners vs ₹1,499 Flat',
     pricingHeadlinePrefix: 'Playo pricing for turf owners: ',
     pricingHeadlineItalic: 'what you actually pay.',
     pricingDescription:
-      'Transparent breakdown of Playo partner commission structures in India (which vary by venue negotiation) vs BookTurfly flat ₹1,499/month zero-commission turf booking software.',
+      'Compare Playo venue partner commission math (terms vary by venue) against BookTurfly flat ₹1,499/mo zero-commission turf booking software.',
     pricingKeywords: [
       'Playo pricing for turf owners',
       'Playo commission percentage India',
@@ -310,11 +310,11 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     name: 'Hudle',
     vsPath: '/vs/hudle',
     pricingPath: '/hudle-pricing',
-    vsTitle: 'BookTurfly vs Hudle for Turf Owners (Flat ₹1,499/mo vs Commission)',
+    vsTitle: 'BookTurfly vs Hudle (Flat ₹1,499/mo Software)',
     vsHeadlinePrefix: 'BookTurfly vs Hudle for Indian ',
     vsHeadlineItalic: 'turf owners.',
     vsDescription:
-      'Fair 2026 comparison of BookTurfly flat-fee turf booking software (₹1,499/mo, 0% commission) vs Hudle venue partnerships. Note: Hudle partner terms vary by venue negotiation.',
+      'Compare BookTurfly flat-fee turf booking software (₹1,499/mo, 0% fee) vs Hudle partnerships. Hudle venue terms vary by negotiation.',
     vsKeywords: [
       'BookTurfly vs Hudle',
       'Hudle alternative India',
@@ -322,11 +322,11 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       'zero commission turf booking software India',
       'turf booking website India',
     ],
-    pricingTitle: 'Hudle Pricing for Turf Owners in India (2026 Cost Guide & Calculator)',
+    pricingTitle: 'Hudle Pricing for Turf Owners vs ₹1,499 Flat',
     pricingHeadlinePrefix: 'Hudle pricing for turf owners: ',
     pricingHeadlineItalic: 'cost math & break-even.',
     pricingDescription:
-      'Transparent breakdown of how Hudle venue partner fee models compare against BookTurfly published flat ₹1,499/month pricing (0% commission). Note: Hudle terms vary by venue negotiation.',
+      'See how Hudle venue partner fee models compare against BookTurfly published ₹1,499/month pricing (0% fee). Hudle terms vary by venue.',
     pricingKeywords: [
       'Hudle pricing for turf owners',
       'Hudle commission rate India',
@@ -534,18 +534,18 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     name: 'District Play',
     vsPath: '/vs/district-play',
     pricingPath: '/district-play-pricing',
-    vsTitle: 'BookTurfly vs District Play: Zero-Commission Direct Turf Software',
-    vsHeadlinePrefix: 'BookTurfly vs District Play:',
-    vsHeadlineItalic: 'keep repeat players on your own turf link.',
+    vsTitle: 'BookTurfly vs District Play (0% Commission)',
+    vsHeadlinePrefix: 'BookTurfly vs District Play: ',
+    vsHeadlineItalic: 'keep repeat players direct.',
     vsDescription:
-      'Compare District Play marketplace distribution vs BookTurfly flat ₹1,499/month zero-commission booking website, 5-minute UPI holds, and caretaker cash desk.',
+      'Compare District Play marketplace fees against BookTurfly ₹1,499/mo direct turf website, 5-min UPI holds, and caretaker cash desk.',
     vsKeywords: [
       'BookTurfly vs District Play',
       'District Play alternative for turf owners',
       'District Play turf commission India',
       'zero commission turf booking website',
     ],
-    pricingTitle: 'District Play Pricing for Turf Owners vs Flat ₹1,499/Month',
+    pricingTitle: 'District Play Pricing vs Flat ₹1,499/mo',
     pricingHeadlinePrefix: 'District Play pricing',
     pricingHeadlineItalic: 'vs flat ₹1,499/month direct software.',
     pricingDescription:
@@ -713,7 +713,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     name: 'Turf Town',
     vsPath: '/vs/turftown',
     pricingPath: '/compare/commission-vs-flat-fee',
-    vsTitle: 'BookTurfly vs Turf Town: Direct Turf Website & 0% Commission Desk',
+    vsTitle: 'BookTurfly vs Turf Town (Direct Turf Website)',
     vsHeadlinePrefix: 'BookTurfly vs Turf Town:',
     vsHeadlineItalic: 'own your direct channel across India.',
     vsDescription:
@@ -724,7 +724,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       'zero commission turf booking software',
       'turf operating system India',
     ],
-    pricingTitle: 'Turf Town Pricing vs BookTurfly Flat ₹1,499/Month',
+    pricingTitle: 'Turf Town Pricing vs BookTurfly ₹1,499 Flat',
     pricingHeadlinePrefix: 'Turf Town pricing',
     pricingHeadlineItalic: 'vs flat-fee BookTurfly software.',
     pricingDescription:
@@ -861,18 +861,18 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     name: 'Turf Captain',
     vsPath: '/vs/turf-captain',
     pricingPath: '/compare/commission-vs-flat-fee',
-    vsTitle: 'BookTurfly vs Turf Captain: Complete Direct Website & Anti-Leakage Desk',
-    vsHeadlinePrefix: 'BookTurfly vs Turf Captain:',
-    vsHeadlineItalic: 'direct bookings plus ironclad cash control.',
+    vsTitle: 'BookTurfly vs Turf Captain (Direct Turf OS)',
+    vsHeadlinePrefix: 'BookTurfly vs Turf Captain: ',
+    vsHeadlineItalic: 'direct slots & cash control.',
     vsDescription:
-      'Compare Turf Captain vs BookTurfly: Postgres atomic 5-minute holds, 8 branded venue templates, 0.8% negotiated Razorpay partner UPI, and caretaker cash handovers.',
+      'Compare Turf Captain vs BookTurfly: 5-min UPI slot holds, 8 turf templates, 0.8% negotiated Razorpay UPI, and caretaker cash handovers.',
     vsKeywords: [
       'BookTurfly vs Turf Captain',
       'Turf Captain alternative India',
       'turf management software India',
       'box cricket software India',
     ],
-    pricingTitle: 'Turf Captain Pricing vs BookTurfly Flat ₹1,499/Month',
+    pricingTitle: 'Turf Captain Pricing vs ₹1,499/mo Flat',
     pricingHeadlinePrefix: 'Turf Captain pricing',
     pricingHeadlineItalic: 'vs BookTurfly flat pricing.',
     pricingDescription:
@@ -999,18 +999,18 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     name: 'Playzo',
     vsPath: '/vs/playzo',
     pricingPath: '/compare/commission-vs-flat-fee',
-    vsTitle: 'BookTurfly vs Playzo: Flat-Fee Direct Turf OS Built for India',
+    vsTitle: 'BookTurfly vs Playzo (Flat-Fee Turf OS India)',
     vsHeadlinePrefix: 'BookTurfly vs Playzo:',
     vsHeadlineItalic: 'direct UPI, rain credits, and zero commission.',
     vsDescription:
-      'Compare Playzo vs BookTurfly for Indian turf and box cricket owners: unified walk-in calendar, tap-to-edit price grid, 5-minute UPI holds, and 0% booking commission.',
+      'Compare Playzo vs BookTurfly for Indian turfs: walk-in desk sync, dynamic price grid, 5-min UPI holds, and 0% booking commission.',
     vsKeywords: [
       'BookTurfly vs Playzo',
       'Playzo alternative India',
       'zero commission turf booking software',
       'box cricket turf website software',
     ],
-    pricingTitle: 'Playzo Pricing vs BookTurfly Flat ₹1,499/Month',
+    pricingTitle: 'Playzo Pricing vs BookTurfly Flat ₹1,499/mo',
     pricingHeadlinePrefix: 'Playzo pricing',
     pricingHeadlineItalic: 'vs BookTurfly transparent tiers.',
     pricingDescription:

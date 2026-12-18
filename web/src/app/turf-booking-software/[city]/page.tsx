@@ -53,10 +53,16 @@ export async function generateMetadata({
   }
 
   const canonicalPath = `/turf-booking-software/${hub.slug}`;
+  const seoTitle =
+    hub.title.length <= 46 ? hub.title : `Turf Booking Software in ${hub.name}`;
+  const seoDescription =
+    hub.metaDescription.length <= 155
+      ? hub.metaDescription
+      : `0% commission turf software in ${hub.name} for box cricket & football. Live 5-min UPI holds and direct payouts at ₹1,499/mo.`;
 
   return {
-    title: hub.title,
-    description: hub.metaDescription,
+    title: seoTitle,
+    description: seoDescription,
     keywords: [...hub.keywords],
     alternates: { canonical: canonicalPath },
     robots: {
@@ -73,8 +79,8 @@ export async function generateMetadata({
     openGraph: {
       type: 'website',
       url: canonicalPath,
-      title: `${hub.title} | ${SITE_NAME}`,
-      description: hub.metaDescription,
+      title: `${seoTitle} | ${SITE_NAME}`,
+      description: seoDescription,
       images: [
         {
           url: '/brand/turfly-og.png',
@@ -86,8 +92,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${hub.title} | ${SITE_NAME}`,
-      description: hub.metaDescription,
+      title: `${seoTitle} | ${SITE_NAME}`,
+      description: seoDescription,
       images: ['/brand/turfly-og.png'],
     },
   };
@@ -155,7 +161,7 @@ export default async function CityTurfBookingSoftwarePage({
   const appUrl = resolveAppUrl();
   const canonicalPath = `/turf-booking-software/${hub.slug}`;
   const pageUrl = absoluteUrl(appUrl, canonicalPath);
-  const signupHref = `/owner/signup?city=${encodeURIComponent(hub.name)}`;
+  const signupHref = '/owner/signup';
   const nearbyCities = getNearbyCityHubs(hub.slug, 4);
   const savings = hub.commissionSavingsExample;
 
@@ -359,7 +365,7 @@ export default async function CityTurfBookingSoftwarePage({
                 0% commission savings math
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
-                What 100 monthly {hub.name} bookings cost on commission apps vs BookTurfly
+                {hub.name} 100-slot commission math
               </h2>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{savings.summary}</p>
             </div>
@@ -462,7 +468,7 @@ export default async function CityTurfBookingSoftwarePage({
                 5-minute Postgres holds
               </h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                When a player starts UPI checkout, Postgres locks that exact court and hour for 10 minutes. Online slots and caretaker walk-ins read one source of truth, eliminating double bookings.
+                When a player starts UPI checkout, Postgres locks that exact court and hour for 5 minutes. Online slots and caretaker walk-ins read one source of truth, eliminating double bookings.
               </p>
             </div>
 
@@ -596,14 +602,14 @@ export default async function CityTurfBookingSoftwarePage({
                     Nearby turf markets
                   </p>
                   <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.02em] text-foreground sm:text-2xl">
-                    Explore turf booking software in nearby Indian cities
+                    Turf software near {hub.name}
                   </h2>
                 </div>
                 <Link
                   href="/turf-booking-software"
                   className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-primary hover:underline"
                 >
-                  <ArrowLeft className="size-3.5" aria-hidden /> All 12 Indian cities
+                  <ArrowLeft className="size-3.5" aria-hidden /> All 24 Indian cities
                 </Link>
               </div>
 

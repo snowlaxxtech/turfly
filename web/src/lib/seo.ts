@@ -9,10 +9,10 @@ import { resolveSiteConfigFromBranding } from '@/lib/venue-site/resolve';
 
 export const SITE_NAME = 'BookTurfly';
 export const HOME_SEO_TITLE =
-  'Zero-Commission Turf Booking Software & Website for India | BookTurfly';
+  '0% Commission Turf Booking Software India | BookTurfly';
 export const SITE_TAGLINE = 'The venue operating system for Indian sport';
 export const SITE_DESCRIPTION =
-  'Zero-commission turf booking software and branded booking websites for Indian box cricket, football, and multi-sport arenas. Flat ₹1,499/month, 5-minute UPI slot holds, 35% advance, and direct bank payouts.';
+  'Zero-commission turf booking software for Indian sports turfs. Branded website, 5-min UPI holds & cash desk at ₹1,499/mo.';
 export const SITE_COMPANY_SUMMARY =
   'BookTurfly is a zero-commission turf booking software and venue operating system for sports venues in India. Owners publish a branded booking website and manage courts, hours, pricing, staff and bookings from one console. Each venue keeps its own booking link and customer relationship.';
 export const SITE_AUDIENCE =
@@ -137,23 +137,15 @@ export const PUBLIC_KEY_PAGES = [
 ];
 
 export const PRIVATE_ROUTE_PREFIXES = [
-  '/owner',
-  '/account',
-  '/login',
-  '/signup',
-  '/admin',
-  '/platform-admin',
-  '/tenant-admin',
-  '/staff',
-  '/auth',
-  '/api',
-  '/booking',
+  '/admin/',
+  '/platform-admin/',
+  '/tenant-admin/',
+  '/staff/',
+  '/auth/',
+  '/api/',
   '/offline',
   // Booking passes are private and reachable only with an opaque token.
   '/b/',
-  // Demo surfaces are noindex design samples with placeholder data.
-  '/demo/',
-  '/demo-website',
 ] as const;
 
 export const AI_CRAWLERS = [
@@ -273,7 +265,6 @@ export const STATIC_BREADCRUMB_TRAILS: Record<string, { name: string; path: stri
   ],
   '/compare/commission-vs-flat-fee': [
     { name: 'Home', path: '/' },
-    { name: 'Compare', path: '/compare/commission-vs-flat-fee' },
     { name: 'Commission vs flat fee', path: '/compare/commission-vs-flat-fee' },
   ],
   '/vs/playo': [
@@ -656,37 +647,44 @@ export function buildWebsiteJsonLd(appUrl: string): Record<string, unknown> {
   };
 }
 
-export function buildSoftwareApplicationJsonLd(appUrl: string): Record<string, unknown> {
+export function buildServiceJsonLd(
+  appUrl: string,
+  options?: {
+    name?: string;
+    url?: string;
+    description?: string;
+    areaServed?: string | { '@type': 'Country'; name: string };
+  }
+): Record<string, unknown> {
+  const serviceUrl = options?.url ?? appUrl;
   return {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    '@id': `${appUrl}#software`,
-    name: SITE_NAME,
-    url: appUrl,
-    applicationCategory: 'BusinessApplication',
-    applicationSubCategory: 'Booking and venue management software',
-    operatingSystem: 'Web',
-    description: SITE_DESCRIPTION,
-    inLanguage: 'en-IN',
-    audience: {
-      '@type': 'BusinessAudience',
-      audienceType: SITE_AUDIENCE,
-    },
-    offers: {
-      '@type': 'Offer',
-      price: SITE_CONFIG.pricePerMonth,
-      priceCurrency: 'INR',
-      url: `${appUrl}/pricing`,
-      description:
-        'Fixed monthly subscription. BookTurfly charges no marketplace commission on bookings.',
-    },
-    publisher: {
+    '@type': 'Service',
+    '@id': `${serviceUrl}#service`,
+    name: options?.name ?? `${SITE_NAME} Turf Booking Software`,
+    serviceType: 'Zero-commission sports turf booking website and operations platform',
+    url: serviceUrl,
+    description: options?.description ?? SITE_DESCRIPTION,
+    provider: {
       '@type': 'Organization',
       '@id': `${appUrl}#organization`,
       name: SITE_NAME,
       url: appUrl,
     },
+    areaServed: options?.areaServed ?? { '@type': 'Country', name: 'India' },
+    offers: {
+      '@type': 'Offer',
+      price: SITE_CONFIG.pricePerMonth,
+      priceCurrency: 'INR',
+      url: `${appUrl}/for-owners#pricing`,
+      description:
+        'Flat ₹1,499/month subscription with 0% booking commission.',
+    },
   };
+}
+
+export function buildSoftwareApplicationJsonLd(appUrl: string): Record<string, unknown> {
+  return buildServiceJsonLd(appUrl);
 }
 
 export function buildOrganizationJsonLd(appUrl: string): Record<string, unknown> {

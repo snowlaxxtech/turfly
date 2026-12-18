@@ -30,6 +30,7 @@ import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
 import {
   BLOG_ARTICLES,
   getBlogArticle,
+  getBlogSeoTitle,
   getRelatedArticles,
   type BlogArticle,
   type BlogSection,
@@ -166,10 +167,16 @@ export async function generateMetadata({
 
   const { authorName, authorSlug } = resolveAuthorInfo(article);
   const ogImageUrl = `/blog/${article.slug}/opengraph-image`;
+  const seoTitle = getBlogSeoTitle(article);
+  const rawDesc = (article.description || article.excerpt).trim();
+  const seoDesc =
+    rawDesc.length <= 155
+      ? rawDesc
+      : `${rawDesc.slice(0, 151).replace(/\s+\S*$/, '')}...`;
 
   return {
-    title: article.title,
-    description: article.description || article.excerpt,
+    title: seoTitle,
+    description: seoDesc,
     keywords: article.keywords,
     authors: [{ name: authorName, url: `/authors/${authorSlug}` }],
     alternates: { canonical: `/blog/${article.slug}` },
@@ -187,8 +194,8 @@ export async function generateMetadata({
     openGraph: {
       type: 'article',
       url: `/blog/${article.slug}`,
-      title: article.title,
-      description: article.excerpt,
+      title: `${seoTitle} | ${SITE_NAME}`,
+      description: seoDesc,
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
       section: article.category,
@@ -198,14 +205,14 @@ export async function generateMetadata({
           url: ogImageUrl,
           width: 1200,
           height: 675,
-          alt: article.title,
+          alt: seoTitle,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: article.title,
-      description: article.excerpt,
+      title: `${seoTitle} | ${SITE_NAME}`,
+      description: seoDesc,
       images: [ogImageUrl],
     },
   };
@@ -260,15 +267,12 @@ export default async function BlogArticlePage({
   );
 
   const wordCount = estimateWordCount(article, sections);
+  const seoTitle = getBlogSeoTitle(article);
 
   const breadcrumbs = buildBreadcrumbJsonLd(appUrl, [
     { name: 'Home', path: '/' },
     { name: 'Blog', path: '/blog' },
-    {
-      name: article.category,
-      path: `/blog?category=${encodeURIComponent(article.category)}`,
-    },
-    { name: article.title, path: `/blog/${article.slug}` },
+    { name: seoTitle, path: `/blog/${article.slug}` },
   ]);
 
   const blogPostingJsonLd = {
@@ -390,21 +394,15 @@ export default async function BlogArticlePage({
                 Blog
               </Link>
               <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/70" aria-hidden />
-              <Link
-                href={`/blog?category=${encodeURIComponent(article.category)}`}
-                className="inline-flex min-h-11 items-center rounded-md px-1 font-semibold text-primary hover:underline"
-              >
+              <span aria-current="page" className="inline-flex min-h-11 items-center px-1 font-semibold text-primary">
                 {article.category}
-              </Link>
+              </span>
             </nav>
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <Link
-                href={`/blog?category=${encodeURIComponent(article.category)}`}
-                className="inline-flex min-h-9 items-center rounded-full border border-primary/25 bg-primary/10 px-3.5 text-xs font-bold text-primary transition-colors hover:border-primary/40"
-              >
+              <span className="inline-flex min-h-9 items-center rounded-full border border-primary/25 bg-primary/10 px-3.5 text-xs font-bold text-primary">
                 {article.category}
-              </Link>
+              </span>
               {article.trendTag ? (
                 <span className="inline-flex min-h-9 items-center rounded-full border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground">
                   {article.trendTag}
@@ -705,7 +703,7 @@ export default async function BlogArticlePage({
                     id="article-faq-heading"
                     className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-foreground"
                   >
-                    Frequently asked questions
+                    {seoTitle}: quick questions
                   </h2>
                   <div className="mt-5 space-y-3">
                     {article.faqs.map((faq, idx) => (
@@ -747,14 +745,14 @@ export default async function BlogArticlePage({
                     <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
                       About the author
                     </p>
-                    <h2 className="mt-1 font-display text-xl font-bold text-foreground">
+                    <p className="mt-1 font-display text-xl font-bold text-foreground">
                       <Link
                         href={`/authors/${authorSlug}`}
                         className="hover:text-primary"
                       >
                         {authorName}
                       </Link>
-                    </h2>
+                    </p>
                     <p className="text-xs font-semibold text-muted-foreground">
                       {authorRole}, {SITE_CONFIG.brandName} ({SITE_CONFIG.brandDomain})
                     </p>
@@ -783,10 +781,11 @@ export default async function BlogArticlePage({
                   0% booking commission - ₹1,499/month flat
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold leading-snug tracking-[-0.02em] text-white sm:text-[1.75rem]">
-                  Put this playbook to work on your{' '}
+                  Put{' '}
                   <span className="font-serif font-normal italic text-[#86EFAC]">
-                    own turf website.
-                  </span>
+                    {seoTitle}
+                  </span>{' '}
+                  into practice.
                 </h2>
                 <p className="mt-2.5 text-sm leading-6 text-slate-300">
                   Launch your branded booking link, live slot calendar, 5-minute UPI holds, and walk-in caretaker desk in 2-3 hours.
@@ -852,7 +851,7 @@ export default async function BlogArticlePage({
                       id="related-guides-heading"
                       className="font-display text-xl font-bold text-foreground sm:text-2xl"
                     >
-                      Related playbooks for turf owners
+                      Related playbooks for {seoTitle}
                     </h2>
                     <Link
                       href="/blog"

@@ -9,9 +9,9 @@ import { breadcrumbJsonLd, SITE_NAME } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-const TITLE = 'Published Sports Turfs Directory | Book Direct with 0% Commission';
+const TITLE = 'Live Sports Turfs & Box Cricket Directory';
 const DESCRIPTION =
-  'Browse live box cricket, 5v5/7v7 football, pickleball, and multi-sport turfs powered by BookTurfly across Indian cities. Book slots directly with instant confirmation.';
+  'Browse verified Indian box cricket, 5v5/7v7 football, and pickleball turfs powered by BookTurfly. Book slots directly with instant UPI.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -22,9 +22,15 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: SITE_NAME,
     url: '/venues',
-    title: TITLE,
+    title: `${TITLE} | ${SITE_NAME}`,
     description: DESCRIPTION,
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'BookTurfly Published Turfs' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${TITLE} | ${SITE_NAME}`,
+    description: DESCRIPTION,
+    images: ['/opengraph-image'],
   },
 };
 
@@ -195,6 +201,64 @@ export default async function VenuesDirectoryPage() {
               ))}
             </div>
           )}
+
+          <section className="rounded-3xl border border-border bg-card p-6 sm:p-8" aria-labelledby="venues-guide-heading">
+            <h2 id="venues-guide-heading" className="font-display text-xl font-bold text-foreground sm:text-2xl">
+              How direct turf booking works on BookTurfly
+            </h2>
+            <div className="mt-4 grid gap-5 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-bold text-foreground">1. Pick your local arena</h3>
+                <p className="text-xs leading-6 text-muted-foreground">
+                  Open any venue site to view live court schedules, floodlight photos, surface specs, and Google Maps directions. No commission fees are added on top of the court rate.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-bold text-foreground">2. Lock slots for 5 minutes</h3>
+                <p className="text-xs leading-6 text-muted-foreground">
+                  Every online checkout holds your chosen court hour exclusively for 5 minutes while your captain finishes UPI advance payment or confirms a Pay-at-Venue booking.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-bold text-foreground">3. Share match pass on WhatsApp</h3>
+                <p className="text-xs leading-6 text-muted-foreground">
+                  Each confirmed booking creates a live match pass with per-player cost split and directions. Already have a booking code? Use our lookup page to view it anytime.
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-2.5 border-t border-border pt-5">
+              <Link
+                href="/turf-booking-software"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground hover:border-primary/45 hover:text-primary"
+              >
+                Explore 24 Indian turf cities
+              </Link>
+              <Link
+                href="/box-cricket-booking-software"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground hover:border-primary/45 hover:text-primary"
+              >
+                Box cricket booking software
+              </Link>
+              <Link
+                href="/tools/squad-cost-splitter"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground hover:border-primary/45 hover:text-primary"
+              >
+                Squad cost splitter tool
+              </Link>
+              <Link
+                href="/tools/tournament-bracket"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground hover:border-primary/45 hover:text-primary"
+              >
+                Tournament bracket generator
+              </Link>
+              <Link
+                href="/booking/lookup"
+                className="inline-flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-xs font-semibold text-foreground hover:border-primary/45 hover:text-primary"
+              >
+                Find my booking pass
+              </Link>
+            </div>
+          </section>
         </div>
       </main>
 

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, Check, MessageCircle, Phone } from 'lucide-react';
 import { PublicNavbar, PublicFooter } from '@/components/common/Chrome';
+import { WhatsAppActionButton } from '@/components/common/WhatsAppAction';
 import { OwnerConsolePeek } from '@/components/home/OwnerConsolePeek';
 import { HomePricingSavings } from '@/components/home/HomePricingSavings';
 import { WeeklySlotGrid } from '@/components/owner/WeeklySlotGrid';
@@ -310,14 +311,13 @@ export default async function ForOwnersPage() {
                 Register your turf <ArrowRight className="size-4" aria-hidden />
               </Link>
               {waUrl ? (
-                <a
+                <WhatsAppActionButton
                   href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  location="for_owners_closing"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 px-5 text-sm font-semibold text-white hover:bg-white/10"
                 >
                   <MessageCircle className="size-4" aria-hidden /> WhatsApp
-                </a>
+                </WhatsAppActionButton>
               ) : null}
               <a
                 href={businessPhoneHref()}

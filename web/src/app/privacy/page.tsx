@@ -1,8 +1,8 @@
 import { LegalPage, legalMetadata } from '@/components/legal/LegalPage';
 
 export const metadata = legalMetadata(
-  'Privacy policy',
-  'How BookTurfly collects, uses, and protects account, Google Sign-In, venue, and booking data.',
+  'Privacy Policy & DPDP Data Protection',
+  'How BookTurfly collects, uses, and protects account, Google Sign-In, venue, and booking data under India DPDP rules.',
   '/privacy'
 );
 export const dynamic = 'force-dynamic';
