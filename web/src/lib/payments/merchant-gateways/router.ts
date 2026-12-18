@@ -654,7 +654,15 @@ export async function finalizeGatewayTransaction(params: {
   if (params.status === 'captured' && bookingId) {
     await admin
       .from('bookings')
-      .update({ status: 'confirmed', payment_status: 'paid', updated_at: now })
+      .update({
+        status: 'confirmed',
+        payment_status: 'paid',
+        payment_method: 'upi',
+        ...(params.providerTransactionId
+          ? { payment_transaction_id: params.providerTransactionId }
+          : {}),
+        updated_at: now,
+      })
       .eq('id', bookingId)
       .in('status', ['pending_payment', 'held', 'confirmed']);
   } else if (
