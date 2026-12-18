@@ -251,12 +251,10 @@ async function createPhonePeStandardV2Order(
         redirectUrl,
       },
       paymentModeConfig: {
-        enabledPaymentModes:
-          input.preferredMode === 'qr'
-            ? [{ type: 'UPI_QR' }]
-            : input.preferredMode === 'intent'
-              ? [{ type: 'UPI_INTENT' }]
-              : [{ type: 'UPI_INTENT' }, { type: 'UPI_QR' }],
+        enabledPaymentModes: [
+          { type: 'UPI_INTENT' },
+          { type: 'UPI_QR' },
+        ],
       },
     },
   };
