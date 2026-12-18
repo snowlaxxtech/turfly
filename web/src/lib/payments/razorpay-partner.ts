@@ -152,6 +152,7 @@ export function buildRazorpayAuthorizeUrl(params: {
   venueId: string;
   userId: string;
   returnTo: string;
+  stateOverride?: string;
 }): { url: string; state: string } {
   const cfg = getRazorpayPartnerConfig();
   if (!cfg.configured) {
@@ -161,11 +162,13 @@ export function buildRazorpayAuthorizeUrl(params: {
       501
     );
   }
-  const state = signOAuthState({
-    venueId: params.venueId,
-    userId: params.userId,
-    returnTo: params.returnTo,
-  });
+  const state =
+    params.stateOverride ||
+    signOAuthState({
+      venueId: params.venueId,
+      userId: params.userId,
+      returnTo: params.returnTo,
+    });
   const url = new URL(`${RAZORPAY_AUTH_BASE}/authorize`);
   url.searchParams.set('client_id', cfg.clientId);
   url.searchParams.set('response_type', 'code');
@@ -870,6 +873,46 @@ export async function createSubMerchantCheckoutOrder(params: {
     );
   }
 
+  const admin = supabaseAdminClient();
+  if (params.bookingId) {
+    const minValidIso = new Date(Date.now() + 2 * 60_000).toISOString();
+    const { data: existingOrder } = await admin
+      .from('razorpay_upi_transactions')
+      .select('razorpay_order_id, receipt_id, amount_paise, flow, status')
+      .eq('booking_id', params.bookingId)
+      .eq('venue_id', params.venueId)
+      .eq('flow', 'standard_checkout')
+      .eq('status', 'created')
+      .eq('amount_paise', params.amountPaise)
+      .gt('close_by', minValidIso)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    const row = existingOrder as {
+      razorpay_order_id?: string | null;
+      receipt_id?: string | null;
+      amount_paise?: number | null;
+      flow?: string | null;
+      status?: string | null;
+    } | null;
+
+    if (
+      row?.razorpay_order_id &&
+      row.flow === 'standard_checkout' &&
+      row.status === 'created'
+    ) {
+      return {
+        orderId: row.razorpay_order_id,
+        publicToken,
+        razorpayAccountId,
+        amountPaise: row.amount_paise ?? params.amountPaise,
+        currency: 'INR',
+        receiptId: row.receipt_id || params.receiptId,
+      };
+    }
+  }
+
   const doFetch = params.fetchImpl ?? fetch;
   const orderRes = await doFetch(`${RAZORPAY_API_BASE}/orders`, {
     method: 'POST',
@@ -900,7 +943,6 @@ export async function createSubMerchantCheckoutOrder(params: {
     );
   }
 
-  const admin = supabaseAdminClient();
   const closeBy = new Date(Date.now() + 15 * 60_000).toISOString();
   await admin.from('razorpay_upi_transactions').insert({
     venue_id: params.venueId,

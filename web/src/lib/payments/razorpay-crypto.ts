@@ -47,6 +47,23 @@ export function decryptToken(payload: string, rawKey?: string): string {
   return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
 }
 
+export const OAUTH_CONTEXT_COOKIE_NAME = 'bt_rzp_oauth_ctx';
+
+export function getOAuthStateSecret(rawSecret?: string): string {
+  const secret =
+    rawSecret?.trim() ||
+    process.env.RAZORPAY_TOKEN_ENCRYPTION_KEY?.trim() ||
+    process.env.ENCRYPTION_KEY?.trim() ||
+    process.env.PAYMENT_ENCRYPTION_KEY?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    process.env.RAZORPAY_CLIENT_SECRET?.trim() ||
+    '';
+  if (!secret) {
+    throw new Error('RAZORPAY_TOKEN_ENCRYPTION_KEY is not configured');
+  }
+  return secret;
+}
+
 export interface OAuthStatePayload {
   venueId: string;
   userId: string;
@@ -55,15 +72,21 @@ export interface OAuthStatePayload {
   exp: number;
 }
 
+export type OAuthStateVerificationResult =
+  | { ok: true; payload: OAuthStatePayload }
+  | { ok: false; reason: 'malformed' | 'bad_signature' | 'expired' };
+
 export function signOAuthState(
-  input: Omit<OAuthStatePayload, 'nonce' | 'exp'>,
-  ttlSeconds = 600,
+  input: Omit<OAuthStatePayload, 'nonce' | 'exp'> & { nonce?: string },
+  ttlSeconds = 900,
   rawSecret?: string
 ): string {
-  const key = deriveKey(rawSecret);
+  const key = deriveKey(rawSecret ?? getOAuthStateSecret());
   const payload: OAuthStatePayload = {
-    ...input,
-    nonce: randomBytes(16).toString('hex'),
+    venueId: input.venueId,
+    userId: input.userId,
+    returnTo: input.returnTo,
+    nonce: input.nonce || randomBytes(16).toString('hex'),
     exp: Math.floor(Date.now() / 1000) + ttlSeconds,
   };
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
@@ -71,24 +94,49 @@ export function signOAuthState(
   return `${encoded}.${sig}`;
 }
 
-export function verifyOAuthState(stateToken: string, rawSecret?: string): OAuthStatePayload | null {
-  const dot = stateToken.indexOf('.');
-  if (dot <= 0 || dot === stateToken.length - 1) return null;
-  const encoded = stateToken.slice(0, dot);
-  const providedSig = stateToken.slice(dot + 1);
+export function verifyOAuthStateDetailed(
+  stateToken: string,
+  rawSecret?: string
+): OAuthStateVerificationResult {
+  const trimmed = stateToken.trim();
+  const dot = trimmed.indexOf('.');
+  if (dot <= 0 || dot === trimmed.length - 1) {
+    return { ok: false, reason: 'malformed' };
+  }
+  const encoded = trimmed.slice(0, dot);
+  const providedSig = trimmed.slice(dot + 1);
   try {
-    const key = deriveKey(rawSecret);
+    const key = deriveKey(rawSecret ?? getOAuthStateSecret());
     const expectedSig = createHmac('sha256', key).update(encoded).digest('base64url');
     const a = Buffer.from(providedSig, 'utf8');
     const b = Buffer.from(expectedSig, 'utf8');
-    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      return { ok: false, reason: 'bad_signature' };
+    }
     const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as OAuthStatePayload;
-    if (!parsed.venueId || !parsed.userId || typeof parsed.exp !== 'number') return null;
-    if (parsed.exp < Math.floor(Date.now() / 1000)) return null;
-    return parsed;
+    if (!parsed.venueId || !parsed.userId || typeof parsed.exp !== 'number') {
+      return { ok: false, reason: 'malformed' };
+    }
+    if (parsed.exp < Math.floor(Date.now() / 1000)) {
+      return { ok: false, reason: 'expired' };
+    }
+    return { ok: true, payload: parsed };
   } catch {
-    return null;
+    return { ok: false, reason: 'malformed' };
   }
+}
+
+export function verifyOAuthState(stateToken: string, rawSecret?: string): OAuthStatePayload | null {
+  const res = verifyOAuthStateDetailed(stateToken, rawSecret);
+  return res.ok ? res.payload : null;
+}
+
+export function timingSafeEqualString(aStr: string, bStr: string): boolean {
+  if (!aStr || !bStr) return false;
+  const a = Buffer.from(aStr, 'utf8');
+  const b = Buffer.from(bStr, 'utf8');
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }
 
 export function verifyRazorpayHmacSignature(

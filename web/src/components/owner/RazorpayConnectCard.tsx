@@ -10,6 +10,7 @@ export interface RazorpayConnectionSummary {
   razorpayAccountId: string | null;
   tokenExpiresAt?: string | null;
   hasPublicToken?: boolean;
+  lastRefreshError?: string | null;
   updatedAt?: string | null;
 }
 
@@ -19,12 +20,14 @@ export function RazorpayConnectCard({
   canEdit,
   returnTo,
   oauthConfigured,
+  isActiveGateway = true,
 }: {
   venueId: string;
   connection: RazorpayConnectionSummary;
   canEdit: boolean;
   returnTo?: string;
   oauthConfigured: boolean;
+  isActiveGateway?: boolean;
 }) {
   const [status, setStatus] = React.useState(connection.status);
   const [accountId, setAccountId] = React.useState(connection.razorpayAccountId);
@@ -58,6 +61,9 @@ export function RazorpayConnectCard({
     }
   }
 
+  const needsAttention =
+    status === 'active' && (Boolean(connection.lastRefreshError) || connection.hasPublicToken === false);
+
   return (
     <section className="rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -75,9 +81,11 @@ export function RazorpayConnectCard({
           </p>
         </div>
 
-        {status === 'active' ? (
+        {needsAttention ? (
+          <Badge variant="warn">Reconnect needed</Badge>
+        ) : status === 'active' ? (
           <Badge variant="lime">
-            <BadgeCheck className="size-3.5" aria-hidden /> Connected
+            <BadgeCheck className="size-3.5" aria-hidden /> {isActiveGateway ? 'Active · Connected' : 'Connected (Standby)'}
           </Badge>
         ) : status === 'expired' ? (
           <Badge variant="warn">Reconnect needed</Badge>
@@ -87,6 +95,16 @@ export function RazorpayConnectCard({
           <Badge variant="outline">Not connected</Badge>
         )}
       </div>
+
+      {needsAttention ? (
+        <div
+          role="alert"
+          className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs font-semibold text-destructive"
+        >
+          {connection.lastRefreshError ||
+            'Razorpay session needs reconnection to issue Checkout public tokens. Click Reconnect with Razorpay below.'}
+        </div>
+      ) : null}
 
       {status === 'active' && accountId ? (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/[0.04] p-3.5 text-xs">
@@ -135,14 +153,16 @@ export function RazorpayConnectCard({
 
       {canEdit ? (
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
-          {status !== 'active' ? (
+          {status !== 'active' || needsAttention ? (
             <a
               href={connectHref}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-primary-foreground transition-all hover:brightness-110"
             >
-              Connect with Razorpay <ExternalLink className="size-3.5" aria-hidden />
+              {needsAttention ? 'Reconnect with Razorpay' : 'Connect with Razorpay'}{' '}
+              <ExternalLink className="size-3.5" aria-hidden />
             </a>
-          ) : (
+          ) : null}
+          {status === 'active' ? (
             <Button
               type="button"
               variant="outline"
@@ -153,7 +173,7 @@ export function RazorpayConnectCard({
               {revoking ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Link2Off className="size-4" aria-hidden />}
               Disconnect Razorpay
             </Button>
-          )}
+          ) : null}
         </div>
       ) : (
         <p className="mt-4 text-xs text-muted-foreground">

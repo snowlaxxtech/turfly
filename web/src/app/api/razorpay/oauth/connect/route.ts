@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
+import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
+import { OAUTH_CONTEXT_COOKIE_NAME, signOAuthState } from '@/lib/payments/razorpay-crypto';
 import { buildRazorpayAuthorizeUrl, RazorpayPartnerError } from '@/lib/payments/razorpay-partner';
 import { safeRedirectPath } from '@/lib/url-safety';
 import { resolveTrustedAppOrigin } from '@/lib/security/app-origin';
@@ -9,6 +11,15 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const uuidSchema = z.string().uuid();
+
+function cookieDomainForHost(host: string): string | undefined {
+  const clean = host.toLowerCase().split(':')[0];
+  const root = (process.env.ROOT_DOMAIN || '').trim().toLowerCase().replace(/^www\./, '');
+  if (root && (clean === root || clean.endsWith(`.${root}`))) {
+    return `.${root}`;
+  }
+  return undefined;
+}
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -46,12 +57,32 @@ export async function GET(request: Request) {
   }
 
   try {
+    // Send a short 32-char hex `state` to Razorpay (prevents length/dot truncation)
+    // and bind full context in a short-lived HttpOnly signed cookie.
+    const nonce = randomBytes(16).toString('hex');
+    const signedContext = signOAuthState(
+      { venueId, userId: auth.user.id, returnTo, nonce },
+      900
+    );
     const { url: authorizeUrl } = buildRazorpayAuthorizeUrl({
       venueId,
       userId: auth.user.id,
       returnTo,
+      stateOverride: nonce,
     });
-    return NextResponse.redirect(authorizeUrl);
+
+    const response = NextResponse.redirect(authorizeUrl);
+    const originUrl = new URL(origin);
+    const domain = cookieDomainForHost(originUrl.hostname);
+    response.cookies.set(OAUTH_CONTEXT_COOKIE_NAME, signedContext, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: originUrl.protocol === 'https:',
+      path: '/api/razorpay/oauth',
+      maxAge: 900,
+      ...(domain ? { domain } : {}),
+    });
+    return response;
   } catch (err) {
     const code = err instanceof RazorpayPartnerError ? err.code.toLowerCase() : 'connect_failed';
     const errUrl = new URL(returnTo, origin);

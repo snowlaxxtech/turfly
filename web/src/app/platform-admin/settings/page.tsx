@@ -2,6 +2,9 @@ import Link from 'next/link';
 import { getEnv } from '@/lib/env-init';
 import { isServiceRoleConfigured } from '@/lib/supabase/admin';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
+import { getRazorpayPartnerConfig } from '@/lib/payments/razorpay-partner';
+import { getPlatformSubscriptionRazorpayConfig } from '@/lib/payments/platform-subscription';
+import { getPhonePePartnerConfig, isDirectMerchantProviderEnabled } from '@/lib/payments/merchant-gateways/types';
 import { Badge } from '@/components/ui/badge';
 import { PlatformSettingsForm, LifecycleButton } from '@/components/admin/AdminForms';
 import { CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
@@ -10,16 +13,44 @@ export const metadata = { title: 'Platform settings' };
 export const dynamic = 'force-dynamic';
 
 export default async function AdminSettingsPage() {
-  const { supabaseConfigured, paymentConfigured, env } = getEnv();
+  const { supabaseConfigured, env } = getEnv();
   const service = isServiceRoleConfigured();
+  const rzpPartner = getRazorpayPartnerConfig();
+  const rzpSubscription = getPlatformSubscriptionRazorpayConfig();
+  const phonePePartner = getPhonePePartnerConfig();
+  const phonePeEnabled = isDirectMerchantProviderEnabled('PHONEPE');
   const supabase = await supabaseServerReadClient();
   const { data: settings } = await supabase.from('platform_settings').select('*').eq('id', 1).maybeSingle();
 
   const rows = [
     ['Supabase project', supabaseConfigured, 'NEXT_PUBLIC_SUPABASE_URL + anon key'],
     ['Service role (server-only)', service, 'SUPABASE_SERVICE_ROLE_KEY  -  webhooks/ops'],
-    ['Online payments', paymentConfigured, `PAYMENT_MODE=${env.PAYMENT_MODE} · provider=${env.PAYMENT_PROVIDER || 'none'}`],
-    ['Root domain', Boolean(env.ROOT_DOMAIN), env.ROOT_DOMAIN || 'Set ROOT_DOMAIN for wildcard subdomains'],
+    [
+      'Razorpay Partner OAuth (Turf payouts)',
+      rzpPartner.configured && Boolean(rzpPartner.webhookSecret),
+      rzpPartner.configured
+        ? `OAuth Client + Redirect configured · webhook ${rzpPartner.webhookSecret ? 'set' : 'missing'}`
+        : 'Set RAZORPAY_CLIENT_ID, RAZORPAY_CLIENT_SECRET, RAZORPAY_REDIRECT_URI, RAZORPAY_WEBHOOK_SECRET',
+    ],
+    [
+      'Razorpay Subscription Billing',
+      rzpSubscription.configured,
+      rzpSubscription.configured
+        ? `Configured (${rzpSubscription.isTestMode ? 'Test key rzp_test_*' : 'Live key rzp_live_*'})`
+        : 'Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET for owner subscription checkout',
+    ],
+    [
+      'PhonePe Payment Gateway (PG v2)',
+      phonePeEnabled,
+      phonePePartner.configured
+        ? `Enabled (per-venue Direct OAuth + Partner Sub-Merchant ${phonePePartner.environment})`
+        : 'Enabled for per-venue PG v2 Direct OAuth credentials',
+    ],
+    [
+      'Root domain',
+      Boolean(env.ROOT_DOMAIN),
+      env.ROOT_DOMAIN || 'Set ROOT_DOMAIN for wildcard subdomains',
+    ],
     ['Email provider', process.env.EMAIL_PROVIDER === 'resend', 'EMAIL_PROVIDER=resend + RESEND_API_KEY + EMAIL_FROM'],
   ] as const;
 

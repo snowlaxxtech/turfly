@@ -83,7 +83,7 @@ function missingFunction(message: string | null): boolean {
 export default async function OwnerDashboard({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; venue?: string }>;
+  searchParams: Promise<{ error?: string; venue?: string; razorpay?: string; razorpay_error?: string }>;
 }) {
   const search = await searchParams;
   const { user, memberships, isPlatformAdmin } = await requireOwner();
@@ -356,6 +356,30 @@ export default async function OwnerDashboard({
         {search.error === 'access_denied' && (
           <div className="rounded-lg border border-destructive/25 bg-destructive/[0.06] px-4 py-3 text-sm font-medium text-destructive">
             You do not have access to that venue.
+          </div>
+        )}
+        {search.razorpay_error && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/[0.08] px-4 py-3 text-xs font-semibold text-destructive"
+          >
+            <span>
+              {search.razorpay_error === 'missing_state' || search.razorpay_error === 'invalid_state'
+                ? 'Razorpay OAuth security state did not validate. Open Payment Setup for your venue and click Connect with Razorpay to retry.'
+                : search.razorpay_error === 'app_mode_mismatch'
+                  ? 'Razorpay Partner App mode mismatch: ensure Vercel Production has Live RAZORPAY_CLIENT_ID & RAZORPAY_CLIENT_SECRET, then reconnect Razorpay.'
+                  : `Could not complete Razorpay connection (${search.razorpay_error.replace(/_/g, ' ')}). Open Payment Setup to try again.`}
+            </span>
+            {venues[0]?.id ? (
+              <ButtonLink
+                href={`/owner/venues/${venues[0].id}/payments/setup`}
+                variant="outline"
+                size="sm"
+                className="h-9 shrink-0"
+              >
+                Open Payment Setup
+              </ButtonLink>
+            ) : null}
           </div>
         )}
 

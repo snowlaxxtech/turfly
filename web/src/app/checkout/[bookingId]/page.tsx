@@ -4,13 +4,16 @@ import { Lock } from 'lucide-react';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
 import {
+  createVenueSlotPayment,
   getVenueDecryptedGateway,
   pollVenueSlotPaymentStatus,
 } from '@/lib/payments/merchant-gateways/router';
 import {
   calculatePayableAmountPaise,
+  createSubMerchantCheckoutOrder,
   pollRazorpayBookingPayment,
 } from '@/lib/payments/razorpay-partner';
+import type { InitialCheckoutPayment } from '@/components/booking/RazorpayUpiCheckout';
 import { normalizeVenuePaymentPolicy } from '@/lib/booking/payment-policy';
 import { getRequestHostContext } from '@/lib/host';
 import { resolveMapsHref } from '@/lib/maps';
@@ -237,6 +240,99 @@ export default async function PersistentCheckoutPage({
     venue?.advance_percent ?? null
   );
 
+  // Pre-create / reuse payment payload on the server for active online holds so QR images,
+  // Razorpay Checkout orders, and PhonePe PayPage URLs render immediately without client wait.
+  let initialPayment: InitialCheckoutPayment | null = null;
+  if (
+    (status === 'held' || status === 'pending_payment') &&
+    paymentMethod !== 'pay_at_venue' &&
+    payableAmountPaise >= 100
+  ) {
+    try {
+      if (activeProvider === 'PHONEPE' || activeProvider === 'PAYTM') {
+        const pg = await createVenueSlotPayment({
+          venueId: row.venue_id,
+          bookingId: row.id,
+          lookupToken: tokenAuthorized ? rawToken : null,
+          amountPaise: payableAmountPaise,
+          description: `${venue?.name || 'BookTurfly'} booking ${row.public_code}`,
+          internalOrderId: row.public_code,
+          closeByMinutes: 5,
+          preferredMode: initialMode || 'qr',
+        });
+        initialPayment = {
+          id: pg.id,
+          provider: pg.provider,
+          qrString: pg.qrString,
+          imageUrl: pg.imageUrl,
+          upiIntentUrl: pg.upiIntentUrl,
+          checkoutUrl: pg.checkoutUrl ?? null,
+          closeBy: pg.closeBy,
+        };
+      } else if (initialMode === 'intent') {
+        const order = await createSubMerchantCheckoutOrder({
+          venueId: row.venue_id,
+          amountPaise: payableAmountPaise,
+          receiptId: row.public_code,
+          bookingId: row.id,
+        });
+        initialPayment = {
+          id: order.orderId,
+          provider: 'RAZORPAY',
+          razorpayOrder: {
+            order_id: order.orderId,
+            public_token: order.publicToken,
+            amount_paise: order.amountPaise,
+            currency: order.currency,
+            venue_name: venue?.name || 'BookTurfly Turf',
+          },
+        };
+      } else {
+        try {
+          const qr = await createVenueSlotPayment({
+            venueId: row.venue_id,
+            bookingId: row.id,
+            lookupToken: tokenAuthorized ? rawToken : null,
+            amountPaise: payableAmountPaise,
+            description: `${venue?.name || 'BookTurfly'} booking ${row.public_code}`,
+            internalOrderId: row.public_code,
+            closeByMinutes: 5,
+            preferredMode: 'qr',
+          });
+          initialPayment = {
+            id: qr.id,
+            provider: qr.provider,
+            qrString: qr.qrString,
+            imageUrl: qr.imageUrl,
+            upiIntentUrl: qr.upiIntentUrl,
+            checkoutUrl: qr.checkoutUrl ?? null,
+            closeBy: qr.closeBy,
+          };
+        } catch {
+          const order = await createSubMerchantCheckoutOrder({
+            venueId: row.venue_id,
+            amountPaise: payableAmountPaise,
+            receiptId: row.public_code,
+            bookingId: row.id,
+          });
+          initialPayment = {
+            id: order.orderId,
+            provider: 'RAZORPAY',
+            razorpayOrder: {
+              order_id: order.orderId,
+              public_token: order.publicToken,
+              amount_paise: order.amountPaise,
+              currency: order.currency,
+              venue_name: venue?.name || 'BookTurfly Turf',
+            },
+          };
+        }
+      }
+    } catch {
+      initialPayment = null;
+    }
+  }
+
   const initialBooking: PersistentCheckoutBooking = {
     id: row.id,
     code: row.public_code,
@@ -266,12 +362,16 @@ export default async function PersistentCheckoutPage({
     lookupToken: tokenAuthorized ? rawToken : null,
   };
 
+  const resolvedProvider: 'PHONEPE' | 'PAYTM' | 'RAZORPAY' =
+    initialPayment?.provider || activeProvider;
+
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:py-12">
       <PersistentCheckoutClient
         initialBooking={initialBooking}
         initialMode={initialMode}
-        activeProvider={activeProvider}
+        activeProvider={resolvedProvider}
+        initialPayment={initialPayment}
         autoStart={autoStart}
       />
     </main>

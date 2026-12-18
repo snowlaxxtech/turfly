@@ -47,6 +47,7 @@ export function RazorpayOnboardingCard({
   aggregatorAccount,
   prefill,
   optionalBadge,
+  isActiveGateway = true,
 }: {
   venueId: string;
   canEdit: boolean;
@@ -57,6 +58,7 @@ export function RazorpayOnboardingCard({
   aggregatorAccount: RazorpayAggregatorSummary;
   prefill?: RazorpayOnboardingPrefill;
   optionalBadge?: boolean;
+  isActiveGateway?: boolean;
 }) {
   const [tab, setTab] = React.useState<'oauth' | 'api'>(
     oauthConfigured || oauthConnection.status === 'active' ? 'oauth' : 'api'
@@ -216,6 +218,7 @@ export function RazorpayOnboardingCard({
           canEdit={canEdit}
           returnTo={returnTo}
           oauthConfigured={oauthConfigured}
+          isActiveGateway={isActiveGateway}
         />
       ) : (
         <div className="space-y-4">

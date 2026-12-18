@@ -506,6 +506,63 @@ async function executeDirectGatewaySlotPayment(
   },
   expirySeconds: number
 ): Promise<DynamicQrPaymentResult> {
+  if (params.bookingId && isServiceRoleConfigured()) {
+    try {
+      const admin = supabaseAdminClient();
+      const minValidIso = new Date(Date.now() + 60_000).toISOString();
+      const { data: existingPg } = await admin
+        .from('venue_pg_transactions')
+        .select(
+          'merchant_transaction_id, provider_transaction_id, provider_order_id, qr_string, upi_intent_url, checkout_url, amount_paise, expires_at'
+        )
+        .eq('booking_id', params.bookingId)
+        .eq('venue_id', params.venueId)
+        .eq('provider', activeGateway.provider)
+        .eq('status', 'created')
+        .eq('amount_paise', params.amountPaise)
+        .gt('expires_at', minValidIso)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      const row = existingPg as {
+        merchant_transaction_id?: string | null;
+        provider_transaction_id?: string | null;
+        provider_order_id?: string | null;
+        qr_string?: string | null;
+        upi_intent_url?: string | null;
+        checkout_url?: string | null;
+        amount_paise?: number | null;
+        expires_at?: string | null;
+      } | null;
+
+      if (
+        row?.merchant_transaction_id &&
+        (row.checkout_url || row.qr_string || row.upi_intent_url)
+      ) {
+        const expEpoch = row.expires_at
+          ? Math.floor(Date.parse(row.expires_at) / 1000)
+          : Math.floor(Date.now() / 1000) + expirySeconds;
+        return {
+          provider: activeGateway.provider,
+          id: row.merchant_transaction_id,
+          merchantTransactionId: row.merchant_transaction_id,
+          providerTransactionId: row.provider_transaction_id ?? null,
+          providerOrderId: row.provider_order_id ?? null,
+          qrString: row.qr_string ?? null,
+          upiIntentUrl: row.upi_intent_url ?? null,
+          checkoutUrl: row.checkout_url ?? null,
+          imageUrl: null,
+          status: 'created',
+          closeBy: Number.isFinite(expEpoch) ? expEpoch : Math.floor(Date.now() / 1000) + expirySeconds,
+          amountPaise: row.amount_paise ?? params.amountPaise,
+        };
+      }
+    } catch {
+      // Proceed to create a fresh gateway order cleanly
+    }
+  }
+
   const callbackBaseUrl = resolveAppUrl();
   const suffix = Date.now().toString(36).toUpperCase();
   const baseRef = (params.bookingId || params.internalOrderId)

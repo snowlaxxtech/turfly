@@ -13,7 +13,10 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { RazorpayUpiCheckout } from '@/components/booking/RazorpayUpiCheckout';
+import {
+  RazorpayUpiCheckout,
+  type InitialCheckoutPayment,
+} from '@/components/booking/RazorpayUpiCheckout';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 
 export interface PersistentCheckoutBooking {
@@ -69,11 +72,13 @@ export function PersistentCheckoutClient({
   initialBooking,
   initialMode,
   activeProvider,
+  initialPayment = null,
   autoStart = false,
 }: {
   initialBooking: PersistentCheckoutBooking;
   initialMode?: 'qr' | 'intent';
   activeProvider?: 'PHONEPE' | 'PAYTM' | 'RAZORPAY';
+  initialPayment?: InitialCheckoutPayment | null;
   autoStart?: boolean;
 }) {
   const [booking, setBooking] = React.useState<PersistentCheckoutBooking>(initialBooking);
@@ -350,6 +355,7 @@ export function PersistentCheckoutClient({
             description={`${booking.venueName} booking ${booking.code}`}
             initialMode={initialMode}
             activeProvider={activeProvider}
+            initialPayment={initialPayment}
             autoStart={autoStart}
             onPaid={() => void checkStatus()}
           />

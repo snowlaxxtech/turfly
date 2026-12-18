@@ -6,6 +6,23 @@ import { Button } from '@/components/ui/Button';
 import { QrImage } from '@/components/booking/QrImage';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 
+export interface InitialCheckoutPayment {
+  id: string;
+  provider: 'PHONEPE' | 'PAYTM' | 'RAZORPAY';
+  qrString?: string | null;
+  imageUrl?: string | null;
+  upiIntentUrl?: string | null;
+  checkoutUrl?: string | null;
+  closeBy?: number | null;
+  razorpayOrder?: {
+    order_id: string;
+    public_token: string;
+    amount_paise: number;
+    currency: string;
+    venue_name: string;
+  } | null;
+}
+
 export interface RazorpayUpiCheckoutProps {
   merchantId: string;
   bookingId?: string;
@@ -17,6 +34,7 @@ export interface RazorpayUpiCheckoutProps {
   customerPhone?: string;
   initialMode?: 'intent' | 'qr';
   activeProvider?: 'PHONEPE' | 'PAYTM' | 'RAZORPAY';
+  initialPayment?: InitialCheckoutPayment | null;
   autoStart?: boolean;
   onPaid?: (paymentId: string) => void;
 }
@@ -93,12 +111,13 @@ export function RazorpayUpiCheckout({
   customerPhone,
   initialMode,
   activeProvider,
+  initialPayment = null,
   autoStart = false,
   onPaid,
 }: RazorpayUpiCheckoutProps) {
   const [mode, setMode] = React.useState<Mode>(initialMode ?? 'qr');
   const [modeResolved, setModeResolved] = React.useState(Boolean(initialMode));
-  const autoQrAttemptedRef = React.useRef(false);
+  const autoQrAttemptedRef = React.useRef(Boolean(initialPayment));
   const autoStartAttemptedRef = React.useRef(false);
   const inFlightQrRef = React.useRef(false);
   const onPaidRef = React.useRef(onPaid);
@@ -110,25 +129,42 @@ export function RazorpayUpiCheckout({
   const [error, setError] = React.useState('');
   const [status, setStatus] = React.useState<
     'idle' | 'created' | 'authorized' | 'captured' | 'failed' | 'closed' | 'pay_at_venue_fallback'
-  >('idle');
+  >(initialPayment ? 'created' : 'idle');
   const [fallbackNotice, setFallbackNotice] = React.useState('');
-  const [trackingId, setTrackingId] = React.useState<string | null>(null);
-  const [intentUri, setIntentUri] = React.useState<string | null>(null);
-  const [qrImageUrl, setQrImageUrl] = React.useState<string | null>(null);
-  const [qrImgState, setQrImgState] = React.useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
-  const [qrString, setQrString] = React.useState<string | null>(null);
-  const [phonepeCheckoutUrl, setPhonepeCheckoutUrl] = React.useState<string | null>(null);
+  const [trackingId, setTrackingId] = React.useState<string | null>(
+    initialPayment?.razorpayOrder?.order_id || initialPayment?.id || null
+  );
+  const [intentUri, setIntentUri] = React.useState<string | null>(initialPayment?.upiIntentUrl || null);
+  const [qrImageUrl, setQrImageUrl] = React.useState<string | null>(initialPayment?.imageUrl || null);
+  const [qrImgState, setQrImgState] = React.useState<'idle' | 'loading' | 'loaded' | 'error'>(
+    initialPayment?.imageUrl ? 'loading' : 'idle'
+  );
+  const [qrString, setQrString] = React.useState<string | null>(initialPayment?.qrString || null);
+  const [phonepeCheckoutUrl, setPhonepeCheckoutUrl] = React.useState<string | null>(
+    initialPayment?.checkoutUrl || null
+  );
   const [razorpayCheckoutOrder, setRazorpayCheckoutOrder] = React.useState<{
     order_id: string;
     public_token: string;
     amount_paise?: number;
     currency?: string;
     venue_name?: string;
-  } | null>(null);
-  const [qrProvider, setQrProvider] = React.useState<string | null>(activeProvider || null);
-  const [qrId, setQrId] = React.useState<string | null>(null);
-  const [closeByEpoch, setCloseByEpoch] = React.useState<number | null>(null);
+  } | null>(initialPayment?.razorpayOrder || null);
+  const [qrProvider, setQrProvider] = React.useState<string | null>(
+    initialPayment?.provider || activeProvider || null
+  );
+  const [qrId, setQrId] = React.useState<string | null>(initialPayment?.id || null);
+  const [closeByEpoch, setCloseByEpoch] = React.useState<number | null>(
+    typeof initialPayment?.closeBy === 'number' ? initialPayment.closeBy : null
+  );
   const [remainingSec, setRemainingSec] = React.useState<number>(0);
+
+  // Eagerly preload Razorpay checkout.js so opening the modal takes zero extra network round-trip.
+  React.useEffect(() => {
+    if (activeProvider !== 'PHONEPE' && activeProvider !== 'PAYTM') {
+      void loadRazorpayCheckoutScript();
+    }
+  }, [activeProvider]);
 
   // Strip one-shot `autostart=1` from browser history so tapping Back from PhonePe PayPage
   // returns calmly to `/checkout/[bookingId]` instead of triggering a redirect loop.
@@ -620,17 +656,52 @@ export function RazorpayUpiCheckout({
   );
 
   // Auto-launch payment immediately on first arrival from BookingWidget (`?autostart=1`)
-  // so players don't have to click a duplicate "Pay via UPI" button on `/checkout/[bookingId]`.
+  // so players don't have to click a duplicate button on `/checkout/[bookingId]`.
   React.useEffect(() => {
     if (!autoStart || !modeResolved || autoStartAttemptedRef.current) return;
     autoStartAttemptedRef.current = true;
     if (mode === 'intent') {
+      if (intentUri && intentUri.startsWith('upi://')) {
+        window.location.href = intentUri;
+        return;
+      }
+      if (phonepeCheckoutUrl && phonepeCheckoutUrl.startsWith('https://')) {
+        void openPhonePePayPage(phonepeCheckoutUrl, trackingId);
+        return;
+      }
+      if (razorpayCheckoutOrder) {
+        void openRazorpayCheckoutModal(razorpayCheckoutOrder);
+        return;
+      }
       void startUpiCheckout();
     } else {
       autoQrAttemptedRef.current = true;
+      if (qrString || qrImageUrl) return;
+      if (phonepeCheckoutUrl && phonepeCheckoutUrl.startsWith('https://')) {
+        void openPhonePePayPage(phonepeCheckoutUrl, trackingId);
+        return;
+      }
+      if (razorpayCheckoutOrder) {
+        void openRazorpayCheckoutModal(razorpayCheckoutOrder);
+        return;
+      }
       void generateDynamicQr(true);
     }
-  }, [autoStart, generateDynamicQr, mode, modeResolved, startUpiCheckout]);
+  }, [
+    autoStart,
+    generateDynamicQr,
+    intentUri,
+    mode,
+    modeResolved,
+    openPhonePePayPage,
+    openRazorpayCheckoutModal,
+    phonepeCheckoutUrl,
+    qrImageUrl,
+    qrString,
+    razorpayCheckoutOrder,
+    startUpiCheckout,
+    trackingId,
+  ]);
 
   // Auto-generate QR code immediately when QR mode is active (default on desktop).
   React.useEffect(() => {
@@ -942,6 +1013,16 @@ export function RazorpayUpiCheckout({
                 <Loader2 className="size-3.5 animate-spin text-primary" aria-hidden />
                 Waiting for UPI payment confirmation...
               </p>
+            </div>
+          ) : loading ? (
+            <div className="mx-auto flex w-full max-w-[340px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-white p-6 text-center shadow-xs sm:max-w-[380px] min-h-[290px]">
+              <Loader2 className="size-8 animate-spin text-primary" aria-hidden />
+              <div>
+                <p className="text-xs font-bold text-zinc-900">Generating Dynamic UPI QR...</p>
+                <p className="mt-1 text-[11px] text-zinc-500">
+                  Locking {formatPaiseToRupees(amountPaise)} single-use QR with the bank gateway.
+                </p>
+              </div>
             </div>
           ) : (
             <>

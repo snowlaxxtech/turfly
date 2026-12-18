@@ -61,7 +61,7 @@ export default async function PaymentSetupPage({
           .maybeSingle(),
         admin
           .from('sub_merchant_razorpay_accounts')
-          .select('status, razorpay_account_id, token_expires_at, public_token, updated_at')
+          .select('status, razorpay_account_id, token_expires_at, public_token, last_refresh_error, updated_at')
           .eq('venue_id', venueId)
           .maybeSingle(),
       ]);
@@ -72,6 +72,7 @@ export default async function PaymentSetupPage({
           razorpayAccountId: rzpRes.data.razorpay_account_id || null,
           tokenExpiresAt: rzpRes.data.token_expires_at || null,
           hasPublicToken: Boolean(rzpRes.data.public_token),
+          lastRefreshError: (rzpRes.data as { last_refresh_error?: string | null }).last_refresh_error || null,
           updatedAt: rzpRes.data.updated_at || null,
         };
       }
@@ -113,7 +114,15 @@ export default async function PaymentSetupPage({
         <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs font-semibold text-destructive">
           {oauthErrorBanner === 'app_mode_mismatch'
             ? 'Razorpay Partner App mode mismatch: Server RAZORPAY_CLIENT_ID and RAZORPAY_CLIENT_SECRET are set to Development (Test) keys while Razorpay OAuth connected in Live mode. Replace them in Vercel with your Production OAuth Client ID and Secret from Razorpay Partner Dashboard -> Applications, then reconnect Razorpay.'
-            : `Could not complete Razorpay connection (${oauthErrorBanner.replace(/_/g, ' ')}). Please try again or contact support.`}
+            : oauthErrorBanner === 'missing_state' || oauthErrorBanner === 'invalid_state'
+              ? 'Razorpay OAuth security state did not validate (your session cookie may have cleared or the connect link was opened on a different domain). Click Connect with Razorpay below to start a fresh connection.'
+              : oauthErrorBanner === 'state_expired'
+                ? 'That Razorpay authorization link expired after 15 minutes. Click Connect with Razorpay below to try again.'
+                : oauthErrorBanner === 'missing_code'
+                  ? 'Razorpay redirected back without an authorization code. Please approve access on Razorpay and try again.'
+                  : oauthErrorBanner === 'session_mismatch'
+                    ? 'Sign in with the same BookTurfly owner account that started the Razorpay connection, then reconnect below.'
+                    : `Could not complete Razorpay connection (${oauthErrorBanner.replace(/_/g, ' ')}). Please try again or contact support.`}
         </div>
       ) : null}
       <RazorpayOnboardingCard
@@ -124,6 +133,7 @@ export default async function PaymentSetupPage({
         aggregatorConfigured={aggregatorConfigured}
         oauthConnection={rzpConnection}
         aggregatorAccount={aggregatorAccount}
+        isActiveGateway={gatewaySummary.provider === 'RAZORPAY'}
         prefill={{
           businessName: venuePrefill?.name || '',
           ownerName: user.full_name || '',

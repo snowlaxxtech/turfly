@@ -83,10 +83,19 @@ function createFakeAdminClient() {
         neq() {
           return chain;
         },
+        gt() {
+          return chain;
+        },
+        lt() {
+          return chain;
+        },
         in() {
           return chain;
         },
         or() {
+          return chain;
+        },
+        order() {
           return chain;
         },
         limit() {

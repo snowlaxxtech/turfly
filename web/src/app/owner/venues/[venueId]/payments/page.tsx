@@ -2,6 +2,8 @@ import { Banknote, BarChart3, CalendarDays, CreditCard, IndianRupee, Landmark, R
 import { requireVenueAccess } from '@/lib/auth/guards';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import { paymentProvider } from '@/lib/payments/adapter';
+import { getVenueGatewaySummary } from '@/lib/payments/merchant-gateways/router';
+import { isDirectMerchantProviderEnabled } from '@/lib/payments/merchant-gateways/types';
 import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
 import { Badge } from '@/components/ui/badge';
 import { ButtonLink } from '@/components/ui/Button';
@@ -175,17 +177,26 @@ export default async function VenuePaymentsPage({
 
   let upiAccount: OwnerUpiAccount | null = null;
   let razorpayOAuthActive = false;
+  let razorpayAccountId: string | null = null;
+  let razorpayError: string | null = null;
+  const gatewaySummary = await getVenueGatewaySummary(venueId);
+  const phonePeActive =
+    gatewaySummary.provider === 'PHONEPE' &&
+    gatewaySummary.isVerified &&
+    isDirectMerchantProviderEnabled('PHONEPE');
   if (isServiceRoleConfigured()) {
     upiAccount = await loadOwnerUpiAccount(venueId);
     try {
       const admin = supabaseAdminClient();
       const { data: rzpConn } = await admin
         .from('sub_merchant_razorpay_accounts')
-        .select('status')
+        .select('status, razorpay_account_id, last_refresh_error')
         .eq('venue_id', venueId)
         .eq('status', 'active')
         .maybeSingle();
       razorpayOAuthActive = Boolean(rzpConn);
+      razorpayAccountId = (rzpConn as { razorpay_account_id?: string | null } | null)?.razorpay_account_id ?? null;
+      razorpayError = (rzpConn as { last_refresh_error?: string | null } | null)?.last_refresh_error ?? null;
     } catch {
       razorpayOAuthActive = false;
     }
@@ -195,7 +206,7 @@ export default async function VenuePaymentsPage({
     upiAccount?.kyc_status === 'verified' &&
     upiAccount?.account_status === 'active' &&
     process.env.PAYMENT_MODE === 'live';
-  const onlineEnabled = gatewayEnabled || upiActive || razorpayOAuthActive;
+  const onlineEnabled = gatewayEnabled || upiActive || razorpayOAuthActive || phonePeActive;
 
   const successKind =
     search.collection === 'recorded' ? 'recorded' : search.collection === 'duplicate' ? 'duplicate' : null;
@@ -233,28 +244,53 @@ export default async function VenuePaymentsPage({
       </div>
 
       <CashCard
-        title="Owner payment account"
-        description="Connect your own UPI ID for online booking payments. Money settles with you; BookTurfly never holds it."
+        title="Online payment gateway"
+        description="Connect Razorpay Partner OAuth (0.8% PG) or PhonePe PG v2 so UPI Intent & Dynamic QR bookings settle directly to your bank account."
         action={
           <ButtonLink
             href={`/owner/venues/${venueId}/payments/setup`}
             variant="outline"
             className="h-11"
           >
-            <Landmark /> {upiAccount ? 'Manage UPI ID' : 'Connect UPI ID'}
+            <Landmark /> {razorpayOAuthActive || phonePeActive ? 'Manage gateway' : 'Connect Razorpay / PhonePe'}
           </ButtonLink>
         }
       >
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={upiActive ? 'lime' : upiAccount ? 'warn' : 'outline'}>
-            {upiActive
-              ? 'Online UPI active'
-              : upiAccount
-                ? upiAccount.kyc_status === 'rejected' || upiAccount.account_status === 'rejected'
-                  ? 'Needs attention'
-                  : 'Pending admin review'
-                : 'Not connected'}
+          <Badge
+            variant={
+              phonePeActive
+                ? 'lime'
+                : razorpayOAuthActive && !razorpayError
+                  ? 'lime'
+                  : upiActive
+                    ? 'lime'
+                    : razorpayError || upiAccount
+                      ? 'warn'
+                      : 'outline'
+            }
+          >
+            {phonePeActive
+              ? 'PhonePe PG v2 active'
+              : razorpayOAuthActive && gatewaySummary.provider === 'RAZORPAY'
+                ? razorpayError
+                  ? 'Razorpay reconnect needed'
+                  : 'Razorpay OAuth active'
+                : razorpayOAuthActive
+                  ? 'Razorpay connected (standby)'
+                  : upiActive
+                    ? 'Online UPI active'
+                    : upiAccount
+                      ? upiAccount.kyc_status === 'rejected' || upiAccount.account_status === 'rejected'
+                        ? 'Needs attention'
+                        : 'Pending admin review'
+                      : 'Not connected'}
           </Badge>
+          {razorpayAccountId && (
+            <span className="font-mono text-[11px] font-semibold text-muted-foreground">
+              {razorpayAccountId}
+            </span>
+          )}
           {upiAccount?.upi_vpa && (
             <span className="font-mono text-[11px] font-semibold text-muted-foreground">
               {upiAccount.upi_vpa}
@@ -262,11 +298,17 @@ export default async function VenuePaymentsPage({
           )}
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-          {upiActive
-            ? 'Online UPI is available for this venue. Customers pay your UPI ID and staff match the UTR in the queue.'
-            : upiAccount
-              ? 'Your UPI ID is saved. Online collection starts after a platform admin verifies it. Pay-at-venue and manual collections keep working.'
-              : 'Add your UPI ID to accept online booking payments. You can keep using pay-at-venue while it is reviewed.'}
+          {phonePeActive
+            ? 'Players pay via PhonePe Payment Gateway (UPI Intent & Dynamic QR). Settlement goes directly to your PhonePe merchant account.'
+            : razorpayOAuthActive && !razorpayError
+              ? 'Players pay via Razorpay Direct UPI / Checkout (0% BookTurfly fee). Payouts settle directly into your linked Razorpay bank account.'
+              : razorpayError
+                ? razorpayError
+                : upiActive
+                  ? 'Online UPI is available for this venue. Customers pay your UPI ID and staff match the UTR in the queue.'
+                  : upiAccount
+                    ? 'Your manual UPI ID is saved. Connect Razorpay or PhonePe PG in Payment Setup for instant automated confirmation.'
+                    : 'Connect Razorpay (OAuth) or PhonePe PG to accept automated UPI Intent & Dynamic QR payments. Pay at Venue works right away.'}
         </p>
       </CashCard>
 

@@ -3,8 +3,11 @@ import { createHmac } from 'node:crypto';
 import {
   decryptToken,
   encryptToken,
+  OAUTH_CONTEXT_COOKIE_NAME,
   signOAuthState,
+  timingSafeEqualString,
   verifyOAuthState,
+  verifyOAuthStateDetailed,
   verifyRazorpayHmacSignature,
 } from './razorpay-crypto';
 import {
@@ -82,6 +85,7 @@ function makeQueryBuilder(table: string) {
     select: () => builder,
     eq: () => builder,
     neq: () => builder,
+    gt: () => builder,
     lt: () => builder,
     in: () => builder,
     or: () => builder,
@@ -277,6 +281,7 @@ describe('Razorpay Technology Partner OAuth, Checkout, Fetch Fallbacks & 6 Webho
   });
 
   it('creates a Standard Checkout order with Bearer token and returns public_token only', async () => {
+    mockDb.txRow = null;
     let seenAuth = '';
     const mockFetch = vi.fn(async (_url: string, init?: RequestInit) => {
       seenAuth = String((init?.headers as Record<string, string>)?.Authorization || '');
@@ -515,6 +520,40 @@ describe('Razorpay Technology Partner OAuth, Checkout, Fetch Fallbacks & 6 Webho
     );
     expect(dup.status).toBe(200);
     expect(await dup.json()).toEqual({ ok: true, duplicate: true });
+  });
+
+  it('supports compact 32-char hex OAuth nonce + signed context cookie verification and expiry detail', () => {
+    const nonce = '0123456789abcdef0123456789abcdef';
+    const cookieVal = signOAuthState(
+      { venueId: VENUE_ID, userId: USER_ID, returnTo: `/owner/venues/${VENUE_ID}/payments/setup`, nonce },
+      900,
+      TEST_KEY
+    );
+    const { url, state } = buildRazorpayAuthorizeUrl({
+      venueId: VENUE_ID,
+      userId: USER_ID,
+      returnTo: `/owner/venues/${VENUE_ID}/payments/setup`,
+      stateOverride: nonce,
+    });
+
+    expect(OAUTH_CONTEXT_COOKIE_NAME).toBe('bt_rzp_oauth_ctx');
+    expect(state).toBe(nonce);
+    expect(new URL(url).searchParams.get('state')).toBe(nonce);
+
+    const parsed = verifyOAuthStateDetailed(cookieVal, TEST_KEY);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(timingSafeEqualString(state, parsed.payload.nonce)).toBe(true);
+      expect(parsed.payload.venueId).toBe(VENUE_ID);
+    }
+
+    const expired = signOAuthState(
+      { venueId: VENUE_ID, userId: USER_ID, returnTo: '/owner/dashboard', nonce },
+      -10,
+      TEST_KEY
+    );
+    const expiredCheck = verifyOAuthStateDetailed(expired, TEST_KEY);
+    expect(expiredCheck).toEqual({ ok: false, reason: 'expired' });
   });
 
   it('calculates full and 30-40% advance booking amounts in paise', () => {
