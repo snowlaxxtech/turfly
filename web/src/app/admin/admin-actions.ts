@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
+import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
+import { syncOnboardingDraftPayloadToVenue } from '@/lib/onboarding/sync-draft';
 import { isSlugValid } from '@/lib/slug';
 
 async function adminContext() {
@@ -17,6 +19,29 @@ async function adminContext() {
   return { supabase, userId: auth.user.id };
 }
 
+async function syncPendingDraftBeforeApproval(venueId: string) {
+  if (!isServiceRoleConfigured()) return;
+  const admin = supabaseAdminClient();
+  const { data: draft } = await admin
+    .from('venue_onboarding_drafts')
+    .select('id, payload, status')
+    .eq('venue_id', venueId)
+    .order('updated_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!draft || !(draft as any).payload) return;
+  const synced = await syncOnboardingDraftPayloadToVenue(admin as any, venueId, (draft as any).payload, {
+    onlyIfMissing: true,
+    includeBranding: true,
+  });
+  if (synced.ok && (draft as any).status === 'in_progress') {
+    await admin
+      .from('venue_onboarding_drafts')
+      .update({ status: 'submitted', updated_at: new Date().toISOString() } as never)
+      .eq('id', (draft as any).id);
+  }
+}
+
 export async function setVenueStatusAction(prev: unknown, formData: FormData) {
   const ctx = await adminContext();
   if (!ctx) return { error: 'Admin access required.' };
@@ -24,6 +49,9 @@ export async function setVenueStatusAction(prev: unknown, formData: FormData) {
   const status = z.enum(['approved', 'rejected', 'suspended', 'pending_review']).safeParse(String(formData.get('status') || ''));
   if (!venueId.success || !status.success) return { error: 'Invalid input.' };
 
+  if (status.data === 'approved') {
+    await syncPendingDraftBeforeApproval(venueId.data);
+  }
   const { error } = await ctx.supabase.rpc('admin_set_venue_status', { p_venue_id: venueId.data, p_status: status.data });
   if (error) return { error: error.message };
   revalidatePath('/platform-admin/venues');
@@ -39,6 +67,7 @@ export async function approveVenueWithTrialAction(prev: unknown, formData: FormD
   const trialDays = Number.isFinite(daysRaw) ? Math.min(90, Math.max(7, Math.round(daysRaw))) : 30;
   if (!venueId.success) return { error: 'Invalid venue ID.' };
 
+  await syncPendingDraftBeforeApproval(venueId.data);
   const { error: statusError } = await ctx.supabase.rpc('admin_set_venue_status', {
     p_venue_id: venueId.data,
     p_status: 'approved',

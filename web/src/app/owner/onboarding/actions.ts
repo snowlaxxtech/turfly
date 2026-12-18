@@ -18,6 +18,7 @@ import {
   mapLegacyStepToFiveStep,
 } from '@/lib/onboarding/five-step';
 import { isSafePublicImageUrl, safeExternalUrl, safeGoogleMapsUrl, safeSocialUrl } from '@/lib/url-safety';
+import { buildDefaultPriceRules, syncOnboardingDraftPayloadToVenue } from '@/lib/onboarding/sync-draft';
 
 const phone10 = z.string().regex(/^[6-9]\d{9}$/);
 
@@ -311,6 +312,18 @@ async function saveDraftPayload(step: number, payload: Record<string, unknown>) 
       .update({ current_step: Math.min(6, step), payload: merged, updated_at: new Date().toISOString() } as never)
       .eq('id', (existing as any).id);
     if (error) return { error: error.message };
+    if ((existing as any).venue_id && step >= 2) {
+      const { data: venueStatusRow } = await supabase
+        .from('venues')
+        .select('status')
+        .eq('id', (existing as any).venue_id)
+        .maybeSingle();
+      if ((venueStatusRow as { status?: string } | null)?.status === 'draft') {
+        await syncOnboardingDraftPayloadToVenue(supabase, (existing as any).venue_id, merged, {
+          onlyIfMissing: false,
+        });
+      }
+    }
     return { draftId: (existing as any).id, venueId: (existing as any).venue_id, payload: merged };
   }
   const { data, error } = await supabase
@@ -679,6 +692,16 @@ export async function finalizeOnboarding(payload: unknown) {
   if (venueLookupError) return { error: venueLookupError.message };
   if (!venueRow) return { error: 'Venue draft not found.' };
   if (['pending_review', 'approved'].includes((venueRow as any).status)) {
+    const [{ count: courtCount }, { count: ruleCount }] = await Promise.all([
+      supabase.from('courts').select('id', { count: 'exact', head: true }).eq('venue_id', venueId),
+      supabase.from('price_rules').select('id', { count: 'exact', head: true }).eq('venue_id', venueId),
+    ]);
+    if (!courtCount || !ruleCount) {
+      await syncOnboardingDraftPayloadToVenue(supabase, venueId, parsed.data as unknown as Record<string, any>, {
+        onlyIfMissing: true,
+        includeBranding: true,
+      });
+    }
     return {
       ok: true,
       venueId,
@@ -829,11 +852,9 @@ export async function finalizeOnboarding(payload: unknown) {
   );
   if (hoursError) return { error: hoursError.message };
 
-  const { error: rulesError } = await supabase.from('price_rules').insert([
-    { venue_id: venueId, name: 'Weekday rate', rule_type: 'weekday', days_of_week: [1, 2, 3, 4, 5], price_per_hour_paise: v.pricing.weekday_paise, priority: 100 },
-    { venue_id: venueId, name: 'Weekend rate', rule_type: 'weekend', days_of_week: [0, 6], price_per_hour_paise: v.pricing.weekend_paise, priority: 100 },
-    { venue_id: venueId, name: 'Default rate', rule_type: 'default', price_per_hour_paise: v.pricing.weekday_paise, priority: 0 },
-  ] as never);
+  const { error: rulesError } = await supabase
+    .from('price_rules')
+    .insert(buildDefaultPriceRules(venueId, v.pricing.weekday_paise, v.pricing.weekend_paise) as never);
   if (rulesError) return { error: rulesError.message };
 
   const brandingConfig = {

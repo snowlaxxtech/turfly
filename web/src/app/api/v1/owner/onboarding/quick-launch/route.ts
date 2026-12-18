@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { buildDefaultPriceRules } from '@/lib/onboarding/sync-draft';
 import { z } from 'zod';
 import { clientKey, rateLimitAsync, retryAfterHeaders } from '@/lib/ratelimit';
 import { logServerFailure, publicErrorResponse, zodIssues } from '@/lib/security/public-error';
@@ -135,31 +136,9 @@ export async function POST(req: Request) {
   }));
   await supabase.from('operating_hours').insert(hoursPayload as never);
 
-  await supabase.from('price_rules').insert([
-    {
-      venue_id: venueId,
-      name: 'Weekday rate',
-      rule_type: 'weekday',
-      days_of_week: [1, 2, 3, 4, 5],
-      price_per_hour_paise: weekdayPaise,
-      priority: 100,
-    },
-    {
-      venue_id: venueId,
-      name: 'Weekend rate',
-      rule_type: 'weekend',
-      days_of_week: [0, 6],
-      price_per_hour_paise: weekendPaise,
-      priority: 100,
-    },
-    {
-      venue_id: venueId,
-      name: 'Default rate',
-      rule_type: 'default',
-      price_per_hour_paise: weekdayPaise,
-      priority: 0,
-    },
-  ] as never);
+  await supabase
+    .from('price_rules')
+    .insert(buildDefaultPriceRules(venueId, weekdayPaise, weekendPaise) as never);
 
   const archetype = VENUE_ARCHETYPES[v.templateId];
   const brandingConfig = {
