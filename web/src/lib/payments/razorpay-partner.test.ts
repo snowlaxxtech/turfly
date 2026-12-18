@@ -14,8 +14,11 @@ import {
   exchangeRazorpayAuthCode,
   fetchSubMerchantRefund,
   getRazorpayPartnerConfig,
+  isRazorpayAppModeMismatchError,
+  isRazorpayFatalConnectionError,
   refreshExpiringRazorpayTokens,
   verifyAndSyncSubMerchantPayment,
+  verifySubMerchantRazorpayConnection,
 } from './razorpay-partner';
 import { POST as razorpayWebhookPost } from '@/app/api/webhooks/razorpay/route';
 
@@ -519,5 +522,39 @@ describe('Razorpay Technology Partner OAuth, Checkout, Fetch Fallbacks & 6 Webho
     expect(calculatePayableAmountPaise(120000, 'advance_online', 30)).toBe(36000);
     expect(calculatePayableAmountPaise(120000, 'advance_online', 40)).toBe(48000);
     expect(calculatePayableAmountPaise(100000, 'advance_online', null)).toBe(35000);
+  });
+
+  it('detects Razorpay App mode vs Request Mode mismatch during connection verification', async () => {
+    const mismatchFetch = vi.fn(async () =>
+      mockJsonResponse(
+        {
+          error: {
+            code: 'BAD_REQUEST_ERROR',
+            description: 'Mismatch in App mode and Request Mode',
+          },
+        },
+        400
+      )
+    );
+
+    const check = await verifySubMerchantRazorpayConnection({
+      venueId: VENUE_ID,
+      fetchImpl: mismatchFetch as unknown as typeof fetch,
+    });
+
+    expect(check.ok).toBe(false);
+    expect(check.code).toBe('APP_MODE_MISMATCH');
+    expect(check.message).toContain('Production OAuth Client ID');
+    expect(
+      mockDb.updates.some(
+        (u) =>
+          u.table === 'sub_merchant_razorpay_accounts' &&
+          String(u.values.last_refresh_error || '').includes('Mismatch in App mode')
+      )
+    ).toBe(true);
+
+    const err = new Error('Mismatch in App mode and Request Mode');
+    expect(isRazorpayAppModeMismatchError(err)).toBe(true);
+    expect(isRazorpayFatalConnectionError(err)).toBe(true);
   });
 });

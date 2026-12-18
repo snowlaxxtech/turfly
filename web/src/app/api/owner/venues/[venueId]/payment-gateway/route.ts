@@ -14,6 +14,7 @@ import {
   getVenueGatewaySummary,
   getVenueSubMerchantPhonePeSummary,
 } from '@/lib/payments/merchant-gateways/router';
+import { verifySubMerchantRazorpayConnection } from '@/lib/payments/razorpay-partner';
 import {
   isDirectMerchantPgEnabled,
   isDirectMerchantProviderEnabled,
@@ -120,19 +121,48 @@ export async function POST(
   const admin = supabaseAdminClient();
   const now = new Date().toISOString();
 
-  // Selecting Razorpay keeps Razorpay primary active
+  // Selecting Razorpay keeps Razorpay primary active, after verifying any connected OAuth token works
   if (provider === 'RAZORPAY') {
+    const { data: rzpRow } = await admin
+      .from('sub_merchant_razorpay_accounts')
+      .select('status')
+      .eq('venue_id', venueId)
+      .eq('status', 'active')
+      .maybeSingle();
+
+    if (rzpRow && verifyNow) {
+      const check = await verifySubMerchantRazorpayConnection({ venueId });
+      if (!check.ok) {
+        const summary = await getVenueGatewaySummary(venueId);
+        return NextResponse.json(
+          {
+            ok: false,
+            verified: false,
+            code: check.code || 'razorpay_verification_failed',
+            error: check.message,
+            summary,
+          },
+          { status: 422 }
+        );
+      }
+    }
+
     await admin
       .from('venues')
-      .update({ payment_provider: 'RAZORPAY', updated_at: now })
+      .update({
+        payment_provider: 'RAZORPAY',
+        pg_is_verified: Boolean(rzpRow),
+        updated_at: now,
+      })
       .eq('id', venueId);
 
     const summary = await getVenueGatewaySummary(venueId);
     return NextResponse.json({
       ok: true,
-      verified: true,
-      message:
-        'Razorpay is active as your primary online payment gateway (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).',
+      verified: Boolean(rzpRow),
+      message: rzpRow
+        ? 'Razorpay is verified and active as your primary online payment gateway (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).'
+        : 'Razorpay selected. Click Connect with Razorpay above to link your Razorpay merchant account.',
       summary,
     });
   }

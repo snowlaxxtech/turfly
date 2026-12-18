@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
 import { verifyOAuthState } from '@/lib/payments/razorpay-crypto';
-import { exchangeRazorpayAuthCode, RazorpayPartnerError } from '@/lib/payments/razorpay-partner';
+import {
+  exchangeRazorpayAuthCode,
+  RazorpayPartnerError,
+  verifySubMerchantRazorpayConnection,
+} from '@/lib/payments/razorpay-partner';
 import { safeRedirectPath } from '@/lib/url-safety';
 import { resolveTrustedAppOrigin } from '@/lib/security/app-origin';
 
@@ -57,6 +61,12 @@ export async function GET(request: Request) {
       venueId: state.venueId,
       userId: auth.user.id,
     });
+    const check = await verifySubMerchantRazorpayConnection({ venueId: state.venueId });
+    if (!check.ok && check.code === 'APP_MODE_MISMATCH') {
+      const failUrl = new URL(safeReturn, origin);
+      failUrl.searchParams.set('razorpay_error', 'app_mode_mismatch');
+      return NextResponse.redirect(failUrl);
+    }
     const successUrl = new URL(safeReturn, origin);
     successUrl.searchParams.set('razorpay', 'connected');
     return NextResponse.redirect(successUrl);

@@ -36,6 +36,7 @@ export interface RazorpayPartnerConfig {
   redirectUri: string;
   webhookSecret: string;
   partnerMid: string;
+  oauthMode: 'live' | 'test' | null;
   configured: boolean;
 }
 
@@ -81,14 +82,44 @@ export function getRazorpayPartnerConfig(
   const redirectUri = resolveRedirectUri(env);
   const webhookSecret = (env.RAZORPAY_WEBHOOK_SECRET || '').trim();
   const partnerMid = (env.RAZORPAY_PARTNER_MID || '').trim();
+  const rawMode = (env.RAZORPAY_OAUTH_MODE || '').trim().toLowerCase();
+  const oauthMode: 'live' | 'test' | null =
+    rawMode === 'live' ? 'live' : rawMode === 'test' ? 'test' : null;
   return {
     clientId,
     clientSecret,
     redirectUri,
     webhookSecret,
     partnerMid,
+    oauthMode,
     configured: Boolean(clientId && clientSecret && redirectUri),
   };
+}
+
+export function isRazorpayAppModeMismatchError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message.toLowerCase() : String(err || '').toLowerCase();
+  return msg.includes('mismatch in app mode and request mode');
+}
+
+export function isRazorpayFatalConnectionError(err: unknown): boolean {
+  if (isRazorpayAppModeMismatchError(err)) return true;
+  if (err instanceof RazorpayPartnerError) {
+    if (
+      err.code === 'NOT_CONFIGURED' ||
+      err.code === 'ACCOUNT_NOT_CONNECTED' ||
+      err.code === 'ACCOUNT_REVOKED' ||
+      err.code === 'TOKEN_REFRESH_FAILED'
+    ) {
+      return true;
+    }
+  }
+  const msg = err instanceof Error ? err.message.toLowerCase() : '';
+  return (
+    msg.includes('authentication failed') ||
+    msg.includes('invalid oauth') ||
+    msg.includes('token expired') ||
+    msg.includes('access token')
+  );
 }
 
 /**
@@ -228,6 +259,7 @@ export async function exchangeRazorpayAuthCode(params: {
       client_secret: cfg.clientSecret,
       redirect_uri: cfg.redirectUri,
       code: params.code,
+      ...(cfg.oauthMode ? { mode: cfg.oauthMode } : {}),
     }),
   });
 
@@ -355,6 +387,7 @@ export async function refreshSubMerchantTokenNow(params: {
       client_id: cfg.clientId,
       client_secret: cfg.clientSecret,
       refresh_token: refreshToken,
+      ...(cfg.oauthMode ? { mode: cfg.oauthMode } : {}),
     }),
   });
 
@@ -692,7 +725,113 @@ export async function revokeSubMerchantToken(venueId: string): Promise<{ ok: tru
     .update({ status: 'revoked', revoked_at: nowIso, updated_at: nowIso })
     .eq('venue_id', venueId);
 
-  return { ok: true };
+  return {
+     ok: true,
+  };
+}
+
+/**
+ * Verifies that a venue's stored Razorpay Partner OAuth connection can actually
+ * create live orders (`POST /v1/orders`) without an OAuth App Mode vs Request Mode
+ * mismatch (which occurs when Development Client ID/Secret are set in production env).
+ */
+export async function verifySubMerchantRazorpayConnection(params: {
+  venueId: string;
+  fetchImpl?: typeof fetch;
+}): Promise<{
+  ok: boolean;
+  code?: 'NOT_CONNECTED' | 'APP_MODE_MISMATCH' | 'MISSING_PUBLIC_TOKEN' | 'PROVIDER_ERROR';
+  message: string;
+  razorpayAccountId?: string;
+  publicTokenMode?: 'live' | 'test';
+}> {
+  try {
+    const { accessToken, publicToken, razorpayAccountId } = await getValidSubMerchantToken(
+      params.venueId,
+      params.fetchImpl
+    );
+    if (!publicToken) {
+      return {
+        ok: false,
+        code: 'MISSING_PUBLIC_TOKEN',
+        message: 'This venue must reconnect Razorpay so Razorpay issues a Checkout public token.',
+      };
+    }
+
+    const doFetch = params.fetchImpl ?? fetch;
+    const res = await doFetch(`${RAZORPAY_API_BASE}/orders`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        amount: 100,
+        currency: 'INR',
+        receipt: `bt_chk_${Date.now().toString(36)}`.slice(0, 40),
+        payment_capture: 1,
+        notes: {
+          kind: 'oauth_health_check',
+          venue_id: params.venueId,
+        },
+      }),
+    });
+
+    const data = (await res.json().catch(() => ({}))) as Record<string, any>;
+    if (!res.ok || !data.id) {
+      const desc = sanitizeRazorpayError(data, 'Razorpay rejected order verification.');
+      const isModeMismatch = desc.toLowerCase().includes('mismatch in app mode and request mode');
+
+      if (isServiceRoleConfigured()) {
+        const admin = supabaseAdminClient();
+        await admin
+          .from('sub_merchant_razorpay_accounts')
+          .update({
+            last_refresh_error: desc,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('venue_id', params.venueId);
+      }
+
+      if (isModeMismatch) {
+        return {
+          ok: false,
+          code: 'APP_MODE_MISMATCH',
+          razorpayAccountId,
+          message:
+            'Razorpay Partner App mode mismatch: Vercel has Development (Test) RAZORPAY_CLIENT_ID / RAZORPAY_CLIENT_SECRET while connecting in Live mode. Replace them with your Production OAuth Client ID and Client Secret from Razorpay Partner Dashboard -> Applications, then reconnect Razorpay.',
+        };
+      }
+
+      return {
+        ok: false,
+        code: 'PROVIDER_ERROR',
+        razorpayAccountId,
+        message: desc,
+      };
+    }
+
+    return {
+      ok: true,
+      razorpayAccountId,
+      publicTokenMode: publicToken.startsWith('rzp_test_') ? 'test' : 'live',
+      message: 'Razorpay OAuth connection verified with a live INR 1 order check.',
+    };
+  } catch (err) {
+    if (err instanceof RazorpayPartnerError && err.code === 'ACCOUNT_NOT_CONNECTED') {
+      return {
+        ok: false,
+        code: 'NOT_CONNECTED',
+        message: 'Connect your Razorpay account first via Connect with Razorpay above.',
+      };
+    }
+    return {
+      ok: false,
+      code: 'PROVIDER_ERROR',
+      message: err instanceof Error ? err.message : 'Could not verify Razorpay OAuth connection.',
+    };
+  }
 }
 
 /**
@@ -1149,7 +1288,14 @@ export async function verifyAndSyncSubMerchantPayment(params: {
     if (live.status === 'captured' && resolvedBookingId) {
       await admin
         .from('bookings')
-        .update({ status: 'confirmed', payment_status: 'paid', updated_at: nowIso })
+        .update({
+          status: 'confirmed',
+          payment_status: 'paid',
+          payment_method: 'upi',
+          payment_transaction_id: live.paymentId,
+          payment_expires_at: null,
+          updated_at: nowIso,
+        })
         .eq('id', resolvedBookingId)
         .in('status', ['pending_payment', 'held', 'confirmed']);
     }

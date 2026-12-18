@@ -81,29 +81,36 @@ function failure(error: PublicBookingError): ActionResult {
 
 async function venuePolicy(
   slug: string
-): Promise<{ venueId: string | null; policy: VenuePaymentPolicy; advancePercent: number | null }> {
+): Promise<{
+  venueId: string | null;
+  policy: VenuePaymentPolicy;
+  advancePercent: number | null;
+  paymentProvider: string | null;
+}> {
   if (!isServiceRoleConfigured()) {
-    return { venueId: null, policy: 'pay_at_venue', advancePercent: null };
+    return { venueId: null, policy: 'pay_at_venue', advancePercent: null, paymentProvider: null };
   }
   try {
     const admin = supabaseAdminClient();
     const { data } = await admin
       .from('venues')
-      .select('id, payment_policy, advance_percent')
+      .select('id, payment_policy, advance_percent, payment_provider')
       .eq('slug', slug)
       .maybeSingle();
     const row = data as {
       id?: string;
       payment_policy?: string | null;
       advance_percent?: number | null;
+      payment_provider?: string | null;
     } | null;
     return {
       venueId: row?.id ?? null,
       policy: normalizeVenuePaymentPolicy(row?.payment_policy),
       advancePercent: row?.advance_percent ?? null,
+      paymentProvider: row?.payment_provider ?? null,
     };
   } catch {
-    return { venueId: null, policy: 'pay_at_venue', advancePercent: null };
+    return { venueId: null, policy: 'pay_at_venue', advancePercent: null, paymentProvider: null };
   }
 }
 
@@ -174,12 +181,17 @@ async function handleBooking(
     providerMethods,
     advanceSupported: hasVenueMerchant,
   });
-  const usingRazorpayPartner =
-    body.payment_method === 'upi' && razorpayPartnerConnected && allowed.online_enabled;
-  const usingDirectMerchantPg =
-    !usingRazorpayPartner &&
-    body.payment_method === 'upi' &&
+  const prefersDirectPg =
     directPgConnected &&
+    (policyDetails.paymentProvider === 'PHONEPE' ||
+      policyDetails.paymentProvider === 'PAYTM' ||
+      !razorpayPartnerConnected);
+  const usingDirectMerchantPg =
+    body.payment_method === 'upi' && prefersDirectPg && allowed.online_enabled;
+  const usingRazorpayPartner =
+    !usingDirectMerchantPg &&
+    body.payment_method === 'upi' &&
+    razorpayPartnerConnected &&
     allowed.online_enabled;
   const usingOwnerUpi =
     !usingRazorpayPartner &&

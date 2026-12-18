@@ -3,7 +3,11 @@ import { clientKey, rateLimitAsync } from '@/lib/ratelimit';
 import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import { pollVenueSlotPaymentStatus } from '@/lib/payments/merchant-gateways/router';
-import { pollRazorpayBookingPayment } from '@/lib/payments/razorpay-partner';
+import {
+  calculatePayableAmountPaise,
+  pollRazorpayBookingPayment,
+} from '@/lib/payments/razorpay-partner';
+import { normalizeVenuePaymentPolicy } from '@/lib/booking/payment-policy';
 import { resolveMapsHref } from '@/lib/maps';
 
 export const dynamic = 'force-dynamic';
@@ -186,7 +190,18 @@ export async function GET(
   const venue = Array.isArray(booking.venues) ? booking.venues[0] : booking.venues;
   const court = Array.isArray(booking.courts) ? booking.courts[0] : booking.courts;
   const totalAmountPaise = Number(booking.total_amount_paise ?? booking.amount_paise ?? 0);
-  const amountPaidPaise = currentPaymentStatus === 'paid' ? totalAmountPaise : 0;
+  const payableOnlinePaise =
+    totalAmountPaise >= 100
+      ? calculatePayableAmountPaise(
+          totalAmountPaise,
+          normalizeVenuePaymentPolicy(venue?.payment_policy),
+          venue?.advance_percent ?? null
+        )
+      : totalAmountPaise;
+  const amountPaidPaise =
+    currentPaymentStatus === 'paid' && currentPaymentMethod !== 'pay_at_venue'
+      ? payableOnlinePaise
+      : 0;
   const mapsUrl = resolveMapsHref({
     google_maps_url: venue?.google_maps_url,
     name: venue?.name,

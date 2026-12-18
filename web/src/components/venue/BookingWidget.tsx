@@ -1464,7 +1464,7 @@ export default function BookingWidget({
           setActiveHold(null);
           const checkoutMode = upiMode === 'qr' ? 'qr' : 'app';
           window.location.assign(
-            `/checkout/${encodeURIComponent(bookingId)}?token=${encodeURIComponent(token)}&mode=${checkoutMode}`
+            `/checkout/${encodeURIComponent(bookingId)}?token=${encodeURIComponent(token)}&mode=${checkoutMode}&autostart=1`
           );
           return;
         }

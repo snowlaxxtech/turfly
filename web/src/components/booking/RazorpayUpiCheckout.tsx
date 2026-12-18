@@ -16,6 +16,8 @@ export interface RazorpayUpiCheckoutProps {
   customerEmail?: string;
   customerPhone?: string;
   initialMode?: 'intent' | 'qr';
+  activeProvider?: 'PHONEPE' | 'PAYTM' | 'RAZORPAY';
+  autoStart?: boolean;
   onPaid?: (paymentId: string) => void;
 }
 
@@ -90,11 +92,14 @@ export function RazorpayUpiCheckout({
   customerEmail,
   customerPhone,
   initialMode,
+  activeProvider,
+  autoStart = false,
   onPaid,
 }: RazorpayUpiCheckoutProps) {
   const [mode, setMode] = React.useState<Mode>(initialMode ?? 'qr');
   const [modeResolved, setModeResolved] = React.useState(Boolean(initialMode));
   const autoQrAttemptedRef = React.useRef(false);
+  const autoStartAttemptedRef = React.useRef(false);
   const inFlightQrRef = React.useRef(false);
   const onPaidRef = React.useRef(onPaid);
   React.useEffect(() => {
@@ -113,10 +118,32 @@ export function RazorpayUpiCheckout({
   const [qrImgState, setQrImgState] = React.useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
   const [qrString, setQrString] = React.useState<string | null>(null);
   const [phonepeCheckoutUrl, setPhonepeCheckoutUrl] = React.useState<string | null>(null);
-  const [qrProvider, setQrProvider] = React.useState<string | null>(null);
+  const [razorpayCheckoutOrder, setRazorpayCheckoutOrder] = React.useState<{
+    order_id: string;
+    public_token: string;
+    amount_paise?: number;
+    currency?: string;
+    venue_name?: string;
+  } | null>(null);
+  const [qrProvider, setQrProvider] = React.useState<string | null>(activeProvider || null);
   const [qrId, setQrId] = React.useState<string | null>(null);
   const [closeByEpoch, setCloseByEpoch] = React.useState<number | null>(null);
   const [remainingSec, setRemainingSec] = React.useState<number>(0);
+
+  // Strip one-shot `autostart=1` from browser history so tapping Back from PhonePe PayPage
+  // returns calmly to `/checkout/[bookingId]` instead of triggering a redirect loop.
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('autostart')) {
+        url.searchParams.delete('autostart');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    } catch {
+      // Non-fatal
+    }
+  }, []);
 
   // Default to UPI App on mobile (auto-detect installed UPI app) and QR Code on desktop.
   React.useEffect(() => {
@@ -232,17 +259,154 @@ export function RazorpayUpiCheckout({
     [bookingId, merchantId]
   );
 
+  const openRazorpayCheckoutModal = React.useCallback(
+    async (checkoutData: {
+      order_id: string;
+      public_token: string;
+      amount_paise?: number;
+      currency?: string;
+      venue_name?: string;
+    }): Promise<boolean> => {
+      const scriptReady = await loadRazorpayCheckoutScript();
+      if (!scriptReady || typeof window.Razorpay !== 'function') {
+        return false;
+      }
+      setTrackingId(checkoutData.order_id);
+      setStatus('created');
+      const rzp = new window.Razorpay({
+        key: checkoutData.public_token,
+        amount: checkoutData.amount_paise ?? amountPaise,
+        currency: checkoutData.currency || 'INR',
+        order_id: checkoutData.order_id,
+        name: checkoutData.venue_name || 'BookTurfly',
+        description,
+        prefill: {
+          ...(customerEmail ? { email: customerEmail } : {}),
+          ...(customerPhone ? { contact: customerPhone } : {}),
+        },
+        config: {
+          display: {
+            blocks: {
+              upi: {
+                name: 'Pay with UPI (GPay, PhonePe, Paytm)',
+                instruments: [{ method: 'upi' }],
+              },
+            },
+            sequence: ['block.upi'],
+            preferences: { show_default_blocks: true },
+          },
+        },
+        theme: { color: '#14533C' },
+        handler: (response: RazorpayCheckoutResponse) => {
+          void verifyRazorpayPaymentServerSide(
+            response.razorpay_order_id || checkoutData.order_id,
+            response.razorpay_payment_id
+          );
+        },
+        modal: {
+          ondismiss: () => {
+            // Keep orderId polling active in case player completed UPI in external app
+            setTrackingId(checkoutData.order_id);
+          },
+        },
+      });
+      rzp.on('payment.failed', (evt: Record<string, any>) => {
+        const desc = evt?.error?.description;
+        setError(typeof desc === 'string' ? desc : 'Payment was declined. You can retry with UPI.');
+      });
+      rzp.open();
+      return true;
+    },
+    [amountPaise, customerEmail, customerPhone, description, verifyRazorpayPaymentServerSide]
+  );
+
+  const startDirectGatewayIntent = React.useCallback(async (): Promise<boolean> => {
+    const detectedOS: 'IOS' | 'ANDROID' =
+      typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent)
+        ? 'IOS'
+        : 'ANDROID';
+    const directRes = await fetch('/api/payments/dynamic-qr', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        merchantId,
+        bookingId,
+        lookupToken: lookupToken || undefined,
+        amount: amountPaise,
+        description,
+        closeByMinutes: 5,
+        internalOrderId: receiptId,
+        preferredMode: 'intent',
+        deviceOS: detectedOS,
+      }),
+    });
+    const directData = await directRes.json().catch(() => ({}));
+    if (
+      directRes.ok &&
+      (directData.upi_intent_url ||
+        directData.checkout_url ||
+        directData.qr_string ||
+        directData.image_url)
+    ) {
+      setQrId(directData.id || null);
+      setQrImageUrl(directData.image_url || null);
+      setQrImgState(directData.image_url ? 'loading' : 'idle');
+      setQrString(directData.qr_string || null);
+      setPhonepeCheckoutUrl(directData.checkout_url || null);
+      setQrProvider(directData.provider || null);
+      setCloseByEpoch(typeof directData.close_by === 'number' ? directData.close_by : null);
+      setTrackingId(directData.id || null);
+      setStatus('created');
+      if (typeof directData.upi_intent_url === 'string' && directData.upi_intent_url.startsWith('upi://')) {
+        setIntentUri(directData.upi_intent_url);
+        window.location.href = directData.upi_intent_url;
+      } else if (typeof directData.checkout_url === 'string' && directData.checkout_url.startsWith('https://')) {
+        await openPhonePePayPage(directData.checkout_url, directData.id || null);
+      } else {
+        setMode('qr');
+      }
+      return true;
+    }
+    if (directData.fallback_to_pay_at_venue) {
+      setFallbackNotice(
+        directData.error ||
+          'Direct UPI is temporarily paused for this venue. Your slot has been switched to Pay at Venue.'
+      );
+      setStatus('pay_at_venue_fallback');
+      if (directData.booking_confirmed_pay_at_venue) {
+        onPaidRef.current?.('pay_at_venue_fallback');
+      }
+      return true;
+    }
+    if (directData.error) {
+      setError(directData.error);
+    }
+    return false;
+  }, [amountPaise, bookingId, description, lookupToken, merchantId, openPhonePePayPage, receiptId]);
+
   /**
    * Primary UPI flow:
-   * 1. Attempts Razorpay Technology Partner Standard Checkout (`checkout.js` with
-   *    sub-merchant `public_token` + Bearer-created `order_id`), UPI-first.
-   * 2. Falls back cleanly to S2S UPI Intent or Dynamic UPI QR if `public_token`
-   *    or `checkout.js` is unavailable.
+   * - When PhonePe PG / direct gateway is active, routes in 1 direct call without touching Razorpay.
+   * - When Razorpay is active, launches Razorpay Standard Checkout (`checkout.js`) or cleanly
+   *   fails over to verified PhonePe PG if Razorpay returns `use_direct_gateway`.
    */
-  async function startUpiCheckout() {
+  const startUpiCheckout = React.useCallback(async () => {
     setLoading(true);
     setError('');
     try {
+      if (activeProvider === 'PHONEPE' || activeProvider === 'PAYTM') {
+        const ok = await startDirectGatewayIntent();
+        if (!ok) {
+          setError((prev) => prev || 'Could not start PhonePe UPI checkout. Please try again.');
+        }
+        return;
+      }
+
+      if (razorpayCheckoutOrder) {
+        const opened = await openRazorpayCheckoutModal(razorpayCheckoutOrder);
+        if (opened) return;
+      }
+
       const checkoutRes = await fetch('/api/payments/razorpay-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -256,152 +420,52 @@ export function RazorpayUpiCheckout({
       });
       const checkoutData = await checkoutRes.json().catch(() => ({}));
 
+      if (checkoutRes.ok && checkoutData.use_direct_gateway) {
+        await startDirectGatewayIntent();
+        return;
+      }
+
       if (
         checkoutRes.ok &&
         typeof checkoutData.order_id === 'string' &&
         typeof checkoutData.public_token === 'string'
       ) {
-        const scriptReady = await loadRazorpayCheckoutScript();
-        if (scriptReady && typeof window.Razorpay === 'function') {
-          setTrackingId(checkoutData.order_id);
-          setStatus('created');
-          const rzp = new window.Razorpay({
-            key: checkoutData.public_token,
-            amount: checkoutData.amount_paise ?? amountPaise,
-            currency: checkoutData.currency || 'INR',
-            order_id: checkoutData.order_id,
-            name: checkoutData.venue_name || 'BookTurfly',
-            description,
-            prefill: {
-              ...(customerEmail ? { email: customerEmail } : {}),
-              ...(customerPhone ? { contact: customerPhone } : {}),
-            },
-            config: {
-              display: {
-                blocks: {
-                  upi: {
-                    name: 'Pay with UPI (GPay, PhonePe, Paytm)',
-                    instruments: [{ method: 'upi' }],
-                  },
-                },
-                sequence: ['block.upi'],
-                preferences: { show_default_blocks: true },
-              },
-            },
-            theme: { color: '#14533C' },
-            handler: (response: RazorpayCheckoutResponse) => {
-              void verifyRazorpayPaymentServerSide(
-                response.razorpay_order_id || checkoutData.order_id,
-                response.razorpay_payment_id
-              );
-            },
-            modal: {
-              ondismiss: () => {
-                // Keep orderId polling active in case player completed UPI in external app
-                setTrackingId(checkoutData.order_id);
-              },
-            },
-          });
-          rzp.on('payment.failed', (evt: Record<string, any>) => {
-            const desc = evt?.error?.description;
-            setError(typeof desc === 'string' ? desc : 'Payment was declined. You can retry with UPI.');
-          });
-          rzp.open();
+        setRazorpayCheckoutOrder(checkoutData);
+        const opened = await openRazorpayCheckoutModal(checkoutData);
+        if (opened) return;
+      }
+
+      // If Razorpay returned an explicit config/mode error (and did not fail over to PhonePe), surface cleanly
+      if (!checkoutRes.ok && typeof checkoutData.error === 'string') {
+        const rawErr = checkoutData.error;
+        if (rawErr.toLowerCase().includes('mismatch in app mode and request mode')) {
+          setError(
+            'Online Razorpay checkout is temporarily misaligned for this turf (OAuth mode mismatch). Please contact the venue or switch to PhonePe / Pay at Venue.'
+          );
           return;
         }
       }
 
-      // Fallback 1 / Active Direct Gateway: PhonePe Payment Gateway (PG v2 UPI Intent & Dynamic QR)
-      const detectedOS: 'IOS' | 'ANDROID' =
-        typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent)
-          ? 'IOS'
-          : 'ANDROID';
-      const directRes = await fetch('/api/payments/dynamic-qr', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          merchantId,
-          bookingId,
-          lookupToken: lookupToken || undefined,
-          amount: amountPaise,
-          description,
-          closeByMinutes: 5,
-          internalOrderId: receiptId,
-          preferredMode: 'intent',
-          deviceOS: detectedOS,
-        }),
-      });
-      const directData = await directRes.json().catch(() => ({}));
-      if (
-        directRes.ok &&
-        (directData.upi_intent_url ||
-          directData.checkout_url ||
-          directData.qr_string ||
-          directData.image_url)
-      ) {
-        setQrId(directData.id || null);
-        setQrImageUrl(directData.image_url || null);
-        setQrImgState(directData.image_url ? 'loading' : 'idle');
-        setQrString(directData.qr_string || null);
-        setPhonepeCheckoutUrl(directData.checkout_url || null);
-        setQrProvider(directData.provider || null);
-        setCloseByEpoch(typeof directData.close_by === 'number' ? directData.close_by : null);
-        setTrackingId(directData.id || null);
-        setStatus('created');
-        if (typeof directData.upi_intent_url === 'string' && directData.upi_intent_url.startsWith('upi://')) {
-          setIntentUri(directData.upi_intent_url);
-          window.location.href = directData.upi_intent_url;
-        } else if (typeof directData.checkout_url === 'string' && directData.checkout_url.startsWith('https://')) {
-          await openPhonePePayPage(directData.checkout_url, directData.id || null);
-        } else {
-          setMode('qr');
-        }
-        return;
-      }
-      if (directData.fallback_to_pay_at_venue) {
-        setFallbackNotice(
-          directData.error ||
-            'Direct UPI is temporarily paused for this venue. Your slot has been switched to Pay at Venue.'
-        );
-        setStatus('pay_at_venue_fallback');
-        if (directData.booking_confirmed_pay_at_venue) {
-          onPaid?.('pay_at_venue_fallback');
-        }
-        return;
-      }
+      const ok = await startDirectGatewayIntent();
+      if (ok) return;
 
-      // Fallback 2: S2S Razorpay UPI Intent
-      const res = await fetch('/api/payments/upi-intent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          merchantId,
-          bookingId,
-          lookupToken: lookupToken || undefined,
-          amount: amountPaise,
-          currency: 'INR',
-          receiptId,
-          customerEmail,
-          customerPhone,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(data.error || checkoutData.error || 'Could not start UPI payment.');
-        return;
-      }
-      setIntentUri(data.upi_intent_uri || null);
-      setTrackingId(data.razorpay_payment_id || data.order_id || null);
-      setStatus('created');
-      if (typeof data.upi_intent_uri === 'string' && data.upi_intent_uri.startsWith('upi://')) {
-        window.location.href = data.upi_intent_uri;
-      }
+      setError(checkoutData.error || 'Could not start UPI payment.');
     } catch {
       setError('Network error while starting UPI payment.');
     } finally {
       setLoading(false);
     }
-  }
+  }, [
+    activeProvider,
+    amountPaise,
+    bookingId,
+    lookupToken,
+    merchantId,
+    openRazorpayCheckoutModal,
+    razorpayCheckoutOrder,
+    receiptId,
+    startDirectGatewayIntent,
+  ]);
 
   const generateDynamicQr = React.useCallback(
     async (openPayPageIfHosted = false) => {
@@ -437,9 +501,11 @@ export function RazorpayUpiCheckout({
             }
             return;
           }
-          // If Razorpay Dynamic QR API fails (e.g. 502), seamlessly fall back to
-          // Razorpay Standard Checkout (`checkout.js`), which includes UPI QR & UPI Intent.
-          if (openPayPageIfHosted) {
+
+          // When S2S `/v1/payments/qr_codes` is not enabled on a Razorpay sub-merchant,
+          // automatically prepare Razorpay Standard Checkout (`checkout.js` includes scannable UPI QR)
+          // or fail over to PhonePe PG without showing a scary error banner.
+          if (activeProvider !== 'PHONEPE' && activeProvider !== 'PAYTM') {
             const checkoutRes = await fetch('/api/payments/razorpay-checkout', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -452,44 +518,62 @@ export function RazorpayUpiCheckout({
               }),
             });
             const checkoutData = await checkoutRes.json().catch(() => ({}));
+
+            if (checkoutRes.ok && checkoutData.use_direct_gateway) {
+              const retryRes = await fetch('/api/payments/dynamic-qr', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  merchantId,
+                  bookingId,
+                  lookupToken: lookupToken || undefined,
+                  amount: amountPaise,
+                  description,
+                  closeByMinutes: 5,
+                  internalOrderId: receiptId,
+                  preferredMode: 'qr',
+                }),
+              });
+              const retryData = await retryRes.json().catch(() => ({}));
+              if (retryRes.ok) {
+                setQrId(retryData.id || null);
+                setQrImageUrl(retryData.image_url || null);
+                setQrImgState(retryData.image_url ? 'loading' : 'idle');
+                setQrString(retryData.qr_string || null);
+                setPhonepeCheckoutUrl(retryData.checkout_url || null);
+                setQrProvider(retryData.provider || null);
+                setCloseByEpoch(typeof retryData.close_by === 'number' ? retryData.close_by : null);
+                setTrackingId(retryData.id || null);
+                setStatus('created');
+                if (
+                  openPayPageIfHosted &&
+                  !retryData.qr_string &&
+                  !retryData.image_url &&
+                  typeof retryData.checkout_url === 'string' &&
+                  retryData.checkout_url.startsWith('https://')
+                ) {
+                  await openPhonePePayPage(retryData.checkout_url, retryData.id || null);
+                }
+                return;
+              }
+            }
+
             if (
               checkoutRes.ok &&
               typeof checkoutData.order_id === 'string' &&
               typeof checkoutData.public_token === 'string'
             ) {
-              const scriptReady = await loadRazorpayCheckoutScript();
-              if (scriptReady && typeof window.Razorpay === 'function') {
-                setTrackingId(checkoutData.order_id);
-                setStatus('created');
-                const rzp = new window.Razorpay({
-                  key: checkoutData.public_token,
-                  amount: checkoutData.amount_paise ?? amountPaise,
-                  currency: checkoutData.currency || 'INR',
-                  order_id: checkoutData.order_id,
-                  name: checkoutData.venue_name || 'BookTurfly',
-                  description,
-                  prefill: {
-                    ...(customerEmail ? { email: customerEmail } : {}),
-                    ...(customerPhone ? { contact: customerPhone } : {}),
-                  },
-                  theme: { color: '#14533C' },
-                  handler: (response: RazorpayCheckoutResponse) => {
-                    void verifyRazorpayPaymentServerSide(
-                      response.razorpay_order_id || checkoutData.order_id,
-                      response.razorpay_payment_id
-                    );
-                  },
-                  modal: {
-                    ondismiss: () => {
-                      setTrackingId(checkoutData.order_id);
-                    },
-                  },
-                });
-                rzp.open();
-                return;
+              setRazorpayCheckoutOrder(checkoutData);
+              setQrProvider('RAZORPAY');
+              setTrackingId(checkoutData.order_id);
+              setStatus('created');
+              if (openPayPageIfHosted) {
+                await openRazorpayCheckoutModal(checkoutData);
               }
+              return;
             }
           }
+
           setError(data.error || 'Could not generate Dynamic UPI QR.');
           return;
         }
@@ -523,27 +607,49 @@ export function RazorpayUpiCheckout({
       }
     },
     [
+      activeProvider,
       amountPaise,
       bookingId,
-      customerEmail,
-      customerPhone,
       description,
       lookupToken,
       merchantId,
       openPhonePePayPage,
+      openRazorpayCheckoutModal,
       receiptId,
-      verifyRazorpayPaymentServerSide,
     ]
   );
+
+  // Auto-launch payment immediately on first arrival from BookingWidget (`?autostart=1`)
+  // so players don't have to click a duplicate "Pay via UPI" button on `/checkout/[bookingId]`.
+  React.useEffect(() => {
+    if (!autoStart || !modeResolved || autoStartAttemptedRef.current) return;
+    autoStartAttemptedRef.current = true;
+    if (mode === 'intent') {
+      void startUpiCheckout();
+    } else {
+      autoQrAttemptedRef.current = true;
+      void generateDynamicQr(true);
+    }
+  }, [autoStart, generateDynamicQr, mode, modeResolved, startUpiCheckout]);
 
   // Auto-generate QR code immediately when QR mode is active (default on desktop).
   React.useEffect(() => {
     if (!modeResolved || mode !== 'qr') return;
-    if (qrImageUrl || qrString || phonepeCheckoutUrl || loading || status !== 'idle') return;
+    if (qrImageUrl || qrString || phonepeCheckoutUrl || razorpayCheckoutOrder || loading || status !== 'idle') return;
     if (autoQrAttemptedRef.current) return;
     autoQrAttemptedRef.current = true;
     void generateDynamicQr(false);
-  }, [generateDynamicQr, loading, mode, modeResolved, phonepeCheckoutUrl, qrImageUrl, qrString, status]);
+  }, [
+    generateDynamicQr,
+    loading,
+    mode,
+    modeResolved,
+    phonepeCheckoutUrl,
+    qrImageUrl,
+    qrString,
+    razorpayCheckoutOrder,
+    status,
+  ]);
 
   const mm = String(Math.floor(remainingSec / 60)).padStart(2, '0');
   const ss = String(remainingSec % 60).padStart(2, '0');
@@ -591,7 +697,7 @@ export function RazorpayUpiCheckout({
             aria-selected={mode === 'qr'}
             onClick={() => {
               setMode('qr');
-              if (!qrImageUrl && !qrString && !phonepeCheckoutUrl && !loading) {
+              if (!qrImageUrl && !qrString && !phonepeCheckoutUrl && !razorpayCheckoutOrder && !loading) {
                 void generateDynamicQr(false);
               }
             }}
@@ -812,6 +918,30 @@ export function RazorpayUpiCheckout({
               {qrId ? (
                 <p className="font-mono text-[10px] text-muted-foreground">Order ref: {qrId}</p>
               ) : null}
+            </div>
+          ) : razorpayCheckoutOrder ? (
+            <div className="space-y-3 rounded-2xl border border-border bg-card p-4 text-center">
+              <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <QrCode className="size-6" aria-hidden />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-foreground">Razorpay Dynamic UPI QR Ready</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Scan Dynamic QR with any UPI app (GPay, PhonePe, Paytm, BHIM) inside Razorpay UPI Checkout.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="premium"
+                className="h-12 w-full"
+                onClick={() => void openRazorpayCheckoutModal(razorpayCheckoutOrder)}
+              >
+                <QrCode className="size-4" aria-hidden /> Open Scannable UPI QR ({formatPaiseToRupees(amountPaise)})
+              </Button>
+              <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+                <Loader2 className="size-3.5 animate-spin text-primary" aria-hidden />
+                Waiting for UPI payment confirmation...
+              </p>
             </div>
           ) : (
             <>

@@ -3,7 +3,10 @@ import { notFound } from 'next/navigation';
 import { Lock } from 'lucide-react';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
-import { pollVenueSlotPaymentStatus } from '@/lib/payments/merchant-gateways/router';
+import {
+  getVenueDecryptedGateway,
+  pollVenueSlotPaymentStatus,
+} from '@/lib/payments/merchant-gateways/router';
 import {
   calculatePayableAmountPaise,
   pollRazorpayBookingPayment,
@@ -50,6 +53,7 @@ interface CheckoutBookingRow {
         google_maps_url?: string | null;
         payment_policy?: string | null;
         advance_percent?: number | null;
+        payment_provider?: string | null;
       }
     | {
         name?: string | null;
@@ -60,6 +64,7 @@ interface CheckoutBookingRow {
         google_maps_url?: string | null;
         payment_policy?: string | null;
         advance_percent?: number | null;
+        payment_provider?: string | null;
       }[]
     | null;
 }
@@ -69,12 +74,22 @@ export default async function PersistentCheckoutPage({
   searchParams,
 }: {
   params: Promise<{ bookingId: string }>;
-  searchParams: Promise<{ token?: string; mode?: string }>;
+  searchParams: Promise<{
+    token?: string;
+    mode?: string;
+    phonepe_order?: string;
+    autostart?: string;
+  }>;
 }) {
   const { bookingId } = await params;
   const sp = await searchParams;
   const rawToken = typeof sp.token === 'string' ? sp.token.trim() : '';
   const initialMode = sp.mode === 'qr' ? 'qr' : sp.mode === 'app' || sp.mode === 'intent' ? 'intent' : undefined;
+  const phonePeReturnOrder =
+    typeof sp.phonepe_order === 'string' && /^BT_[A-Za-z0-9_]{4,72}$/.test(sp.phonepe_order.trim())
+      ? sp.phonepe_order.trim()
+      : null;
+  const autoStart = sp.autostart === '1' && !phonePeReturnOrder;
   const validTokenFormat = TOKEN_RE.test(rawToken);
 
   if (!bookingId || !UUID_RE.test(bookingId)) {
@@ -113,7 +128,7 @@ export default async function PersistentCheckoutPage({
   const { data } = await admin
     .from('bookings')
     .select(
-      'id, public_code, user_id, venue_id, court_id, status, payment_status, payment_method, amount_paise, total_amount_paise, starts_at, ends_at, payment_expires_at, courts(name), venues(name, slug, timezone, address, city, google_maps_url, payment_policy, advance_percent)'
+      'id, public_code, user_id, venue_id, court_id, status, payment_status, payment_method, amount_paise, total_amount_paise, starts_at, ends_at, payment_expires_at, courts(name), venues(name, slug, timezone, address, city, google_maps_url, payment_policy, advance_percent, payment_provider)'
     )
     .eq('id', bookingId)
     .maybeSingle();
@@ -160,17 +175,21 @@ export default async function PersistentCheckoutPage({
 
   if (status === 'held' || status === 'pending_payment') {
     try {
-      const { data: pgTx } = await admin
-        .from('venue_pg_transactions')
-        .select('merchant_transaction_id')
-        .eq('booking_id', row.id)
-        .in('status', ['created', 'pending'])
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      let merchantTxnId = phonePeReturnOrder;
+      if (!merchantTxnId) {
+        const { data: pgTx } = await admin
+          .from('venue_pg_transactions')
+          .select('merchant_transaction_id')
+          .eq('booking_id', row.id)
+          .in('status', ['created', 'pending'])
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
 
-      const merchantTxnId = (pgTx as { merchant_transaction_id?: string | null } | null)
-        ?.merchant_transaction_id;
+        merchantTxnId =
+          (pgTx as { merchant_transaction_id?: string | null } | null)?.merchant_transaction_id ??
+          null;
+      }
 
       let polled = false;
       if (merchantTxnId) {
@@ -201,9 +220,15 @@ export default async function PersistentCheckoutPage({
     }
   }
 
-  const context = await getRequestHostContext();
+  const [context, activeDirectGateway] = await Promise.all([
+    getRequestHostContext(),
+    getVenueDecryptedGateway(row.venue_id).catch(() => null),
+  ]);
   const venue = Array.isArray(row.venues) ? row.venues[0] : row.venues;
   const court = Array.isArray(row.courts) ? row.courts[0] : row.courts;
+  const activeProvider: 'PHONEPE' | 'PAYTM' | 'RAZORPAY' = activeDirectGateway
+    ? activeDirectGateway.provider
+    : 'RAZORPAY';
   const venueHomeHref = context.isMainHost ? (venue?.slug ? `/t/${venue.slug}` : '/') : '/';
   const totalAmountPaise = Number(row.total_amount_paise ?? row.amount_paise ?? 0);
   const payableAmountPaise = calculatePayableAmountPaise(
@@ -243,7 +268,12 @@ export default async function PersistentCheckoutPage({
 
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:py-12">
-      <PersistentCheckoutClient initialBooking={initialBooking} initialMode={initialMode} />
+      <PersistentCheckoutClient
+        initialBooking={initialBooking}
+        initialMode={initialMode}
+        activeProvider={activeProvider}
+        autoStart={autoStart}
+      />
     </main>
   );
 }

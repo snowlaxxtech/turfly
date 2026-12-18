@@ -163,7 +163,7 @@ export async function POST(request: Request) {
       status: 'failed',
       providerTransactionId: providerTxnId,
       rawCode: eventName || state,
-      releaseBooking: true,
+      releaseBooking: false,
     });
   }
 

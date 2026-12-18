@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
-import { isServiceRoleConfigured } from '@/lib/supabase/admin';
 import {
   calculatePayableAmountPaise,
   createSubMerchantCheckoutOrder,
+  isRazorpayFatalConnectionError,
   RazorpayPartnerError,
 } from '@/lib/payments/razorpay-partner';
+import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
 import { getVenueDecryptedGateway } from '@/lib/payments/merchant-gateways/router';
 import { authorizeBookingForPayment } from '@/lib/payments/booking-payment-auth';
 import { normalizeVenuePaymentPolicy } from '@/lib/booking/payment-policy';
@@ -117,6 +118,35 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (err) {
+    if (isRazorpayFatalConnectionError(err)) {
+      const backupDirect = await getVenueDecryptedGateway(resolvedVenueId, {
+        ignoreVenueProvider: true,
+      });
+      if (backupDirect) {
+        if (isServiceRoleConfigured()) {
+          try {
+            const admin = supabaseAdminClient();
+            await admin
+              .from('venues')
+              .update({
+                payment_provider: backupDirect.provider,
+                pg_is_verified: true,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', resolvedVenueId);
+          } catch {
+            // Non-fatal heal
+          }
+        }
+        return NextResponse.json(
+          {
+            use_direct_gateway: true,
+            provider: backupDirect.provider,
+          },
+          { status: 200 }
+        );
+      }
+    }
     if (err instanceof RazorpayPartnerError) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }

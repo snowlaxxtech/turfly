@@ -215,7 +215,7 @@ export function PaymentGatewaySelectorCard({
               secretKey: secretKey.trim() || undefined,
               saltIndex: saltIndex.trim() || '1',
               environment,
-              verifyNow: provider !== 'RAZORPAY',
+              verifyNow: true,
             };
 
       const res = await fetch(`/api/owner/venues/${venueId}/payment-gateway`, {

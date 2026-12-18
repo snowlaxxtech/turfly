@@ -201,13 +201,15 @@ export async function POST(
         releaseBooking: true,
       });
     } else if (state === 'FAILED' || eventName === 'checkout.order.failed') {
+      // Mark this attempt failed without expiring the active booking hold so the
+      // player can retry UPI Intent or switch to QR Code within their hold window.
       await finalizeGatewayTransaction({
         merchantTransactionId: merchantTxnId,
         provider: 'PHONEPE',
         status: 'failed',
         providerTransactionId: providerTxnId,
         rawCode: eventName || state,
-        releaseBooking: true,
+        releaseBooking: false,
       });
     }
 
@@ -306,7 +308,7 @@ export async function POST(
       status: 'failed',
       providerTransactionId: providerTxnId,
       rawCode: code || state,
-      releaseBooking: true,
+      releaseBooking: false,
     });
   }
 

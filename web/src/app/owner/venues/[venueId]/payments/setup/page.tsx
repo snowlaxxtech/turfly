@@ -111,7 +111,9 @@ export default async function PaymentSetupPage({
       ) : null}
       {oauthErrorBanner ? (
         <div role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs font-semibold text-destructive">
-          Could not complete Razorpay connection ({oauthErrorBanner.replace(/_/g, ' ')}). Please try again or contact support.
+          {oauthErrorBanner === 'app_mode_mismatch'
+            ? 'Razorpay Partner App mode mismatch: Server RAZORPAY_CLIENT_ID and RAZORPAY_CLIENT_SECRET are set to Development (Test) keys while Razorpay OAuth connected in Live mode. Replace them in Vercel with your Production OAuth Client ID and Secret from Razorpay Partner Dashboard -> Applications, then reconnect Razorpay.'
+            : `Could not complete Razorpay connection (${oauthErrorBanner.replace(/_/g, ' ')}). Please try again or contact support.`}
         </div>
       ) : null}
       <RazorpayOnboardingCard

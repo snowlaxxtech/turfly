@@ -183,7 +183,14 @@ export async function POST(request: Request) {
     if (bookingId) {
       await admin
         .from('bookings')
-        .update({ status: 'confirmed', payment_status: 'paid', updated_at: now })
+        .update({
+          status: 'confirmed',
+          payment_status: 'paid',
+          payment_method: 'upi',
+          payment_transaction_id: paymentEntity.id,
+          payment_expires_at: null,
+          updated_at: now,
+        })
         .eq('id', bookingId)
         .in('status', ['pending_payment', 'held', 'confirmed']);
     }
@@ -235,7 +242,16 @@ export async function POST(request: Request) {
     if (tx?.booking_id) {
       await admin
         .from('bookings')
-        .update({ status: 'confirmed', payment_status: 'paid', updated_at: now })
+        .update({
+          status: 'confirmed',
+          payment_status: 'paid',
+          payment_method: 'upi',
+          ...(isSafeRazorpayId(paymentEntity?.id)
+            ? { payment_transaction_id: paymentEntity.id }
+            : {}),
+          payment_expires_at: null,
+          updated_at: now,
+        })
         .eq('id', tx.booking_id)
         .in('status', ['pending_payment', 'held', 'confirmed']);
     }

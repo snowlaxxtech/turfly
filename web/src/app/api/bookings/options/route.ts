@@ -30,6 +30,7 @@ interface VenueRow {
   timezone: string | null;
   payment_policy?: string | null;
   advance_percent?: number | null;
+  payment_provider?: string | null;
 }
 
 export async function GET(req: Request) {
@@ -70,12 +71,17 @@ export async function GET(req: Request) {
         const admin = supabaseAdminClient();
         const { data: policyRow } = await admin
           .from('venues')
-          .select('payment_policy, advance_percent')
+          .select('payment_policy, advance_percent, payment_provider')
           .eq('id', venue.id)
           .maybeSingle();
-        const policy = policyRow as { payment_policy?: string | null; advance_percent?: number | null } | null;
+        const policy = policyRow as {
+          payment_policy?: string | null;
+          advance_percent?: number | null;
+          payment_provider?: string | null;
+        } | null;
         venue.payment_policy = policy?.payment_policy ?? null;
         venue.advance_percent = policy?.advance_percent ?? null;
+        venue.payment_provider = policy?.payment_provider ?? null;
       } catch {
         venue.payment_policy = null;
         venue.advance_percent = null;
@@ -179,6 +185,12 @@ export async function GET(req: Request) {
       advance_percent: venue.advance_percent ?? null,
       advance_collection_supported: allowed.advance_collection_supported,
       advance_gap: allowed.advance_gap,
+      active_payment_provider:
+        directPgConnected && (venue.payment_provider === 'PHONEPE' || !razorpayConnected)
+          ? 'PHONEPE'
+          : razorpayConnected
+            ? 'RAZORPAY'
+            : null,
       otp_available: otpAvailable,
       otp_required_for_online: otpAvailable && allowed.online_enabled,
       review_url: reviewUrl,

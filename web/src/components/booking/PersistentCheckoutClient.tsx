@@ -68,9 +68,13 @@ function formatSlotWindow(startsAt: string, endsAt: string, timeZone: string) {
 export function PersistentCheckoutClient({
   initialBooking,
   initialMode,
+  activeProvider,
+  autoStart = false,
 }: {
   initialBooking: PersistentCheckoutBooking;
   initialMode?: 'qr' | 'intent';
+  activeProvider?: 'PHONEPE' | 'PAYTM' | 'RAZORPAY';
+  autoStart?: boolean;
 }) {
   const [booking, setBooking] = React.useState<PersistentCheckoutBooking>(initialBooking);
   const [checking, setChecking] = React.useState(false);
@@ -209,7 +213,9 @@ export function PersistentCheckoutClient({
               <dd className="mt-1 font-semibold text-foreground tabular-nums">
                 {isPayAtVenue
                   ? `Pay at venue (${formatPaiseToRupees(booking.amountPaise)})`
-                  : `Paid ${formatPaiseToRupees(booking.amountPaise)}`}
+                  : booking.balancePaise > 0
+                    ? `Paid ${formatPaiseToRupees(booking.payableAmountPaise)} advance · ${formatPaiseToRupees(booking.balancePaise)} at venue`
+                    : `Paid ${formatPaiseToRupees(booking.amountPaise)}`}
               </dd>
             </div>
             <div>
@@ -343,6 +349,8 @@ export function PersistentCheckoutClient({
             amountPaise={booking.payableAmountPaise}
             description={`${booking.venueName} booking ${booking.code}`}
             initialMode={initialMode}
+            activeProvider={activeProvider}
+            autoStart={autoStart}
             onPaid={() => void checkStatus()}
           />
         </div>

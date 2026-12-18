@@ -3,7 +3,10 @@ import { resolveAppUrl } from '@/lib/app-url';
 import { structuredLog } from '@/lib/analytics/logger';
 import { sendTransactionalEmail, type EmailMessage, type EmailResult } from '@/lib/notifications/email';
 import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
-import { createSubMerchantDynamicQr } from '@/lib/payments/razorpay-partner';
+import {
+  createSubMerchantDynamicQr,
+  isRazorpayFatalConnectionError,
+} from '@/lib/payments/razorpay-partner';
 import { decryptMerchantSecret } from './crypto';
 import { createPhonePeDynamicQr, fetchPhonePeTransactionStatus } from './phonepe';
 import { createPaytmDynamicQr, fetchPaytmTransactionStatus } from './paytm';
@@ -487,12 +490,113 @@ export async function getVenueDecryptedGateway(
   };
 }
 
+async function executeDirectGatewaySlotPayment(
+  activeGateway: MerchantGatewayCredentials,
+  params: {
+    venueId: string;
+    bookingId?: string | null;
+    lookupToken?: string | null;
+    amountPaise: number;
+    description: string;
+    internalOrderId: string;
+    preferredMode?: 'qr' | 'intent';
+    deviceOS?: 'ANDROID' | 'IOS';
+    fetchImpl?: typeof fetch;
+    sendEmailImpl?: (msg: EmailMessage) => Promise<EmailResult>;
+  },
+  expirySeconds: number
+): Promise<DynamicQrPaymentResult> {
+  const callbackBaseUrl = resolveAppUrl();
+  const suffix = Date.now().toString(36).toUpperCase();
+  const baseRef = (params.bookingId || params.internalOrderId)
+    .replace(/[^A-Za-z0-9]/g, '')
+    .slice(0, 14)
+    .toUpperCase();
+  const merchantTransactionId = `BT_${baseRef}_${suffix}`;
+
+  let result: DynamicQrPaymentResult;
+  try {
+    result =
+      activeGateway.provider === 'PHONEPE'
+        ? await createPhonePeDynamicQr({
+            credentials: activeGateway,
+            bookingId: params.bookingId,
+            lookupToken: params.lookupToken,
+            merchantTransactionId,
+            amountPaise: params.amountPaise,
+            description: params.description,
+            expirySeconds,
+            callbackBaseUrl,
+            preferredMode: params.preferredMode,
+            deviceOS: params.deviceOS,
+            fetchImpl: params.fetchImpl,
+          })
+        : await createPaytmDynamicQr({
+            credentials: activeGateway,
+            bookingId: params.bookingId,
+            merchantTransactionId,
+            amountPaise: params.amountPaise,
+            description: params.description,
+            expirySeconds,
+            callbackBaseUrl,
+            fetchImpl: params.fetchImpl,
+          });
+  } catch (err) {
+    if (isMerchantGatewayFallbackError(err)) {
+      const fallbackRes = await handleBrokenMerchantGateway({
+        venueId: params.venueId,
+        bookingId: params.bookingId,
+        provider: activeGateway.provider,
+        errorCode: err instanceof MerchantGatewayError ? err.code : 'gateway_error',
+        errorMessage: err instanceof Error ? err.message : 'Merchant gateway rejected payment init.',
+        sendEmailImpl: params.sendEmailImpl,
+      });
+      throw new MerchantGatewayError(
+        'gateway_fallback_pay_at_venue',
+        fallbackRes.bookingFallbackConfirmed
+          ? 'Direct UPI is temporarily paused for this venue. Your slot is confirmed with Pay at Venue instead, and the venue owner has been alerted.'
+          : 'Direct UPI is temporarily paused for this venue. Pay at Venue has been enabled instead, and the venue owner has been alerted.',
+        422,
+        {
+          fallback_to_pay_at_venue: true,
+          booking_confirmed_pay_at_venue: fallbackRes.bookingFallbackConfirmed,
+          owner_alert_sent: fallbackRes.ownerAlertSent,
+          provider: activeGateway.provider,
+        }
+      );
+    }
+    throw err;
+  }
+
+  if (isServiceRoleConfigured()) {
+    const admin = supabaseAdminClient();
+    await admin.from('venue_pg_transactions').insert({
+      venue_id: params.venueId,
+      booking_id: params.bookingId || null,
+      provider: activeGateway.provider,
+      merchant_transaction_id: result.merchantTransactionId,
+      provider_transaction_id: result.providerTransactionId || null,
+      provider_order_id: result.providerOrderId || null,
+      amount_paise: params.amountPaise,
+      currency: 'INR',
+      qr_string: result.qrString,
+      upi_intent_url: result.upiIntentUrl,
+      checkout_url: result.checkoutUrl || null,
+      status: 'created',
+      expires_at: new Date(result.closeBy * 1000).toISOString(),
+    });
+  }
+
+  return result;
+}
+
 /**
  * Strategy Router for slot-hold Dynamic QR + UPI Intent payments.
  *
- * Routes to the venue's verified PhonePe Business or Paytm for Business account
- * (₹0 UPI fee, direct settlement), and safely falls back to the existing
- * Razorpay Partner integration when not configured or when Razorpay is selected.
+ * Routes to the venue's verified PhonePe Payment Gateway or Paytm account,
+ * and falls back to Razorpay Partner OAuth when Razorpay is selected. If Razorpay
+ * fails due to an OAuth mode/token fault and the venue has a verified PhonePe PG
+ * credential, automatically fails over to PhonePe PG so players never hit dead ends.
  */
 export async function createVenueSlotPayment(params: {
   venueId: string;
@@ -511,112 +615,70 @@ export async function createVenueSlotPayment(params: {
   const activeGateway = await getVenueDecryptedGateway(params.venueId);
 
   if (activeGateway) {
-    const callbackBaseUrl = resolveAppUrl();
-    const suffix = Date.now().toString(36).toUpperCase();
-    const baseRef = (params.bookingId || params.internalOrderId)
-      .replace(/[^A-Za-z0-9]/g, '')
-      .slice(0, 14)
-      .toUpperCase();
-    const merchantTransactionId = `BT_${baseRef}_${suffix}`;
-
-    let result: DynamicQrPaymentResult;
-    try {
-      result =
-        activeGateway.provider === 'PHONEPE'
-          ? await createPhonePeDynamicQr({
-              credentials: activeGateway,
-              bookingId: params.bookingId,
-              lookupToken: params.lookupToken,
-              merchantTransactionId,
-              amountPaise: params.amountPaise,
-              description: params.description,
-              expirySeconds,
-              callbackBaseUrl,
-              preferredMode: params.preferredMode,
-              deviceOS: params.deviceOS,
-              fetchImpl: params.fetchImpl,
-            })
-          : await createPaytmDynamicQr({
-              credentials: activeGateway,
-              bookingId: params.bookingId,
-              merchantTransactionId,
-              amountPaise: params.amountPaise,
-              description: params.description,
-              expirySeconds,
-              callbackBaseUrl,
-              fetchImpl: params.fetchImpl,
-            });
-    } catch (err) {
-      if (isMerchantGatewayFallbackError(err)) {
-        const fallbackRes = await handleBrokenMerchantGateway({
-          venueId: params.venueId,
-          bookingId: params.bookingId,
-          provider: activeGateway.provider,
-          errorCode: err instanceof MerchantGatewayError ? err.code : 'gateway_error',
-          errorMessage: err instanceof Error ? err.message : 'Merchant gateway rejected payment init.',
-          sendEmailImpl: params.sendEmailImpl,
-        });
-        throw new MerchantGatewayError(
-          'gateway_fallback_pay_at_venue',
-          fallbackRes.bookingFallbackConfirmed
-            ? 'Direct UPI is temporarily paused for this venue. Your slot is confirmed with Pay at Venue instead, and the venue owner has been alerted.'
-            : 'Direct UPI is temporarily paused for this venue. Pay at Venue has been enabled instead, and the venue owner has been alerted.',
-          422,
-          {
-            fallback_to_pay_at_venue: true,
-            booking_confirmed_pay_at_venue: fallbackRes.bookingFallbackConfirmed,
-            owner_alert_sent: fallbackRes.ownerAlertSent,
-            provider: activeGateway.provider,
-          }
-        );
-      }
-      throw err;
-    }
-
-    if (isServiceRoleConfigured()) {
-      const admin = supabaseAdminClient();
-      await admin.from('venue_pg_transactions').insert({
-        venue_id: params.venueId,
-        booking_id: params.bookingId || null,
-        provider: activeGateway.provider,
-        merchant_transaction_id: result.merchantTransactionId,
-        provider_transaction_id: result.providerTransactionId || null,
-        provider_order_id: result.providerOrderId || null,
-        amount_paise: params.amountPaise,
-        currency: 'INR',
-        qr_string: result.qrString,
-        upi_intent_url: result.upiIntentUrl,
-        checkout_url: result.checkoutUrl || null,
-        status: 'created',
-        expires_at: new Date(result.closeBy * 1000).toISOString(),
-      });
-    }
-
-    return result;
+    return executeDirectGatewaySlotPayment(activeGateway, params, expirySeconds);
   }
 
-  // Fallback: existing Razorpay Partner Dynamic QR integration stays untouched
-  const rzpQr = await createSubMerchantDynamicQr({
-    venueId: params.venueId,
-    amountPaise: params.amountPaise,
-    description: params.description,
-    closeByMinutes: params.closeByMinutes,
-    internalOrderId: params.internalOrderId,
-    bookingId: params.bookingId || null,
-  });
+  try {
+    const rzpQr = await createSubMerchantDynamicQr({
+      venueId: params.venueId,
+      amountPaise: params.amountPaise,
+      description: params.description,
+      closeByMinutes: params.closeByMinutes,
+      internalOrderId: params.internalOrderId,
+      bookingId: params.bookingId || null,
+    });
 
-  return {
-    provider: 'RAZORPAY',
-    id: rzpQr.id,
-    merchantTransactionId: rzpQr.id,
-    providerTransactionId: rzpQr.id,
-    qrString: null,
-    upiIntentUrl: null,
-    imageUrl: rzpQr.imageUrl,
-    status: 'created',
-    closeBy: rzpQr.closeBy,
-    amountPaise: rzpQr.amountPaise,
-  };
+    return {
+      provider: 'RAZORPAY',
+      id: rzpQr.id,
+      merchantTransactionId: rzpQr.id,
+      providerTransactionId: rzpQr.id,
+      qrString: null,
+      upiIntentUrl: null,
+      imageUrl: rzpQr.imageUrl,
+      status: 'created',
+      closeBy: rzpQr.closeBy,
+      amountPaise: rzpQr.amountPaise,
+    };
+  } catch (rzpErr) {
+    if (isRazorpayFatalConnectionError(rzpErr)) {
+      const backupGateway = await getVenueDecryptedGateway(params.venueId, {
+        ignoreVenueProvider: true,
+      });
+      if (backupGateway) {
+        if (isServiceRoleConfigured()) {
+          try {
+            const admin = supabaseAdminClient();
+            const now = new Date().toISOString();
+            await Promise.all([
+              admin
+                .from('venues')
+                .update({
+                  payment_provider: backupGateway.provider,
+                  pg_is_verified: true,
+                  updated_at: now,
+                })
+                .eq('id', params.venueId),
+              admin.from('audit_logs').insert({
+                action: 'venue.razorpay_failover_to_direct_pg',
+                entity: 'venues',
+                entity_id: params.venueId,
+                venue_id: params.venueId,
+                metadata: {
+                  failover_provider: backupGateway.provider,
+                  reason: rzpErr instanceof Error ? rzpErr.message.slice(0, 180) : 'razorpay_oauth_error',
+                },
+              }),
+            ]);
+          } catch {
+            // Non-fatal metadata heal
+          }
+        }
+        return executeDirectGatewaySlotPayment(backupGateway, params, expirySeconds);
+      }
+    }
+    throw rzpErr;
+  }
 }
 
 /**
@@ -658,6 +720,7 @@ export async function finalizeGatewayTransaction(params: {
         status: 'confirmed',
         payment_status: 'paid',
         payment_method: 'upi',
+        payment_expires_at: null,
         ...(params.providerTransactionId
           ? { payment_transaction_id: params.providerTransactionId }
           : {}),
