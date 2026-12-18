@@ -49,7 +49,6 @@ declare global {
 }
 
 const RAZORPAY_CHECKOUT_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
-const PHONEPE_CHECKOUT_SRC = 'https://mercury.phonepe.com/web/bundle/checkout.js';
 
 function applyExistingCspNonce(script: HTMLScriptElement) {
   const nonced = document.querySelector<HTMLScriptElement>('script[nonce]');
@@ -76,33 +75,6 @@ function loadRazorpayCheckoutScript(): Promise<boolean> {
     script.async = true;
     applyExistingCspNonce(script);
     script.onload = () => resolve(typeof window.Razorpay === 'function');
-    script.onerror = () => resolve(false);
-    document.head.appendChild(script);
-  });
-}
-
-function loadPhonePeCheckoutScript(): Promise<boolean> {
-  if (typeof window === 'undefined') return Promise.resolve(false);
-  if (typeof window.PhonePeCheckout?.transact === 'function') return Promise.resolve(true);
-
-  return new Promise((resolve) => {
-    const existing = document.querySelector<HTMLScriptElement>(
-      `script[src="${PHONEPE_CHECKOUT_SRC}"]`
-    );
-    if (existing) {
-      existing.addEventListener(
-        'load',
-        () => resolve(typeof window.PhonePeCheckout?.transact === 'function'),
-        { once: true }
-      );
-      existing.addEventListener('error', () => resolve(false), { once: true });
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = PHONEPE_CHECKOUT_SRC;
-    script.async = true;
-    applyExistingCspNonce(script);
-    script.onload = () => resolve(typeof window.PhonePeCheckout?.transact === 'function');
     script.onerror = () => resolve(false);
     document.head.appendChild(script);
   });
@@ -215,62 +187,15 @@ export function RazorpayUpiCheckout({
     };
   }, [trackingId, status, onPaid]);
 
-  const verifyGatewayStatusNow = React.useCallback(
-    async (orderOrPaymentId: string) => {
-      setVerifying(true);
-      try {
-        const res = await fetch(`/api/payments/${encodeURIComponent(orderOrPaymentId)}/status`, {
-          cache: 'no-store',
-        });
-        if (!res.ok) return;
-        const data = await res.json().catch(() => ({}));
-        if (data.status === 'captured') {
-          setStatus('captured');
-          onPaidRef.current?.(data.payment_id || orderOrPaymentId);
-        } else if (data.status === 'failed' || data.status === 'closed' || data.status === 'expired') {
-          setStatus(data.status === 'failed' ? 'failed' : 'closed');
-        }
-      } catch {
-        // Background 3s polling continues automatically
-      } finally {
-        setVerifying(false);
-      }
-    },
-    []
-  );
-
   const openPhonePePayPage = React.useCallback(
-    async (tokenUrl: string, orderRef: string | null, useTopLevelRedirect = false) => {
-      const isMobileDevice =
-        typeof window !== 'undefined' &&
-        (window.matchMedia('(pointer: coarse)').matches ||
-          /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
-
-      // On mobile browsers, top-level navigation to PhonePe PayPage ensures native
-      // UPI Intent deep-links (PhonePe/GPay/Paytm) are never blocked by iframe sandboxing.
-      if (useTopLevelRedirect || isMobileDevice) {
-        window.location.assign(tokenUrl);
-        return;
-      }
-
-      const ready = await loadPhonePeCheckoutScript();
-      if (ready && typeof window.PhonePeCheckout?.transact === 'function') {
-        window.PhonePeCheckout.transact({
-          tokenUrl,
-          type: 'IFRAME',
-          callback: (response) => {
-            if (response === 'CONCLUDED' && orderRef) {
-              // Never mark paid on client callback alone - verify server-side with PhonePe Order Status API
-              void verifyGatewayStatusNow(orderRef);
-            }
-          },
-        });
-        return;
-      }
-      // Fallback to direct PayPage redirect if IFrame bundle is blocked
+    async (tokenUrl: string, _orderRef: string | null) => {
+      // Navigate top-level to PhonePe's hosted PayPage for both UPI Intent and Dynamic QR.
+      // PhonePe's PayPage sends frame-ancestors/X-Frame-Options restrictions unless every
+      // wildcard subdomain is whitelisted, so top-level redirect guarantees reliable QR & UPI rendering
+      // and redirects straight back to `/checkout/[bookingId]` on completion.
       window.location.assign(tokenUrl);
     },
-    [verifyGatewayStatusNow]
+    []
   );
 
   const verifyRazorpayPaymentServerSide = React.useCallback(
@@ -427,7 +352,7 @@ export function RazorpayUpiCheckout({
           setIntentUri(directData.upi_intent_url);
           window.location.href = directData.upi_intent_url;
         } else if (typeof directData.checkout_url === 'string' && directData.checkout_url.startsWith('https://')) {
-          await openPhonePePayPage(directData.checkout_url, directData.id || null, true);
+          await openPhonePePayPage(directData.checkout_url, directData.id || null);
         } else {
           setMode('qr');
         }
