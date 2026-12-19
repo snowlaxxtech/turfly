@@ -30,7 +30,7 @@ export const DEFAULT_PRICE_BANDS: readonly PriceBandRow[] = [
   { id: 'midday', label: '10 AM-4 PM', startTime: '10:00', endTime: '16:00' },
   { id: 'sunset', label: '4-7 PM', startTime: '16:00', endTime: '19:00' },
   { id: 'prime', label: '7-11 PM', startTime: '19:00', endTime: '23:00', defaultPeak: true },
-  { id: 'late', label: '11 PM-2 AM', startTime: '23:00', endTime: '02:00' },
+  { id: 'late', label: '11 PM-12 AM', startTime: '23:00', endTime: '23:59' },
 ] as const;
 
 export type PriceMatrixMap = Record<string, number>;
@@ -90,6 +90,18 @@ export function TimeBlockPriceGrid({
   );
   const [saving, setSaving] = React.useState(false);
   const [statusMessage, setStatusMessage] = React.useState<string | null>(null);
+
+  const selectedKeyRef = React.useRef(selectedKey);
+  selectedKeyRef.current = selectedKey;
+
+  React.useEffect(() => {
+    const merged: PriceMatrixMap = {
+      ...DEFAULT_PRICE_MATRIX,
+      ...(initialPrices as PriceMatrixMap | undefined),
+    };
+    setPrices(merged);
+    setDraftValue(String(merged[selectedKeyRef.current] ?? 1000));
+  }, [initialPrices]);
 
   const visibleBands = React.useMemo(
     () => (showLate ? DEFAULT_PRICE_BANDS : DEFAULT_PRICE_BANDS.slice(0, 4)),

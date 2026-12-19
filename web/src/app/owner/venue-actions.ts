@@ -449,24 +449,109 @@ export async function updatePriceRule(prev: unknown, formData: FormData) {
   if (!auth?.user) return { error: 'Sign in first.' };
   const price = Number(formData.get('price_per_hour_rupees'));
   if (!Number.isFinite(price) || price < 50) return { error: 'Price must be at least ₹50/hr' };
-  const start = String(formData.get('start_time') || '');
-  const end = String(formData.get('end_time') || '');
+
+  const start = String(formData.get('start_time') || '').trim();
+  const end = String(formData.get('end_time') || '').trim();
   const ruleType = String(formData.get('rule_type') || 'peak_hours');
+  const courtId = String(formData.get('court_id') || '').trim() || null;
+  const startDateRaw = String(formData.get('start_date') || '').trim() || null;
+  const endDateRaw = String(formData.get('end_date') || '').trim() || null;
+
+  const startDate = startDateRaw;
+  let endDate = endDateRaw;
+  if (ruleType === 'special_date') {
+    if (!startDate) return { error: 'Select a date for special-date pricing.' };
+    if (!endDate) endDate = startDate;
+    if (endDate < startDate) return { error: 'End date must be on or after start date.' };
+  }
+
+  const rawDays = formData
+    .getAll('days_of_week')
+    .map((v) => Number(v))
+    .filter((n) => Number.isInteger(n) && n >= 0 && n <= 6);
+  const parsedDays = rawDays.length > 0 ? Array.from(new Set(rawDays)).sort((a, b) => a - b) : null;
+  const daysOfWeek =
+    ruleType === 'special_date'
+      ? null
+      : parsedDays ?? (ruleType === 'weekend' ? [0, 6] : ruleType === 'weekday' ? [1, 2, 3, 4, 5] : null);
+
+  const name = String(formData.get('name') || `${ruleType} rule`).trim();
+  const pricePaise = Math.round(price * 100);
+  const priority = ruleType === 'special_date' ? 500 : ruleType === 'peak_hours' ? 300 : 100;
+
+  // Replace an existing recurring time-band rule with the exact same court, time
+  // window, and day set instead of accumulating duplicate rows.
+  if (ruleType !== 'special_date' && start && end && !startDate && !endDate) {
+    let existingQuery = supabase
+      .from('price_rules')
+      .select('id, start_time, end_time, days_of_week')
+      .eq('venue_id', venueId)
+      .is('start_date', null)
+      .is('end_date', null)
+      .neq('rule_type', 'special_date');
+    existingQuery = courtId ? existingQuery.eq('court_id', courtId) : existingQuery.is('court_id', null);
+    const { data: existingRows } = await existingQuery;
+
+    const targetStart = start.slice(0, 5);
+    const targetEnd = end.slice(0, 5);
+    const targetDaysKey = daysOfWeek ? daysOfWeek.join(',') : '';
+    const matching = ((existingRows || []) as Array<{
+      id: string;
+      start_time: string | null;
+      end_time: string | null;
+      days_of_week: number[] | null;
+    }>).filter((row) => {
+      const rowStart = (row.start_time || '').slice(0, 5);
+      const rowEnd = (row.end_time || '').slice(0, 5);
+      const rowDays = Array.isArray(row.days_of_week) && row.days_of_week.length > 0
+        ? [...row.days_of_week].sort((a, b) => a - b).join(',')
+        : '';
+      return rowStart === targetStart && rowEnd === targetEnd && rowDays === targetDaysKey;
+    });
+
+    if (matching.length > 0) {
+      const [primary, ...duplicates] = matching;
+      const { error: updateErr } = await supabase
+        .from('price_rules')
+        .update({
+          name,
+          rule_type: ruleType,
+          price_per_hour_paise: pricePaise,
+          priority,
+          is_active: true,
+        } as never)
+        .eq('id', primary.id)
+        .eq('venue_id', venueId);
+      if (updateErr) return { error: updateErr.message };
+      if (duplicates.length > 0) {
+        await supabase
+          .from('price_rules')
+          .delete()
+          .eq('venue_id', venueId)
+          .in('id', duplicates.map((d) => d.id));
+      }
+      revalidatePath(`/owner/venues/${venueId}/pricing`);
+      revalidatePath(`/owner/venues/${venueId}/calendar`);
+      return { ok: true };
+    }
+  }
+
   const { error } = await supabase.from('price_rules').insert({
     venue_id: venueId,
-    name: String(formData.get('name') || `${ruleType} rule`),
+    name,
     rule_type: ruleType,
-    court_id: String(formData.get('court_id') || '') || null,
+    court_id: courtId,
     start_time: start || null,
     end_time: end || null,
-    start_date: String(formData.get('start_date') || '') || null,
-    end_date: String(formData.get('end_date') || '') || null,
-    days_of_week: ruleType === 'weekend' ? [0, 6] : ruleType === 'weekday' ? [1, 2, 3, 4, 5] : null,
-    price_per_hour_paise: Math.round(price * 100),
-    priority: ruleType === 'special_date' ? 500 : ruleType === 'peak_hours' ? 300 : 100,
+    start_date: startDate,
+    end_date: endDate,
+    days_of_week: daysOfWeek,
+    price_per_hour_paise: pricePaise,
+    priority,
   } as never);
   if (error) return { error: error.message };
   revalidatePath(`/owner/venues/${venueId}/pricing`);
+  revalidatePath(`/owner/venues/${venueId}/calendar`);
   return { ok: true };
 }
 

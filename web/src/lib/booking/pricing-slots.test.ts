@@ -121,6 +121,29 @@ describe('slot generation & conflicts', () => {
     expect(outside.slot_amount_paise).toBe(0);
   });
 
+  it('scopes a Friday-only evening rule strictly to Friday evening without affecting other days or hours', () => {
+    const fridayEveningOnly = {
+      name: 'FRI 7-11 PM',
+      rule_type: 'peak_hours' as const,
+      days_of_week: [5],
+      start_time: '19:00',
+      end_time: '23:00',
+      price_per_hour_paise: 180000,
+      priority: 300,
+      is_active: true,
+    };
+    // 2026-01-09 is Friday (DOW = 5), 2026-01-08 is Thursday (DOW = 4), 2026-01-10 is Saturday (DOW = 6)
+    const friEvening = resolveSlotPrice({ dateStr: '2026-01-09', startTime: '19:00', durationMinutes: 60, courtId: 'c1', rules: [fridayEveningOnly], defaultPricePerHourPaise: 100000 });
+    const friMorning = resolveSlotPrice({ dateStr: '2026-01-09', startTime: '08:00', durationMinutes: 60, courtId: 'c1', rules: [fridayEveningOnly], defaultPricePerHourPaise: 100000 });
+    const thuEvening = resolveSlotPrice({ dateStr: '2026-01-08', startTime: '19:00', durationMinutes: 60, courtId: 'c1', rules: [fridayEveningOnly], defaultPricePerHourPaise: 100000 });
+    const satEvening = resolveSlotPrice({ dateStr: '2026-01-10', startTime: '19:00', durationMinutes: 60, courtId: 'c1', rules: [fridayEveningOnly], defaultPricePerHourPaise: 100000 });
+
+    expect(friEvening.slot_amount_paise).toBe(180000);
+    expect(friMorning.slot_amount_paise).toBe(100000);
+    expect(thuEvening.slot_amount_paise).toBe(100000);
+    expect(satEvening.slot_amount_paise).toBe(100000);
+  });
+
   it('applies the best active promotion and exposes the original price', () => {
     const slots = generateCourtSlots(
       baseCourt,

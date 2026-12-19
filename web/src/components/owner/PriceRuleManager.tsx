@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useActionState } from 'react';
+import { useRouter } from 'next/navigation';
 import { updatePriceRule, deletePriceRule } from '@/app/owner/venue-actions';
-import { Loader2, Trash2 } from 'lucide-react';
+import { CalendarDays, Loader2, Trash2 } from 'lucide-react';
 import {
   TimeBlockPriceGrid,
   DEFAULT_DAY_GROUPS,
@@ -13,7 +14,12 @@ import {
 const cls = 'w-full px-3 py-2.5 rounded-xl border border-border bg-background text-base sm:text-sm';
 
 export default function PriceRuleManager({ venueId, basePricePaise, rules, courts }: { venueId: string; basePricePaise: number; rules: any[]; courts: any[] }) {
-  const [addState, addAction, adding] = useActionState(async (_: unknown, fd: FormData) => updatePriceRule(null, fd), null as any);
+  const router = useRouter();
+  const [addState, addAction, adding] = useActionState(async (_: unknown, fd: FormData) => {
+    const res = await updatePriceRule(null, fd);
+    if ((res as { ok?: boolean })?.ok) router.refresh();
+    return res;
+  }, null as any);
   const [gridCourtId, setGridCourtId] = React.useState<string>(courts[0]?.id || '');
   const [bulkDayMode, setBulkDayMode] = React.useState<'weekday' | 'weekend'>('weekday');
   const [bulkMorning, setBulkMorning] = React.useState(() => String(Math.max(400, Math.round((basePricePaise || 100000) / 100 * 0.7))));
@@ -26,17 +32,35 @@ export default function PriceRuleManager({ venueId, basePricePaise, rules, court
   const initialPrices = React.useMemo<Partial<PriceMatrixMap>>(() => {
     const baseRupees = Math.max(100, Math.round((basePricePaise || 100000) / 100));
     const map: Partial<PriceMatrixMap> = {};
+    const recurringRules = rules.filter(
+      (r) => r.is_active !== false && r.rule_type !== 'special_date' && !r.start_date && !r.end_date
+    );
     for (const band of DEFAULT_PRICE_BANDS) {
       for (const day of DEFAULT_DAY_GROUPS) {
-        const matched = rules.find((r) => {
+        let matched: any = null;
+        let bestScore = -1;
+        for (const r of recurringRules) {
           const sameCourt = !r.court_id || r.court_id === gridCourtId;
           const sameStart = typeof r.start_time === 'string' && r.start_time.slice(0, 5) === band.startTime;
-          const hasDay =
-            !Array.isArray(r.days_of_week) ||
-            r.days_of_week.length === 0 ||
-            day.weekdays.some((d) => r.days_of_week.includes(d));
-          return sameCourt && sameStart && hasDay;
-        });
+          if (!sameCourt || !sameStart) continue;
+
+          const ruleDays = Array.isArray(r.days_of_week) ? r.days_of_week : [];
+          const hasDay = ruleDays.length === 0 || day.weekdays.some((d) => ruleDays.includes(d));
+          if (!hasDay) continue;
+
+          const exactDaySet =
+            ruleDays.length === day.weekdays.length &&
+            day.weekdays.every((d) => ruleDays.includes(d));
+          let score = 0;
+          if (r.court_id === gridCourtId) score += 1000;
+          if (exactDaySet) score += 600;
+          else if (ruleDays.length > 0) score += 200;
+          score += Number(r.priority) || 0;
+          if (score > bestScore) {
+            bestScore = score;
+            matched = r;
+          }
+        }
         map[`${band.id}:${day.id}`] = matched
           ? Math.round((Number(matched.price_per_hour_paise) || basePricePaise) / 100)
           : baseRupees;
@@ -72,9 +96,10 @@ export default function PriceRuleManager({ venueId, basePricePaise, rules, court
       if (gridCourtId) fd.set('court_id', gridCourtId);
       dayGroup.weekdays.forEach((day) => fd.append('days_of_week', String(day)));
       const res = (await updatePriceRule(null, fd)) as { ok?: boolean; error?: string } | null;
+      if (res?.ok) router.refresh();
       return { ok: Boolean(res?.ok), error: res?.error };
     },
-    [venueId, gridCourtId]
+    [venueId, gridCourtId, router]
   );
 
   const handleApplyBulkBands = React.useCallback(async () => {
@@ -106,10 +131,11 @@ export default function PriceRuleManager({ venueId, basePricePaise, rules, court
         }
       }
       setBulkMsg(`Saved ${dayLabel} Morning, Afternoon, and Prime Evening bands.`);
+      router.refresh();
     } finally {
       setBulkSaving(false);
     }
-  }, [bulkAfternoon, bulkDayMode, bulkMorning, bulkPrime, gridCourtId, venueId]);
+  }, [bulkAfternoon, bulkDayMode, bulkMorning, bulkPrime, gridCourtId, router, venueId]);
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -251,19 +277,28 @@ export default function PriceRuleManager({ venueId, basePricePaise, rules, court
       </div>
 
       <form action={addAction as any} className="p-5 rounded-2xl bg-card border border-border grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+        <div className="sm:col-span-2 flex items-start gap-2.5 pb-1">
+          <CalendarDays className="size-4 text-primary shrink-0 mt-0.5" aria-hidden />
+          <div>
+            <p className="text-xs font-extrabold text-foreground">Custom &amp; Special Date Pricing</p>
+            <p className="text-[11px] text-muted-foreground">
+              Override regular rates for holidays, tournaments, or specific dates (highest priority). Leave Start/End time blank for an all-day rate.
+            </p>
+          </div>
+        </div>
         <input type="hidden" name="venue_id" value={venueId} />
-        {field('Rule name', 'name')}
-        {fieldSelect('Type', 'rule_type', ['peak_hours', 'weekend', 'weekday', 'special_date', 'default'])}
-        {field('Start time', 'start_time', 'time')}
-        {field('End time', 'end_time', 'time')}
+        {field('Rule name (e.g. Diwali Special)', 'name')}
+        {fieldSelect('Type', 'rule_type', ['special_date', 'peak_hours', 'weekend', 'weekday', 'default'])}
         {field('Special-date from', 'start_date', 'date')}
-        {field('Special-date to', 'end_date', 'date')}
+        {field('Special-date to (optional)', 'end_date', 'date')}
+        {field('Start time (optional)', 'start_time', 'time')}
+        {field('End time (optional)', 'end_time', 'time')}
         {field('Price per hour (₹)', 'price_per_hour_rupees', 'number')}
-        {fieldSelect('Court (optional)', 'court_id', ['', ...courts.map((c: any) => c.id)], courts.map((c: any) => ({ label: c.name, value: c.id })))}
+        {fieldSelect('Court (optional)', 'court_id', ['', ...courts.map((c: any) => c.id)], [{ label: 'All courts', value: '' }, ...courts.map((c: any) => ({ label: c.name, value: c.id }))])}
         {addState?.error && <p className="sm:col-span-2 text-xs text-rose-600 font-semibold">{addState.error}</p>}
         {addState?.ok && <p className="sm:col-span-2 text-xs text-emerald-600 font-bold">Rule added</p>}
-        <button type="submit" disabled={adding} className="sm:col-span-2 py-2.5 rounded-xl bg-primary text-white text-xs font-black flex items-center justify-center gap-2 disabled:opacity-50">
-          {adding && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Add rule
+        <button type="submit" disabled={adding} className="sm:col-span-2 min-h-11 py-2.5 rounded-xl bg-primary text-white text-xs font-black flex items-center justify-center gap-2 disabled:opacity-50">
+          {adding && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Add pricing rule
         </button>
       </form>
     </div>
