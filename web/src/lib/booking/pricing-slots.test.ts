@@ -144,6 +144,33 @@ describe('slot generation & conflicts', () => {
     expect(satEvening.slot_amount_paise).toBe(100000);
   });
 
+  it('prefers narrower day-specific rules over older wildcard rules for the same time band', () => {
+    const legacyWildcard = {
+      name: 'Legacy All Days 7-11 PM',
+      rule_type: 'peak_hours' as const,
+      days_of_week: null,
+      start_time: '19:00',
+      end_time: '23:00',
+      price_per_hour_paise: 140000,
+      priority: 300,
+      is_active: true,
+    };
+    const fridaySpecific = {
+      name: 'FRI 7-11 PM',
+      rule_type: 'peak_hours' as const,
+      days_of_week: [5],
+      start_time: '19:00',
+      end_time: '23:00',
+      price_per_hour_paise: 190000,
+      priority: 350,
+      is_active: true,
+    };
+    const fri = resolveSlotPrice({ dateStr: '2026-01-09', startTime: '19:00', durationMinutes: 60, courtId: 'c1', rules: [legacyWildcard, fridaySpecific] });
+    const sat = resolveSlotPrice({ dateStr: '2026-01-10', startTime: '19:00', durationMinutes: 60, courtId: 'c1', rules: [legacyWildcard, fridaySpecific] });
+    expect(fri.slot_amount_paise).toBe(190000);
+    expect(sat.slot_amount_paise).toBe(140000);
+  });
+
   it('applies the best active promotion and exposes the original price', () => {
     const slots = generateCourtSlots(
       baseCourt,

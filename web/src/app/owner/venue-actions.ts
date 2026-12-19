@@ -451,7 +451,14 @@ export async function updatePriceRule(prev: unknown, formData: FormData) {
   if (!Number.isFinite(price) || price < 50) return { error: 'Price must be at least ₹50/hr' };
 
   const start = String(formData.get('start_time') || '').trim();
-  const end = String(formData.get('end_time') || '').trim();
+  const rawEnd = String(formData.get('end_time') || '').trim();
+  if ((start && !rawEnd) || (!start && rawEnd)) {
+    return { error: 'Provide both Start time and End time, or leave both blank for an all-day rule.' };
+  }
+  const end = rawEnd === '00:00' && start ? '23:59' : rawEnd;
+  if (start && end && end.slice(0, 5) <= start.slice(0, 5)) {
+    return { error: 'End time must be after Start time.' };
+  }
   const ruleType = String(formData.get('rule_type') || 'peak_hours');
   const courtId = String(formData.get('court_id') || '').trim() || null;
   const startDateRaw = String(formData.get('start_date') || '').trim() || null;
@@ -477,7 +484,10 @@ export async function updatePriceRule(prev: unknown, formData: FormData) {
 
   const name = String(formData.get('name') || `${ruleType} rule`).trim();
   const pricePaise = Math.round(price * 100);
-  const priority = ruleType === 'special_date' ? 500 : ruleType === 'peak_hours' ? 300 : 100;
+  const dayBonus = !daysOfWeek ? 0 : daysOfWeek.length === 1 ? 50 : daysOfWeek.length <= 4 ? 25 : 10;
+  const priority =
+    (ruleType === 'special_date' ? 500 : ruleType === 'peak_hours' ? 300 : 100) +
+    (ruleType === 'special_date' ? 0 : dayBonus);
 
   // Replace an existing recurring time-band rule with the exact same court, time
   // window, and day set instead of accumulating duplicate rows.

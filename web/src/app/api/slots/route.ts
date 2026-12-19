@@ -26,6 +26,6 @@ export async function GET(req: Request) {
       starting_price_paise: result.startingPricePaise,
       server_time: new Date().toISOString(),
     },
-    { headers: { 'Cache-Control': 'public, max-age=20, stale-while-revalidate=30' } }
+    { headers: { 'Cache-Control': 'no-store, max-age=0' } }
   );
 }
