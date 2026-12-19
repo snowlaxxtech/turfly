@@ -12,6 +12,7 @@ import {
   type VerificationConfigEnv,
 } from './config';
 import { Msg91Adapter } from './msg91';
+import { WhatsAppOtpProvider } from './whatsapp-otp';
 import type { SafeOtpLogger, OtpChallengeStore } from './otp-challenge';
 import {
   DevSandboxPhoneVerificationProvider,
@@ -33,6 +34,7 @@ export * from './otp-challenge';
 export * from './phone';
 export * from './sandbox';
 export * from './truecaller';
+export * from './whatsapp-otp';
 
 export class NotConfiguredPhoneVerificationProvider implements PhoneVerificationProvider {
   readonly name = 'none';
@@ -91,6 +93,18 @@ export function createPhoneVerificationProvider(
         ...deps.sandbox?.challenge,
         store: deps.store ?? deps.sandbox?.challenge?.store,
         now: deps.now ?? deps.sandbox?.challenge?.now,
+      },
+    });
+  }
+
+  if (config.provider === 'whatsapp') {
+    return new WhatsAppOtpProvider({
+      hashSecret: config.hashSecret,
+      templateName: env.META_WHATSAPP_OTP_TEMPLATE,
+      challenge: {
+        store: deps.store,
+        now: deps.now,
+        logger: deps.logger,
       },
     });
   }

@@ -35,10 +35,29 @@ export function CourtsPricingStep({
   const updateCourt = (index: number, patch: Record<string, any>) => {
     setData((prev) => {
       const courts = prev.courts.map((court, courtIndex) => (courtIndex === index ? { ...court, ...patch } : court));
-      const sports =
-        patch.sport && !prev.sports.includes(patch.sport) ? [...prev.sports, patch.sport] : prev.sports;
+      const addedSports = Array.isArray(patch.supported_sports)
+        ? patch.supported_sports
+        : patch.sport
+          ? [patch.sport]
+          : [];
+      const sports = Array.from(new Set([...prev.sports, ...addedSports]));
       return { ...prev, courts, sports };
     });
+  };
+
+  const toggleCourtSport = (index: number, sportKey: string) => {
+    const court = data.courts[index];
+    if (!court) return;
+    const current: string[] =
+      Array.isArray(court.supported_sports) && court.supported_sports.length > 0
+        ? court.supported_sports
+        : court.sport
+          ? [court.sport]
+          : [];
+    const exists = current.includes(sportKey);
+    if (exists && current.length <= 1) return; // Keep at least 1 sport per court
+    const next = exists ? current.filter((s) => s !== sportKey) : [...current, sportKey];
+    updateCourt(index, { supported_sports: next, sport: next[0] });
   };
 
   const updateHour = (index: number, patch: Record<string, any>) => {
@@ -118,6 +137,7 @@ export function CourtsPricingStep({
                     {
                       name: `Court ${prev.courts.length + 1}`,
                       sport: prev.sports[0] || 'football-5',
+                      supported_sports: prev.sports.length ? [prev.sports[0]] : ['football-5'],
                       indoor: false,
                       duration: prev.pricing.duration,
                       buffer_minutes: 0,
@@ -147,19 +167,42 @@ export function CourtsPricingStep({
                     onChange={(event) => updateCourt(index, { name: event.target.value })}
                   />
                 </div>
-                <div>
-                  <FieldLabel htmlFor={`court_${index}_sport`}>Sport</FieldLabel>
-                  <Select
-                    id={`court_${index}_sport`}
-                    value={court.sport || sportOptions[0]}
-                    onChange={(event) => updateCourt(index, { sport: event.target.value })}
-                  >
-                    {Array.from(new Set([court.sport, ...sportOptions].filter(Boolean))).map((sport) => (
-                      <option key={sport} value={sport}>
-                        {SPORT_LABELS[sport] || sport}
-                      </option>
-                    ))}
-                  </Select>
+                <div className="sm:col-span-2 lg:col-span-3">
+                  <FieldLabel hint="Select all sports playable on this court">
+                    Sports supported on this court
+                  </FieldLabel>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {Array.from(
+                      new Set([
+                        ...(Array.isArray(court.supported_sports) ? court.supported_sports : [court.sport]),
+                        ...sportOptions,
+                      ].filter(Boolean)),
+                    ).map((sport) => {
+                      const currentList: string[] =
+                        Array.isArray(court.supported_sports) && court.supported_sports.length > 0
+                          ? court.supported_sports
+                          : court.sport
+                            ? [court.sport]
+                            : [];
+                      const selected = currentList.includes(sport);
+                      return (
+                        <button
+                          key={sport}
+                          type="button"
+                          onClick={() => toggleCourtSport(index, sport)}
+                          aria-pressed={selected}
+                          className={cn(
+                            'min-h-9 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors',
+                            selected
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'border-border bg-card text-muted-foreground hover:border-primary/40',
+                          )}
+                        >
+                          {SPORT_LABELS[sport] || sport}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div>
                   <FieldLabel htmlFor={`court_${index}_duration`} hint="15-180">

@@ -14,18 +14,32 @@ export const CHECK_IN_TOKEN_MIN_LENGTH = 16;
 export const CHECK_IN_TOKEN_MAX_LENGTH = 256;
 export const QR_PASS_GRACE_MS = 24 * 60 * 60 * 1000;
 
-const TOKEN_QUERY_KEYS = ['token', 'pass', 'p', 't'] as const;
+const TOKEN_QUERY_KEYS = ['token', 'pass', 'p', 't', 'code'] as const;
 const PRINTABLE_TOKEN = /^[\x21-\x7E]+$/;
 
 /**
- * Accept either a bare opaque token or a QR payload that wraps it in a URL.
- * The customer pass currently encodes the bare token, but tolerating a URL
- * makes the scanner resilient to older/alternative pass formats.
+ * Accept a bare opaque token, a `TRF-XXXXXX` booking code, a structured JSON
+ * pass payload (`{ pass, token, code, ... }`), or a URL wrapping the token.
  */
 export function extractScannedToken(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const value = raw.trim();
   if (!value) return null;
+
+  if (value.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(value) as Record<string, unknown>;
+      for (const key of ['pass', 'token', 'pass_token', 'code', 'bookingCode']) {
+        const candidate = parsed[key];
+        if (typeof candidate === 'string' && candidate.trim()) {
+          return candidate.trim();
+        }
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
 
   if (/^(?:https?:\/\/|turfly:)/i.test(value)) {
     let url: URL;
@@ -44,15 +58,21 @@ export function extractScannedToken(raw: unknown): string | null {
   return value;
 }
 
+const BOOKING_CODE_RE = /^TRF-[A-Z0-9]{4,16}$/i;
+
 /**
  * Normalise a manual paste or camera result into the exact value sent to
- * `check_in_booking`. Returns null for anything the RPC would reject anyway.
+ * `check_in_booking`. Accepts either a 16-256 char opaque pass/QR token
+ * or a short `TRF-XXXXXX` booking code.
  */
 export function normalizeCheckInToken(raw: unknown): string | null {
   const extracted = extractScannedToken(raw);
   if (!extracted) return null;
 
   const token = extracted.replace(/\s+/g, '');
+  if (BOOKING_CODE_RE.test(token)) {
+    return token.toUpperCase();
+  }
   if (token.length < CHECK_IN_TOKEN_MIN_LENGTH || token.length > CHECK_IN_TOKEN_MAX_LENGTH) {
     return null;
   }

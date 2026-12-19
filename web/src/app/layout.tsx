@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import Script from 'next/script';
 import { VercelAnalytics } from '@/components/analytics/VercelAnalytics';
 import { MicrosoftClarity } from '@/components/analytics/MicrosoftClarity';
@@ -114,6 +115,8 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const hdrs = await headers();
+  const nonce = hdrs.get('x-nonce') || undefined;
   const rawGtmId = (process.env.NEXT_PUBLIC_GTM_ID || 'GTM-5XNKLHMG').trim();
   const gtmId = /^GTM-[A-Z0-9]+$/i.test(rawGtmId) ? rawGtmId : 'GTM-5XNKLHMG';
   return (
@@ -124,11 +127,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <head>
-        <Script id="gtm-init" src="/gtm-init.js" strategy="afterInteractive" />
+        <Script id="gtm-init" src="/gtm-init.js" strategy="afterInteractive" nonce={nonce} />
         <Script
           id="gtm-loader"
           src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
           strategy="afterInteractive"
+          nonce={nonce}
         />
         <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-readable index" />
         <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="LLM-readable full index" />
@@ -145,7 +149,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             title="Google Tag Manager"
           />
         </noscript>
-        <Providers>
+        <Providers nonce={nonce}>
           <ConsentProvider>
             <script
               type="application/ld+json"

@@ -32,8 +32,17 @@ export function OtpPanel({
   const [devCode, setDevCode] = React.useState('');
   const [resendAt, setResendAt] = React.useState(0);
   const [resendLeft, setResendLeft] = React.useState(0);
-  const [tcNonce, setTcNonce] = React.useState<string | null>(null);
+  const [tcNonce, setTcNonce] = React.useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return window.sessionStorage.getItem('turfly_booking_tc_nonce');
+    } catch {
+      return null;
+    }
+  });
   const [tcLoading, setTcLoading] = React.useState(false);
+  const onVerifiedRef = React.useRef(onVerified);
+  onVerifiedRef.current = onVerified;
 
   React.useEffect(() => {
     setChallengeId('');
@@ -43,39 +52,58 @@ export function OtpPanel({
     setDevCode('');
     setResendAt(0);
     setResendLeft(0);
-    setTcNonce(null);
     setTcLoading(false);
   }, [digits, proofActive]);
 
   React.useEffect(() => {
     if (!tcNonce || verified) return;
     let cancelled = false;
+    const clearNonce = () => {
+      try {
+        window.sessionStorage.removeItem('turfly_booking_tc_nonce');
+      } catch {
+        // ignore
+      }
+      setTcNonce(null);
+    };
     const poll = async () => {
       try {
-        const res = await fetch(`/api/verification/truecaller/status?requestNonce=${encodeURIComponent(tcNonce)}`);
+        const res = await fetch(`/api/verification/truecaller/status?requestNonce=${encodeURIComponent(tcNonce)}`, {
+          cache: 'no-store',
+        });
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (data.status === 'verified' && data.proof) {
-          setTcNonce(null);
+          clearNonce();
           setTcLoading(false);
           setVerified(true);
-          onVerified(String(data.proof));
+          onVerifiedRef.current(String(data.proof));
           trackBookingEvent({ event: 'otp_verified', properties: { channel: 'truecaller' } });
         } else if (data.status === 'rejected' || data.status === 'expired' || data.status === 'failed') {
-          setTcNonce(null);
+          clearNonce();
           setTcLoading(false);
-          setError('Truecaller verification did not complete. Use the SMS code instead.');
+          setError('Truecaller verification did not complete. Use the WhatsApp code instead.');
         }
       } catch {
         // Keep polling on transient network drops.
       }
     };
+    void poll();
+    const onReturn = () => {
+      if (document.visibilityState === 'visible') void poll();
+    };
+    window.addEventListener('focus', onReturn);
+    window.addEventListener('pageshow', onReturn);
+    document.addEventListener('visibilitychange', onReturn);
     const interval = window.setInterval(poll, 2000);
     return () => {
       cancelled = true;
+      window.removeEventListener('focus', onReturn);
+      window.removeEventListener('pageshow', onReturn);
+      document.removeEventListener('visibilitychange', onReturn);
       window.clearInterval(interval);
     };
-  }, [tcNonce, verified, onVerified]);
+  }, [tcNonce, verified]);
 
   async function startTruecaller() {
     if (tcLoading || disabled) return;
@@ -86,15 +114,21 @@ export function OtpPanel({
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.deepLink || !data.requestNonce) {
         setTcLoading(false);
-        setError(data.error || 'Truecaller is unavailable right now. Use the SMS code below.');
+        setError(data.error || 'Truecaller is unavailable right now. Use the WhatsApp code below.');
         return;
       }
-      setTcNonce(String(data.requestNonce));
+      const nonce = String(data.requestNonce);
+      try {
+        window.sessionStorage.setItem('turfly_booking_tc_nonce', nonce);
+      } catch {
+        // ignore
+      }
+      setTcNonce(nonce);
       trackBookingEvent({ event: 'otp_requested', properties: { channel: 'truecaller' } });
       window.location.href = String(data.deepLink);
     } catch {
       setTcLoading(false);
-      setError('Could not start Truecaller. Use the SMS code below.');
+      setError('Could not start Truecaller. Use the WhatsApp code below.');
     }
   }
 
@@ -182,7 +216,7 @@ export function OtpPanel({
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold text-foreground">Verify your mobile to pay online</p>
           <p className="mt-0.5 text-[11px] leading-5 text-muted-foreground">
-            We send a 6 digit code to +91 {digits.slice(0, 5)} {digits.slice(5)}. It expires in 5 minutes.
+            We send a 6-digit code on WhatsApp to +91 {digits.slice(0, 5)} {digits.slice(5)}. It expires in 5 minutes.
           </p>
         </div>
       </div>
@@ -216,7 +250,7 @@ export function OtpPanel({
           >
             {!sending && (
               <>
-                <MessageSquare aria-hidden /> {resendLeft > 0 ? `Try again in ${resendLeft}s` : 'Send 6-digit SMS code'}
+                <MessageSquare aria-hidden /> {resendLeft > 0 ? `Try again in ${resendLeft}s` : 'Send 6-digit WhatsApp code'}
               </>
             )}
           </Button>

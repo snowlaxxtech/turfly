@@ -14,7 +14,9 @@ export type WhatsAppUtilityTemplateName =
   | 'bookturfly_booking_confirmed'
   | 'bookturfly_match_reminder_2h'
   | 'bookturfly_rain_credit'
-  | 'bookturfly_owner_eod_digest';
+  | 'bookturfly_owner_eod_digest'
+  | 'bookturfly_otp_code'
+  | (string & {});
 
 export interface WhatsAppTemplateRequest {
   toPhone: string;

@@ -14,7 +14,7 @@
  */
 
 const DEFAULT_PERMISSIONS_POLICY =
-  'camera=(self), microphone=(), geolocation=(self), payment=(self), interest-cohort=()';
+  'camera=(self), microphone=(), geolocation=(self), payment=(self)';
 
 const RAZORPAY_SCRIPT = 'https://checkout.razorpay.com';
 const RAZORPAY_API = 'https://api.razorpay.com';

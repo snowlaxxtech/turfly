@@ -49,7 +49,7 @@ async function fetchBookingPass(token: string): Promise<FullBookingPassData | nu
     const { data, error } = await supabase.rpc('public_booking_pass', {
       p_lookup_token: token,
     });
-    if (!error && isBookingPass(data)) return data;
+    if (!error && isBookingPass(data)) return { ...data, pass_token: token };
     return null;
   } catch {
     return null;

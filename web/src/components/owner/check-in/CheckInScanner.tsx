@@ -375,10 +375,9 @@ export function CheckInScanner({
         }}
         className="rounded-2xl border border-border bg-card p-4 sm:p-5"
       >
-        <Label htmlFor="pass-token">Check-in pass code</Label>
+        <Label htmlFor="pass-token">Booking code or pass token</Label>
         <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-          Paste the opaque code from the owner check-in pass if the camera is unavailable. The customer
-          receipt QR is a booking reference, not a staff check-in token.
+          Scan the player&apos;s QR pass above, or enter their booking code (e.g. TRF-8942) or pass token here.
         </p>
         <Input
           id="pass-token"
@@ -393,7 +392,7 @@ export function CheckInScanner({
           autoCapitalize="none"
           spellCheck={false}
           inputMode="text"
-          placeholder="Paste pass code"
+          placeholder="TRF-XXXXXX or pass token"
           className="mt-2 h-11 font-mono"
           aria-invalid={inputError ? true : undefined}
           aria-describedby={inputError ? 'pass-token-error' : undefined}

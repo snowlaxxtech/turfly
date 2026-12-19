@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { cookies, headers } from 'next/headers';
 import { z } from 'zod';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
+import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
+import { bookingVerificationProvider } from '@/lib/booking/verification-provider';
 import { isSupabaseConfigured } from '@/lib/env-init';
 import { rateLimit } from '@/lib/ratelimit';
 import { safeRedirectPath } from '@/lib/url-safety';
@@ -296,17 +298,31 @@ export async function startOwnerPhoneVerification(prev: unknown, formData: FormD
     return { error: phoneCheck.error || 'Enter a valid 10-digit Indian mobile number.' };
   }
   const phone = phoneCheck.e164;
-  const { error } = await supabase.auth.updateUser({ phone });
-  if (error) {
+  const provider = bookingVerificationProvider();
+  if (!provider.configured) {
     return {
       error:
-        error.message.includes('provider') || error.message.includes('SMS')
-          ? 'SMS verification is not configured by the platform yet. No code was sent.'
-          : error.message,
+        'WhatsApp OTP is not configured yet (new WhatsApp Business number pending). Use 1-Tap Verify with Truecaller above.',
     };
   }
-  const status = await supabase.rpc('owner_phone_status');
-  return { ok: true, phone, current: Array.isArray(status.data) ? status.data[0] : status.data };
+
+  const result = await provider.sendOtp({ phone });
+  if (!result.ok || !result.challengeId) {
+    if (result.error === 'cooldown') {
+      return { error: `Wait ${result.retryAfterSeconds || 30} seconds before requesting another WhatsApp OTP.` };
+    }
+    if (result.error === 'rate_limited') {
+      return { error: 'Too many WhatsApp OTP requests for this number. Try again later.' };
+    }
+    return { error: 'Could not send WhatsApp OTP right now. Try 1-Tap Truecaller above.' };
+  }
+
+  return {
+    ok: true,
+    phone,
+    challengeId: result.challengeId,
+    devCode: process.env.NODE_ENV !== 'production' && result.developmentOnly ? result.devCode : undefined,
+  };
 }
 
 export async function verifyOwnerPhone(prev: unknown, formData: FormData) {
@@ -318,12 +334,41 @@ export async function verifyOwnerPhone(prev: unknown, formData: FormData) {
   if (!limit.ok) return { error: 'Too many attempts. Please wait before retrying.' };
 
   const phone = String(formData.get('phone') || '');
+  const challengeId = String(formData.get('challenge_id') || '').trim();
   const token = String(formData.get('token') || '').replace(/\D/g, '').slice(0, 6);
-  if (!/^\+91[6-9]\d{9}$/.test(phone)) return { error: 'Phone number is missing. Request a new code.' };
-  if (token.length !== 6) return { error: 'Enter the 6-digit code from the SMS.' };
+  if (!/^\+91[6-9]\d{9}$/.test(phone) || !challengeId) {
+    return { error: 'Request a new WhatsApp OTP first.' };
+  }
+  if (token.length !== 6) return { error: 'Enter the 6-digit code from WhatsApp.' };
 
-  const { error } = await supabase.auth.verifyOtp({ phone, token, type: 'phone_change' });
-  if (error) return { error: error.message };
+  const provider = bookingVerificationProvider();
+  if (!provider.configured) {
+    return { error: 'WhatsApp OTP is not configured yet. Use 1-Tap Truecaller above.' };
+  }
+
+  const verifiedResult = await provider.verifyOtp({ phone, challengeId, code: token });
+  if (!verifiedResult.ok) {
+    return {
+      error:
+        verifiedResult.error === 'expired'
+          ? 'That WhatsApp code expired. Request a new code.'
+          : verifiedResult.error === 'too_many_attempts'
+            ? 'Too many wrong attempts. Request a new WhatsApp code.'
+            : 'That WhatsApp code is not correct.',
+    };
+  }
+
+  if (isServiceRoleConfigured()) {
+    const admin = supabaseAdminClient();
+    const { error: adminErr } = await admin.auth.admin.updateUserById(auth.user.id, {
+      phone,
+      phone_confirm: true,
+    });
+    if (adminErr) {
+      return { error: adminErr.message || 'Could not confirm this mobile number on your account.' };
+    }
+    await admin.from('profiles').upsert({ id: auth.user.id, phone } as never, { onConflict: 'id' });
+  }
 
   const status = await supabase.rpc('owner_phone_status');
   const result = Array.isArray(status.data) ? status.data[0] : status.data;

@@ -1,8 +1,10 @@
 'use server';
 
+import { createHash, randomBytes } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
+import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
 import {
   checkInErrorCode,
   mapCheckInError,
@@ -86,7 +88,62 @@ export async function submitCheckIn(
     }
     if (permission.data !== true) return errorResult('permission_denied');
 
-    const checkedIn = await supabase.rpc('check_in_booking', { p_token: token });
+    let checkedIn =
+      token.length >= 16
+        ? await supabase.rpc('check_in_booking', { p_token: token })
+        : { data: null, error: { message: 'invalid_token' } as { message: string } };
+
+    // Allow venue staff to scan the player's `/b/[token]` pass QR (lookup_token)
+    // or enter the short `TRF-XXXXXX` booking code directly.
+    if (
+      checkedIn.error &&
+      checkInErrorCode(checkedIn.error.message) === 'invalid_token' &&
+      isServiceRoleConfigured()
+    ) {
+      const admin = supabaseAdminClient();
+      const isBookingCode = /^TRF-[A-Z0-9]{4,16}$/i.test(token);
+      const tokenHash = createHash('sha256').update(token).digest('hex');
+
+      const bookingLookup = isBookingCode
+        ? await admin
+            .from('bookings')
+            .select('id, venue_id, ends_at')
+            .eq('venue_id', venueId.data)
+            .eq('public_code', token.toUpperCase())
+            .maybeSingle()
+        : await admin
+            .from('bookings')
+            .select('id, venue_id, ends_at')
+            .eq('venue_id', venueId.data)
+            .eq('lookup_token_hash', tokenHash)
+            .maybeSingle();
+
+      const matched = bookingLookup.data as { id: string; venue_id: string; ends_at: string } | null;
+      if (matched) {
+        const qrToken = randomBytes(32).toString('hex');
+        const qrHash = createHash('sha256').update(qrToken).digest('hex');
+        const endsMs = Date.parse(matched.ends_at);
+        const expiresAt = new Date(
+          Math.max(Date.now() + 24 * 60 * 60_000, (Number.isFinite(endsMs) ? endsMs : Date.now()) + 24 * 60 * 60_000)
+        ).toISOString();
+
+        const { error: upsertErr } = await admin.from('booking_qr_tokens').upsert(
+          {
+            venue_id: matched.venue_id,
+            booking_id: matched.id,
+            token_hash: qrHash,
+            expires_at: expiresAt,
+            created_by: auth.user.id,
+            revoked_at: null,
+          } as never,
+          { onConflict: 'booking_id' }
+        );
+        if (!upsertErr) {
+          checkedIn = await supabase.rpc('check_in_booking', { p_token: qrToken });
+        }
+      }
+    }
+
     if (checkedIn.error) {
       return errorResult(checkInErrorCode(checkedIn.error.message));
     }

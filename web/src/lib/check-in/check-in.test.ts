@@ -73,6 +73,28 @@ describe('normalizeCheckInToken', () => {
     const opaque = 'AbC_123-xyz!@#$%^&*()_+';
     expect(normalizeCheckInToken(opaque)).toBe(opaque);
   });
+
+  it('accepts TRF booking codes and structured JSON pass QR payloads', () => {
+    expect(normalizeCheckInToken('trf-ab12cd')).toBe('TRF-AB12CD');
+    expect(
+      normalizeCheckInToken(
+        JSON.stringify({
+          code: 'TRF-AB12CD',
+          pass: TOKEN,
+          venue: 'Vyan Turf',
+          sport: 'Football',
+        })
+      )
+    ).toBe(TOKEN);
+    expect(
+      normalizeCheckInToken(
+        JSON.stringify({
+          code: 'TRF-AB12CD',
+          venue: 'Vyan Turf',
+        })
+      )
+    ).toBe('TRF-AB12CD');
+  });
 });
 
 describe('maskPhone', () => {

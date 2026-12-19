@@ -32,6 +32,7 @@ export interface BookingPassVenue {
 
 export interface BookingPassData {
   code: string;
+  pass_token?: string | null;
   status: string;
   payment_status: string;
   payment_method: string | null;
@@ -117,6 +118,20 @@ export function BookingPass({ pass, venueUrl }: { pass: BookingPassData; venueUr
     location: lines.join(', '),
     url: venueUrl || null,
   });
+  const qrPayload = JSON.stringify({
+    code: pass.code,
+    ...(pass.pass_token ? { pass: pass.pass_token } : {}),
+    venue: venue.name,
+    ...(pass.court_name ? { court: pass.court_name } : {}),
+    ...(pass.sport ? { sport: label(pass.sport) } : {}),
+    date: dateText,
+    time: `${startText} - ${endText}`,
+    ...(pass.customer_name ? { player: pass.customer_name } : {}),
+    total: money(pass.total_paise),
+    paid: money(pass.collected_paise),
+    balance: money(pass.balance_paise),
+    status: label(pass.status, 'Confirmed'),
+  });
   const phoneHref = venue.phone ? `tel:${venue.phone.replace(/[^+\d]/g, '')}` : null;
   const venueWaDigits = (() => {
     const d = (venue.phone || '').replace(/\D/g, '');
@@ -182,12 +197,21 @@ export function BookingPass({ pass, venueUrl }: { pass: BookingPassData; venueUr
             <div className="min-w-0">
               <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Booking code</p>
               <p className="mt-1 break-all font-mono text-lg font-black tracking-[0.14em] text-primary min-[375px]:text-xl min-[375px]:tracking-[0.22em]">{pass.code}</p>
+              {pass.pass_token ? (
+                <p className="mt-1 font-mono text-[10px] font-semibold text-muted-foreground">
+                  Pass ID: {pass.pass_token.slice(0, 12)}…
+                </p>
+              ) : null}
               <p className="mt-2 text-[10px] leading-4 text-muted-foreground">
-                Show this booking reference at the venue. It is not a check-in QR code.
+                Show this QR code or booking code at the turf counter. Staff scans it to confirm your name, sport, paid amount, and balance.
               </p>
             </div>
             <div className="shrink-0 rounded-xl border border-border bg-white p-2">
-              <QrImage value={pass.code} label={`Booking reference ${pass.code}`} size={104} />
+              <QrImage
+                value={qrPayload}
+                label={`Venue check-in QR pass for ${pass.code}`}
+                size={128}
+              />
             </div>
           </div>
 

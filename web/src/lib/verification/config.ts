@@ -9,10 +9,13 @@
  * docs/integrations/SMS_PROVIDER_SETUP.md.
  */
 
-export type SmsProviderName = 'msg91' | 'sandbox' | 'none';
+export type SmsProviderName = 'whatsapp' | 'msg91' | 'sandbox' | 'none';
 
 export interface VerificationConfigEnv {
   SMS_PROVIDER?: string;
+  META_WHATSAPP_ACCESS_TOKEN?: string;
+  META_WHATSAPP_PHONE_NUMBER_ID?: string;
+  META_WHATSAPP_OTP_TEMPLATE?: string;
   MSG91_AUTH_KEY?: string;
   MSG91_SENDER_ID?: string;
   MSG91_OTP_TEMPLATE_ID?: string;
@@ -59,12 +62,19 @@ export function validateVerificationConfig(
   const dltTeId = clean(env.MSG91_DLT_TE_ID);
   const hashSecret = clean(env.OTP_HASH_SECRET);
 
-  const providerRaw = (clean(env.SMS_PROVIDER) ?? 'msg91').toLowerCase();
+  const waAccessToken = clean(env.META_WHATSAPP_ACCESS_TOKEN);
+  const waPhoneNumberId = clean(env.META_WHATSAPP_PHONE_NUMBER_ID);
+  const waReady = Boolean(waAccessToken && waPhoneNumberId);
+
+  const rawProvider = clean(env.SMS_PROVIDER);
+  const providerRaw = (rawProvider ?? (waReady ? 'whatsapp' : 'msg91')).toLowerCase();
   let provider: SmsProviderName;
 
   if (DISABLED_VALUES.has(providerRaw)) {
     provider = 'none';
     issues.push('sms_provider_disabled');
+  } else if (providerRaw === 'whatsapp') {
+    provider = 'whatsapp';
   } else if (providerRaw === 'sandbox') {
     if (!sandboxAllowed) {
       provider = 'none';
@@ -77,6 +87,11 @@ export function validateVerificationConfig(
   } else {
     provider = 'none';
     issues.push('unsupported_sms_provider');
+  }
+
+  if (provider === 'whatsapp') {
+    if (!waAccessToken) issues.push('missing_meta_whatsapp_access_token');
+    if (!waPhoneNumberId) issues.push('missing_meta_whatsapp_phone_number_id');
   }
 
   if (provider === 'msg91') {
@@ -99,9 +114,11 @@ export function validateVerificationConfig(
   const configured =
     provider === 'sandbox'
       ? sandboxAllowed && hashReady
-      : provider === 'msg91'
-        ? msg91Ready && hashReady
-        : false;
+      : provider === 'whatsapp'
+        ? waReady && hashReady
+        : provider === 'msg91'
+          ? msg91Ready && hashReady
+          : false;
 
   return {
     provider,

@@ -36,9 +36,18 @@ export function InlineMobileVerify({
   const [phone, setPhone] = React.useState(currentPhone?.replace(/^\+91/, '') || '');
   const [countdown, setCountdown] = React.useState(0);
   const [tcLoading, setTcLoading] = React.useState(false);
-  const [tcNonce, setTcNonce] = React.useState<string | null>(null);
+  const [tcNonce, setTcNonce] = React.useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return window.sessionStorage.getItem('turfly_owner_tc_nonce');
+    } catch {
+      return null;
+    }
+  });
   const [tcError, setTcError] = React.useState('');
   const [tcVerifiedPhone, setTcVerifiedPhone] = React.useState<string | null>(null);
+  const onVerifiedRef = React.useRef(onVerified);
+  onVerifiedRef.current = onVerified;
 
   React.useEffect(() => {
     if (countdown <= 0) return;
@@ -46,35 +55,59 @@ export function InlineMobileVerify({
     return () => clearTimeout(t);
   }, [countdown]);
 
-  // Poll Truecaller verification status when a 1-tap request is in flight
+  // Poll Truecaller & owner phone verification status immediately on return from Truecaller app
   React.useEffect(() => {
-    if (!tcNonce || tcVerifiedPhone) return;
+    if (verified || tcVerifiedPhone) return;
     let active = true;
-    const poll = async () => {
+    const clearNonce = () => {
       try {
-        const res = await fetch(`/api/verification/truecaller/status?requestNonce=${encodeURIComponent(tcNonce)}`, {
+        window.sessionStorage.removeItem('turfly_owner_tc_nonce');
+      } catch {
+        // ignore
+      }
+      setTcNonce(null);
+    };
+    const checkStatus = async () => {
+      try {
+        const query = tcNonce
+          ? `requestNonce=${encodeURIComponent(tcNonce)}`
+          : 'latest=1';
+        const res = await fetch(`/api/verification/truecaller/status?${query}`, {
           cache: 'no-store',
         });
         if (!res.ok || !active) return;
         const data = await res.json();
         if (data.status === 'verified' && data.phone) {
+          clearNonce();
           setTcVerifiedPhone(String(data.phone));
-          setTcNonce(null);
-          onVerified?.(String(data.phone));
-        } else if (data.status === 'rejected' || data.status === 'expired') {
-          setTcNonce(null);
-          setTcError('Truecaller verification was skipped or expired. Use SMS OTP below.');
+          onVerifiedRef.current?.(String(data.phone));
+        } else if (tcNonce && (data.status === 'rejected' || data.status === 'expired')) {
+          clearNonce();
+          setTcError('Truecaller verification was skipped or expired. Use WhatsApp OTP below.');
         }
       } catch {
         // Keep polling transiently
       }
     };
-    const id = window.setInterval(poll, 2000);
+
+    void checkStatus();
+
+    const onReturn = () => {
+      if (document.visibilityState === 'visible') void checkStatus();
+    };
+    window.addEventListener('focus', onReturn);
+    window.addEventListener('pageshow', onReturn);
+    document.addEventListener('visibilitychange', onReturn);
+
+    const id = tcNonce ? window.setInterval(checkStatus, 2000) : null;
     return () => {
       active = false;
-      window.clearInterval(id);
+      window.removeEventListener('focus', onReturn);
+      window.removeEventListener('pageshow', onReturn);
+      document.removeEventListener('visibilitychange', onReturn);
+      if (id !== null) window.clearInterval(id);
     };
-  }, [tcNonce, tcVerifiedPhone, onVerified]);
+  }, [tcNonce, verified, tcVerifiedPhone]);
 
   async function startTruecaller() {
     setTcLoading(true);
@@ -83,13 +116,19 @@ export function InlineMobileVerify({
       const res = await fetch('/api/verification/truecaller/start', { method: 'POST' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.deepLink || !data.requestNonce) {
-        setTcError(data.error || 'Truecaller is unavailable right now. Use SMS OTP below.');
+        setTcError(data.error || 'Truecaller is unavailable right now. Use WhatsApp OTP below.');
         return;
       }
-      setTcNonce(String(data.requestNonce));
+      const nonce = String(data.requestNonce);
+      try {
+        window.sessionStorage.setItem('turfly_owner_tc_nonce', nonce);
+      } catch {
+        // ignore
+      }
+      setTcNonce(nonce);
       window.location.href = String(data.deepLink);
     } catch {
-      setTcError('Could not start Truecaller verification. Use SMS OTP below.');
+      setTcError('Could not start Truecaller verification. Use WhatsApp OTP below.');
     } finally {
       setTcLoading(false);
     }
@@ -149,7 +188,7 @@ export function InlineMobileVerify({
       </div>
 
       <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-        <span className="h-px flex-1 bg-border" /> or verify with SMS OTP <span className="h-px flex-1 bg-border" />
+        <span className="h-px flex-1 bg-border" /> or verify with WhatsApp OTP <span className="h-px flex-1 bg-border" />
       </div>
 
       <form
@@ -182,17 +221,21 @@ export function InlineMobileVerify({
         ) : null}
         {sendState?.ok ? (
           <p role="status" className="text-xs font-semibold text-primary">
-            OTP sent to {challengePhone}. Enter the 6-digit code below.
+            WhatsApp OTP sent to {challengePhone}. Enter the 6-digit code below.
+            {sendState?.devCode ? (
+              <span className="ml-2 font-mono font-bold text-foreground">(Dev: {sendState.devCode})</span>
+            ) : null}
           </p>
         ) : null}
         <Button type="submit" size="sm" className="h-11" loading={sending} disabled={countdown > 0 && Boolean(challengePhone)}>
-          {countdown > 0 && challengePhone ? `Resend in ${countdown}s` : 'Send OTP'}
+          {countdown > 0 && challengePhone ? `Resend in ${countdown}s` : 'Send WhatsApp OTP'}
         </Button>
       </form>
 
-      {challengePhone ? (
+      {challengePhone && sendState?.challengeId ? (
         <form action={verifyAction as any} className="space-y-2.5 border-t border-border pt-3">
           <input type="hidden" name="phone" value={challengePhone} />
+          <input type="hidden" name="challenge_id" value={String(sendState.challengeId)} />
           <input type="hidden" name="inline" value="true" />
           <div>
             <Label htmlFor="inline_mobile_token" className="text-xs">Enter 6-digit OTP</Label>

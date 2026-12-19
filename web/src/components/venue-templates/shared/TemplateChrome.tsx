@@ -23,6 +23,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { sportName } from '@/lib/domain';
+import { VenueSportsStrip } from '@/components/venue/VenueSportsStrip';
 import { formatIndianPhone, phoneHref } from '@/components/venue-site/section-props';
 import { resolveMapsHref } from '@/lib/maps';
 import type { VenueArchetypeDefinition, VenueArchetypeId } from '@/lib/venue-templates/archetypes';
@@ -220,32 +221,40 @@ export function VenueQuickSpecStrip({
   const accentInk = readableAccentInk(accent, archetype.mode);
 
   return (
-    <div className={cn('flex flex-wrap items-center gap-2', className)} aria-label="Venue highlights and amenities">
-      {specs.map((spec) => {
-        const Icon = pickAmenityIcon(spec);
-        return (
-          <span
-            key={spec}
-            className={cn(
-              'inline-flex min-h-9 items-center gap-1.5 border px-3 py-1.5 text-xs font-semibold',
-              isBrutalist ? 'border-2 border-[#09090B] bg-white font-bold uppercase' : isPill ? 'rounded-full' : 'rounded-xl',
-            )}
-            style={{
-              borderColor: isBrutalist ? '#09090B' : archetype.border,
-              backgroundColor:
-                isBrutalist
-                  ? '#FFFFFF'
-                  : archetype.mode === 'dark'
-                    ? 'rgba(255,255,255,0.05)'
-                    : archetype.surface,
-              color: archetype.text,
-            }}
-          >
-            <Icon className="size-3.5 shrink-0" style={{ color: accentInk }} aria-hidden />
-            {spec}
-          </span>
-        );
-      })}
+    <div className={cn('space-y-4', className)}>
+      <VenueSportsStrip
+        sports={data.sports}
+        courts={data.courts}
+        bookHref="#book"
+        className="w-full"
+      />
+      <div className="flex flex-wrap items-center gap-2" aria-label="Venue highlights and amenities">
+        {specs.map((spec) => {
+          const Icon = pickAmenityIcon(spec);
+          return (
+            <span
+              key={spec}
+              className={cn(
+                'inline-flex min-h-9 items-center gap-1.5 border px-3 py-1.5 text-xs font-semibold',
+                isBrutalist ? 'border-2 border-[#09090B] bg-white font-bold uppercase' : isPill ? 'rounded-full' : 'rounded-xl',
+              )}
+              style={{
+                borderColor: isBrutalist ? '#09090B' : archetype.border,
+                backgroundColor:
+                  isBrutalist
+                    ? '#FFFFFF'
+                    : archetype.mode === 'dark'
+                      ? 'rgba(255,255,255,0.05)'
+                      : archetype.surface,
+                color: archetype.text,
+              }}
+            >
+              <Icon className="size-3.5 shrink-0" style={{ color: accentInk }} aria-hidden />
+              {spec}
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }

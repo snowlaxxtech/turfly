@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import VenueBookingDock from '@/components/venue/VenueBookingDock';
+import { VenueSportsStrip } from '@/components/venue/VenueSportsStrip';
 import type { SessionUser } from '@/lib/auth/guards';
 import type { VenuePromotionalBanner, VenueSitePageId } from '@/lib/domain';
 import type { VenueWithProgram } from '@/lib/supabase/queries';
@@ -201,6 +202,14 @@ export function VenueSiteRenderer({
         ) : (
           <>
             {siteConfig.sectionToggles.hero ? renderSection('hero') : null}
+            {program.venue.sports?.length || program.courts.length ? (
+              <VenueSportsStrip
+                sports={program.venue.sports || []}
+                courts={program.courts}
+                bookHref="#book"
+                className="container-wide py-5"
+              />
+            ) : null}
             {bands.map((band) => (
               <div key={`${band.band}-${band.sections[0]}`} className={BAND_CLASS[band.band]}>
                 {band.sections.map((key) => renderSection(key))}

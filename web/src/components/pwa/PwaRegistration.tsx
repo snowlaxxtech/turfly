@@ -43,6 +43,16 @@ export function PwaRegistration() {
       return;
     }
 
+    const path = window.location.pathname;
+    if (
+      path.startsWith('/checkout') ||
+      path.startsWith('/b/') ||
+      path.startsWith('/auth') ||
+      path.startsWith('/pass')
+    ) {
+      return;
+    }
+
     const handlePrompt = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as BeforeInstallPromptEvent);

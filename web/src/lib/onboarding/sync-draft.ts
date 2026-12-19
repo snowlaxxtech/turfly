@@ -99,7 +99,11 @@ export async function syncOnboardingDraftPayloadToVenue(
     new Set(
       [
         ...(Array.isArray(payload.sports) ? payload.sports : []),
-        ...draftCourts.map((c: any) => c?.sport),
+        ...draftCourts.flatMap((c: any) =>
+          Array.isArray(c?.supported_sports) && c.supported_sports.length > 0
+            ? c.supported_sports
+            : [c?.sport],
+        ),
       ].filter((s): s is string => typeof s === 'string' && s.trim().length > 0),
     ),
   );
@@ -204,18 +208,24 @@ export async function syncOnboardingDraftPayloadToVenue(
         await supabase.from('courts').delete().eq('venue_id', venueId);
       }
       const { error: courtsErr } = await supabase.from('courts').insert(
-        draftCourts.map((c: any) => ({
-          venue_id: venueId,
-          name: String(c.name || 'Court 1'),
-          supported_sports: [String(c.sport || draftSports[0] || 'cricket')],
-          default_duration_minutes: Number(c.duration || pricing.duration || 60),
-          buffer_minutes: Number(c.buffer_minutes || 0),
-          indoor: Boolean(c.indoor),
-          surface: c.surface || null,
-          capacity: typeof c.capacity === 'number' ? c.capacity : null,
-          photo_url: typeof c.photo_url === 'string' && isSafePublicImageUrl(c.photo_url) ? c.photo_url : null,
-          is_active: c.is_active !== false,
-        })) as never,
+        draftCourts.map((c: any) => {
+          const courtSports =
+            Array.isArray(c?.supported_sports) && c.supported_sports.length > 0
+              ? c.supported_sports.filter((s: unknown): s is string => typeof s === 'string' && s.trim().length > 0)
+              : [String(c.sport || draftSports[0] || 'cricket')];
+          return {
+            venue_id: venueId,
+            name: String(c.name || 'Court 1'),
+            supported_sports: Array.from(new Set(courtSports)),
+            default_duration_minutes: Number(c.duration || pricing.duration || 60),
+            buffer_minutes: Number(c.buffer_minutes || 0),
+            indoor: Boolean(c.indoor),
+            surface: c.surface || null,
+            capacity: typeof c.capacity === 'number' ? c.capacity : null,
+            photo_url: typeof c.photo_url === 'string' && isSafePublicImageUrl(c.photo_url) ? c.photo_url : null,
+            is_active: c.is_active !== false,
+          };
+        }) as never,
       );
       if (courtsErr) return { ok: false, error: courtsErr.message };
     }

@@ -108,6 +108,7 @@ const venueSchema = z
 const courtSchema = z.object({
   name: z.string().min(1).max(80),
   sport: z.string().min(1).max(40),
+  supported_sports: z.array(z.string().min(1).max(40)).min(1).max(12).optional(),
   indoor: z.boolean().optional().default(false),
   surface: z.string().max(80).optional(),
   capacity: optionalIntegerField(1, 100),
@@ -726,7 +727,12 @@ export async function finalizeOnboarding(payload: unknown) {
   }
 
   const v = parsed.data;
-  const sports = Array.from(new Set([...v.sports, ...v.courts.map((c) => c.sport)]));
+  const sports = Array.from(
+    new Set([
+      ...v.sports,
+      ...v.courts.flatMap((c) => (c.supported_sports?.length ? c.supported_sports : [c.sport])),
+    ])
+  );
   const amenities = v.assets.amenities;
   const cancellationHours = v.policies.cancellation_hours;
   const refundPercentage = v.policies.refund_percentage;
@@ -829,7 +835,9 @@ export async function finalizeOnboarding(payload: unknown) {
     v.courts.map((c) => ({
       venue_id: venueId,
       name: c.name,
-      supported_sports: [c.sport],
+      supported_sports: Array.from(
+        new Set(c.supported_sports?.length ? c.supported_sports : [c.sport])
+      ),
       default_duration_minutes: c.duration || v.pricing.duration,
       buffer_minutes: c.buffer_minutes || 0,
       indoor: c.indoor,

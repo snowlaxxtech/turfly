@@ -33,7 +33,7 @@ export default async function BookingPassPage({ params }: { params: Promise<{ to
     try {
       const supabase = await supabaseServerReadClient();
       const { data, error } = await supabase.rpc('public_booking_pass', { p_lookup_token: token });
-      if (!error && isBookingPass(data)) pass = data;
+      if (!error && isBookingPass(data)) pass = { ...data, pass_token: token };
     } catch {
       pass = null;
     }

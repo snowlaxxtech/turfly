@@ -776,9 +776,10 @@ export default function OnboardingWizard({ initial }: OnboardingWizardProps) {
                 update={update}
                 updateSlug={updateSlug}
                 phone={phoneStatus}
-                onPhoneVerified={(verifiedPhone) =>
-                  setPhoneStatus({ verified: true, phone: verifiedPhone || phoneStatus.phone })
-                }
+                onPhoneVerified={(verifiedPhone) => {
+                  setPhoneStatus({ verified: true, phone: verifiedPhone || phoneStatus.phone });
+                  router.refresh();
+                }}
                 email={initial.email}
                 emailVerified={initial.emailVerified}
                 venueId={venueId}
@@ -824,9 +825,10 @@ export default function OnboardingWizard({ initial }: OnboardingWizardProps) {
                 checks={checks}
                 readiness={publishReadiness}
                 phone={phoneStatus}
-                onPhoneVerified={(verifiedPhone) =>
-                  setPhoneStatus({ verified: true, phone: verifiedPhone || phoneStatus.phone })
-                }
+                onPhoneVerified={(verifiedPhone) => {
+                  setPhoneStatus({ verified: true, phone: verifiedPhone || phoneStatus.phone });
+                  router.refresh();
+                }}
                 email={initial.email}
                 emailVerified={initial.emailVerified}
                 domain={domainLabel}

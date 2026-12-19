@@ -235,7 +235,43 @@ export default function BookingWidget({
     }
     return list;
   }, [courts]);
-  const court = courts.find((item) => item.id === courtId) || courts[0];
+  const eligibleCourts = React.useMemo(() => {
+    if (!sport) return courts;
+    const filtered = courts.filter((item) => item.supported_sports.includes(sport));
+    return filtered.length > 0 ? filtered : courts;
+  }, [courts, sport]);
+  const court = eligibleCourts.find((item) => item.id === courtId) || eligibleCourts[0] || courts[0];
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const applySportSelection = (requestedSport: string) => {
+      const normalized = requestedSport.trim().toLowerCase();
+      if (!normalized || !allSports.includes(normalized)) return;
+      setSport(normalized);
+      const matching = courts.find((c) => c.supported_sports.includes(normalized));
+      if (matching && matching.id !== courtId) {
+        releaseActiveHold();
+        setCourtId(matching.id);
+        setChosen(null);
+        setAnchorId('');
+        setEndId('');
+        setConflict(null);
+        setPartialNote('');
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const paramSport = params.get('sport');
+    if (paramSport) applySportSelection(paramSport);
+
+    const onSelectSport = (event: Event) => {
+      const detail = (event as CustomEvent<{ sport?: string }>).detail;
+      if (detail?.sport) applySportSelection(detail.sport);
+    };
+    window.addEventListener('turfly:select-sport', onSelectSport);
+    return () => window.removeEventListener('turfly:select-sport', onSelectSport);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allSports, courts]);
   const dayState = availability[date];
   const slots = dayState?.slots || EMPTY_SLOTS;
   const summary = summarizeDay(dayState);
@@ -891,7 +927,7 @@ export default function BookingWidget({
     if (id === courtId) return;
     releaseActiveHold();
     setCourtId(id);
-    setSport(supportedSports[0] || '');
+    setSport((prev) => (prev && supportedSports.includes(prev) ? prev : supportedSports[0] || ''));
     setChosen(null);
     setAnchorId('');
     setEndId('');
@@ -1758,13 +1794,13 @@ export default function BookingWidget({
                     </div>
                   )}
 
-                  {courts.length > 1 && (
+                  {eligibleCourts.length > 1 && (
                     <div>
                       <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                         Court / Pitch
                       </p>
                       <div role="group" aria-label="Courts" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                        {courts.map((item) => (
+                        {eligibleCourts.map((item) => (
                           <button
                             key={item.id}
                             type="button"
