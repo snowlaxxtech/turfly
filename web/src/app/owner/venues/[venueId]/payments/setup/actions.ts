@@ -19,7 +19,7 @@ const schema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-z0-9._-]{2,256}@[a-z]{2,64}$/, 'Enter a valid UPI ID, for example venue@bank.'),
+    .regex(/^[a-z0-9._-]{2,255}@[a-z0-9]{2,64}$/, 'Enter a valid UPI ID, for example venue@bank.'),
   upi_payee_name: z.string().trim().min(2, 'Enter the payee name shown in your UPI app.').max(100),
 });
 
