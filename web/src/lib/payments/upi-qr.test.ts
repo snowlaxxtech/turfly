@@ -165,7 +165,8 @@ describe('dynamic UPI QR creation', () => {
     expect(rpcCalls).toHaveLength(0);
   });
 
-  it('stays disabled unless live payments are explicitly enabled', async () => {
+  it('stays disabled when PAYMENT_MODE is explicitly disabled', async () => {
+    process.env.PAYMENT_MODE = 'disabled';
     const { client, rpcCalls } = fakeClient(booking);
     await expect(createDynamicUpiQr({ bookingId, lookupToken, client })).rejects.toMatchObject({
       code: 'NOT_CONFIGURED',

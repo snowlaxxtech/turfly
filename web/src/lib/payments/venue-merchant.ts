@@ -8,7 +8,7 @@ export interface VenueUpiMerchant {
 }
 
 export function ownerUpiQrEnabled(): boolean {
-  return process.env.PAYMENT_MODE === 'live';
+  return process.env.PAYMENT_MODE !== 'disabled';
 }
 
 export async function getVenueUpiMerchant(venueId: string): Promise<VenueUpiMerchant | null> {

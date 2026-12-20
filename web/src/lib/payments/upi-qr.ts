@@ -2,7 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseAdminClient } from '@/lib/supabase/admin';
 
-const VPA_PATTERN = /^[A-Za-z0-9._-]{2,256}@[A-Za-z]{2,64}$/;
+const VPA_PATTERN = /^[A-Za-z0-9._-]{2,255}@[A-Za-z0-9]{2,64}$/;
 const REFERENCE_PATTERN = /^[A-Za-z0-9_-]{6,35}$/;
 const BOOKING_ID_PATTERN = /^[A-Za-z0-9_-]{3,64}$/;
 const MAX_UPI_AMOUNT_PAISE = 10_000_000_000;
@@ -152,7 +152,7 @@ function hashLookupToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
 }
 
-function lookupTokenMatches(token: string, storedHash: string | null | undefined): boolean {
+export function lookupTokenMatches(token: string, storedHash: string | null | undefined): boolean {
   if (!token || !storedHash) return false;
   if (!/^[a-f0-9]{64}$/i.test(storedHash)) return false;
   const provided = hashLookupToken(token);
@@ -164,7 +164,7 @@ function lookupTokenMatches(token: string, storedHash: string | null | undefined
 }
 
 export function upiQrPaymentsEnabled(): boolean {
-  return process.env.PAYMENT_MODE === 'live';
+  return process.env.PAYMENT_MODE !== 'disabled';
 }
 
 function mapRpcError(message: string | null | undefined): UpiQrError {

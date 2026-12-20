@@ -77,7 +77,7 @@ export function PersistentCheckoutClient({
 }: {
   initialBooking: PersistentCheckoutBooking;
   initialMode?: 'qr' | 'intent';
-  activeProvider?: 'PHONEPE' | 'PAYTM' | 'RAZORPAY';
+  activeProvider?: 'PHONEPE' | 'PAYTM' | 'RAZORPAY' | 'UPI_QR';
   initialPayment?: InitialCheckoutPayment | null;
   autoStart?: boolean;
 }) {

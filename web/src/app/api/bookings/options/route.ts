@@ -130,7 +130,8 @@ export async function GET(req: Request) {
     }
   }
   const hasVenueMerchant = Boolean(merchant) || razorpayConnected || directPgConnected;
-  const policy = normalizeVenuePaymentPolicy(venue.payment_policy);
+  const rawPolicy = normalizeVenuePaymentPolicy(venue.payment_policy);
+  const policy = rawPolicy === 'pay_at_venue' && Boolean(merchant) ? 'advance_online' : rawPolicy;
   const providerMethods = Array.from(
     new Set([
       ...provider.enabledMethods(),

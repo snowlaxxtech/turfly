@@ -13,6 +13,8 @@ import {
   createSubMerchantCheckoutOrder,
   pollRazorpayBookingPayment,
 } from '@/lib/payments/razorpay-partner';
+import { createDynamicUpiQr } from '@/lib/payments/upi-qr';
+import { getVenueUpiMerchant } from '@/lib/payments/venue-merchant';
 import type { InitialCheckoutPayment } from '@/components/booking/RazorpayUpiCheckout';
 import { normalizeVenuePaymentPolicy } from '@/lib/booking/payment-policy';
 import { getRequestHostContext } from '@/lib/host';
@@ -223,13 +225,14 @@ export default async function PersistentCheckoutPage({
     }
   }
 
-  const [context, activeDirectGateway] = await Promise.all([
+  const [context, activeDirectGateway, upiMerchant] = await Promise.all([
     getRequestHostContext(),
     getVenueDecryptedGateway(row.venue_id).catch(() => null),
+    getVenueUpiMerchant(row.venue_id).catch(() => null),
   ]);
   const venue = Array.isArray(row.venues) ? row.venues[0] : row.venues;
   const court = Array.isArray(row.courts) ? row.courts[0] : row.courts;
-  const activeProvider: 'PHONEPE' | 'PAYTM' | 'RAZORPAY' = activeDirectGateway
+  const activeProvider: 'PHONEPE' | 'PAYTM' | 'RAZORPAY' | 'UPI_QR' = activeDirectGateway
     ? activeDirectGateway.provider
     : 'RAZORPAY';
   const venueHomeHref = context.isMainHost ? (venue?.slug ? `/t/${venue.slug}` : '/') : '/';
@@ -329,7 +332,28 @@ export default async function PersistentCheckoutPage({
         }
       }
     } catch {
-      initialPayment = null;
+      if (upiMerchant) {
+        try {
+          const qr = await createDynamicUpiQr({
+            bookingId: row.id,
+            lookupToken: tokenAuthorized ? rawToken : null,
+            userId: authedUserId,
+          });
+          initialPayment = {
+            id: qr.paymentId,
+            provider: 'UPI_QR',
+            qrString: qr.upiUri,
+            upiIntentUrl: qr.upiUri,
+            payeeVpa: upiMerchant.vpa,
+            payeeName: upiMerchant.payeeName,
+            closeBy: qr.expiresAt ? Math.floor(Date.parse(qr.expiresAt) / 1000) : null,
+          };
+        } catch {
+          initialPayment = null;
+        }
+      } else {
+        initialPayment = null;
+      }
     }
   }
 
@@ -362,8 +386,8 @@ export default async function PersistentCheckoutPage({
     lookupToken: tokenAuthorized ? rawToken : null,
   };
 
-  const resolvedProvider: 'PHONEPE' | 'PAYTM' | 'RAZORPAY' =
-    initialPayment?.provider || activeProvider;
+  const resolvedProvider: 'PHONEPE' | 'PAYTM' | 'RAZORPAY' | 'UPI_QR' =
+    initialPayment?.provider || (upiMerchant ? 'UPI_QR' : activeProvider);
 
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:py-12">

@@ -1,18 +1,20 @@
 'use client';
 
 import * as React from 'react';
-import { CheckCircle2, Clock, Loader2, QrCode, ShieldCheck, Smartphone, XCircle } from 'lucide-react';
+import { Check, CheckCircle2, Clock, Copy, Download, Loader2, QrCode, ShieldCheck, Smartphone, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { QrImage } from '@/components/booking/QrImage';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 
 export interface InitialCheckoutPayment {
   id: string;
-  provider: 'PHONEPE' | 'PAYTM' | 'RAZORPAY';
+  provider: 'PHONEPE' | 'PAYTM' | 'RAZORPAY' | 'UPI_QR';
   qrString?: string | null;
   imageUrl?: string | null;
   upiIntentUrl?: string | null;
   checkoutUrl?: string | null;
+  payeeVpa?: string | null;
+  payeeName?: string | null;
   closeBy?: number | null;
   razorpayOrder?: {
     order_id: string;
@@ -33,7 +35,7 @@ export interface RazorpayUpiCheckoutProps {
   customerEmail?: string;
   customerPhone?: string;
   initialMode?: 'intent' | 'qr';
-  activeProvider?: 'PHONEPE' | 'PAYTM' | 'RAZORPAY';
+  activeProvider?: 'PHONEPE' | 'PAYTM' | 'RAZORPAY' | 'UPI_QR';
   initialPayment?: InitialCheckoutPayment | null;
   autoStart?: boolean;
   onPaid?: (paymentId: string) => void;
@@ -158,10 +160,17 @@ export function RazorpayUpiCheckout({
     typeof initialPayment?.closeBy === 'number' ? initialPayment.closeBy : null
   );
   const [remainingSec, setRemainingSec] = React.useState<number>(0);
+  const [utrInput, setUtrInput] = React.useState('');
+  const [utrSubmitting, setUtrSubmitting] = React.useState(false);
+  const [utrSaved, setUtrSaved] = React.useState(false);
+  const [utrError, setUtrError] = React.useState('');
+  const [copiedVpa, setCopiedVpa] = React.useState(false);
+  const payeeVpa = initialPayment?.payeeVpa || null;
+  const payeeName = initialPayment?.payeeName || null;
 
   // Eagerly preload Razorpay checkout.js so opening the modal takes zero extra network round-trip.
   React.useEffect(() => {
-    if (activeProvider !== 'PHONEPE' && activeProvider !== 'PAYTM') {
+    if (activeProvider !== 'PHONEPE' && activeProvider !== 'PAYTM' && activeProvider !== 'UPI_QR') {
       void loadRazorpayCheckoutScript();
     }
   }, [activeProvider]);
@@ -426,10 +435,123 @@ export function RazorpayUpiCheckout({
    * - When Razorpay is active, launches Razorpay Standard Checkout (`checkout.js`) or cleanly
    *   fails over to verified PhonePe PG if Razorpay returns `use_direct_gateway`.
    */
+  const startDirectUpiQr = React.useCallback(async () => {
+    if (!bookingId) return false;
+    if (intentUri && intentUri.startsWith('upi://')) {
+      setStatus('created');
+      return true;
+    }
+    const res = await fetch('/api/payments/upi-qr', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        booking_id: bookingId,
+        lookup_token: lookupToken || undefined,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.payment?.upi_uri) {
+      setError(data?.error || 'Could not generate UPI payment link.');
+      return false;
+    }
+    setQrId(data.payment.id || null);
+    setTrackingId(data.payment.id || null);
+    setQrString(data.payment.upi_uri);
+    setIntentUri(data.payment.upi_uri);
+    setQrProvider('UPI_QR');
+    if (data.payment.expires_at) {
+      const exp = Math.floor(Date.parse(data.payment.expires_at) / 1000);
+      if (Number.isFinite(exp)) setCloseByEpoch(exp);
+    }
+    setStatus('created');
+    return true;
+  }, [bookingId, intentUri, lookupToken]);
+
+  const handleDownloadQrPng = React.useCallback(async () => {
+    const value = qrString || intentUri;
+    if (!value) return;
+    try {
+      const mod = await import('qrcode');
+      const dataUrl = await mod.default.toDataURL(value, {
+        width: 512,
+        margin: 3,
+        color: { dark: '#04120c', light: '#ffffff' },
+      });
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = `bookturfly-upi-${receiptId || 'qr'}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch {
+      setError('Could not save QR image. Take a screenshot instead.');
+    }
+  }, [intentUri, qrString, receiptId]);
+
+  const handleCopyVpa = React.useCallback(async () => {
+    if (!payeeVpa) return;
+    try {
+      await navigator.clipboard.writeText(payeeVpa);
+      setCopiedVpa(true);
+      window.setTimeout(() => setCopiedVpa(false), 2000);
+    } catch {
+      /* ignore */
+    }
+  }, [payeeVpa]);
+
+  const handleSubmitUtr = React.useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      if (!bookingId) return;
+      const cleaned = utrInput.trim().replace(/\s+/g, '');
+      if (!/^[A-Za-z0-9]{8,35}$/.test(cleaned)) {
+        setUtrError('Enter the 12-digit UTR / UPI reference number from your UPI app.');
+        return;
+      }
+      setUtrSubmitting(true);
+      setUtrError('');
+      try {
+        const res = await fetch('/api/payments/upi-qr/submit-utr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            booking_id: bookingId,
+            payment_id: qrId || undefined,
+            lookup_token: lookupToken || undefined,
+            utr: cleaned,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setUtrError(data?.error || 'Could not save UTR. Please try again.');
+          return;
+        }
+        setUtrSaved(true);
+        if (data?.already_verified) {
+          setStatus('captured');
+          onPaidRef.current?.(qrId || bookingId);
+        }
+      } catch {
+        setUtrError('Network error while saving UTR. Please retry.');
+      } finally {
+        setUtrSubmitting(false);
+      }
+    },
+    [bookingId, lookupToken, qrId, utrInput]
+  );
+
   const startUpiCheckout = React.useCallback(async () => {
     setLoading(true);
     setError('');
     try {
+      if (activeProvider === 'UPI_QR' || qrProvider === 'UPI_QR') {
+        const ok = await startDirectUpiQr();
+        if (ok && intentUri && intentUri.startsWith('upi://')) {
+          window.location.href = intentUri;
+        }
+        return;
+      }
+
       if (activeProvider === 'PHONEPE' || activeProvider === 'PAYTM') {
         const ok = await startDirectGatewayIntent();
         if (!ok) {
@@ -495,12 +617,15 @@ export function RazorpayUpiCheckout({
     activeProvider,
     amountPaise,
     bookingId,
+    intentUri,
     lookupToken,
     merchantId,
     openRazorpayCheckoutModal,
+    qrProvider,
     razorpayCheckoutOrder,
     receiptId,
     startDirectGatewayIntent,
+    startDirectUpiQr,
   ]);
 
   const generateDynamicQr = React.useCallback(
@@ -510,6 +635,11 @@ export function RazorpayUpiCheckout({
       setLoading(true);
       setError('');
       try {
+        if (activeProvider === 'UPI_QR' || qrProvider === 'UPI_QR') {
+          await startDirectUpiQr();
+          return;
+        }
+
         const res = await fetch('/api/payments/dynamic-qr', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -651,6 +781,8 @@ export function RazorpayUpiCheckout({
       merchantId,
       openPhonePePayPage,
       openRazorpayCheckoutModal,
+      qrProvider,
+      startDirectUpiQr,
       receiptId,
     ]
   );
@@ -1039,6 +1171,75 @@ export function RazorpayUpiCheckout({
                 <QrCode className="size-4" aria-hidden /> Generate UPI QR ({formatPaiseToRupees(amountPaise)})
               </Button>
             </>
+          )}
+        </div>
+      )}
+
+      {(activeProvider === 'UPI_QR' || qrProvider === 'UPI_QR') && (
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-4 text-left">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
+                0% Fee Direct UPI
+              </p>
+              <p className="text-xs font-semibold text-foreground">
+                {payeeName ? `Pay ${payeeName}` : 'Pay directly to venue UPI'}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {(qrString || intentUri) && (
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadQrPng()}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:border-primary/40"
+                >
+                  <Download className="size-3.5" aria-hidden /> Save QR
+                </button>
+              )}
+              {payeeVpa && (
+                <button
+                  type="button"
+                  onClick={() => void handleCopyVpa()}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-background px-3 font-mono text-xs font-semibold text-foreground hover:border-primary/40"
+                >
+                  {copiedVpa ? <Check className="size-3.5 text-primary" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+                  {copiedVpa ? 'Copied' : payeeVpa}
+                </button>
+              )}
+            </div>
+          </div>
+
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Using GPay, PhonePe, or Paytm on the same phone? Tap <strong>Save QR</strong> above and choose{' '}
+            <strong>Scan from Gallery</strong> inside your UPI app (works for both personal &amp; merchant UPI IDs).
+          </p>
+
+          {utrSaved ? (
+            <div className="rounded-xl border border-primary/30 bg-primary/10 p-3 text-xs font-semibold text-primary">
+              UTR submitted! The turf owner will confirm your booking shortly.
+            </div>
+          ) : (
+            <form onSubmit={(e) => void handleSubmitUtr(e)} className="space-y-2 border-t border-border pt-3">
+              <label htmlFor="upi-utr-input" className="block text-[11px] font-bold uppercase tracking-[0.1em] text-foreground">
+                Already paid? Enter 12-digit UTR / UPI Ref No.
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="upi-utr-input"
+                  type="text"
+                  inputMode="numeric"
+                  value={utrInput}
+                  onChange={(e) => setUtrInput(e.target.value)}
+                  placeholder="e.g. 435612987654"
+                  maxLength={35}
+                  className="min-h-11 flex-1 rounded-xl border border-border bg-background px-3 font-mono text-base font-semibold text-foreground sm:text-sm"
+                />
+                <Button type="submit" loading={utrSubmitting} className="min-h-11 shrink-0">
+                  Submit UTR
+                </Button>
+              </div>
+              {utrError && <p className="text-xs font-semibold text-destructive">{utrError}</p>}
+            </form>
           )}
         </div>
       )}
