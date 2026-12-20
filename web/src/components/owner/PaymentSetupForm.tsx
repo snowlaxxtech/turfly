@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useActionState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { ArrowLeft, BadgeCheck, Clock3, Landmark, ShieldCheck } from 'lucide-react';
 import { saveOwnerUpiAccount, type PaymentSetupResult } from '@/app/owner/venues/[venueId]/payments/setup/actions';
 import { Button } from '@/components/ui/Button';
@@ -26,10 +27,17 @@ export function PaymentSetupForm({
   account: AccountState | null;
   canEdit: boolean;
 }) {
+  const router = useRouter();
   const [state, action, pending] = useActionState<PaymentSetupResult | null, FormData>(
     saveOwnerUpiAccount,
     null
   );
+
+  React.useEffect(() => {
+    if (state?.ok) {
+      router.refresh();
+    }
+  }, [state?.ok, router]);
 
   const status = account
     ? account.kycStatus === 'verified' && account.accountStatus === 'active'

@@ -3,7 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { requireVenueAccess } from '@/lib/auth/guards';
+import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
+import { structuredLog } from '@/lib/analytics/logger';
 
 export interface PaymentSetupResult {
   ok?: boolean;
@@ -18,7 +20,7 @@ const schema = z.object({
     .trim()
     .toLowerCase()
     .regex(/^[a-z0-9._-]{2,256}@[a-z]{2,64}$/, 'Enter a valid UPI ID, for example venue@bank.'),
-  upi_payee_name: z.string().trim().min(2).max(100),
+  upi_payee_name: z.string().trim().min(2, 'Enter the payee name shown in your UPI app.').max(100),
 });
 
 export async function saveOwnerUpiAccount(
@@ -34,7 +36,7 @@ export async function saveOwnerUpiAccount(
     return { error: parsed.error.issues[0]?.message || 'Check the UPI details.' };
   }
 
-  const { role } = await requireVenueAccess(
+  const { user, role } = await requireVenueAccess(
     parsed.data.venue_id,
     `/owner/venues/${parsed.data.venue_id}/payments/setup`
   );
@@ -42,20 +44,50 @@ export async function saveOwnerUpiAccount(
     return { error: 'Only the venue owner can change the payment account.' };
   }
 
-  const supabase = await supabaseServerActionClient();
-  const { error } = await supabase.from('venue_payment_accounts').upsert(
+  const writer = isServiceRoleConfigured()
+    ? supabaseAdminClient()
+    : await supabaseServerActionClient();
+
+  if (isServiceRoleConfigured()) {
+    const { data: owned } = await writer
+      .from('venues')
+      .select('id, owner_user_id')
+      .eq('id', parsed.data.venue_id)
+      .maybeSingle();
+    const isOwner = (owned as { owner_user_id?: string | null } | null)?.owner_user_id === user.id;
+    if (!isOwner) {
+      const { data: member } = await writer
+        .from('venue_members')
+        .select('role')
+        .eq('venue_id', parsed.data.venue_id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if ((member as { role?: string } | null)?.role !== 'owner') {
+        return { error: 'Only the venue owner can change the payment account.' };
+      }
+    }
+  }
+
+  const { error } = await writer.from('venue_payment_accounts').upsert(
     {
       venue_id: parsed.data.venue_id,
       provider: 'upi_qr',
       provider_account_id: parsed.data.upi_vpa,
       upi_vpa: parsed.data.upi_vpa,
       upi_payee_name: parsed.data.upi_payee_name,
+      kyc_status: 'pending',
+      account_status: 'pending',
       is_default: true,
-    },
+    } as never,
     { onConflict: 'venue_id,provider' }
   );
 
   if (error) {
+    structuredLog('error', 'owner.upi_account_save_failed', {
+      venueId: parsed.data.venue_id,
+      code: error.code,
+      message: error.message,
+    });
     return { error: 'The payment account could not be saved. Try again.' };
   }
 
