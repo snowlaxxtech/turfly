@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
@@ -19,7 +20,7 @@ export interface GuardContext {
   ownerActive: boolean;
 }
 
-export async function getGuardContext(): Promise<GuardContext> {
+export const getGuardContext = cache(async (): Promise<GuardContext> => {
   const empty: GuardContext = { user: null, isPlatformAdmin: false, memberships: [], ownerActive: true };
   try {
     const cookieStore = await cookies();
@@ -54,7 +55,7 @@ export async function getGuardContext(): Promise<GuardContext> {
   } catch {
     return empty;
   }
-}
+});
 
 export async function requireUser(nextPath = '/account'): Promise<SessionUser> {
   const ctx = await getGuardContext();
@@ -65,13 +66,13 @@ export async function requireUser(nextPath = '/account'): Promise<SessionUser> {
 export async function requireVenueAccess(
   venueId: string,
   nextPath: string
-): Promise<{ user: SessionUser; role: string }> {
+): Promise<{ user: SessionUser; role: string; memberships: GuardContext['memberships'] }> {
   const ctx = await getGuardContext();
   if (!ctx.user) redirect(`/owner/login?next=${encodeURIComponent(nextPath)}`);
   if (!ctx.ownerActive) redirect('/owner/login?error=account_suspended');
   const membership = ctx.memberships.find((m) => m.venue_id === venueId);
   if (!membership) redirect('/owner/dashboard?error=access_denied');
-  return { user: ctx.user, role: membership.role };
+  return { user: ctx.user, role: membership.role, memberships: ctx.memberships };
 }
 
 const AUTH_ENTRY_PATHS = ['/login', '/signup', '/owner/login', '/owner/signup', '/owner/register', '/auth/login', '/auth/signup'];

@@ -205,7 +205,7 @@ export default async function VenuePaymentsPage({
     Boolean(upiAccount) &&
     upiAccount?.kyc_status === 'verified' &&
     upiAccount?.account_status === 'active' &&
-    process.env.PAYMENT_MODE === 'live';
+    process.env.PAYMENT_MODE !== 'disabled';
   const onlineEnabled = gatewayEnabled || upiActive || razorpayOAuthActive || phonePeActive;
 
   const successKind =

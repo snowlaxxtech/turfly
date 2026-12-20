@@ -145,43 +145,38 @@ export default async function PaymentSetupPage({
           postalCode: venuePrefill?.pincode || '',
         }}
       />
-      <PaymentGatewaySelectorCard
+      {isDirectMerchantPgEnabled() ? (
+        <PaymentGatewaySelectorCard
+          venueId={venueId}
+          canEdit={role === 'owner'}
+          appUrl={resolveAppUrl()}
+          initialSummary={gatewaySummary}
+          initialPhonePeSubMerchant={phonepeSubMerchant}
+          prefill={{
+            businessName: venuePrefill?.name || '',
+            ownerName: user.full_name || '',
+            email: user.email || '',
+            phone: venuePrefill?.public_phone || '',
+          }}
+          directPgEnabled={isDirectMerchantPgEnabled()}
+          phonepeEnabled={isDirectMerchantProviderEnabled('PHONEPE')}
+          paytmEnabled={isDirectMerchantProviderEnabled('PAYTM')}
+        />
+      ) : null}
+      <PaymentSetupForm
         venueId={venueId}
         canEdit={role === 'owner'}
-        appUrl={resolveAppUrl()}
-        initialSummary={gatewaySummary}
-        initialPhonePeSubMerchant={phonepeSubMerchant}
-        prefill={{
-          businessName: venuePrefill?.name || '',
-          ownerName: user.full_name || '',
-          email: user.email || '',
-          phone: venuePrefill?.public_phone || '',
-        }}
-        directPgEnabled={isDirectMerchantPgEnabled()}
-        phonepeEnabled={isDirectMerchantProviderEnabled('PHONEPE')}
-        paytmEnabled={isDirectMerchantProviderEnabled('PAYTM')}
+        account={
+          row
+            ? {
+                upiVpa: row.upi_vpa || null,
+                payeeName: row.upi_payee_name || null,
+                kycStatus: row.kyc_status || 'pending',
+                accountStatus: row.account_status || 'pending',
+              }
+            : null
+        }
       />
-      <details className="rounded-2xl border border-border bg-card p-4">
-        <summary className="cursor-pointer text-xs font-bold text-muted-foreground">
-          Manual UPI ID fallback (optional)
-        </summary>
-        <div className="mt-4">
-          <PaymentSetupForm
-            venueId={venueId}
-            canEdit={role === 'owner'}
-            account={
-              row
-                ? {
-                    upiVpa: row.upi_vpa || null,
-                    payeeName: row.upi_payee_name || null,
-                    kycStatus: row.kyc_status || 'pending',
-                    accountStatus: row.account_status || 'pending',
-                  }
-                : null
-            }
-          />
-        </div>
-      </details>
     </div>
   );
 }

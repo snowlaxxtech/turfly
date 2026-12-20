@@ -166,8 +166,8 @@ export function getPhonePePartnerConfig(
 }
 
 /**
- * PhonePe Payment Gateway (PG v2) is enabled by default for venue UPI Intent & Dynamic QR,
- * while Paytm for Business stays gated behind PAYTM_BUSINESS_ENABLED / DIRECT_MERCHANT_PG_ENABLED.
+ * Direct merchant PG integrations (PhonePe Business / Paytm Business) are hidden
+ * and disabled by default. Enable explicitly via env flags only if needed.
  */
 export function isDirectMerchantProviderEnabled(
   provider: 'PHONEPE' | 'PAYTM',
@@ -178,9 +178,8 @@ export function isDirectMerchantProviderEnabled(
   }
   if (provider === 'PHONEPE') {
     const pgFlag = (env.PHONEPE_PG_ENABLED || '').trim().toLowerCase();
-    if (pgFlag === 'false') return false;
-    if (pgFlag === 'true') return true;
-    return (env.PHONEPE_BUSINESS_ENABLED || '').trim().toLowerCase() !== 'false';
+    const bizFlag = (env.PHONEPE_BUSINESS_ENABLED || '').trim().toLowerCase();
+    return pgFlag === 'true' || bizFlag === 'true';
   }
   return (env.PAYTM_BUSINESS_ENABLED || '').trim().toLowerCase() === 'true';
 }

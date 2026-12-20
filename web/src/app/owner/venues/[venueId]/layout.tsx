@@ -16,12 +16,15 @@ export default async function VenueOwnerLayout({
   params: Promise<{ venueId: string }>;
 }) {
   const { venueId } = await params;
-  const { user } = await requireVenueAccess(venueId, `/owner/venues/${venueId}`);
+  const { user, memberships } = await requireVenueAccess(venueId, `/owner/venues/${venueId}`);
   const supabase = await supabaseServerReadClient();
+  const ids = memberships.map((m) => m.venue_id);
 
-  const [venueRes, membershipsRes] = await Promise.all([
+  const [venueRes, venuesRes] = await Promise.all([
     supabase.from('venues').select('id, name, slug, status').eq('id', venueId).maybeSingle(),
-    supabase.from('venue_members').select('venue_id').eq('user_id', user.id),
+    ids.length
+      ? supabase.from('venues').select('id, name, slug, status').in('id', ids).order('name')
+      : Promise.resolve({ data: [] as any[] }),
   ]);
 
   if (!venueRes.data) {
@@ -36,10 +39,7 @@ export default async function VenueOwnerLayout({
     );
   }
 
-  const ids = (membershipsRes.data || []).map((m: any) => m.venue_id);
-  const { data: venues } = ids.length
-    ? await supabase.from('venues').select('id, name, slug, status').in('id', ids).order('name')
-    : { data: [] as any[] };
+  const venues = venuesRes.data || [];
 
   const venue = venueRes.data as any;
 

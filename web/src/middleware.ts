@@ -281,10 +281,20 @@ export async function middleware(req: NextRequest) {
   const hasSupabaseAuthCookie = req.cookies
     .getAll()
     .some((cookie) => cookie.name.startsWith('sb-'));
+  const isApiRoute = pathname.startsWith('/api/');
+  const isRouterPrefetch =
+    req.headers.get('next-router-prefetch') === '1' ||
+    req.headers.get('purpose') === 'prefetch';
 
   // Never run auth checks or redirect anonymous/bot requests on public routes
-  // such as `/`, `/privacy`, `/terms`, `/blog`, or public venue pages.
-  if (supabaseUrl && supabaseKey && (requiresAuth || hasSupabaseAuthCookie)) {
+  // such as `/`, `/privacy`, `/terms`, `/blog`, or public venue pages. Also skip
+  // redundant middleware auth roundtrips on API routes (each route validates its
+  // own auth/tokens) and non-protected router prefetches.
+  if (
+    supabaseUrl &&
+    supabaseKey &&
+    (requiresAuth || (hasSupabaseAuthCookie && !isApiRoute && !isRouterPrefetch))
+  ) {
     if (!hasSupabaseAuthCookie) {
       const loginPath = isAccount ? '/login' : '/owner/login';
       const returnTarget = `${pathname}${req.nextUrl.search}`;

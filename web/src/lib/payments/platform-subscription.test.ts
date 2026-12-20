@@ -387,9 +387,13 @@ describe('Platform Razorpay Subscription, Payment APIs, Webhooks & Disabled Phon
     expect(badRes.status).toBe(400);
   });
 
-  it('enables PhonePe Business for pilot turfs and keeps Paytm disabled by default alongside Razorpay', async () => {
-    expect(isDirectMerchantProviderEnabled('PHONEPE')).toBe(true);
+  it('keeps PhonePe and Paytm disabled by default and allows enabling PhonePe via env flag', async () => {
+    expect(isDirectMerchantProviderEnabled('PHONEPE')).toBe(false);
     expect(isDirectMerchantProviderEnabled('PAYTM')).toBe(false);
+    expect(isDirectMerchantPgEnabled()).toBe(false);
+
+    process.env.PHONEPE_PG_ENABLED = 'true';
+    expect(isDirectMerchantProviderEnabled('PHONEPE')).toBe(true);
     expect(isDirectMerchantPgEnabled()).toBe(true);
     expect(await getVenueDecryptedGateway(VENUE_ID)).toBeNull();
 
