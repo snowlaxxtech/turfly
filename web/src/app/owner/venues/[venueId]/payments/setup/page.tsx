@@ -2,19 +2,10 @@ import { requireVenueAccess } from '@/lib/auth/guards';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
 import { PaymentSetupForm } from '@/components/owner/PaymentSetupForm';
-import { PaymentGatewaySelectorCard } from '@/components/owner/PaymentGatewaySelectorCard';
 import { type RazorpayConnectionSummary } from '@/components/owner/RazorpayConnectCard';
 import { RazorpayOnboardingCard } from '@/components/owner/RazorpayOnboardingCard';
 import { getRazorpayPartnerConfig } from '@/lib/payments/razorpay-partner';
-import {
-  getVenueGatewaySummary,
-  getVenueSubMerchantPhonePeSummary,
-} from '@/lib/payments/merchant-gateways/router';
-import {
-  isDirectMerchantPgEnabled,
-  isDirectMerchantProviderEnabled,
-} from '@/lib/payments/merchant-gateways/types';
-import { resolveAppUrl } from '@/lib/app-url';
+import { getVenueGatewaySummary } from '@/lib/payments/merchant-gateways/router';
 import {
   getAggregatorAccountSummary,
   getRazorpayAggregatorConfig,
@@ -37,7 +28,7 @@ export default async function PaymentSetupPage({
   let venuePrefill: Record<string, any> | null = null;
 
   const supabase = await supabaseServerReadClient();
-  const [venueRes, aggregatorAccount, gatewaySummary, phonepeSubMerchant] = await Promise.all([
+  const [venueRes, aggregatorAccount, gatewaySummary] = await Promise.all([
     supabase
       .from('venues')
       .select('name, public_phone, address, city, state, pincode')
@@ -45,7 +36,6 @@ export default async function PaymentSetupPage({
       .maybeSingle(),
     getAggregatorAccountSummary(venueId),
     getVenueGatewaySummary(venueId),
-    getVenueSubMerchantPhonePeSummary(venueId),
   ]);
   venuePrefill = (venueRes.data as Record<string, any> | null) || null;
 
@@ -145,24 +135,6 @@ export default async function PaymentSetupPage({
           postalCode: venuePrefill?.pincode || '',
         }}
       />
-      {isDirectMerchantPgEnabled() ? (
-        <PaymentGatewaySelectorCard
-          venueId={venueId}
-          canEdit={role === 'owner'}
-          appUrl={resolveAppUrl()}
-          initialSummary={gatewaySummary}
-          initialPhonePeSubMerchant={phonepeSubMerchant}
-          prefill={{
-            businessName: venuePrefill?.name || '',
-            ownerName: user.full_name || '',
-            email: user.email || '',
-            phone: venuePrefill?.public_phone || '',
-          }}
-          directPgEnabled={isDirectMerchantPgEnabled()}
-          phonepeEnabled={isDirectMerchantProviderEnabled('PHONEPE')}
-          paytmEnabled={isDirectMerchantProviderEnabled('PAYTM')}
-        />
-      ) : null}
       <PaymentSetupForm
         venueId={venueId}
         canEdit={role === 'owner'}
