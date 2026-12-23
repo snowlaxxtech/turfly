@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { getGuardContext } from '@/lib/auth/guards';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
 import { createR2PresignedUpload, isR2Configured } from '@/lib/storage/r2';
 import { clientKey, rateLimitAsync, retryAfterHeaders } from '@/lib/ratelimit';
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
 
   const { venueId, kind, fileType } = parsed.data;
 
-  // Never trust client-supplied venueId: verify membership + venue website/resource permission.
+  // Never trust client-supplied venueId: verify membership + permission, or verified platform admin (for pre-built drafts).
   const { data: member } = await supabase
     .from('venue_members')
     .select('role')
@@ -67,23 +68,26 @@ export async function POST(request: Request) {
     .eq('user_id', auth.user.id)
     .maybeSingle();
 
-  if (!member) {
-    return publicErrorResponse(request, { code: 'forbidden', status: 403 });
-  }
+  if (member) {
+    const [{ data: canManageWebsite }, { data: canManageResources }] = await Promise.all([
+      supabase.rpc('has_venue_permission', {
+        p_venue_id: venueId,
+        p_permission: 'manage_website',
+      }),
+      supabase.rpc('has_venue_permission', {
+        p_venue_id: venueId,
+        p_permission: 'manage_resources',
+      }),
+    ]);
 
-  const [{ data: canManageWebsite }, { data: canManageResources }] = await Promise.all([
-    supabase.rpc('has_venue_permission', {
-      p_venue_id: venueId,
-      p_permission: 'manage_website',
-    }),
-    supabase.rpc('has_venue_permission', {
-      p_venue_id: venueId,
-      p_permission: 'manage_resources',
-    }),
-  ]);
-
-  if (canManageWebsite !== true && canManageResources !== true) {
-    return publicErrorResponse(request, { code: 'forbidden', status: 403 });
+    if (canManageWebsite !== true && canManageResources !== true) {
+      return publicErrorResponse(request, { code: 'forbidden', status: 403 });
+    }
+  } else {
+    const guard = await getGuardContext();
+    if (!guard.isPlatformAdmin) {
+      return publicErrorResponse(request, { code: 'forbidden', status: 403 });
+    }
   }
 
   if (!isR2Configured()) {

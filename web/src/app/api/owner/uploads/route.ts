@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { getGuardContext } from '@/lib/auth/guards';
+import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
 import { randomObjectName, validateUpload } from '@/lib/security/upload';
 import { MAX_IMAGE_UPLOAD_BYTES } from '@/lib/security/upload-client';
@@ -94,12 +96,20 @@ export async function POST(request: Request) {
     .eq('venue_id', parsed.data.venue_id)
     .eq('user_id', auth.user.id)
     .maybeSingle();
-  if (!member) {
-    return publicErrorResponse(request, { code: 'forbidden', status: 403 });
-  }
 
+  let useAdminStorage = false;
   const isReceipt = parsed.data.kind === 'receipt';
-  if (isReceipt) {
+
+  if (!member) {
+    if (isReceipt) {
+      return publicErrorResponse(request, { code: 'forbidden', status: 403 });
+    }
+    const guard = await getGuardContext();
+    if (!guard.isPlatformAdmin || !isServiceRoleConfigured()) {
+      return publicErrorResponse(request, { code: 'forbidden', status: 403 });
+    }
+    useAdminStorage = true;
+  } else if (isReceipt) {
     const [{ data: canViewFinance }, { data: canManageBookings }, { data: canMarkCollected }] =
       await Promise.all([
         supabase.rpc('has_venue_permission', {
@@ -168,7 +178,8 @@ export async function POST(request: Request) {
     return publicErrorResponse(request, { code: 'request_failed', status: 500 });
   }
   const path = `${parsed.data.venue_id}/${parsed.data.kind}-${objectName}`;
-  const { error } = await supabase.storage.from('venue-images').upload(path, bytes, {
+  const storageClient = useAdminStorage ? supabaseAdminClient() : supabase;
+  const { error } = await storageClient.storage.from('venue-images').upload(path, bytes, {
     contentType: uploadMime,
     cacheControl: '3600',
     upsert: false,
@@ -178,7 +189,7 @@ export async function POST(request: Request) {
     return publicErrorResponse(request, { code: 'service_unavailable', status: 503 });
   }
 
-  const { data } = supabase.storage.from('venue-images').getPublicUrl(path);
+  const { data } = storageClient.storage.from('venue-images').getPublicUrl(path);
   if (!data?.publicUrl) {
     logServerFailure(request, 'owner_upload_missing_url');
     return publicErrorResponse(request, { code: 'request_failed', status: 500 });
