@@ -18,6 +18,7 @@ import {
   Star,
 } from 'lucide-react';
 import type { VenueSitePageId } from '@/lib/domain';
+import { BRAND_CONFIG } from '@/config/brand';
 import { sportName } from '@/lib/domain';
 import { formatIndianPhone, phoneHref } from '@/components/venue-site/section-props';
 import { resolveMapsHref } from '@/lib/maps';
@@ -428,7 +429,7 @@ export function VenueSubpageView({
                     <ShieldCheck className="size-3.5" aria-hidden /> Verified Venue
                   </span>
                 ) : null}
-                {Number(data.rating || 0) > 0 ? (
+                {BRAND_CONFIG.showPublicRatings && Number(data.rating || 0) > 0 ? (
                   <span className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold" style={{ borderColor: archetype.border }}>
                     <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />
                     {Number(data.rating).toFixed(1)} ({data.reviewCount || data.reviews.length} reviews)
@@ -582,7 +583,7 @@ export function VenueSubpageView({
               : [
                   {
                     question: 'How do slot holds and payments work?',
-                    answer: 'Online UPI bookings hold your slot for 10 minutes at the database level while you finish payment, or choose Pay at Venue where offered.',
+                    answer: 'Online UPI bookings hold your slot for 5 minutes at the database level while you finish payment, or choose Pay at Venue where offered.',
                   },
                   {
                     question: 'What is the cancellation policy?',

@@ -43,6 +43,7 @@ export function HomePricingSavings() {
   const annualCore = BRAND_CONFIG.pricing.coreAnnualInr;
   const addonMonthly = BRAND_CONFIG.pricing.growthAlertsAddonMonthlyInr;
   const annualSaving = monthlyCore * 12 - annualCore;
+  const showPricing = BRAND_CONFIG.showPublicPricing;
 
   const customQuoteWaUrl = React.useMemo(() => {
     const modeText =
@@ -64,50 +65,54 @@ export function HomePricingSavings() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
-            Simple Flat Pricing · 0% Commission
+            {showPricing ? 'Simple Flat Pricing · 0% Commission' : 'Custom Plans · 0% Booking Commission'}
           </p>
           <h2 className="mt-1.5 font-display text-2xl font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-4xl">
-            One clear plan. Zero commission surprises.
+            {showPricing
+              ? 'One clear plan. Zero commission surprises.'
+              : 'Custom rates discussed during onboarding.'}
           </h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Online UPI payments go straight to your bank at the {BRAND_CONFIG.razorpayPartnerFeeLabel}.
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Billing interval"
-          className="grid w-full grid-cols-2 rounded-xl border border-border bg-secondary p-1 sm:inline-flex sm:w-auto"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={!isAnnual}
-            onClick={() => setBilling('monthly')}
-            className={cn(
-              'min-h-11 rounded-lg px-4 text-xs font-semibold transition-colors sm:min-h-9',
-              !isAnnual
-                ? 'bg-card text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
+        {showPricing ? (
+          <div
+            role="tablist"
+            aria-label="Billing interval"
+            className="grid w-full grid-cols-2 rounded-xl border border-border bg-secondary p-1 sm:inline-flex sm:w-auto"
           >
-            Monthly
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={isAnnual}
-            onClick={() => setBilling('annual')}
-            className={cn(
-              'min-h-11 rounded-lg px-4 text-xs font-semibold transition-colors sm:min-h-9',
-              isAnnual
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            Annual · Save {formatInr(annualSaving)}
-          </button>
-        </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!isAnnual}
+              onClick={() => setBilling('monthly')}
+              className={cn(
+                'min-h-11 rounded-lg px-4 text-xs font-semibold transition-colors sm:min-h-9',
+                !isAnnual
+                  ? 'bg-card text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isAnnual}
+              onClick={() => setBilling('annual')}
+              className={cn(
+                'min-h-11 rounded-lg px-4 text-xs font-semibold transition-colors sm:min-h-9',
+                isAnnual
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              Annual · Save {formatInr(annualSaving)}
+            </button>
+          </div>
+        ) : null}
       </div>
 
       {/* Main Pricing Cards */}
@@ -117,24 +122,37 @@ export function HomePricingSavings() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="inline-flex items-center rounded-full bg-primary/12 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-primary">
-                Core Plan
+                {showPricing ? 'Core Plan' : 'Turf Partner Plan'}
               </span>
               <h3 className="mt-2 font-display text-xl font-bold text-foreground sm:text-2xl">
                 Complete Turf Website &amp; Ops Desk
               </h3>
             </div>
             <div className="text-left sm:text-right">
-              <p className="font-display text-3xl font-bold tracking-[-0.03em] tabular-nums text-foreground sm:text-4xl">
-                {isAnnual ? formatInr(annualCore) : formatInr(monthlyCore)}
-                <span className="text-sm font-semibold text-muted-foreground">
-                  {isAnnual ? '/yr' : '/mo'}
-                </span>
-              </p>
-              <p className="text-[11px] font-medium text-muted-foreground">
-                {isAnnual
-                  ? `Only ${formatInr(Math.round(annualCore / 12))}/mo · Save ${formatInr(annualSaving)}/yr`
-                  : `Or ${formatInr(annualCore)}/yr billed annually`}
-              </p>
+              {showPricing ? (
+                <>
+                  <p className="font-display text-3xl font-bold tracking-[-0.03em] tabular-nums text-foreground sm:text-4xl">
+                    {isAnnual ? formatInr(annualCore) : formatInr(monthlyCore)}
+                    <span className="text-sm font-semibold text-muted-foreground">
+                      {isAnnual ? '/yr' : '/mo'}
+                    </span>
+                  </p>
+                  <p className="text-[11px] font-medium text-muted-foreground">
+                    {isAnnual
+                      ? `Only ${formatInr(Math.round(annualCore / 12))}/mo · Save ${formatInr(annualSaving)}/yr`
+                      : `Or ${formatInr(annualCore)}/yr billed annually`}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
+                    Custom Quote
+                  </p>
+                  <p className="text-[11px] font-medium text-muted-foreground">
+                    Discussed on onboarding call
+                  </p>
+                </>
+              )}
             </div>
           </div>
 
@@ -183,10 +201,16 @@ export function HomePricingSavings() {
                   </h3>
                 </div>
               </div>
-              <p className="font-display text-xl font-bold tabular-nums text-foreground">
-                +{formatInr(addonMonthly)}
-                <span className="text-xs font-medium text-muted-foreground">/mo</span>
-              </p>
+              {showPricing ? (
+                <p className="font-display text-xl font-bold tabular-nums text-foreground">
+                  +{formatInr(addonMonthly)}
+                  <span className="text-xs font-medium text-muted-foreground">/mo</span>
+                </p>
+              ) : (
+                <span className="rounded-full border border-border bg-secondary px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                  Custom
+                </span>
+              )}
             </div>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
               Automated post-match Google Review WhatsApp pings 30 minutes after checkout plus custom alert templates to grow 5-star reviews automatically.

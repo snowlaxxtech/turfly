@@ -68,7 +68,7 @@ export function LiveAvailabilitySection({
               <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] font-medium text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <Timer className="size-3.5 text-primary" aria-hidden />
-                  10 minute hold
+                  5 minute hold
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="size-3.5 text-primary" aria-hidden />

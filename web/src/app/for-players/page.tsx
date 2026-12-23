@@ -130,7 +130,7 @@ export default async function ForPlayersPage() {
               {
                 href: '/for-owners',
                 title: 'Own or manage a turf?',
-                detail: 'Get your own branded booking website at ₹1,499/month with 0% commission.',
+                detail: 'Get your own branded booking website with 0% commission (custom rates on onboarding).',
               },
             ].map((item) => (
               <Link

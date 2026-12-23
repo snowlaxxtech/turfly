@@ -362,7 +362,7 @@ function validateWebsiteAddress(data: UnknownRecord): StepValidationResult {
 function validateCourtsAndSchedule(data: UnknownRecord): StepValidationResult {
   const sports = list(data.sports).map((sport) => text(sport).trim()).filter(Boolean);
   if (sports.length === 0) return fail('Select at least one sport.', 'sports');
-  if (sports.length > 12) return fail('Select up to 12 sports.', 'sports');
+  if (sports.length > 40) return fail('Select up to 40 sports.', 'sports');
 
   const courts = list(data.courts);
   if (courts.length === 0) return fail('Add at least one court or ground.', 'court_0_name');

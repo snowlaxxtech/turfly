@@ -1407,6 +1407,79 @@ export async function setCustomerReviewOptOut(prev: unknown, formData: FormData)
   return { ok: true };
 }
 
+export async function updateVenueSportsAndCourts(prev: unknown, formData: FormData) {
+  const supabase = await supabaseServerActionClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth?.user) return { error: 'Sign in first.' };
+
+  const venueId = z.string().uuid().safeParse(String(formData.get('venue_id') || ''));
+  if (!venueId.success) return { error: 'Invalid venue.' };
+
+  const permission = await supabase.rpc('has_venue_permission', {
+    p_venue_id: venueId.data,
+    p_permission: 'manage_resources',
+  });
+  if (permission.error || permission.data !== true) {
+    return { error: 'You do not have permission to change sports for this venue.' };
+  }
+
+  let parsedPayload: unknown;
+  try {
+    parsedPayload = JSON.parse(String(formData.get('payload') || ''));
+  } catch {
+    return { error: 'Invalid sports payload.' };
+  }
+
+  const sportSlugSchema = z.string().trim().min(1).max(40).regex(/^[a-z0-9][a-z0-9-]*$/);
+  const inputSchema = z.object({
+    sports: z.array(sportSlugSchema).min(1).max(40),
+    courts: z.array(
+      z.object({
+        id: z.string().uuid(),
+        supported_sports: z.array(sportSlugSchema).min(1).max(40),
+      }),
+    ).max(30),
+  });
+  const parsed = inputSchema.safeParse(parsedPayload);
+  if (!parsed.success) {
+    return { error: 'Select at least one valid sport for your venue and each court.' };
+  }
+
+  const mergedSports = Array.from(
+    new Set([
+      ...parsed.data.sports,
+      ...parsed.data.courts.flatMap((court) => court.supported_sports),
+    ]),
+  ).slice(0, 40);
+
+  const { data: venueRow } = await supabase
+    .from('venues')
+    .select('slug')
+    .eq('id', venueId.data)
+    .maybeSingle();
+
+  const { error: venueErr } = await supabase
+    .from('venues')
+    .update({ sports: mergedSports, updated_at: new Date().toISOString() } as never)
+    .eq('id', venueId.data);
+  if (venueErr) return { error: venueErr.message };
+
+  for (const court of parsed.data.courts) {
+    const { error: courtErr } = await supabase
+      .from('courts')
+      .update({ supported_sports: Array.from(new Set(court.supported_sports)) } as never)
+      .eq('id', court.id)
+      .eq('venue_id', venueId.data);
+    if (courtErr) return { error: courtErr.message };
+  }
+
+  revalidatePath(`/owner/venues/${venueId.data}/settings`);
+  revalidatePath(`/owner/venues/${venueId.data}/calendar`);
+  const slug = (venueRow as { slug?: string } | null)?.slug;
+  if (slug) revalidatePath(`/t/${slug}`);
+  return { ok: true };
+}
+
 export async function getReviewEmailDeliveryState() {
   const supabase = await supabaseServerActionClient();
   const { data: auth } = await supabase.auth.getUser();

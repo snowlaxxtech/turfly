@@ -4,6 +4,7 @@ import { requireVenueAccess } from '@/lib/auth/guards';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
 import SettingsForm from '@/components/owner/SettingsForm';
 import SubmitForReview from '@/components/owner/SubmitForReview';
+import { VenueSportsCard } from '@/components/owner/VenueSportsCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,18 +12,36 @@ export default async function VenueSettingsPage({ params }: { params: Promise<{ 
   const { venueId } = await params;
   await requireVenueAccess(venueId, `/owner/venues/${venueId}/settings`);
   const supabase = await supabaseServerReadClient();
-  const { data: venue } = await supabase
-    .from('venues')
-    .select(
-      'name, tagline, about, cover_image, address, landmark, locality, city, state, pincode, google_place_id, google_maps_url, directions_url, parking_instructions, lat, lng, public_phone, public_email, rain_policy, whatsapp_greeting, gstin, gst_enabled, gst_rate_bps, slug, status',
-    )
-    .eq('id', venueId)
-    .maybeSingle();
+  const [venueRes, courtsRes] = await Promise.all([
+    supabase
+      .from('venues')
+      .select(
+        'name, tagline, about, cover_image, address, landmark, locality, city, state, pincode, google_place_id, google_maps_url, directions_url, parking_instructions, lat, lng, public_phone, public_email, rain_policy, whatsapp_greeting, gstin, gst_enabled, gst_rate_bps, slug, status, sports',
+      )
+      .eq('id', venueId)
+      .maybeSingle(),
+    supabase
+      .from('courts')
+      .select('id, name, supported_sports')
+      .eq('venue_id', venueId)
+      .eq('is_active', true)
+      .order('name'),
+  ]);
+  const venue = venueRes.data;
   if (!venue) return <p className="text-sm text-muted-foreground">Venue not found.</p>;
 
   return (
     <div className="space-y-6 max-w-2xl">
       <SettingsForm venueId={venueId} venue={venue as any} />
+      <VenueSportsCard
+        venueId={venueId}
+        initialSports={((venue as any).sports as string[]) || []}
+        courts={((courtsRes.data as any[]) || []).map((court) => ({
+          id: court.id,
+          name: court.name,
+          supported_sports: Array.isArray(court.supported_sports) ? court.supported_sports : [],
+        }))}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-display text-sm font-black text-foreground">

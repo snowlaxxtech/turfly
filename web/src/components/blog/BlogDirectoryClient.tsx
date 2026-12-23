@@ -257,7 +257,7 @@ export function BlogDirectoryClient({
                 0% booking commission
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
-                Launch your branded turf booking site in 2-3 hours at ₹1,499/month.
+                Launch your branded turf booking site in 2-3 hours with 0% commission.
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-300">
                 Includes live slot calendar, 5-minute UPI holds, walk-in caretaker desk, and direct Razorpay payouts to your bank.

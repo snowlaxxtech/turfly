@@ -1,4 +1,5 @@
 import { ArrowRight, MapPin } from 'lucide-react';
+import { BRAND_CONFIG } from '@/config/brand';
 import { cn } from '@/lib/utils';
 import { AvailabilityPeek } from '../AvailabilityPeek';
 import { SiteImage } from '../SiteImage';
@@ -156,7 +157,7 @@ export function BigTypeHero(context: VenueSectionContext) {
               {view.sportsCount === 1 ? 'Sport' : 'Sports'}
             </dt>
           </div>
-          {venue.reviewCount > 0 ? (
+          {BRAND_CONFIG.showPublicRatings && venue.reviewCount > 0 ? (
             <div className={cn('p-4', hasImage ? 'bg-black/25 backdrop-blur' : 'bg-background')}>
               <dd className={cn('font-display text-[clamp(2.4rem,6vw,4.2rem)] font-black leading-none tabular-nums tracking-[-0.06em]', hasImage ? 'text-white' : 'text-foreground')}>
                 {Number(venue.rating).toFixed(1)}

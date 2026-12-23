@@ -1,4 +1,5 @@
 import { ArrowRight, Star } from 'lucide-react';
+import { BRAND_CONFIG } from '@/config/brand';
 import { cn } from '@/lib/utils';
 import { AvailabilityPeek } from '../AvailabilityPeek';
 import type { VenueSectionContext } from '../section-props';
@@ -49,7 +50,7 @@ export function StadiumNightHero(context: VenueSectionContext) {
             <HeroSubheadline view={view} className="mt-4 max-w-xl" />
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <HeroOpenChip view={view} />
-              {venue.reviewCount > 0 ? (
+              {BRAND_CONFIG.showPublicRatings && venue.reviewCount > 0 ? (
                 <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white/85 backdrop-blur">
                   <Star className="size-3.5 fill-[var(--site-accent)] text-[var(--site-accent)]" aria-hidden />
                   {Number(venue.rating).toFixed(1)} from {venue.reviewCount}
@@ -104,7 +105,7 @@ export function StadiumNightHero(context: VenueSectionContext) {
 
                 {compact ? (
                   <p className="mt-3 text-center text-[10px] font-semibold uppercase tracking-[0.14em] text-white/60">
-                    Holds last 10 minutes
+                    Holds last 5 minutes
                   </p>
                 ) : null}
               </div>

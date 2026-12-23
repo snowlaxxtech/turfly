@@ -6,13 +6,32 @@ import { cn } from '@/lib/utils';
 
 export function SportGlyph({ slug, className }: { slug: string; className?: string }) {
   const key = slug.toLowerCase();
-  if (key.includes('cricket')) {
+  if (key.includes('swim')) {
+    return (
+      <svg viewBox="0 0 48 48" fill="none" className={cn('size-10', className)} aria-hidden>
+        <circle cx="31" cy="14" r="4" fill="#38BDF8" stroke="#1E293B" strokeWidth="2.2" />
+        <path d="M12 24C16 20 22 18 28 21L34 25" stroke="#1E293B" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M7 31C10.5 28.5 14 28.5 17.5 31C21 33.5 24.5 33.5 28 31C31.5 28.5 35 28.5 38.5 31C40 32 41 32.3 42 32" stroke="#0284C7" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M7 38C10.5 35.5 14 35.5 17.5 38C21 40.5 24.5 40.5 28 38C31.5 35.5 35 35.5 38.5 38" stroke="#38BDF8" strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (key.includes('cricket') || key.includes('bowling')) {
     return (
       <svg viewBox="0 0 48 48" fill="none" className={cn('size-10', className)} aria-hidden>
         <rect x="27" y="6" width="8" height="22" rx="3" transform="rotate(35 27 6)" fill="#FDE68A" stroke="#1E293B" strokeWidth="2.2" />
         <path d="M16 32L10 40" stroke="#1E293B" strokeWidth="3.2" strokeLinecap="round" />
         <circle cx="34" cy="34" r="6" fill="#EF4444" stroke="#1E293B" strokeWidth="2.2" />
         <path d="M30 31C32.5 32.5 34.5 34.5 36 37" stroke="#FFFFFF" strokeWidth="1.5" strokeDasharray="2 2" />
+      </svg>
+    );
+  }
+  if (key.includes('table-tennis') || key.includes('ping')) {
+    return (
+      <svg viewBox="0 0 48 48" fill="none" className={cn('size-10', className)} aria-hidden>
+        <circle cx="22" cy="19" r="11" fill="#EF4444" stroke="#1E293B" strokeWidth="2.2" />
+        <path d="M29 27L38 38" stroke="#92400E" strokeWidth="4.2" strokeLinecap="round" />
+        <circle cx="36" cy="15" r="4.5" fill="#FDE68A" stroke="#1E293B" strokeWidth="2" />
       </svg>
     );
   }
@@ -27,7 +46,7 @@ export function SportGlyph({ slug, className }: { slug: string; className?: stri
       </svg>
     );
   }
-  if (key.includes('badminton') || key.includes('tennis')) {
+  if (key.includes('badminton') || key.includes('tennis') || key.includes('squash')) {
     return (
       <svg viewBox="0 0 48 48" fill="none" className={cn('size-10', className)} aria-hidden>
         <ellipse cx="20" cy="18" rx="9" ry="11" transform="rotate(-32 20 18)" fill="#E0F2FE" stroke="#1E293B" strokeWidth="2.2" />
@@ -37,12 +56,55 @@ export function SportGlyph({ slug, className }: { slug: string; className?: stri
       </svg>
     );
   }
-  // Default: Football / Multi-sport pitch ball
+  if (key.includes('basketball')) {
+    return (
+      <svg viewBox="0 0 48 48" fill="none" className={cn('size-10', className)} aria-hidden>
+        <circle cx="24" cy="24" r="16" fill="#FB923C" stroke="#1E293B" strokeWidth="2.3" />
+        <path d="M8 24H40M24 8V40" stroke="#1E293B" strokeWidth="2" />
+        <path d="M13 13C18 18 18 30 13 35M35 13C30 18 30 30 35 35" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (key.includes('volleyball') || key.includes('throwball')) {
+    return (
+      <svg viewBox="0 0 48 48" fill="none" className={cn('size-10', className)} aria-hidden>
+        <circle cx="24" cy="24" r="16" fill="#FEF08A" stroke="#1E293B" strokeWidth="2.3" />
+        <path d="M24 8C20 16 20 24 24 24M24 24C31 28 36 33 38 30M24 24C16 27 12 31 10 29" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (key.includes('cue') || key.includes('snooker') || key.includes('billiard') || key === 'pool') {
+    return (
+      <svg viewBox="0 0 48 48" fill="none" className={cn('size-10', className)} aria-hidden>
+        <circle cx="24" cy="24" r="15" fill="#1E293B" stroke="#0F172A" strokeWidth="2.2" />
+        <circle cx="24" cy="21" r="6" fill="#FFFFFF" />
+        <path d="M22.5 19.5C22.5 18.6 25.5 18.6 25.5 19.5C25.5 20.5 22.5 21.5 22.5 22.5C22.5 23.4 25.5 23.4 25.5 22.5" stroke="#1E293B" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (key.includes('archery') || key.includes('shoot') || key.includes('golf') || key.includes('paintball')) {
+    return (
+      <svg viewBox="0 0 48 48" fill="none" className={cn('size-10', className)} aria-hidden>
+        <circle cx="24" cy="24" r="15" fill="#FFFFFF" stroke="#EF4444" strokeWidth="3" />
+        <circle cx="24" cy="24" r="9" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.5" />
+        <circle cx="24" cy="24" r="3.5" fill="#EF4444" />
+      </svg>
+    );
+  }
+  if (key.includes('football') || key.includes('futsal') || key.includes('soccer')) {
+    return (
+      <svg viewBox="0 0 48 48" fill="none" className={cn('size-10', className)} aria-hidden>
+        <circle cx="24" cy="24" r="16" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.4" />
+        <polygon points="24,15 31,20 28.5,28 19.5,28 17,20" fill="#1E293B" />
+        <path d="M24 15V8M31 20L39 17M28.5 28L34 36M19.5 28L14 36M17 20L9 17" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  // Custom / multi-sport / other sports crest
   return (
     <svg viewBox="0 0 48 48" fill="none" className={cn('size-10', className)} aria-hidden>
-      <circle cx="24" cy="24" r="16" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2.4" />
-      <polygon points="24,15 31,20 28.5,28 19.5,28 17,20" fill="#1E293B" />
-      <path d="M24 15V8M31 20L39 17M28.5 28L34 36M19.5 28L14 36M17 20L9 17" stroke="#1E293B" strokeWidth="2" strokeLinecap="round" />
+      <circle cx="24" cy="24" r="15" fill="#ECFDF5" stroke="#0E7A3E" strokeWidth="2.3" />
+      <path d="M24 13L27.2 19.8L34.7 20.8L29.2 26L30.6 33.4L24 29.8L17.4 33.4L18.8 26L13.3 20.8L20.8 19.8L24 13Z" fill="#22C55E" stroke="#1E293B" strokeWidth="1.8" strokeLinejoin="round" />
     </svg>
   );
 }

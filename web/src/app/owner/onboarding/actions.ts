@@ -108,7 +108,7 @@ const venueSchema = z
 const courtSchema = z.object({
   name: z.string().min(1).max(80),
   sport: z.string().min(1).max(40),
-  supported_sports: z.array(z.string().min(1).max(40)).min(1).max(12).optional(),
+  supported_sports: z.array(z.string().min(1).max(40)).min(1).max(40).optional(),
   indoor: z.boolean().optional().default(false),
   surface: z.string().max(80).optional(),
   capacity: optionalIntegerField(1, 100),
@@ -140,7 +140,7 @@ const finalPayloadSchema = z
     business: businessSchema,
     venue: venueSchema,
     slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).min(3).max(60),
-    sports: z.array(z.string().min(1).max(40)).min(1).max(12),
+    sports: z.array(z.string().min(1).max(40)).min(1).max(40),
     courts: z.array(courtSchema).min(1).max(20),
     hours: z
       .array(hourSchema)

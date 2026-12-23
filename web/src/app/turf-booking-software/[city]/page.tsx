@@ -456,7 +456,7 @@ export default async function CityTurfBookingSoftwarePage({
                 Direct Razorpay bank payouts
               </h3>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Connect your own Razorpay merchant account for UPI, cards, and netbanking (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)). Booking payments go straight to your bank, never an intermediary wallet.
+                Connect your own Razorpay merchant account for UPI, cards, and netbanking (0% BookTurfly commission; custom partner rates discussed during onboarding). Booking payments go straight to your bank, never an intermediary wallet.
               </p>
             </div>
 

@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { buildFreeGoogleMapsEmbedUrl } from '@/lib/url-safety';
+import { BRAND_CONFIG } from '@/config/brand';
 import { resolveMapsHref } from '@/lib/maps';
 import type { VenueArchetypeDefinition } from '@/lib/venue-templates/archetypes';
 import { contrastTextForHex } from '@/lib/venue-templates/archetypes';
@@ -222,7 +223,7 @@ export function VenueMediaShowcase({
         </div>
 
         <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
-          {rating > 0 ? (
+          {BRAND_CONFIG.showPublicRatings && rating > 0 ? (
             <span className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-black/70 px-2.5 text-[11px] font-bold text-white backdrop-blur-md">
               <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />
               <span className="tabular-nums">{rating.toFixed(1)}</span>

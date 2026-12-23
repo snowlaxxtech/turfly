@@ -172,7 +172,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Publish your monsoon rain policy and direct UPI gateway',
         detail:
-          'Connect your Razorpay merchant account via Technology Partner OAuth so booking money settles straight into your bank (T+1 / Instant) at 0% BookTurfly commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), with automatic Pay-at-Venue fallback.',
+          'Connect your Razorpay merchant account via Technology Partner OAuth so booking money settles straight into your bank (T+1 / Instant) at 0% BookTurfly commission (custom partner rates discussed during onboarding), with Direct UPI ID and Pay-at-Venue options.',
       },
       {
         title: 'Place your link on Google Maps, Instagram, and regular groups',
@@ -239,7 +239,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Link direct bank settlement via Razorpay OAuth',
         detail:
-          'Connect your venue merchant account using Razorpay Technology Partner OAuth so booking payouts land straight in your bank (0% BookTurfly cut; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)) with Pay-at-Venue fallback.',
+          'Connect your venue merchant account using Razorpay Technology Partner OAuth so booking payouts land straight in your bank (0% BookTurfly cut; custom partner rates discussed during onboarding) with Direct UPI ID and Pay-at-Venue fallback.',
       },
       {
         title: 'Share your direct booking link with corporate office captains',
@@ -500,7 +500,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Connect direct UPI and card settlement to your own merchant account',
         detail:
-          'Link Razorpay Technology Partner OAuth so ₹2,000+ prime football bookings settle straight into your bank without 10% to 15% aggregator deductions (only the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard) applies).',
+          'Link Razorpay Technology Partner OAuth or your Direct UPI ID so ₹2,000+ prime football bookings settle straight into your bank without 10% to 15% aggregator deductions (custom Razorpay partner rates discussed during onboarding).',
       },
       {
         title: 'Sync multi-shift front-desk staff on one conflict-free calendar',
@@ -634,7 +634,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Connect your Razorpay account for direct bank payouts',
         detail:
-          'Receive advance or full slot payments straight into your own bank (T+1 / Instant) with 0% BookTurfly booking commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)) and automatic Pay-at-Venue fallback.',
+          'Receive advance or full slot payments straight into your own bank (T+1 / Instant) with 0% BookTurfly booking commission (custom Razorpay partner rates discussed during onboarding) plus Direct UPI ID and Pay-at-Venue fallback.',
       },
       {
         title: 'Pin your booking link in Surat WhatsApp groups and Google Maps',
@@ -656,7 +656,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Are there any hidden per-booking deductions on online UPI bookings?',
         answer:
-          'BookTurfly takes 0% commission per booking. Online UPI and card payments processed through your connected Razorpay merchant account carry only the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard) and settle directly into your bank. Pay-at-Venue bookings carry zero fee.',
+          'BookTurfly takes 0% commission per booking. Online UPI and card payments processed through your connected Razorpay merchant account carry custom partner rates discussed during onboarding and settle directly into your bank. Direct UPI ID and Pay-at-Venue bookings carry zero gateway fee.',
       },
     ],
   },
@@ -723,7 +723,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Can Sector V corporate teams book and pay online via UPI or cards?',
         answer:
-          'Yes. Connect your Razorpay merchant account via Technology Partner OAuth to accept UPI (GPay, PhonePe, Paytm), cards, and netbanking directly at 0% BookTurfly commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).',
+          'Yes. Connect your Razorpay merchant account via Technology Partner OAuth to accept UPI (GPay, PhonePe, Paytm), cards, and netbanking directly at 0% BookTurfly commission (custom partner rates discussed during onboarding), or start with a Manual UPI ID at ₹0 fee.',
       },
     ],
   },
@@ -835,7 +835,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         title: 'Enable direct UPI settlement with Pay-at-Venue fallback',
         detail:
-          'Connect Razorpay OAuth so booking amounts land straight into your bank at 0% BookTurfly commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).',
+          'Connect Razorpay OAuth so booking amounts land straight into your bank at 0% BookTurfly commission (custom partner rates discussed during onboarding), or accept ₹0-fee Direct UPI ID payments.',
       },
       {
         title: 'Move Infopark and neighborhood clubs onto direct weekly booking',
@@ -1116,7 +1116,7 @@ export const CITY_HUBS: readonly CityHub[] = [
         {
           title: 'Connect direct Razorpay UPI with 5-minute slot holds',
           detail:
-            'Accept 35% online advances via GPay, PhonePe, or Paytm straight to your bank account (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate vs 2.0% + GST published standard).',
+            'Accept 35% online advances via GPay, PhonePe, or Paytm straight to your bank account (0% BookTurfly commission; custom Razorpay partner rates discussed during onboarding).',
         },
         {
           title: 'Unify Google Maps clicks & caretaker gate walk-ins',

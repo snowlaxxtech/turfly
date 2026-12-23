@@ -1,35 +1,100 @@
-export type SportType =
+export type BuiltInSportType =
   | 'football-5'
   | 'football-7'
-  | 'cricket'
+  | 'futsal'
+  | 'football-natural-grass'
   | 'box-cricket'
+  | 'cricket'
+  | 'indoor-cricket'
+  | 'cricket-nets'
+  | 'bowling-machine'
+  | 'pickleball'
+  | 'padel'
   | 'badminton'
   | 'tennis'
+  | 'table-tennis'
+  | 'squash'
+  | 'basketball'
   | 'volleyball'
-  | 'basketball';
+  | 'beach-volleyball'
+  | 'throwball'
+  | 'swimming-pool'
+  | 'hockey'
+  | 'rugby'
+  | 'ultimate-frisbee'
+  | 'cue-sports'
+  | 'skating'
+  | 'golf'
+  | 'archery'
+  | 'shooting'
+  | 'paintball'
+  | 'yoga'
+  | 'cycling';
+
+export type SportType = BuiltInSportType | (string & {});
 
 export interface SportInfo {
-  slug: SportType;
+  slug: BuiltInSportType;
   name: string;
   icon: string;
   description: string;
   popularTeamSizes: number[];
+  featured?: boolean;
 }
 
 export const SPORTS: SportInfo[] = [
-  { slug: 'football-5', name: 'Football 5v5', icon: 'Activity', description: '5v5 artificial turf football pitch with rebound boards', popularTeamSizes: [5, 10] },
-  { slug: 'football-7', name: 'Football 7v7', icon: 'Activity', description: '7v7 large turf football field with tournament goals', popularTeamSizes: [7, 14] },
-  { slug: 'cricket', name: 'Cricket', icon: 'Target', description: 'Standard turf cricket pitch with bowling crease', popularTeamSizes: [11, 22] },
-  { slug: 'box-cricket', name: 'Box Cricket', icon: 'Shield', description: 'Enclosed netted box cricket arena with soft-ball rules', popularTeamSizes: [6, 8, 12] },
-  { slug: 'badminton', name: 'Badminton', icon: 'Wind', description: 'BWF standard wooden/synthetic indoor court', popularTeamSizes: [2, 4] },
-  { slug: 'tennis', name: 'Tennis', icon: 'CircleDot', description: 'All-weather hard/turf tennis court', popularTeamSizes: [2, 4] },
-  { slug: 'volleyball', name: 'Volleyball', icon: 'Crosshair', description: 'Sand/synthetic cushioned volleyball court', popularTeamSizes: [6, 12] },
-  { slug: 'basketball', name: 'Basketball', icon: 'Flame', description: 'FIBA standard full court with hydraulic hoops', popularTeamSizes: [5, 10] },
+  { slug: 'football-5', name: 'Football 5v5', icon: 'Activity', description: '5v5 artificial turf football pitch with rebound boards', popularTeamSizes: [5, 10], featured: true },
+  { slug: 'football-7', name: 'Football 7v7', icon: 'Activity', description: '7v7 large turf football field with tournament goals', popularTeamSizes: [7, 14], featured: true },
+  { slug: 'futsal', name: 'Futsal', icon: 'Activity', description: 'Fast-paced 5-a-side futsal court', popularTeamSizes: [5, 10], featured: true },
+  { slug: 'football-natural-grass', name: 'Football (Natural Grass)', icon: 'Activity', description: 'Full-size or mini natural grass football ground', popularTeamSizes: [7, 11, 22] },
+  { slug: 'box-cricket', name: 'Box Cricket', icon: 'Shield', description: 'Enclosed netted box cricket arena with soft-ball rules', popularTeamSizes: [6, 8, 12], featured: true },
+  { slug: 'cricket', name: 'Cricket', icon: 'Target', description: 'Standard turf cricket pitch with bowling crease', popularTeamSizes: [11, 22], featured: true },
+  { slug: 'indoor-cricket', name: 'Indoor Cricket', icon: 'Shield', description: 'Covered indoor cricket turf arena', popularTeamSizes: [6, 8, 12] },
+  { slug: 'cricket-nets', name: 'Cricket Nets', icon: 'Target', description: 'Practice cricket nets with turf or astro matting', popularTeamSizes: [2, 4, 6], featured: true },
+  { slug: 'bowling-machine', name: 'Bowling Machine', icon: 'Target', description: 'Automated cricket bowling machine practice lane', popularTeamSizes: [1, 2] },
+  { slug: 'pickleball', name: 'Pickleball', icon: 'CircleDot', description: 'Dedicated outdoor or indoor pickleball court', popularTeamSizes: [2, 4], featured: true },
+  { slug: 'padel', name: 'Padel', icon: 'CircleDot', description: 'Glass-walled padel tennis court', popularTeamSizes: [2, 4], featured: true },
+  { slug: 'badminton', name: 'Badminton', icon: 'Wind', description: 'BWF standard wooden/synthetic indoor court', popularTeamSizes: [2, 4], featured: true },
+  { slug: 'tennis', name: 'Tennis', icon: 'CircleDot', description: 'All-weather hard/turf tennis court', popularTeamSizes: [2, 4], featured: true },
+  { slug: 'table-tennis', name: 'Table Tennis', icon: 'CircleDot', description: 'ITTF competition table tennis arena', popularTeamSizes: [2, 4], featured: true },
+  { slug: 'squash', name: 'Squash', icon: 'Wind', description: 'Glass-back indoor squash court', popularTeamSizes: [2] },
+  { slug: 'basketball', name: 'Basketball', icon: 'Flame', description: 'FIBA standard full/half court with hoops', popularTeamSizes: [3, 5, 10], featured: true },
+  { slug: 'volleyball', name: 'Volleyball', icon: 'Crosshair', description: 'Sand/synthetic cushioned volleyball court', popularTeamSizes: [6, 12], featured: true },
+  { slug: 'beach-volleyball', name: 'Beach Volleyball', icon: 'Crosshair', description: 'Outdoor sand beach volleyball court', popularTeamSizes: [2, 4] },
+  { slug: 'throwball', name: 'Throwball', icon: 'Crosshair', description: 'Regulation outdoor/synthetic throwball court', popularTeamSizes: [7, 14] },
+  { slug: 'swimming-pool', name: 'Swimming Pool', icon: 'Waves', description: 'Temperature-controlled or open lap swimming pool', popularTeamSizes: [1, 2, 4], featured: true },
+  { slug: 'hockey', name: 'Hockey', icon: 'Activity', description: 'Astro turf field hockey pitch', popularTeamSizes: [6, 11] },
+  { slug: 'rugby', name: 'Rugby', icon: 'Activity', description: 'Turf or natural grass rugby training pitch', popularTeamSizes: [7, 15] },
+  { slug: 'ultimate-frisbee', name: 'Ultimate Frisbee', icon: 'Wind', description: 'Open turf pitch for ultimate frisbee games', popularTeamSizes: [5, 7] },
+  { slug: 'cue-sports', name: 'Cue Sports (Snooker / Pool)', icon: 'CircleDot', description: 'Snooker, billiards, and pool tables', popularTeamSizes: [2, 4] },
+  { slug: 'skating', name: 'Skating', icon: 'Wind', description: 'Roller skating rink and track', popularTeamSizes: [1, 4] },
+  { slug: 'golf', name: 'Golf', icon: 'Target', description: 'Golf simulator bays or driving range', popularTeamSizes: [1, 2, 4] },
+  { slug: 'archery', name: 'Archery', icon: 'Target', description: 'Indoor or outdoor target archery range', popularTeamSizes: [1, 2] },
+  { slug: 'shooting', name: 'Shooting / Rifle', icon: 'Target', description: '10m air rifle and pistol shooting range', popularTeamSizes: [1, 2] },
+  { slug: 'paintball', name: 'Paintball', icon: 'Crosshair', description: 'Outdoor tactical paintball arena', popularTeamSizes: [6, 10] },
+  { slug: 'yoga', name: 'Yoga', icon: 'Sparkles', description: 'Covered lawn or studio deck for group yoga sessions', popularTeamSizes: [1, 6, 12] },
+  { slug: 'cycling', name: 'Cycling', icon: 'Activity', description: 'Track cycling or indoor spin sessions', popularTeamSizes: [1, 4] },
 ];
 
+export function normalizeSportSlug(input: string): string {
+  return input
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+}
+
+export function isValidSportSlug(slug: string): boolean {
+  return /^[a-z0-9][a-z0-9-]{0,39}$/.test(slug);
+}
+
 export function sportName(slug: string): string {
-  const found = SPORTS.find((s) => s.slug === slug);
+  const normalized = slug.trim().toLowerCase();
+  const found = SPORTS.find((s) => s.slug === normalized);
   if (found) return found.name;
+  if (normalized === 'swimming') return 'Swimming Pool';
+  if (normalized === 'football' || normalized === 'soccer') return 'Football';
   return slug
     .replace(/[-_]+/g, ' ')
     .replace(/\b\w/g, (char) => char.toUpperCase());

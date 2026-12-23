@@ -15,6 +15,7 @@ import { FloodlitParallaxHero } from '@/components/home/FloodlitParallaxHero';
 import { HomeInteractiveShowcase } from '@/components/home/HomeInteractiveShowcase';
 import { HomePricingSavings } from '@/components/home/HomePricingSavings';
 import { TrackedCtaLink } from '@/components/home/HomeTrackers';
+import { BRAND_CONFIG } from '@/config/brand';
 import { getMarketingDictionary } from '@/i18n/server';
 import { getGuardContext } from '@/lib/auth/guards';
 import { buildFaqJsonLd, HOME_SEO_TITLE } from '@/lib/seo';
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     absolute: HOME_SEO_TITLE,
   },
   description:
-    'Zero-commission turf booking software for Indian sports turfs. Branded website, 5-min UPI holds & cash desk at ₹1,499/mo.',
+    'Zero-commission turf booking software for Indian sports turfs. Branded website, 5-min UPI holds & cash desk with custom onboarding rates.',
   keywords: [
     'turf booking software India',
     'zero commission turf booking website',
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
     url: '/',
     title: HOME_SEO_TITLE,
     description:
-      'Zero-commission turf booking software for Indian sports turfs. Branded website, 5-min UPI holds & cash desk at ₹1,499/mo.',
+      'Zero-commission turf booking software for Indian sports turfs. Branded website, 5-min UPI holds & cash desk with custom onboarding rates.',
     images: [
       {
         url: '/opengraph-image',
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: HOME_SEO_TITLE,
-    description: 'Zero-commission turf booking software & website for Indian arenas. Flat ₹1,499/mo.',
+    description: 'Zero-commission turf booking software & website for Indian arenas. Custom onboarding rates.',
     images: ['/opengraph-image'],
   },
 };
@@ -100,11 +101,11 @@ const FREE_LINKS = [
 const FAQS = [
   {
     q: 'Is BookTurfly really zero commission?',
-    a: 'Yes. The Core Plan is a flat ₹1,499/mo (or ₹11,999/yr) with 0% booking commission, plus an optional +₹299/mo Growth Alerts add-on for automated post-match Google Review WhatsApp pings.',
+    a: 'Yes. BookTurfly takes 0% booking commission on every slot. Custom software plans are discussed during onboarding based on your courts and branches, with optional Growth Alerts and Done-For-You launch setup.',
   },
   {
     q: 'Who receives the booking money and what are the gateway fees?',
-    a: 'Payments settle straight into your own bank account. BookTurfly takes 0% commission. Online UPI and card payments via your connected Razorpay account carry the negotiated 0.8% + GST Razorpay partner rate, while Pay at Venue has ₹0 online fee.',
+    a: 'Payments settle straight into your own bank account. BookTurfly takes 0% commission. Online UPI and card payments via your connected Razorpay account carry custom partner rates discussed during onboarding, while Direct UPI ID and Pay at Venue have ₹0 gateway fee.',
   },
   {
     q: 'How long are slots held during checkout?',
@@ -224,15 +225,16 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 5. Merged ROI Commission Calculator + Single Pricing Card */}
-        <section
-          id="pricing"
-          className="scroll-mt-20 border-b border-border bg-card py-12 sm:py-16 lg:py-20"
-        >
-          <div className="container-wide">
-            <HomePricingSavings />
-          </div>
-        </section>
+        {BRAND_CONFIG.showPublicPricing ? (
+          <section
+            id="pricing"
+            className="scroll-mt-20 border-b border-border bg-card py-12 sm:py-16 lg:py-20"
+          >
+            <div className="container-wide">
+              <HomePricingSavings />
+            </div>
+          </section>
+        ) : null}
 
         {/* 6. Tight FAQ Accordion (5 Core Questions, Collapsed by Default) + Free Owner Tools */}
         <section className="bg-background py-12 sm:py-16">

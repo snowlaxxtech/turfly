@@ -1,4 +1,5 @@
 import { ArrowRight, MapPin, ShieldCheck } from 'lucide-react';
+import { BRAND_CONFIG } from '@/config/brand';
 import { sportName } from '@/lib/domain';
 import { cn } from '@/lib/utils';
 import { SiteImage } from '../SiteImage';
@@ -68,7 +69,7 @@ export function buildHeroView(context: VenueSectionContext): HeroView {
   stats.push({ label: courts.length === 1 ? 'Court' : 'Courts', value: String(courts.length) });
   if (sportsCount > 0) stats.push({ label: sportsCount === 1 ? 'Sport' : 'Sports', value: String(sportsCount) });
   if (price) stats.push({ label: 'From', value: `${price}/hr` });
-  if (venue.reviewCount > 0) {
+  if (BRAND_CONFIG.showPublicRatings && venue.reviewCount > 0) {
     stats.push({
       label: venue.reviewCount === 1 ? 'Review' : 'Reviews',
       value: `${Number(venue.rating).toFixed(1)} (${venue.reviewCount})`,

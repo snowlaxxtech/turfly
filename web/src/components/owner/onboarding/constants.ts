@@ -1,17 +1,12 @@
+import { SPORTS as DOMAIN_SPORTS } from '@/lib/domain';
 import type { VenueThemeId } from '@/lib/venue-theme';
 import type { OnboardingData } from './types';
 
-export const SPORTS = [
-  ['football-5', 'Football 5v5'],
-  ['football-7', 'Football 7v7'],
-  ['box-cricket', 'Box cricket'],
-  ['cricket', 'Cricket'],
-  ['badminton', 'Badminton'],
-  ['basketball', 'Basketball'],
-  ['tennis', 'Tennis'],
-  ['volleyball', 'Volleyball'],
-  ['pickleball', 'Pickleball'],
-] as const;
+export const SPORTS = DOMAIN_SPORTS.map((sport) => [sport.slug, sport.name] as const);
+
+export const FEATURED_SPORT_SLUGS = new Set<string>(
+  DOMAIN_SPORTS.filter((sport) => sport.featured).map((sport) => sport.slug),
+);
 
 export const AMENITIES = [
   ['floodlights', 'Floodlights'],
@@ -44,11 +39,14 @@ export const VENUE_CATEGORIES = [
   ['football', 'Football turf'],
   ['box-cricket', 'Box cricket'],
   ['cricket', 'Cricket ground'],
+  ['cricket-nets', 'Cricket nets & academy'],
+  ['pickleball', 'Pickleball / Padel'],
   ['badminton', 'Badminton'],
+  ['tennis', 'Tennis / Squash'],
   ['basketball', 'Basketball'],
-  ['tennis', 'Tennis'],
   ['volleyball', 'Volleyball'],
-  ['pickleball', 'Pickleball'],
+  ['swimming-pool', 'Swimming pool'],
+  ['sports-club', 'Sports club / Cue sports'],
   ['multiple', 'Multi-sport'],
   ['other', 'Other'],
 ] as const;

@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Award, MapPin, ShieldCheck, Star } from 'lucide-react';
+import { BRAND_CONFIG } from '@/config/brand';
 import { sportName } from '@/lib/domain';
 import { SquadSplitCard } from '@/components/booking/SquadSplitCard';
 import { VENUE_ARCHETYPES, contrastTextForHex } from '@/lib/venue-templates/archetypes';
@@ -86,7 +87,7 @@ export function PavilionClubTemplate({ data }: { data: VenueTemplateData }) {
                     <ShieldCheck className="size-3.5" aria-hidden /> Verified Club
                   </span>
                 ) : null}
-                {Number(data.rating || 0) > 0 ? (
+                {BRAND_CONFIG.showPublicRatings && Number(data.rating || 0) > 0 ? (
                   <span className="inline-flex items-center gap-1 font-bold">
                     <Star className="size-3.5 fill-amber-400 text-amber-400" aria-hidden />
                     {Number(data.rating).toFixed(1)}

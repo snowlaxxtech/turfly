@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { BRAND_CONFIG } from '@/config/brand';
 
 export function VenueTabs({
   overview,
@@ -31,12 +32,14 @@ export function VenueTabs({
         >
           Courts and hours
         </TabsTrigger>
-        <TabsTrigger
-          value="reviews"
-          className="h-12 shrink-0 rounded-none border-b-2 border-transparent px-0 pb-0 text-sm font-semibold text-muted-foreground shadow-none hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
-        >
-          Reviews{reviewCount > 0 ? ` (${reviewCount})` : ''}
-        </TabsTrigger>
+        {BRAND_CONFIG.showPublicRatings ? (
+          <TabsTrigger
+            value="reviews"
+            className="h-12 shrink-0 rounded-none border-b-2 border-transparent px-0 pb-0 text-sm font-semibold text-muted-foreground shadow-none hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
+          >
+            Reviews{reviewCount > 0 ? ` (${reviewCount})` : ''}
+          </TabsTrigger>
+        ) : null}
         <TabsTrigger
           value="policies"
           className="h-12 shrink-0 rounded-none border-b-2 border-transparent px-0 pb-0 text-sm font-semibold text-muted-foreground shadow-none hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
@@ -46,7 +49,9 @@ export function VenueTabs({
       </TabsList>
       <TabsContent value="overview" className="mt-7 animate-fade-up">{overview}</TabsContent>
       <TabsContent value="courts" className="mt-7 animate-fade-up">{courts}</TabsContent>
-      <TabsContent value="reviews" className="mt-7 animate-fade-up">{reviews}</TabsContent>
+      {BRAND_CONFIG.showPublicRatings ? (
+        <TabsContent value="reviews" className="mt-7 animate-fade-up">{reviews}</TabsContent>
+      ) : null}
       <TabsContent value="policies" className="mt-7 animate-fade-up">{policies}</TabsContent>
     </Tabs>
   );

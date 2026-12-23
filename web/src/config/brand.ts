@@ -29,7 +29,10 @@ export const BRAND_CONFIG = {
   paymentExpiryMinutes: 6,
   defaultAdvancePercent: 35,
   commissionPercent: 0,
-  razorpayPartnerFeeLabel: '0.8% + GST Razorpay partner rate on online UPI/card payments (₹0 on Pay at Venue)',
+  showPublicRatings: false,
+  showPublicPricing: false,
+  razorpayPartnerFeeLabel:
+    'Custom Razorpay partner rates discussed during onboarding (0% BookTurfly markup; ₹0 on Pay at Venue & Direct UPI)',
   pricing: {
     coreMonthlyInr: 1499,
     coreAnnualInr: 11999,

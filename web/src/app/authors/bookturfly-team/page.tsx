@@ -80,7 +80,7 @@ const EXPERTISE_AREAS = [
   {
     icon: Wallet,
     title: 'Direct Bank Settlement via Razorpay',
-    body: 'Structuring venue-scoped Razorpay Technology Partner OAuth and Pay-at-Venue flows where slot revenue settles straight into the turf owner bank account at 0% BookTurfly commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).',
+    body: 'Structuring venue-scoped Razorpay Technology Partner OAuth, Direct UPI ID, and Pay-at-Venue flows where slot revenue settles straight into the turf owner bank account at 0% BookTurfly commission (custom partner rates discussed during onboarding).',
   },
   {
     icon: Globe,

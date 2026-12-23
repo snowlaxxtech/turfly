@@ -86,7 +86,7 @@ export async function GET(request: Request) {
           }}
         >
           <span>5-Minute UPI Holds · Direct Bank Settlement</span>
-          <span>₹1,499/mo Flat</span>
+          <span>0% Commission · Custom Plans</span>
         </div>
       </div>
     ),

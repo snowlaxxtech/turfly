@@ -6,6 +6,7 @@ import { OwnerConsolePeek } from '@/components/home/OwnerConsolePeek';
 import { HomePricingSavings } from '@/components/home/HomePricingSavings';
 import { WeeklySlotGrid } from '@/components/owner/WeeklySlotGrid';
 import { TimeBlockPriceGrid } from '@/components/owner/TimeBlockPriceGrid';
+import { BRAND_CONFIG } from '@/config/brand';
 import { getGuardContext } from '@/lib/auth/guards';
 import {
   businessPhoneHref,
@@ -47,7 +48,7 @@ const CAPABILITIES = [
   },
   {
     title: 'Direct Razorpay payouts or Pay at Venue',
-    body: 'Connect your Razorpay account for UPI, card, and netbanking payouts straight to your bank (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), or start right away with Pay at Venue.',
+    body: 'Connect your Razorpay account for UPI, card, and netbanking payouts straight to your bank (0% BookTurfly commission; custom partner rates discussed during onboarding), or start right away with Direct UPI ID / Pay at Venue.',
   },
   {
     title: 'Traffic channel tracking built in',
@@ -231,63 +232,65 @@ export default async function ForOwnersPage() {
               ))}
             </div>
 
-            <div className="mt-10 rounded-3xl border border-border bg-card p-6 sm:p-8">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
-                    Transparent multi-court pricing ladder
-                  </p>
-                  <h3 className="mt-1 font-display text-2xl font-bold tracking-[-0.02em] text-foreground">
-                    Scales cleanly from 1 court to a multi-city arena chain
-                  </h3>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  0% booking commission on every tier · Founding Tier-2/3 Annual Lock ₹11,988/yr (₹999/mo)
-                </p>
-              </div>
-              <div className="mt-6 grid gap-5 lg:grid-cols-3">
-                {PRICING_TIERS.map((tier) => (
-                  <div
-                    key={tier.id}
-                    className={`flex flex-col rounded-2xl border p-5 ${
-                      tier.highlight
-                        ? 'border-primary/40 bg-primary/[0.06]'
-                        : 'border-border bg-background'
-                    }`}
-                  >
-                    <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
-                      {tier.capacityLabel}
+            {BRAND_CONFIG.showPublicPricing ? (
+              <div className="mt-10 rounded-3xl border border-border bg-card p-6 sm:p-8">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">
+                      Transparent multi-court pricing ladder
                     </p>
-                    <p className="mt-1.5 font-display text-lg font-bold text-foreground">
-                      {tier.name}
-                    </p>
-                    <p className="mt-2 font-display text-3xl font-bold tabular-nums text-foreground">
-                      {tier.id === 'enterprise'
-                        ? `${formatInr(tier.monthlyPriceInr)}/mo+`
-                        : `${formatInr(tier.monthlyPriceInr)}/mo`}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {tier.id === 'enterprise'
-                        ? '₹2,499 + ₹500 per court above 9 · capped at ₹9,999/mo'
-                        : tier.annualPriceInr
-                          ? `or ${formatInr(tier.annualPriceInr)}/year (2 months free)`
-                          : tier.tagline}
-                    </p>
-                    <ul className="mt-4 space-y-2 border-t border-border pt-4">
-                      {tier.features.map((f) => (
-                        <li
-                          key={f}
-                          className="flex items-start gap-2 text-xs leading-5 text-muted-foreground"
-                        >
-                          <Check className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <h3 className="mt-1 font-display text-2xl font-bold tracking-[-0.02em] text-foreground">
+                      Scales cleanly from 1 court to a multi-city arena chain
+                    </h3>
                   </div>
-                ))}
+                  <p className="text-xs text-muted-foreground">
+                    0% booking commission on every tier · Founding Tier-2/3 Annual Lock ₹11,988/yr (₹999/mo)
+                  </p>
+                </div>
+                <div className="mt-6 grid gap-5 lg:grid-cols-3">
+                  {PRICING_TIERS.map((tier) => (
+                    <div
+                      key={tier.id}
+                      className={`flex flex-col rounded-2xl border p-5 ${
+                        tier.highlight
+                          ? 'border-primary/40 bg-primary/[0.06]'
+                          : 'border-border bg-background'
+                      }`}
+                    >
+                      <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-primary">
+                        {tier.capacityLabel}
+                      </p>
+                      <p className="mt-1.5 font-display text-lg font-bold text-foreground">
+                        {tier.name}
+                      </p>
+                      <p className="mt-2 font-display text-3xl font-bold tabular-nums text-foreground">
+                        {tier.id === 'enterprise'
+                          ? `${formatInr(tier.monthlyPriceInr)}/mo+`
+                          : `${formatInr(tier.monthlyPriceInr)}/mo`}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {tier.id === 'enterprise'
+                          ? '₹2,499 + ₹500 per court above 9 · capped at ₹9,999/mo'
+                          : tier.annualPriceInr
+                            ? `or ${formatInr(tier.annualPriceInr)}/year (2 months free)`
+                            : tier.tagline}
+                      </p>
+                      <ul className="mt-4 space-y-2 border-t border-border pt-4">
+                        {tier.features.map((f) => (
+                          <li
+                            key={f}
+                            className="flex items-start gap-2 text-xs leading-5 text-muted-foreground"
+                          >
+                            <Check className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
+                            <span>{f}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : null}
           </div>
         </section>
 

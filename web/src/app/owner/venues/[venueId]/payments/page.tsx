@@ -240,7 +240,7 @@ export default async function VenuePaymentsPage({
 
       <CashCard
         title="Online payment gateway"
-        description="Connect Razorpay Partner OAuth (0.8% + GST PG) or a Manual UPI ID so bookings settle directly to your bank account."
+        description="Connect Razorpay Partner OAuth (custom rates discussed on onboarding) or a Manual UPI ID so bookings settle directly to your bank account."
         action={
           <ButtonLink
             href={`/owner/venues/${venueId}/payments/setup`}

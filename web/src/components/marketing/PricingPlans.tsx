@@ -1,6 +1,7 @@
 import { ArrowRight, Check } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { ButtonLink } from '@/components/ui/Button';
+import { BRAND_CONFIG } from '@/config/brand';
 import {
   calculatePlanMonthlyInr,
   formatInr,
@@ -48,17 +49,25 @@ export function PricingPlans({ compact = false }: { compact?: boolean }) {
               </div>
 
               <div className="mt-5 flex items-baseline gap-1.5">
-                <span className="font-display text-4xl font-semibold tracking-[-0.04em] tabular-nums">
-                  {isEnterprise ? `${formatInr(enterprise10)}+` : formatInr(tier.monthlyPriceInr)}
-                </span>
-                <span
-                  className={cn(
-                    'text-xs',
-                    isFeatured ? 'text-white/65' : 'text-muted-foreground'
-                  )}
-                >
-                  / month
-                </span>
+                {BRAND_CONFIG.showPublicPricing ? (
+                  <>
+                    <span className="font-display text-4xl font-semibold tracking-[-0.04em] tabular-nums">
+                      {isEnterprise ? `${formatInr(enterprise10)}+` : formatInr(tier.monthlyPriceInr)}
+                    </span>
+                    <span
+                      className={cn(
+                        'text-xs',
+                        isFeatured ? 'text-white/65' : 'text-muted-foreground'
+                      )}
+                    >
+                      / month
+                    </span>
+                  </>
+                ) : (
+                  <span className="font-display text-2xl font-semibold tracking-[-0.03em]">
+                    Custom Quote
+                  </span>
+                )}
               </div>
 
               <p
@@ -67,11 +76,13 @@ export function PricingPlans({ compact = false }: { compact?: boolean }) {
                   isFeatured ? 'text-white/75' : 'text-muted-foreground'
                 )}
               >
-                {isEnterprise
-                  ? '₹2,499 + ₹500/court above 9 · capped at ₹9,999/mo (15% off annual)'
-                  : tier.annualPriceInr
-                    ? `Or ${formatInr(tier.annualPriceInr)}/year (2 months free)`
-                    : tier.tagline}
+                {BRAND_CONFIG.showPublicPricing
+                  ? isEnterprise
+                    ? '₹2,499 + ₹500/court above 9 · capped at ₹9,999/mo (15% off annual)'
+                    : tier.annualPriceInr
+                      ? `Or ${formatInr(tier.annualPriceInr)}/year (2 months free)`
+                      : tier.tagline
+                  : 'Custom rates discussed during onboarding (0% commission)'}
               </p>
 
               <ButtonLink

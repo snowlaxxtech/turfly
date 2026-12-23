@@ -8,7 +8,7 @@ import { SITE_CONFIG } from '@/lib/site-config';
 
 const TITLE = 'Turf Booking Software & Direct UPI FAQs';
 const DESCRIPTION =
-  'Answers on 0% commission direct bookings, 5-min UPI holds, Razorpay 0.8% + GST partner payouts, Pay at Venue, and custom turf domains.';
+  'Answers on 0% commission direct bookings, 5-min UPI holds, Razorpay custom partner payouts, Manual UPI ID, Pay at Venue, and custom turf domains.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -57,9 +57,9 @@ const FAQ_GROUPS: FaqGroup[] = [
     title: 'Payments and zero commission',
     items: [
       {
-        question: 'How does direct bank settlement and the 0.8% Razorpay fee work?',
+        question: 'How does direct bank settlement and the payment gateway fee work?',
         answer:
-          'Turf owners connect their own Razorpay merchant account via Technology Partner OAuth inside Settings so player UPI, card, and netbanking payments settle directly into their bank (T+1 or Instant). BookTurfly charges 0% booking commission; only the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard) applies on online transactions. Pay at Venue bookings have ₹0 gateway fee.',
+          'Turf owners connect their own Razorpay merchant account via Technology Partner OAuth (custom partner rates discussed during onboarding) or use Direct Manual UPI ID / Pay at Venue at ₹0 gateway fee. Player payments settle straight into your own bank, and BookTurfly always charges 0% booking commission.',
       },
       {
         question: 'How does Pay at Venue work?',
@@ -69,7 +69,7 @@ const FAQ_GROUPS: FaqGroup[] = [
       {
         question: 'How can turf owners avoid 15% marketplace commissions?',
         answer:
-          'BookTurfly charges a flat ₹1,499/month (or ₹11,999/year) Core Plan with 0% booking commission, plus an optional +₹299/month Growth Alerts add-on for automated post-match Google Review WhatsApp pings. Multi-turf chains and custom per-booking options are available via Custom Quote.',
+          'BookTurfly charges 0% booking commission on every slot. Custom software plans (flat or per-booking options for single turfs and multi-turf chains) are discussed directly during onboarding alongside optional Growth Alerts.',
       },
     ],
   },

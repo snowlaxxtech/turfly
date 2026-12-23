@@ -55,9 +55,9 @@ const PROVIDERS: {
   {
     id: 'RAZORPAY',
     title: 'Razorpay (Primary)',
-    badge: 'Primary · 0.8% PG',
+    badge: 'Primary · Partner PG',
     subtitle:
-      '0% BookTurfly commission. negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard) with direct bank settlement (T+1 / Instant).',
+      '0% BookTurfly commission with custom Razorpay partner rates discussed during onboarding and direct bank settlement (T+1 / Instant).',
   },
   {
     id: 'PHONEPE',
@@ -343,7 +343,7 @@ export function PaymentGatewaySelectorCard({
             Gateway Routing &amp; Direct UPI
           </h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            0% BookTurfly commission. Route player payments via PhonePe Payment Gateway (PG v2 - UPI Intent &amp; Dynamic QR) or Razorpay (0.8% + GST partner rate). Pay at Venue stays free anytime.
+            0% BookTurfly commission. Route player payments via Razorpay (custom partner rates discussed on onboarding). Pay at Venue stays free anytime.
           </p>
         </div>
 
@@ -357,7 +357,7 @@ export function PaymentGatewaySelectorCard({
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/35 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
             <ShieldCheck className="size-3.5" aria-hidden />
-            Primary: Razorpay (0.8% PG)
+            Primary: Razorpay (Custom Partner Rate)
           </span>
         )}
       </div>
@@ -935,7 +935,7 @@ export function PaymentGatewaySelectorCard({
           </div>
         ) : (
           <div className="rounded-xl border border-border bg-background/70 p-4 text-xs leading-5 text-muted-foreground">
-            Razorpay is active as your primary online gateway (UPI, cards, and netbanking at 0% BookTurfly commission and negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)). Complete or manage your Razorpay connection in the card above.
+            Razorpay is active as your primary online gateway (UPI, cards, and netbanking at 0% BookTurfly commission with custom partner rates discussed during onboarding). Complete or manage your Razorpay connection in the card above.
           </div>
         )}
 

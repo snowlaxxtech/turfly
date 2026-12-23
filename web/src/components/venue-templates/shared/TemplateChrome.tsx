@@ -23,6 +23,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { sportName } from '@/lib/domain';
+import { BRAND_CONFIG } from '@/config/brand';
 import { VenueSportsStrip } from '@/components/venue/VenueSportsStrip';
 import { formatIndianPhone, phoneHref } from '@/components/venue-site/section-props';
 import { resolveMapsHref } from '@/lib/maps';
@@ -776,7 +777,7 @@ export function VenueOptionalSections({
         </section>
       ) : null}
 
-      {data.reviews.length > 0 ? (
+      {BRAND_CONFIG.showPublicRatings && data.reviews.length > 0 ? (
         <section id="reviews" className="mx-auto max-w-6xl px-3.5 py-8 sm:px-6">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <div>

@@ -1661,7 +1661,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         ],
         bullets: [
           'Zero competitor ads: marketplaces list rival turfs right beneath your venue; `yourturf.bookturfly.in` displays only your courts and rates.',
-          'Direct UPI settlement: connect your venue [Razorpay merchant account](/blog/razorpay-direct-upi-settlement-indian-turf-owners) (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)) so money settles directly to your bank, or start immediately with Pay at Venue at ₹0 online fee.',
+          'Direct UPI settlement: connect your venue [Razorpay merchant account](/blog/razorpay-direct-upi-settlement-indian-turf-owners) (0% BookTurfly commission; custom partner rates discussed during onboarding) so money settles directly to your bank, or start immediately with a Manual UPI ID or Pay at Venue at ₹0 online fee.',
           'Unified front desk: online bookings, phone holds, and cash walk-ins stay locked on one live calendar with 5-minute holds.',
           'Zero penalty for tournaments: flat **₹1,499/month** (or **₹14,999/year**) means packed corporate weekends stay 100% yours.',
         ],

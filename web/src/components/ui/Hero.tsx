@@ -108,7 +108,7 @@ export function Hero({ inventory }: { inventory?: HeroInventory }) {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Timer className="size-3.5 text-primary" aria-hidden />
-              10 minute holds
+              5 minute holds
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CalendarCheck2 className="size-3.5 text-primary" aria-hidden />

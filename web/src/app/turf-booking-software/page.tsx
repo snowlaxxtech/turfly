@@ -68,7 +68,7 @@ const CORE_PILLARS = [
   {
     icon: ShieldCheck,
     title: 'Direct Razorpay bank payouts + Pay-at-Venue fallback',
-    body: 'Connect your Razorpay merchant account so online UPI and card funds settle straight to your bank at 0% BookTurfly commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), with automatic Pay-at-Venue fallback.',
+    body: 'Connect your Razorpay merchant account so online UPI and card funds settle straight to your bank at 0% BookTurfly commission (custom partner rates discussed during onboarding), or start right away with Direct UPI ID and automatic Pay-at-Venue fallback.',
   },
   {
     icon: Clock3,

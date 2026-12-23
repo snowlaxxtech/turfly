@@ -172,7 +172,7 @@ export function RazorpayOnboardingCard({
               {optionalBadge ? <Badge variant="secondary">Optional - do now or later</Badge> : null}
             </div>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-              0% BookTurfly commission. Receive player UPI, card, and netbanking payouts directly into your bank (T+1 / Instant; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).
+              0% BookTurfly commission. Receive player UPI, card, and netbanking payouts directly into your bank (T+1 / Instant) with custom partner rates discussed during onboarding.
             </p>
           </div>
         </div>

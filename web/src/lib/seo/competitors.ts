@@ -130,7 +130,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     whereBookTurflyFits: [
       'Turning Google Business Profile, Instagram bio, and WhatsApp repeat captains into 0% commission direct bookings.',
       'Running your own branded site (yourturf.bookturfly.in or a custom domain) with zero rival venues shown beside your courts.',
-      'Keeping direct bank payouts via your own Razorpay account (0% BookTurfly fee; negotiated 0.8% + GST Razorpay partner rate; ₹0 Pay at Venue).',
+      'Keeping direct bank payouts via your own Razorpay account (0% BookTurfly fee; custom partner rates discussed during onboarding; ₹0 Pay at Venue).',
       'Preventing Friday-night clashes with 5-minute Postgres holds, multi-court rules, and a caretaker walk-in cash register.',
     ],
     comparisonRows: [
@@ -220,7 +220,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         aspect: 'Payment gateway fee',
         competitor: 'Bundled or deducted per partner settlement terms',
-        bookturfly: 'negotiated 0.8% + GST Razorpay partner rate on online checkout (0% BookTurfly markup); ₹0 on Pay at Venue',
+        bookturfly: 'Custom Razorpay partner rates discussed during onboarding (0% BookTurfly markup); ₹0 on Direct UPI ID & Pay at Venue',
       },
       {
         aspect: 'Lock-in or venue exclusivity',
@@ -274,7 +274,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'Are there any hidden payment gateway markups on BookTurfly?',
         answer:
-          'No. BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card checkouts go through your connected Razorpay merchant account at the negotiated 0.8% + GST Razorpay partner rate, and Pay at Venue carries ₹0 online fee.',
+          'No. BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card checkouts go through your connected Razorpay merchant account at custom partner rates discussed during onboarding, and Direct UPI ID / Pay at Venue carries ₹0 online fee.',
       },
     ],
     pricingFaqs: [
@@ -421,7 +421,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
         title: 'Gateway vs platform fees',
         tag: 'Clean separation',
         detail:
-          'BookTurfly separates software (₹1,499/mo flat, 0% commission) from payment processing (negotiated 0.8% + GST Razorpay partner rate on online checkouts, ₹0 for Pay at Venue).',
+          'BookTurfly separates software (₹1,499/mo flat, 0% commission) from payment processing (custom Razorpay partner rates discussed during onboarding, ₹0 for Direct UPI ID & Pay at Venue).',
       },
     ],
     volumeScenarios: [
@@ -443,7 +443,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         aspect: 'Online payment settlement',
         competitor: 'Marketplace settlement schedule per partner contract',
-        bookturfly: 'Direct bank payout via your Razorpay merchant account (negotiated 0.8% + GST partner rate) or free Pay at Venue',
+        bookturfly: 'Direct bank payout via your Razorpay merchant account (custom partner rates discussed on onboarding) or free Pay at Venue',
       },
       {
         aspect: 'Contract flexibility',
@@ -514,7 +514,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'Are Razorpay gateway fees separate from BookTurfly ₹1,499/month?',
         answer:
-          'Yes, transparently separated: BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card transactions processed through your Razorpay merchant account carry the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard). Pay at Venue has ₹0 online fee.',
+          'Yes, transparently separated: BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card transactions processed through your Razorpay merchant account carry custom partner rates discussed during onboarding. Direct UPI ID & Pay at Venue have ₹0 online fee.',
       },
       {
         question: 'Does BookTurfly charge more when I add a second court or floodlight rates?',
@@ -574,7 +574,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     whereBookTurflyFits: [
       'Turning Google Maps searchers, Instagram followers, and regular WhatsApp groups into 0% commission direct bookings.',
       'Running one live Postgres calendar across online UPI slots, phone holds, walk-ins, combined 5v5/7v7 pitches, and caretaker cash handovers.',
-      'Direct Razorpay settlement to your own bank account (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate vs 2.0% + GST published standard).',
+      'Direct Razorpay settlement to your own bank account (0% BookTurfly commission; custom partner rates discussed during onboarding).',
     ],
     comparisonRows: [
       {
@@ -693,7 +693,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'Are online gateway charges included in BookTurfly ₹1,499/month?',
         answer:
-          'BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card transactions through your own Razorpay merchant account carry the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard). Pay at Venue has ₹0 gateway cost.',
+          'BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card transactions through your own Razorpay merchant account carry custom partner rates discussed during onboarding. Direct UPI ID & Pay at Venue have ₹0 gateway cost.',
       },
       {
         question: 'What does BookTurfly cost if I run 4 to 9 courts or multiple venues?',
@@ -846,7 +846,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'What are the online UPI payment charges?',
         answer:
-          'Pay at Venue has ₹0 online fee. Direct Razorpay OAuth carries the negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard) settled straight to your bank.',
+          'Pay at Venue and Direct UPI ID have ₹0 online fee. Direct Razorpay OAuth carries custom partner rates discussed during onboarding settled straight to your bank.',
       },
       {
         question: 'Is there an annual discount or Founding Tier-2/3 plan?',
@@ -865,7 +865,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     vsHeadlinePrefix: 'BookTurfly vs Turf Captain: ',
     vsHeadlineItalic: 'direct slots & cash control.',
     vsDescription:
-      'Compare Turf Captain vs BookTurfly: 5-min UPI slot holds, 8 turf templates, 0.8% negotiated Razorpay UPI, and caretaker cash handovers.',
+      'Compare Turf Captain vs BookTurfly: 5-min UPI slot holds, 8 turf templates, custom-rate Razorpay UPI & Direct UPI ID, and caretaker cash handovers.',
     vsKeywords: [
       'BookTurfly vs Turf Captain',
       'Turf Captain alternative India',
@@ -911,7 +911,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         feature: 'Payment gateway economics',
         competitor: 'Standard gateway onboarding',
-        bookturfly: '2-minute Razorpay OAuth with negotiated 0.8% + GST partner rate (vs 2.0% + GST standard) + Pay at Venue',
+        bookturfly: '2-minute Razorpay OAuth with custom partner rates discussed on onboarding + Direct UPI ID + Pay at Venue',
       },
       {
         feature: 'Caretaker cash anti-leakage',
@@ -984,7 +984,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'What is the payment gateway fee for online UPI?',
         answer:
-          'BookTurfly takes 0% commission. Razorpay OAuth carries our negotiated 0.8% + GST partner rate (vs 2.0% + GST published standard), and Pay at Venue is always ₹0.',
+          'BookTurfly takes 0% commission. Razorpay OAuth carries custom partner rates discussed during onboarding, while Direct UPI ID & Pay at Venue are ₹0.',
       },
       {
         question: 'How fast can we switch from spreadsheets to BookTurfly?',
@@ -1024,7 +1024,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     defaultAverage: 1200,
     defaultCommission: 10,
     vsHeroSummary:
-      'Both platforms help Indian turfs take direct bookings without marketplace commissions. BookTurfly goes deeper on Postgres double-booking safety (5-minute active holds + combined 5v5/7v7 court locking), negotiated 0.8% + GST Razorpay partner UPI, 1-tap monsoon rain credits, and caretaker cash handover accountability.',
+      'Both platforms help Indian turfs take direct bookings without marketplace commissions. BookTurfly goes deeper on Postgres double-booking safety (5-minute active holds + combined 5v5/7v7 court locking), Razorpay Technology Partner OAuth & ₹0-fee Direct UPI ID, 1-tap monsoon rain credits, and caretaker cash handover accountability.',
     pricingHeroSummary:
       'Transparent monotonic tiers starting at ₹1,499/month (₹11,988/yr Founding Tier-2/3 lock) with zero booking commission.',
     whereCompetitorFits: [
@@ -1049,7 +1049,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         feature: 'Checkout & UPI hold protection',
         competitor: 'Direct checkout flow',
-        bookturfly: '3-tap thumb-zone mobile flow + 5-minute active hold (+2 min uncontested extension) + negotiated 0.8% + GST Razorpay partner rate',
+        bookturfly: '3-tap thumb-zone mobile flow + 5-minute active hold (+2 min uncontested extension) + custom Razorpay partner rates discussed on onboarding',
       },
       {
         feature: 'Monsoon rain pause & squad growth',
@@ -1077,7 +1077,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         aspect: 'Payment gateway rate',
         competitor: 'Standard published gateway fee (~2.0% + GST unless self-negotiated)',
-        bookturfly: 'Negotiated 0.8% + GST Razorpay partner rate via 2-min OAuth + ₹0 Pay at Venue',
+        bookturfly: 'Custom Razorpay partner rates discussed during onboarding via 2-min OAuth + ₹0 Direct UPI ID & Pay at Venue',
       },
     ],
     migrationSteps: [
@@ -1122,7 +1122,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'Are Razorpay gateway rates negotiated lower for BookTurfly venues?',
         answer:
-          'Yes. Venues connecting through BookTurfly Razorpay Technology Partner OAuth receive the negotiated 0.8% + GST partner rate (vs 2.0% + GST published standard), with 0% BookTurfly markup.',
+          'Yes. Venues connecting through BookTurfly Razorpay Technology Partner OAuth get custom partner rates discussed during onboarding with 0% BookTurfly markup, or can accept Direct UPI ID & Pay at Venue at ₹0 fee.',
       },
       {
         question: 'Can I cancel without lock-in and export my customer list?',

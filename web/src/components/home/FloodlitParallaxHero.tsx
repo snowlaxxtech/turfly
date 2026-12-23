@@ -108,7 +108,9 @@ export function FloodlitParallaxHero({ monthlyPrice }: FloodlitParallaxHeroProps
         <div className="text-center lg:text-left">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0A1426]/80 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 backdrop-blur-md">
             <span className="size-2 rounded-full bg-[#24C760]" aria-hidden />
-            {monthlyPrice}/month flat · 0% booking commission
+            {BRAND_CONFIG.showPublicPricing
+              ? `${monthlyPrice}/month flat · 0% booking commission`
+              : 'Custom rates on onboarding · 0% booking commission'}
           </span>
 
           <h1 className="mt-4 font-display text-[2rem] font-semibold leading-[1.08] tracking-[-0.035em] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)] min-[375px]:text-[2.25rem] sm:text-5xl lg:text-[3.4rem]">

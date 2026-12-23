@@ -77,7 +77,7 @@ export function RazorpayConnectCard({
           <p className="mt-1.5 max-w-xl text-xs leading-5 text-muted-foreground">
             Connect your own Razorpay account via OAuth. Every slot booking (30-40% advance or full amount)
             collects via UPI Intent, Dynamic UPI QR, or cards and settles directly into your bank (T+1 / Instant)
-            at 0% BookTurfly commission (negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).
+            at 0% BookTurfly commission with custom partner rates discussed during onboarding.
           </p>
         </div>
 

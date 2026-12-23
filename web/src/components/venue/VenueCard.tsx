@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight, MapPin, ShieldCheck, Star } from 'lucide-react';
+import { BRAND_CONFIG } from '@/config/brand';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 import { titleCase } from '@/lib/utils';
 
@@ -75,10 +76,12 @@ export function VenueCard({
           ) : (
             <span />
           )}
-          <span className="inline-flex items-center gap-1 rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-semibold text-white">
-            <Star className="size-3 fill-[#d7f23a] text-[#d7f23a]" aria-hidden />
-            {v.review_count && v.review_count > 0 ? Number(v.rating).toFixed(1) : 'New'}
-          </span>
+          {BRAND_CONFIG.showPublicRatings ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-semibold text-white">
+              <Star className="size-3 fill-[#d7f23a] text-[#d7f23a]" aria-hidden />
+              {v.review_count && v.review_count > 0 ? Number(v.rating).toFixed(1) : 'New'}
+            </span>
+          ) : null}
         </div>
 
         <span className="absolute bottom-3 left-4 inline-flex items-center gap-1 text-[11px] font-medium text-white/85">

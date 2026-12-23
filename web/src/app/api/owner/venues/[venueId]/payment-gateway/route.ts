@@ -161,7 +161,7 @@ export async function POST(
       ok: true,
       verified: Boolean(rzpRow),
       message: rzpRow
-        ? 'Razorpay is verified and active as your primary online payment gateway (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)).'
+        ? 'Razorpay is verified and active as your primary online payment gateway (0% BookTurfly commission; custom partner rates apply).'
         : 'Razorpay selected. Click Connect with Razorpay above to link your Razorpay merchant account.',
       summary,
     });

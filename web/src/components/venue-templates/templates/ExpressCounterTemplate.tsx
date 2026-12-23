@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Camera, Moon, ShieldCheck, Star, Sun, Sunset, Zap } from 'lucide-react';
+import { BRAND_CONFIG } from '@/config/brand';
 import { sportName } from '@/lib/domain';
 import { SquadSplitCard } from '@/components/booking/SquadSplitCard';
 import { VENUE_ARCHETYPES, contrastTextForHex } from '@/lib/venue-templates/archetypes';
@@ -67,7 +68,7 @@ export function ExpressCounterTemplate({ data }: { data: VenueTemplateData }) {
                     <ShieldCheck className="size-3" aria-hidden /> Verified
                   </span>
                 ) : null}
-                {Number(data.rating || 0) > 0 ? (
+                {BRAND_CONFIG.showPublicRatings && Number(data.rating || 0) > 0 ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-700">
                     <Star className="size-3 fill-amber-400 text-amber-400" aria-hidden />
                     {Number(data.rating).toFixed(1)}

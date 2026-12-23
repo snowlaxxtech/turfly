@@ -530,7 +530,7 @@ export function InteractiveOwnerConsoleDemo() {
           <section className="flex flex-col items-start justify-between gap-4 rounded-2xl bg-[#0B3D2E] p-5 text-white sm:flex-row sm:items-center sm:p-6">
             <div>
               <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#4ADE80]">
-                <IndianRupee className="size-3" aria-hidden /> ₹1,499/mo flat · 0% commission · Live in 2-3 hours
+                <IndianRupee className="size-3" aria-hidden /> Custom rates on onboarding · 0% commission · Live in 2-3 hours
               </p>
               <h2 className="mt-1 font-display text-lg font-bold sm:text-xl">
                 Want this live for {displayName}?

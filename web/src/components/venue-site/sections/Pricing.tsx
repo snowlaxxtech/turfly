@@ -94,7 +94,7 @@ export function PricingSection(context: VenueSectionContext) {
                 </li>
                 <li className="flex gap-2.5">
                   <Clock3 className="mt-1 size-4 shrink-0 text-primary" aria-hidden />
-                  Holds last 10 minutes before the slot is released.
+                  Holds last 5 minutes before the slot is released.
                 </li>
               </ul>
 

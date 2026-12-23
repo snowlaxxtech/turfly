@@ -2,11 +2,13 @@
 
 import * as React from 'react';
 import { Lock, Plus, Trash2 } from 'lucide-react';
+import { SportMultiSelector } from '@/components/owner/SportMultiSelector';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/input';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
+import { sportName } from '@/lib/domain';
 import { cn } from '@/lib/utils';
-import { DAYS, SPORTS, SPORT_LABELS } from './constants';
+import { DAYS, FEATURED_SPORT_SLUGS, SPORTS, SPORT_LABELS } from './constants';
 import { FieldLabel, FormSection, Select } from './field-kit';
 import type { OnboardingData } from './types';
 
@@ -30,6 +32,13 @@ export function CourtsPricingStep({
       const exists = prev.sports.includes(sport);
       return { ...prev, sports: exists ? prev.sports.filter((item) => item !== sport) : [...prev.sports, sport] };
     });
+  };
+
+  const addCustomSport = (slug: string) => {
+    setData((prev) => ({
+      ...prev,
+      sports: prev.sports.includes(slug) ? prev.sports : [...prev.sports, slug],
+    }));
   };
 
   const updateCourt = (index: number, patch: Record<string, any>) => {
@@ -70,7 +79,9 @@ export function CourtsPricingStep({
   const [defaultOpen, setDefaultOpen] = React.useState(data.hours[0]?.open || '06:00');
   const [defaultClose, setDefaultClose] = React.useState(data.hours[0]?.close || '23:00');
   const [pricingTab, setPricingTab] = React.useState<'weekday' | 'weekend' | 'custom'>('weekday');
-  const sportOptions = data.sports.length ? data.sports : SPORTS.map(([value]) => value);
+  const sportOptions = data.sports.length
+    ? data.sports
+    : SPORTS.filter(([slug]) => FEATURED_SPORT_SLUGS.has(slug)).map(([value]) => value);
   const paymentPolicy = data.policies.payment_policy || 'pay_at_venue';
 
   const paymentOptions = [
@@ -97,30 +108,16 @@ export function CourtsPricingStep({
         id="operations-sports"
         eyebrow="What players can book"
         title="Sports and courts"
-        description="Add each playing space once. A court can be indoor or outdoor and can have its own session length."
+        description="Add each playing space once. A court can support multiple sports, indoor or outdoor play, and custom sports."
       >
         <div id="sports" tabIndex={-1} className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <FieldLabel required>Sports offered</FieldLabel>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {SPORTS.map(([slug, label]) => {
-              const on = data.sports.includes(slug);
-              return (
-                <button
-                  key={slug}
-                  type="button"
-                  onClick={() => toggleSport(slug)}
-                  aria-pressed={on}
-                  className={cn(
-                    'min-h-11 rounded-full border px-3 py-2 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                    on
-                      ? 'border-primary bg-primary text-primary-foreground'
-                      : 'border-border text-muted-foreground hover:border-primary/40',
-                  )}
-                >
-                  {label}
-                </button>
-              );
-            })}
+          <div className="mt-2">
+            <SportMultiSelector
+              selectedSports={data.sports}
+              onToggleSport={toggleSport}
+              onAddCustomSport={addCustomSport}
+            />
           </div>
         </div>
 
@@ -198,7 +195,7 @@ export function CourtsPricingStep({
                               : 'border-border bg-card text-muted-foreground hover:border-primary/40',
                           )}
                         >
-                          {SPORT_LABELS[sport] || sport}
+                          {SPORT_LABELS[sport] || sportName(sport)}
                         </button>
                       );
                     })}

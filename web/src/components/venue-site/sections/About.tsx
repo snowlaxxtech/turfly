@@ -1,4 +1,5 @@
 import { BadgeCheck, CalendarCheck2, MapPin, Star } from 'lucide-react';
+import { BRAND_CONFIG } from '@/config/brand';
 import { Badge } from '@/components/ui/badge';
 import { sportName } from '@/lib/domain';
 import type { VenueSectionContext } from '../section-props';
@@ -112,7 +113,7 @@ export function AboutSection(context: VenueSectionContext) {
                     Verified venue
                   </Badge>
                 ) : null}
-                {venue.reviewCount > 0 ? (
+                {BRAND_CONFIG.showPublicRatings && venue.reviewCount > 0 ? (
                   <Badge variant="secondary">
                     <Star className="size-3 fill-current" aria-hidden />
                     {Number(venue.rating).toFixed(1)} / 5

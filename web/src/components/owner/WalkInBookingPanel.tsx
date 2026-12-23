@@ -7,6 +7,7 @@ import { createWalkInBooking } from '@/app/owner/venue-actions';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/input';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
+import { sportName } from '@/lib/domain';
 import { fetchSlots, type Slot } from '@/lib/client/slots';
 
 export interface WalkInCourt {
@@ -270,7 +271,7 @@ export function WalkInBookingPanel({
                     {loading ? 'Loading live slots...' : selectedSlot ? `${selectedSlot.start_time} to ${selectedSlot.end_time}` : 'No free slot selected'}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {courts.find((court) => court.id === courtId)?.name || 'Court'} | {sport || 'sport'}
+                    {courts.find((court) => court.id === courtId)?.name || 'Court'} | {sport ? sportName(sport) : 'sport'}
                   </p>
                 </div>
                 <p className="text-right">

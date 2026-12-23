@@ -1,4 +1,5 @@
 import { BadgeCheck, Star } from 'lucide-react';
+import { BRAND_CONFIG } from '@/config/brand';
 import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/utils';
 import type { VenueSectionContext } from '../section-props';
@@ -29,7 +30,7 @@ function Stars({ rating, className }: { rating: number; className?: string }) {
 }
 
 export function ReviewsSection({ venue, reviews }: VenueSectionContext) {
-  const latest = reviews.slice(0, 6);
+  const latest = BRAND_CONFIG.showPublicRatings ? reviews.slice(0, 6) : [];
 
   return (
     <section
@@ -44,7 +45,7 @@ export function ReviewsSection({ venue, reviews }: VenueSectionContext) {
           title="Reviews"
           description="Feedback from players. Reviews appear after a completed booking."
           action={
-            venue.reviewCount > 0 ? (
+            BRAND_CONFIG.showPublicRatings && venue.reviewCount > 0 ? (
               <span className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground">
                 <Star className="size-4 fill-lime-400 text-lime-400" aria-hidden />
                 {Number(venue.rating).toFixed(1)}
@@ -90,7 +91,9 @@ export function ReviewsSection({ venue, reviews }: VenueSectionContext) {
                           </p>
                         </div>
                       </div>
-                      <Stars rating={review.rating} className="shrink-0" />
+                      {BRAND_CONFIG.showPublicRatings ? (
+                        <Stars rating={review.rating} className="shrink-0" />
+                      ) : null}
                     </div>
 
                     {review.verifiedBooking ? (

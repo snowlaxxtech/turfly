@@ -55,7 +55,7 @@ const PRINCIPLES = [
   },
   {
     title: 'Direct payouts to your bank',
-    body: 'Connect your own Razorpay merchant account for direct UPI and card payouts (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), or run with Pay at Venue anytime.',
+    body: 'Connect your own Razorpay merchant account for direct UPI and card payouts (0% BookTurfly commission; custom partner rates discussed during onboarding), or run with Direct UPI ID / Pay at Venue anytime.',
   },
   {
     title: 'Private player data stays private',

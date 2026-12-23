@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { fetchSlots, type Slot } from '@/lib/client/slots';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
+import { sportName } from '@/lib/domain';
 import { RainPausePanel } from '@/components/owner/RainPausePanel';
 import { WeeklySlotGrid, type WeeklyGridCellData } from '@/components/owner/WeeklySlotGrid';
 
@@ -1007,8 +1008,8 @@ function ManualBookingForm({
         </Field>
         <Field label="Sport">
           <select id="sport_slug" name="sport_slug" className={cls} required>
-            {(activeCourt?.supported_sports || ['football']).map((s) => (
-              <option key={s} value={s}>{s}</option>
+            {(activeCourt?.supported_sports || ['football-5']).map((s) => (
+              <option key={s} value={s}>{sportName(s)}</option>
             ))}
           </select>
         </Field>

@@ -83,15 +83,13 @@ function formatCityHubName(slug: string): string {
 }
 
 function directAnswersSection(appUrl: string): string {
-  const monthly = formatInr(SITE_CONFIG.pricePerMonth);
-  const annual = formatInr(SITE_CONFIG.annualPrice);
   const slotRate = formatInr(1000);
   return [
     '## Direct answers (AEO)',
     `- What is BookTurfly? BookTurfly is a zero-commission turf operating system and direct booking website platform for sports venue owners in India, built by ${SITE_CONFIG.founderName} (${SITE_CONFIG.founderRole}).`,
-    `- How much does BookTurfly cost vs 10-15% marketplace commissions? BookTurfly charges a flat ${monthly}/month (or ${annual}/year with ${SITE_CONFIG.annualFreeMonths} months free) and ${SITE_CONFIG.commissionPercent}% booking commission, instead of 10% to 15% per-booking marketplace commissions.`,
-    `- When does flat-fee turf booking software break even? At ${slotRate} per slot against a 10% commission, 15 direct bookings per month covers the ${monthly}/month plan (10 bookings per month against a 15% commission). Every booking beyond break-even stays 100% with the venue.`,
-    '- How do online payments and UPI settlement work? Pay at venue is always available by default at zero gateway fee. Venues enabling online payments connect Razorpay Technology Partner OAuth (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate (vs 2.0% + GST published standard)), settling directly into the venue bank account (T+1 or instant) with automatic Pay-at-Venue fallback.',
+    `- How much does BookTurfly cost vs 10-15% marketplace commissions? BookTurfly charges ${SITE_CONFIG.commissionPercent}% booking commission and offers custom software plans discussed during onboarding, instead of 10% to 15% per-booking marketplace commissions.`,
+    `- When does flat-fee turf booking software break even? At ${slotRate} per slot against a 10% commission, just 15 direct bookings per month typically covers a flat subscription plan (10 bookings per month against a 15% commission), and every booking beyond break-even stays 100% with the venue.`,
+    '- How do online payments and UPI settlement work? Pay at venue and Direct Manual UPI are available at zero gateway fee. Venues enabling automated gateway checkout connect Razorpay Technology Partner OAuth (0% BookTurfly commission; custom partner rates discussed during onboarding), settling directly into the venue bank account (T+1 or instant) with automatic Pay-at-Venue fallback.',
     '- How does BookTurfly prevent double bookings? Inventory lives in Postgres with 5-minute atomic slot holds (plus a conditional +2 minute extension when uncontested), 6-minute UPI payment release windows, combined-pitch locking (5v5+5v5 to 7v7), and exclusion constraints so two players cannot book the same court and time window.',
     `- Who runs BookTurfly? ${SITE_CONFIG.founderName}, ${SITE_CONFIG.founderRole} (${absoluteUrl(appUrl, '/authors/bookturfly-team')}).`,
     `- Core owner resources: ${absoluteUrl(appUrl, '/turf-booking-software')} (${PROGRAMMATIC_CITY_SLUGS.length} Indian city hubs), ${absoluteUrl(appUrl, '/box-cricket-booking-software')}, ${absoluteUrl(appUrl, '/blog')} (owner playbooks), ${absoluteUrl(appUrl, '/compare/commission-vs-flat-fee')}, ${absoluteUrl(appUrl, '/vs/playo')}, ${absoluteUrl(appUrl, '/vs/hudle')}, ${absoluteUrl(appUrl, '/vs/district-play')}, ${absoluteUrl(appUrl, '/playo-pricing')}, ${absoluteUrl(appUrl, '/hudle-pricing')}, ${absoluteUrl(appUrl, '/district-play-pricing')}, and ${absoluteUrl(appUrl, '/tools')}.`,

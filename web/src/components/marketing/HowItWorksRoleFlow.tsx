@@ -15,7 +15,7 @@ const OWNER_STEPS = [
   {
     step: 'Step 2 · 2 min OAuth',
     title: 'Connect direct UPI payouts',
-    body: 'Link your Razorpay merchant account with OAuth (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate vs 2.0% + GST published standard). KYC runs in parallel while you accept bookings.',
+    body: 'Link your Razorpay merchant account with OAuth (0% BookTurfly commission; custom partner rates discussed during onboarding) or add your Direct UPI ID. KYC runs in parallel while you accept bookings.',
   },
   {
     step: 'Step 3 · Every night',

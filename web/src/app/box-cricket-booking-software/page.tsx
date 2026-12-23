@@ -96,7 +96,7 @@ const FAQS = [
   {
     question: 'Can players pay a 35% advance online and the rest at the gate?',
     answer:
-      'Yes. Connect Razorpay OAuth in 2 minutes (0% BookTurfly commission; negotiated 0.8% + GST Razorpay partner rate vs 2.0% + GST published standard) to collect 35% online advance, then collect the remaining 65% via amount-locked UPI QR or logged desk cash at arrival.',
+      'Yes. Connect Razorpay OAuth in 2 minutes (0% BookTurfly commission; custom partner rates discussed during onboarding) or your Manual UPI ID to collect a 35% online advance, then collect the remaining 65% via amount-locked UPI QR or logged desk cash at arrival.',
   },
 ];
 

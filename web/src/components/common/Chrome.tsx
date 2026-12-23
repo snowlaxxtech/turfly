@@ -41,6 +41,7 @@ import { getDictionary, type Locale } from '@/i18n';
 import { LOCALE_COOKIE, isLocale } from '@/i18n/config';
 import { signOut } from '@/app/auth/auth-actions';
 import { WhatsAppActionButton } from '@/components/common/WhatsAppAction';
+import { BRAND_CONFIG } from '@/config/brand';
 import { businessEmailHref, businessPhoneHref, SITE_CONFIG, whatsappHref } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
@@ -74,7 +75,7 @@ export function TurflyLogo({ className, compact = false, light = false }: { clas
 
 const DESKTOP_NAV = [
   { href: '/#live-preview', label: 'Live Demo', icon: Smartphone },
-  { href: '/#pricing', label: 'Pricing', icon: IndianRupee },
+  ...(BRAND_CONFIG.showPublicPricing ? [{ href: '/#pricing', label: 'Pricing', icon: IndianRupee }] : []),
   { href: '/tools', label: 'Free Tools', icon: Wrench },
 ] as const;
 
