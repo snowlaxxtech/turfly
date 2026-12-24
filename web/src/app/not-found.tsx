@@ -1,9 +1,10 @@
-import Link from 'next/link';
 import { Compass, MapPin } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/Button';
+import { BRAND_CONFIG } from '@/config/brand';
 import { cn } from '@/lib/utils';
 
 export default function NotFound() {
+  const mainOrigin = BRAND_CONFIG.url.replace(/\/+$/, '');
   return (
     <div className="grid min-h-screen place-items-center bg-background px-4">
       <div className="w-full max-w-lg text-center">
@@ -18,9 +19,15 @@ export default function NotFound() {
           The link is broken, or the page has moved. Draft and pending venue pages are intentionally hidden from the public.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
-          <Link href="/for-owners" className={cn(buttonVariants({ variant: 'premium', size: 'lg' }))}>Get your turf online</Link>
-          <Link href="/for-players" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}><Compass /> For players</Link>
-          <Link href="/" className={cn(buttonVariants({ variant: 'ghost', size: 'lg' }))}>Home</Link>
+          <a href={`${mainOrigin}/for-owners`} className={cn(buttonVariants({ variant: 'premium', size: 'lg' }))}>
+            Get your turf online
+          </a>
+          <a href={`${mainOrigin}/for-players`} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}>
+            <Compass /> For players
+          </a>
+          <a href={`${mainOrigin}/`} className={cn(buttonVariants({ variant: 'ghost', size: 'lg' }))}>
+            Home
+          </a>
         </div>
       </div>
     </div>

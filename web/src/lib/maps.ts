@@ -79,3 +79,30 @@ export function formatAddressLines(location: VenueMapLocation | null | undefined
   if (tail) lines.push(tail);
   return lines;
 }
+
+/**
+ * Zero-cost unlimited Google Maps iframe embed URL (no metered API key exposed
+ * in public browser HTML). Supports Roadmap (`m`) and Satellite (`k`) views.
+ */
+export function resolveGoogleMapsEmbedUrl(
+  location: VenueMapLocation | null | undefined,
+  mapType: 'roadmap' | 'satellite' = 'roadmap'
+): string | null {
+  if (!location) return null;
+  const point = coordinates(location);
+  const queryText = [location.name, location.address, location.city]
+    .map((part) => (part || '').trim())
+    .filter(Boolean)
+    .join(', ');
+
+  let q: string | null = null;
+  if (point && !(point.lat === 0 && point.lng === 0)) {
+    q = `${point.lat},${point.lng}`;
+  } else if (queryText) {
+    q = queryText;
+  }
+  if (!q) return null;
+
+  const t = mapType === 'satellite' ? 'k' : 'm';
+  return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=${t}&z=16&ie=UTF8&iwloc=B&output=embed`;
+}

@@ -36,6 +36,11 @@ web/.vercel/
 .aistudio/
 .screenshots/
 web/.screenshots/
+sales_marketing/
+Sales_marketing/
+web/sales_marketing/
+Sales_marketing.zip
+sales_marketing.zip
 
 # Local captures / logs
 /*.png

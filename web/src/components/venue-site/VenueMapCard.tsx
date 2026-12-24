@@ -1,17 +1,8 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import * as React from 'react';
-import { Check, Copy, MapPin, Navigation } from 'lucide-react';
-
-const VenueMapPreview = dynamic(() => import('./VenueMapPreview'), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-full items-center justify-center bg-muted/60">
-      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Loading map</p>
-    </div>
-  ),
-});
+import { Check, Copy, Layers, MapPin, Navigation } from 'lucide-react';
+import { resolveGoogleMapsEmbedUrl } from '@/lib/maps';
 
 function hasCoordinates(lat: number | null | undefined, lng: number | null | undefined): boolean {
   if (typeof lat !== 'number' || typeof lng !== 'number') return false;
@@ -34,8 +25,23 @@ export function VenueMapCard({
   lng?: number | null;
 }) {
   const [copied, setCopied] = React.useState(false);
+  const [mapType, setMapType] = React.useState<'roadmap' | 'satellite'>('roadmap');
   const coordinates = hasCoordinates(lat, lng);
   const address = addressLines.join(', ');
+
+  const embedUrl = React.useMemo(
+    () =>
+      resolveGoogleMapsEmbedUrl(
+        {
+          name: venueName,
+          address: address || null,
+          lat: coordinates ? lat : null,
+          lng: coordinates ? lng : null,
+        },
+        mapType
+      ),
+    [venueName, address, coordinates, lat, lng, mapType]
+  );
 
   const copyAddress = async () => {
     if (!address) return;
@@ -50,9 +56,16 @@ export function VenueMapCard({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="relative h-48 w-full bg-secondary sm:h-56">
-        {coordinates && typeof lat === 'number' && typeof lng === 'number' ? (
-          <VenueMapPreview lat={lat} lng={lng} label={venueName} />
+      <div className="relative h-64 w-full bg-secondary sm:h-72">
+        {embedUrl ? (
+          <iframe
+            title={`Google Map for ${venueName}`}
+            src={embedUrl}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+            className="h-full w-full border-0"
+          />
         ) : (
           <div
             aria-hidden
@@ -63,10 +76,25 @@ export function VenueMapCard({
             }}
           />
         )}
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card/95 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur">
-          <MapPin className="size-3.5 text-primary" aria-hidden />
-          {coordinates ? 'Map preview' : 'Location card'}
-        </span>
+
+        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+          <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-card/95 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur">
+            <MapPin className="size-3.5 text-primary" aria-hidden />
+            {coordinates ? 'Google Maps · Exact pin' : 'Google Maps'}
+          </span>
+
+          {embedUrl ? (
+            <button
+              type="button"
+              onClick={() => setMapType((prev) => (prev === 'roadmap' ? 'satellite' : 'roadmap'))}
+              className="pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card/95 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              aria-label={mapType === 'roadmap' ? 'Switch to Satellite view' : 'Switch to Map view'}
+            >
+              <Layers className="size-3.5 text-primary" aria-hidden />
+              {mapType === 'roadmap' ? 'Satellite view' : 'Map view'}
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <div className="p-4">
@@ -104,9 +132,6 @@ export function VenueMapCard({
             {copied ? 'Address copied' : 'Copy address'}
           </button>
         </div>
-        <p className="mt-2 text-[10px] leading-4 text-muted-foreground">
-          The map uses OpenStreetMap. Route details open in Google Maps.
-        </p>
       </div>
     </div>
   );
