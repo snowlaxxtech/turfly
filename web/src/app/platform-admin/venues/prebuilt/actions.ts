@@ -266,6 +266,8 @@ export async function createPrebuiltTurfAction(
   let emailSent = false;
   if (invitedEmail && invitedEmail.includes('@')) {
     const emailRes = await sendTransactionalEmail({
+      from: `Saivamshi · ${BRAND_CONFIG.name} <${BRAND_CONFIG.email}>`,
+      replyTo: BRAND_CONFIG.email,
       to: invitedEmail,
       subject: `Your BookTurfly booking website for ${name} is ready to claim`,
       text: [

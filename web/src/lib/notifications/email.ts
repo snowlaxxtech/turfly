@@ -45,6 +45,10 @@ export interface EmailMessage {
   subject: string;
   text: string;
   html?: string;
+  /** Optional per-message sender override (e.g. founder@bookturfly.in for claim invites). */
+  from?: string;
+  /** Optional Reply-To email address. */
+  replyTo?: string;
   /** Optional stable key. Generated when absent; never logged. */
   idempotencyKey?: string;
 }
@@ -111,6 +115,12 @@ function validateMessage(message: EmailMessage): string | null {
   }
   if (message.html !== undefined && typeof message.html !== 'string') {
     return 'invalid_html';
+  }
+  if (message.from !== undefined && (typeof message.from !== 'string' || !headerSafe(message.from.trim(), 254))) {
+    return 'invalid_from';
+  }
+  if (message.replyTo !== undefined && (typeof message.replyTo !== 'string' || !validRecipient(message.replyTo.trim()))) {
+    return 'invalid_reply_to';
   }
   return null;
 }
@@ -225,8 +235,10 @@ export class EmailService {
       }
 
       lastProvider = name;
+      const resolvedFrom = message.from?.trim() || this.config.from;
       const result: EmailProviderResult = await provider.send({
-        from: this.config.from,
+        from: resolvedFrom,
+        ...(message.replyTo ? { replyTo: message.replyTo.trim() } : {}),
         to: message.to.trim(),
         subject: message.subject,
         text: message.text,

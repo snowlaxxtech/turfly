@@ -9,6 +9,7 @@ import { parseEmailAddress, type EmailProviderName } from './email-config';
 
 export interface EmailSendInput {
   from: string;
+  replyTo?: string;
   to: string;
   subject: string;
   text: string;
@@ -109,6 +110,7 @@ export class ResendEmailProvider implements EmailProvider {
         },
         body: JSON.stringify({
           from: input.from,
+          ...(input.replyTo ? { reply_to: input.replyTo } : {}),
           to: [input.to],
           subject: input.subject,
           text: input.text,
@@ -170,6 +172,7 @@ export class BrevoEmailProvider implements EmailProvider {
             email: sender.email,
             ...(sender.name ? { name: sender.name } : {}),
           },
+          ...(input.replyTo ? { replyTo: { email: input.replyTo } } : {}),
           to: [{ email: input.to }],
           subject: input.subject,
           textContent: input.text,
