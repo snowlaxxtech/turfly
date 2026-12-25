@@ -278,9 +278,27 @@ export default async function BlogArticlePage({
   const blogPostingJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
+    '@id': `${canonicalUrl}#article`,
     headline: article.title,
     description: article.excerpt,
-    image: [coverImageUrl, ogImageUrl],
+    image: [
+      {
+        '@type': 'ImageObject',
+        url: coverImageUrl,
+        contentUrl: coverImageUrl,
+        caption: article.coverAlt || `${article.title} — ${article.category} guide by ${SITE_NAME}`,
+        width: 1200,
+        height: 675,
+      },
+      {
+        '@type': 'ImageObject',
+        url: ogImageUrl,
+        contentUrl: ogImageUrl,
+        caption: seoTitle,
+        width: 1200,
+        height: 675,
+      },
+    ],
     articleSection: article.category,
     keywords: article.keywords.join(', '),
     wordCount,
@@ -293,14 +311,22 @@ export default async function BlogArticlePage({
       '@type': 'WebPage',
       '@id': canonicalUrl,
     },
+    about: {
+      '@type': 'SoftwareApplication',
+      '@id': `${appUrl}#software`,
+      name: `${SITE_NAME} Turf Operating System`,
+      url: appUrl,
+    },
     author: {
       '@type': 'Person',
+      '@id': `${authorUrl}#person`,
       name: authorName,
       jobTitle: authorRole,
       url: authorUrl,
     },
     publisher: {
       '@type': 'Organization',
+      '@id': `${appUrl}#organization`,
       name: SITE_NAME,
       url: appUrl,
       logo: {
@@ -461,8 +487,8 @@ export default async function BlogArticlePage({
               />
             </div>
 
-            {/* Clean 16:9 Discover Hero Photograph */}
-            <div className="mt-7">
+            {/* Clean 16:9 Discover Hero Photograph with Visual Semantics */}
+            <figure className="mt-7">
               <BlogCoverArt
                 theme={article.coverTheme}
                 category={article.category}
@@ -472,7 +498,10 @@ export default async function BlogArticlePage({
                 size="hero"
                 priority
               />
-            </div>
+              <figcaption className="mt-2 text-xs text-muted-foreground">
+                {article.coverAlt || `${article.title} — ${article.category} playbook for Indian sports turf owners.`}
+              </figcaption>
+            </figure>
           </header>
 
           {/* 2-Column Editorial Reading Grid */}
@@ -839,6 +868,34 @@ export default async function BlogArticlePage({
                   </Link>
                 </div>
               </section>
+
+              {/* Topical Content Cluster Hub Links */}
+              <nav
+                aria-label="Topical SEO hubs"
+                className="mt-10 rounded-2xl border border-border bg-muted/25 p-5"
+              >
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+                  Explore BookTurfly topical hubs
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {[
+                    { href: '/turf-booking-software', label: 'Turf Booking Software (24 Cities)' },
+                    { href: '/box-cricket-booking-software', label: 'Box Cricket Software' },
+                    { href: '/compare/commission-vs-flat-fee', label: 'Commission vs Flat Fee' },
+                    { href: '/vs/playo', label: 'BookTurfly vs Playo' },
+                    { href: '/vs/hudle', label: 'BookTurfly vs Hudle' },
+                    { href: '/tools', label: 'Free Owner Tools' },
+                  ].map((hub) => (
+                    <Link
+                      key={hub.href}
+                      href={hub.href}
+                      className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/45 hover:text-primary"
+                    >
+                      {hub.label}
+                    </Link>
+                  ))}
+                </div>
+              </nav>
 
               {/* Related Guides Grid */}
               {related.length > 0 ? (

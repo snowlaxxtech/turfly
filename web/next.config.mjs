@@ -35,6 +35,22 @@ const nextConfig = {
     ],
   },
   transpilePackages: [],
+  async redirects() {
+    return [
+      { source: '/blogs', destination: '/blog', permanent: true },
+      { source: '/blogs/:slug', destination: '/blog/:slug', permanent: true },
+      { source: '/cities', destination: '/turf-booking-software', permanent: true },
+      { source: '/turfs', destination: '/venues', permanent: true },
+      { source: '/turf-software', destination: '/turf-booking-software', permanent: true },
+      { source: '/pricing', destination: '/for-owners', permanent: true },
+      { source: '/vs-playo', destination: '/vs/playo', permanent: true },
+      { source: '/vs-hudle', destination: '/vs/hudle', permanent: true },
+      { source: '/vs-district-play', destination: '/vs/district-play', permanent: true },
+      { source: '/vs-turftown', destination: '/vs/turftown', permanent: true },
+      { source: '/vs-turf-captain', destination: '/vs/turf-captain', permanent: true },
+      { source: '/vs-playzo', destination: '/vs/playzo', permanent: true },
+    ];
+  },
   async rewrites() {
     return {
       beforeFiles: [
@@ -76,6 +92,26 @@ const nextConfig = {
       },
       {
         source: '/hudle-pricing',
+        headers: publicEditorialCache,
+      },
+      {
+        source: '/district-play-pricing',
+        headers: publicEditorialCache,
+      },
+      {
+        source: '/compare/commission-vs-flat-fee',
+        headers: publicEditorialCache,
+      },
+      {
+        source: '/turf-booking-software',
+        headers: publicEditorialCache,
+      },
+      {
+        source: '/turf-booking-software/:city',
+        headers: publicEditorialCache,
+      },
+      {
+        source: '/box-cricket-booking-software',
         headers: publicEditorialCache,
       },
     ];
