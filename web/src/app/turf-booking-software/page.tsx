@@ -27,7 +27,7 @@ import { annualMonthlyEquivalent, formatInr, SITE_CONFIG } from '@/lib/site-conf
 
 const PAGE_TITLE = 'Turf Booking Software Across India (0% Fee)';
 const PAGE_DESCRIPTION =
-  'Zero-commission turf booking software for 24 Indian cities. Live 5-min UPI holds, direct bank payouts, and flat ₹1,499/month pricing.';
+  'Zero-commission turf booking software for 24 Indian cities. Live 5-min UPI holds, direct bank payouts, and flwith 0% commission pricing.';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,

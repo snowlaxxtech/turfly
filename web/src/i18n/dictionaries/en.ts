@@ -74,7 +74,7 @@ export const en = {
       titleLine1: 'Your own turf',
       titleLine2: 'booking website.',
       titleAccent: 'Zero booking commission.',
-      body: 'A branded site at yourname.bookturfly.in, live availability, UPI when you connect your account, and one calm console for the desk. ₹1,499 a month, or ₹14,999 a year with two months free.',
+      body: 'A branded site at yourname.bookturfly.in, live availability, UPI when you connect your account, and one calm console for the desk. 0% booking commission with custom flat plans discussed during onboarding.',
       primaryCta: 'Get my turf online',
       whatsappCta: 'WhatsApp us',
       contactCta: 'Talk to us',

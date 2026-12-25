@@ -106,7 +106,9 @@ describe('SEO title, NAP consistency, blog crawlability, and competitor pages', 
         expect(res.status).toBe(200);
         expect(res.headers.get('location')).toBeNull();
         expect(res.headers.get('x-robots-tag')).toBeNull();
-        expect(res.headers.get('cache-control')).toBeNull();
+        const cc = res.headers.get('cache-control') || '';
+        expect(cc).not.toContain('no-store');
+        expect(cc).not.toContain('private');
       }
     }
 

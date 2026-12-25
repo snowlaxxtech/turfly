@@ -18,9 +18,9 @@ import {
 import { breadcrumbJsonLd } from '@/lib/seo';
 
 export const metadata = {
-  title: 'Run your turf on BookTurfly',
+  title: { absolute: 'Run Your Turf on BookTurfly — 0% Commission Booking OS' },
   description:
-    'Launch a branded booking website, manage courts, pricing, staff and direct UPI payments. Flat monthly fee, zero booking commission.',
+    'Launch a branded booking website, manage courts, pricing, staff and direct UPI payments. Zero booking commission.',
   alternates: { canonical: '/for-owners' },
   openGraph: {
     title: 'Run your turf on BookTurfly',

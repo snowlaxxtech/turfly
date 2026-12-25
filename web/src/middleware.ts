@@ -46,12 +46,21 @@ function generateCspNonce(): string {
  */
 function isStaticEditorialPath(pathname: string): boolean {
   return (
+    pathname === '/blog' ||
     pathname.startsWith('/blog/') ||
     pathname.startsWith('/vs/') ||
     pathname === '/playo-pricing' ||
     pathname === '/hudle-pricing' ||
     pathname === '/district-play-pricing' ||
-    pathname === '/box-cricket-booking-software'
+    pathname === '/compare/commission-vs-flat-fee' ||
+    pathname === '/box-cricket-booking-software' ||
+    pathname === '/turf-booking-software' ||
+    pathname.startsWith('/turf-booking-software/') ||
+    pathname === '/about' ||
+    pathname === '/faq' ||
+    pathname === '/contact' ||
+    pathname === '/tools' ||
+    pathname.startsWith('/tools/')
   );
 }
 
@@ -75,7 +84,11 @@ function finalize(
 ): NextResponse {
   applySecurityHeaders(response, cspOptions);
   response.headers.set(REQUEST_ID_HEADER, requestId);
-  if (noStore) applyNoStore(response.headers);
+  if (noStore) {
+    applyNoStore(response.headers);
+  } else if (cspOptions.allowStaticInline) {
+    response.headers.set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+  }
   if (noindex) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return response;
 }

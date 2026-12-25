@@ -807,7 +807,7 @@ export default async function BlogArticlePage({
                 className="mt-10 rounded-3xl bg-[#0F172A] p-6 text-white sm:p-8"
               >
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4ADE80]">
-                  0% booking commission - ₹1,499/month flat
+                  0% booking commission - 0%-commission flat
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold leading-snug tracking-[-0.02em] text-white sm:text-[1.75rem]">
                   Put{' '}

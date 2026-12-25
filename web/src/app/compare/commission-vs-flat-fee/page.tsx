@@ -15,7 +15,7 @@ import { formatInr, SITE_CONFIG } from '@/lib/site-config';
 export const metadata: Metadata = {
   title: 'Commission Apps vs Flat-Fee Turf Software',
   description:
-    'Compare 10% aggregator commissions against BookTurfly ₹1,499/mo flat booking software. Calculate break-even bookings for your turf.',
+    'Compare 10% aggregator commissions against BookTurfly 0%-commission flat booking software. Calculate break-even bookings for your turf.',
   alternates: { canonical: '/compare/commission-vs-flat-fee' },
   robots: { index: true, follow: true },
   openGraph: {
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     url: '/compare/commission-vs-flat-fee',
     title: 'Commission Apps vs Flat-Fee Turf Software | BookTurfly',
     description:
-      'Compare 10% aggregator commissions against BookTurfly ₹1,499/mo flat booking software. Calculate break-even bookings for your turf.',
+      'Compare 10% aggregator commissions against BookTurfly 0%-commission flat booking software. Calculate break-even bookings for your turf.',
     images: [
       {
         url: '/opengraph-image',
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Commission Apps vs Flat-Fee Turf Software | BookTurfly',
     description:
-      'Compare 10% aggregator commissions against BookTurfly ₹1,499/mo flat booking software.',
+      'Compare 10% aggregator commissions against BookTurfly 0%-commission flat booking software.',
     images: ['/opengraph-image'],
   },
 };
@@ -89,7 +89,7 @@ const COMPARE_FAQS = [
   {
     question: 'How is the 15-booking break-even calculated?',
     answer:
-      'At an average slot price of ₹1,000 and a 10% marketplace commission, each booking costs ₹100 in commission. Fifteen bookings equals ₹1,500, which covers BookTurfly flat ₹1,499/month subscription. Every booking after that saves ₹100 directly.',
+      'At an average slot price of ₹1,000 and a 10% marketplace commission, each booking costs ₹100 in commission. Fifteen bookings equals ₹1,500, which covers BookTurfly flwith 0% commission subscription. Every booking after that saves ₹100 directly.',
   },
   {
     question: 'Are UPI or payment gateway fees included in the flat subscription?',
@@ -264,7 +264,7 @@ export default async function CommissionVsFlatFeePage() {
                 href: '/playo-pricing',
                 tag: 'Pricing guide',
                 title: 'Playo pricing for turfs',
-                summary: 'Model your negotiated Playo partner rate against ₹1,499/month flat.',
+                summary: 'Model your negotiated Playo partner rate against 0%-commission flat.',
               },
               {
                 href: '/vs/hudle',

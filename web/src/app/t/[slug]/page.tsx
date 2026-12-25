@@ -36,17 +36,32 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     seoTitle: venue.venue.seo_title,
     seoDescription: venue.venue.seo_description,
   });
-  const area = [venue.venue.locality, venue.venue.city].filter(Boolean).join(', ');
+  const rawLoc = (venue.venue.locality || '').trim();
+  const rawCity = (venue.venue.city || '').trim();
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const samePlace =
+    Boolean(rawLoc && rawCity) &&
+    (norm(rawLoc) === norm(rawCity) ||
+      norm(rawLoc).includes(norm(rawCity)) ||
+      norm(rawCity).includes(norm(rawLoc)) ||
+      norm(rawLoc).slice(0, 5) === norm(rawCity).slice(0, 5));
+  const area = samePlace ? rawLoc : [rawLoc, rawCity].filter(Boolean).join(', ');
   const sportList = (venue.venue.sports || [])
     .slice(0, 3)
     .map((s) => s.replace(/-/g, ' '))
     .join(', ');
   const startRupees = Math.max(1, Math.round((venue.venue.starting_price_paise || 0) / 100));
-  const title =
-    config.content.seoTitle ||
-    brand.seo.title ||
-    venue.venue.seo_title ||
-    `${venue.venue.name}${area ? ` ${area}` : ''} - Online Slot Booking, Timings & Price`;
+  const customTitle =
+    config.content.seoTitle || brand.seo.title || venue.venue.seo_title || '';
+  const buildShortVenueTitle = () => {
+    const suffix = ' | BookTurfly';
+    const full = `${venue.venue.name}${rawLoc || rawCity ? ` ${rawLoc || rawCity}` : ''} – Slot Booking${suffix}`;
+    if (full.length <= 60) return full;
+    const compact = `${venue.venue.name} – Online Slot Booking${suffix}`;
+    if (compact.length <= 60) return compact;
+    return `${venue.venue.name.slice(0, 44).trim()} – Book${suffix}`;
+  };
+  const title = customTitle ? customTitle : buildShortVenueTitle();
   const description =
     config.content.seoDescription ||
     brand.seo.description ||
@@ -87,7 +102,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       : { index: false, follow: true };
 
   return {
-    title,
+    title: customTitle ? title : { absolute: title },
     description,
     keywords: [...(venue.venue.sports || []), venue.venue.city, venue.venue.locality, 'turf booking'].filter(Boolean),
     alternates: venue.preview ? undefined : { canonical },

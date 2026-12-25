@@ -13,7 +13,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: 'Box Cricket Booking Software (0% Commission)',
   description:
-    'Box cricket turf software for India: late-night 2 AM slots, 5-min UPI holds, 35% advance, combined cages & cash desk at ₹1,499/mo.',
+    'Box cricket turf software for India: late-night 2 AM slots, 5-min UPI holds, 35% advance, combined cages & cash desk with 0% commission.',
   keywords: [
     'box cricket booking software India',
     'box cricket turf website',

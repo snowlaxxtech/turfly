@@ -91,7 +91,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     vsHeadlinePrefix: 'BookTurfly vs Playo for Indian ',
     vsHeadlineItalic: 'turf owners.',
     vsDescription:
-      'Fair 2026 comparison of BookTurfly flat-fee software (₹1,499/mo, 0% fee) vs Playo commissions. Playo partner terms vary by venue negotiation.',
+      'Fair 2026 comparison of BookTurfly flat-fee software (flat 0%-commission plan, 0% fee) vs Playo commissions. Playo partner terms vary by venue negotiation.',
     vsKeywords: [
       'BookTurfly vs Playo',
       'Playo alternative for turf owners',
@@ -99,11 +99,11 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       'zero commission turf booking software India',
       'box cricket booking portal India',
     ],
-    pricingTitle: 'Playo Pricing for Turf Owners vs ₹1,499 Flat',
+    pricingTitle: 'Playo Pricing for Turf Owners vs 0% Commission Flat Software',
     pricingHeadlinePrefix: 'Playo pricing for turf owners: ',
     pricingHeadlineItalic: 'what you actually pay.',
     pricingDescription:
-      'Compare Playo venue partner commission math (terms vary by venue) against BookTurfly flat ₹1,499/mo zero-commission turf booking software.',
+      'Compare Playo venue partner commission math (terms vary by venue) against BookTurfly flwith 0% commission zero-commission turf booking software.',
     pricingKeywords: [
       'Playo pricing for turf owners',
       'Playo commission percentage India',
@@ -119,9 +119,9 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     defaultAverage: 1200,
     defaultCommission: 12,
     vsHeroSummary:
-      'Playo is a popular consumer discovery app that helps new venues find first-time players. BookTurfly is your own branded turf booking website and operations desk for a flat ₹1,499/month with 0% BookTurfly commission so repeat captains and Google Maps visitors never cost you a percentage cut.',
+      'Playo is a popular consumer discovery app that helps new venues find first-time players. BookTurfly is your own branded turf booking website and operations desk for a flwith 0% commission with 0% BookTurfly commission so repeat captains and Google Maps visitors never cost you a percentage cut.',
     pricingHeroSummary:
-      'Before signing or renewing a partner agreement, model what percentage-based marketplace pricing costs at 60, 120, or 240 monthly turf slots compared with a published flat ₹1,499/month subscription.',
+      'Before signing or renewing a partner agreement, model what percentage-based marketplace pricing costs at 60, 120, or 240 monthly turf slots compared with a published flwith 0% commission subscription.',
     whereCompetitorFits: [
       'Launching a brand-new turf in a metro city that needs third-party player discovery during Months 1 to 3.',
       'Filling unsold Tuesday or Wednesday daytime hours where paying an acquisition cut beats leaving a pitch empty.',
@@ -247,7 +247,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         title: 'Keep Playo selectively for unsold off-peak discovery',
         detail:
-          'You do not have to delete Playo on Day 1. Use it selectively where new player discovery pays for itself while keeping your prime repeat volume at a flat ₹1,499/month.',
+          'You do not have to delete Playo on Day 1. Use it selectively where new player discovery pays for itself while keeping your prime repeat volume at a flwith 0% commission.',
       },
     ],
     vsFaqs: [
@@ -259,12 +259,12 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'What commission does Playo charge turf owners?',
         answer:
-          'Playo does not publish a single public commission rate card; partner terms vary by city, sport, venue size, and individual negotiation. You can enter your exact contract percentage in our calculator above to compare it against BookTurfly flat ₹1,499/month pricing.',
+          'Playo does not publish a single public commission rate card; partner terms vary by city, sport, venue size, and individual negotiation. You can enter your exact contract percentage in our calculator above to compare it against BookTurfly flwith 0% commission pricing.',
       },
       {
         question: 'How fast does BookTurfly break even compared with percentage commissions?',
         answer:
-          'At a ₹1,200 average slot and an illustrative 10% partner fee (₹120 per booking), just 13 direct bookings per month covers BookTurfly flat ₹1,499/month plan. At an illustrative 15% fee, break-even is 9 bookings per month.',
+          'At a ₹1,200 average slot and an illustrative 10% partner fee (₹120 per booking), just 13 direct bookings per month covers BookTurfly flwith 0% commission plan. At an illustrative 15% fee, break-even is 9 bookings per month.',
       },
       {
         question: 'Does BookTurfly handle box cricket and multi-court split pitches?',
@@ -286,10 +286,10 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'Why does percentage pricing hurt high-occupancy turfs?',
         answer:
-          'When your venue grows from 60 to 200 monthly slots through word of mouth and Google Maps reviews, a percentage model grows your monthly cost proportionally even on repeat players you acquired yourself. A flat subscription stays ₹1,499/month at every volume.',
+          'When your venue grows from 60 to 200 monthly slots through word of mouth and Google Maps reviews, a percentage model grows your monthly cost proportionally even on repeat players you acquired yourself. A flat subscription stays flat 0%-commission plan at every volume.',
       },
       {
-        question: 'What is included in BookTurfly ₹1,499/month plan?',
+        question: 'What is included in BookTurfly flat 0%-commission plan plan?',
         answer:
           'Your own branded booking website (subdomain or custom domain), live slot calendar with 5-minute holds, walk-in caretaker desk, cash and expense ledger, direct Razorpay UPI setup, Pay at Venue, and traffic source attribution.',
       },
@@ -310,11 +310,11 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     name: 'Hudle',
     vsPath: '/vs/hudle',
     pricingPath: '/hudle-pricing',
-    vsTitle: 'BookTurfly vs Hudle (Flat ₹1,499/mo Software)',
+    vsTitle: 'BookTurfly vs Hudle (0% Commission Turf Software)',
     vsHeadlinePrefix: 'BookTurfly vs Hudle for Indian ',
     vsHeadlineItalic: 'turf owners.',
     vsDescription:
-      'Compare BookTurfly flat-fee turf booking software (₹1,499/mo, 0% fee) vs Hudle partnerships. Hudle venue terms vary by negotiation.',
+      'Compare BookTurfly flat-fee turf booking software (flat 0%-commission plan, 0% fee) vs Hudle partnerships. Hudle venue terms vary by negotiation.',
     vsKeywords: [
       'BookTurfly vs Hudle',
       'Hudle alternative India',
@@ -322,11 +322,11 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       'zero commission turf booking software India',
       'turf booking website India',
     ],
-    pricingTitle: 'Hudle Pricing for Turf Owners vs ₹1,499 Flat',
+    pricingTitle: 'Hudle Pricing for Turf Owners vs 0% Commission Flat Software',
     pricingHeadlinePrefix: 'Hudle pricing for turf owners: ',
     pricingHeadlineItalic: 'cost math & break-even.',
     pricingDescription:
-      'See how Hudle venue partner fee models compare against BookTurfly published ₹1,499/month pricing (0% fee). Hudle terms vary by venue.',
+      'See how Hudle venue partner fee models compare against BookTurfly published flat 0%-commission plan pricing (0% fee). Hudle terms vary by venue.',
     pricingKeywords: [
       'Hudle pricing for turf owners',
       'Hudle commission rate India',
@@ -342,9 +342,9 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     defaultAverage: 1200,
     defaultCommission: 12,
     vsHeroSummary:
-      'Hudle offers marketplace discovery, events, and partner management across Indian cities. BookTurfly focuses purely on giving your turf its own branded direct booking website, conflict-free calendar, and direct Razorpay UPI settlement for a transparent flat ₹1,499/month with 0% BookTurfly booking commission.',
+      'Hudle offers marketplace discovery, events, and partner management across Indian cities. BookTurfly focuses purely on giving your turf its own branded direct booking website, conflict-free calendar, and direct Razorpay UPI settlement for a transparent flwith 0% commission with 0% BookTurfly booking commission.',
     pricingHeroSummary:
-      'Compare variable percentage partner fees against BookTurfly published flat ₹1,499/month subscription across single-court box cricket turfs and busy multi-court arenas.',
+      'Compare variable percentage partner fees against BookTurfly published flwith 0% commission subscription across single-court box cricket turfs and busy multi-court arenas.',
     whereCompetitorFits: [
       'Newly opened arenas seeking marketplace visibility, corporate sports events, or community tournaments.',
       'Filling non-prime daytime slots where paying a third-party discovery fee generates incremental occupancy.',
@@ -409,7 +409,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
         title: 'Growth tax on busy weekends',
         tag: 'Scales with revenue',
         detail:
-          'As your floodlit Friday, Saturday, and Sunday nights fill up, percentage commissions climb automatically every month, whereas BookTurfly stays flat at ₹1,499/month.',
+          'As your floodlit Friday, Saturday, and Sunday nights fill up, percentage commissions climb automatically every month, whereas BookTurfly stays flat with 0% commission.',
       },
       {
         title: 'Repeat customer acquisition cost',
@@ -421,7 +421,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
         title: 'Gateway vs platform fees',
         tag: 'Clean separation',
         detail:
-          'BookTurfly separates software (₹1,499/mo flat, 0% commission) from payment processing (custom Razorpay partner rates discussed during onboarding, ₹0 for Direct UPI ID & Pay at Venue).',
+          'BookTurfly separates software (0%-commission flat, 0% commission) from payment processing (custom Razorpay partner rates discussed during onboarding, ₹0 for Direct UPI ID & Pay at Venue).',
       },
     ],
     volumeScenarios: [
@@ -482,12 +482,12 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'How much commission does Hudle charge venue partners?',
         answer:
-          'Hudle partner terms and commissions vary by city, sport, and individual venue negotiation rather than a single public rate card. Enter your own partner rate in the calculator above to compare it against BookTurfly flat ₹1,499/month pricing.',
+          'Hudle partner terms and commissions vary by city, sport, and individual venue negotiation rather than a single public rate card. Enter your own partner rate in the calculator above to compare it against BookTurfly flwith 0% commission pricing.',
       },
       {
-        question: 'How many direct bookings cover BookTurfly ₹1,499/month fee?',
+        question: 'How many direct bookings cover BookTurfly flat 0%-commission plan fee?',
         answer:
-          'At a ₹1,200 average slot and an illustrative 10% partner fee, 13 bookings/month covers the entire ₹1,499 subscription. Every booking beyond that saves ₹120 directly.',
+          'At a ₹1,200 average slot and an illustrative 10% partner fee, 13 bookings/month covers the entire flat-fee subscription. Every booking beyond that saves ₹120 directly.',
       },
       {
         question: 'Does BookTurfly work for caretakers on basic Android phones?',
@@ -509,10 +509,10 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'How much can a single-court turf save by moving direct bookings to BookTurfly?',
         answer:
-          'At 120 monthly slots averaging ₹1,200 (₹1,44,000/mo gross), an illustrative 10% to 15% commission equals ₹14,400 to ₹21,600/month. Moving those slots to BookTurfly flat ₹1,499/month keeps ₹1.54 lakh to ₹2.41 lakh per year in your bank account.',
+          'At 120 monthly slots averaging ₹1,200 (₹1,44,000/mo gross), an illustrative 10% to 15% commission equals ₹14,400 to ₹21,600/month. Moving those slots to BookTurfly flwith 0% commission keeps ₹1.54 lakh to ₹2.41 lakh per year in your bank account.',
       },
       {
-        question: 'Are Razorpay gateway fees separate from BookTurfly ₹1,499/month?',
+        question: 'Are Razorpay gateway fees separate from BookTurfly flat 0%-commission plan?',
         answer:
           'Yes, transparently separated: BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card transactions processed through your Razorpay merchant account carry custom partner rates discussed during onboarding. Direct UPI ID & Pay at Venue have ₹0 online fee.',
       },
@@ -538,18 +538,18 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     vsHeadlinePrefix: 'BookTurfly vs District Play: ',
     vsHeadlineItalic: 'keep repeat players direct.',
     vsDescription:
-      'Compare District Play marketplace fees against BookTurfly ₹1,499/mo direct turf website, 5-min UPI holds, and caretaker cash desk.',
+      'Compare District Play marketplace fees against BookTurfly flat 0%-commission plan direct turf website, 5-min UPI holds, and caretaker cash desk.',
     vsKeywords: [
       'BookTurfly vs District Play',
       'District Play alternative for turf owners',
       'District Play turf commission India',
       'zero commission turf booking website',
     ],
-    pricingTitle: 'District Play Pricing vs Flat ₹1,499/mo',
+    pricingTitle: 'District Play Pricing vs 0% Commission Flat Software',
     pricingHeadlinePrefix: 'District Play pricing',
-    pricingHeadlineItalic: 'vs flat ₹1,499/month direct software.',
+    pricingHeadlineItalic: 'vs flwith 0% commission direct software.',
     pricingDescription:
-      'Model District Play venue partner commissions and convenience fees against BookTurfly flat ₹1,499/month zero-commission turf booking software.',
+      'Model District Play venue partner commissions and convenience fees against BookTurfly flwith 0% commission zero-commission turf booking software.',
     pricingKeywords: [
       'District Play pricing for turf owners',
       'District Play venue commission',
@@ -559,12 +559,12 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     termsDisclaimer:
       'District Play partner commissions, payout timelines, and customer convenience fees are set by individual venue negotiation rather than a single public rate card and may change over time. Verify your own partner agreement and enter your actual rate in the calculator below.',
     calculatorHint:
-      'Enter your venue\'s monthly slots, average rate, and your negotiated partner commission to compare against BookTurfly flat ₹1,499/month.',
+      'Enter your venue\'s monthly slots, average rate, and your negotiated partner commission to compare against BookTurfly flwith 0% commission.',
     defaultBookings: 120,
     defaultAverage: 1300,
     defaultCommission: 12,
     vsHeroSummary:
-      'District Play brings large consumer app visibility in metros, while BookTurfly gives your turf its own branded booking website, 0% commission direct UPI payouts, and daily caretaker cash desk for a flat ₹1,499/month.',
+      'District Play brings large consumer app visibility in metros, while BookTurfly gives your turf its own branded booking website, 0% commission direct UPI payouts, and daily caretaker cash desk for a flwith 0% commission.',
     pricingHeroSummary:
       'Paying per-booking marketplace cuts on repeat neighborhood squads adds up quickly across prime evening hours. Use our honest fee calculator below to see how much stays in your bank when direct slots run on BookTurfly.',
     whereCompetitorFits: [
@@ -637,7 +637,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         aspect: 'Monthly software cost',
         competitor: 'Scales up with gross slot volume',
-        bookturfly: 'Fixed ₹1,499/mo (1-3 courts) or ₹2,499/mo (4-9 courts)',
+        bookturfly: 'Fixed flat 0%-commission plan (1-3 courts) or ₹2,499/mo (4-9 courts)',
       },
       {
         aspect: 'Payment settlement',
@@ -688,17 +688,17 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'How many direct bookings pay for BookTurfly vs a 12% partner fee?',
         answer:
-          'At a ₹1,200 slot and a 12% illustrative commission (₹144 per slot), just 11 direct bookings per month covers BookTurfly\'s entire ₹1,499/month subscription.',
+          'At a ₹1,200 slot and a 12% illustrative commission (₹144 per slot), just 11 direct bookings per month covers BookTurfly\'s entire flat 0%-commission plan subscription.',
       },
       {
-        question: 'Are online gateway charges included in BookTurfly ₹1,499/month?',
+        question: 'Are online gateway charges included in BookTurfly flat 0%-commission plan?',
         answer:
           'BookTurfly takes 0% booking commission and 0% payment markup. Online UPI/card transactions through your own Razorpay merchant account carry custom partner rates discussed during onboarding. Direct UPI ID & Pay at Venue have ₹0 gateway cost.',
       },
       {
         question: 'What does BookTurfly cost if I run 4 to 9 courts or multiple venues?',
         answer:
-          'Single Venue (1 venue, 1-3 courts) is ₹1,499/mo (₹14,999/yr). Multi-Venue / Growth (up to 3 venues, 4-9 courts) is ₹2,499/mo (₹24,990/yr). Enterprise adds ₹500/court above 9, capped at ₹9,999/mo.',
+          'Single Venue (1 venue, 1-3 courts) is flat 0%-commission plan (₹14,999/yr). Multi-Venue / Growth (up to 3 venues, 4-9 courts) is ₹2,499/mo (₹24,990/yr). Enterprise adds ₹500/court above 9, capped at ₹9,999/mo.',
       },
       {
         question: 'How quickly can I publish my branded direct turf link?',
@@ -717,18 +717,18 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     vsHeadlinePrefix: 'BookTurfly vs Turf Town:',
     vsHeadlineItalic: 'own your direct channel across India.',
     vsDescription:
-      'Compare Turf Town vs BookTurfly flat ₹1,499/month turf booking website, 5-minute Postgres UPI holds, combined-pitch locks, and caretaker cash ledger.',
+      'Compare Turf Town vs BookTurfly flwith 0% commission turf booking website, 5-minute Postgres UPI holds, combined-pitch locks, and caretaker cash ledger.',
     vsKeywords: [
       'BookTurfly vs Turf Town',
       'Turf Town alternative Chennai Bengaluru',
       'zero commission turf booking software',
       'turf operating system India',
     ],
-    pricingTitle: 'Turf Town Pricing vs BookTurfly ₹1,499 Flat',
+    pricingTitle: 'Turf Town Pricing vs BookTurfly 0% Commission Flat Software',
     pricingHeadlinePrefix: 'Turf Town pricing',
     pricingHeadlineItalic: 'vs flat-fee BookTurfly software.',
     pricingDescription:
-      'Compare marketplace booking cuts vs BookTurfly flat ₹1,499/month zero-commission direct turf website.',
+      'Compare marketplace booking cuts vs BookTurfly flwith 0% commission zero-commission direct turf website.',
     pricingKeywords: ['Turf Town commission', 'Turf Town pricing for owners', 'zero commission turf software'],
     termsDisclaimer:
       'Turf Town venue partner terms and commission structures vary by city and individual venue negotiation. Confirm your exact terms in your partner contract and model your numbers in the calculator below.',
@@ -836,7 +836,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'What is BookTurfly pricing for multi-court venues?',
         answer:
-          '1-3 courts (1 venue) is ₹1,499/mo; 4-9 courts (up to 3 venues) is ₹2,499/mo; 10+ courts add ₹500/court above 9, capped at ₹9,999/mo.',
+          '1-3 courts (1 venue) is flat 0%-commission plan; 4-9 courts (up to 3 venues) is ₹2,499/mo; 10+ courts add ₹500/court above 9, capped at ₹9,999/mo.',
       },
       {
         question: 'Does BookTurfly charge any booking commission on repeat matches?',
@@ -872,7 +872,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       'turf management software India',
       'box cricket software India',
     ],
-    pricingTitle: 'Turf Captain Pricing vs ₹1,499/mo Flat',
+    pricingTitle: 'Turf Captain Pricing vs 0% Commission Flat Software',
     pricingHeadlinePrefix: 'Turf Captain pricing',
     pricingHeadlineItalic: 'vs BookTurfly flat pricing.',
     pricingDescription:
@@ -888,7 +888,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     vsHeroSummary:
       'While back-office turf apps track schedules internally, BookTurfly pairs a high-converting mobile booking website (with 3-tap checkout, 360° tour, and viral WhatsApp squad invites) with Postgres double-booking locks and caretaker anti-leakage controls.',
     pricingHeroSummary:
-      'Transparent, monotonic SaaS pricing starting at ₹1,499/month with zero hidden per-booking cuts.',
+      'Transparent, monotonic SaaS pricing starting with 0% commission with zero hidden per-booking cuts.',
     whereCompetitorFits: [
       'Venues evaluating standalone internal scheduling utilities without needing a branded player-facing storefront.',
     ],
@@ -939,7 +939,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         aspect: 'Monthly pricing transparency',
         competitor: 'Often quote-based by venue size',
-        bookturfly: 'Published 3-tier ladder: ₹1,499 / ₹2,499 / +₹500 per extra court above 9 (capped at ₹9,999)',
+        bookturfly: 'Published 3-tier ladder: flat-fee / ₹2,499 / +₹500 per extra court above 9 (capped at ₹9,999)',
       },
     ],
     migrationSteps: [
@@ -979,7 +979,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'How are multi-court arenas priced on BookTurfly?',
         answer:
-          '1-3 courts (1 venue) is ₹1,499/mo; 4-9 courts (up to 3 venues) is ₹2,499/mo; 10+ courts add ₹500/court above 9, capped at ₹9,999/mo.',
+          '1-3 courts (1 venue) is flat 0%-commission plan; 4-9 courts (up to 3 venues) is ₹2,499/mo; 10+ courts add ₹500/court above 9, capped at ₹9,999/mo.',
       },
       {
         question: 'What is the payment gateway fee for online UPI?',
@@ -1010,7 +1010,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       'zero commission turf booking software',
       'box cricket turf website software',
     ],
-    pricingTitle: 'Playzo Pricing vs BookTurfly Flat ₹1,499/mo',
+    pricingTitle: 'Playzo Pricing vs BookTurfly 0% Commission Flat Software',
     pricingHeadlinePrefix: 'Playzo pricing',
     pricingHeadlineItalic: 'vs BookTurfly transparent tiers.',
     pricingDescription:
@@ -1026,7 +1026,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     vsHeroSummary:
       'Both platforms help Indian turfs take direct bookings without marketplace commissions. BookTurfly goes deeper on Postgres double-booking safety (5-minute active holds + combined 5v5/7v7 court locking), Razorpay Technology Partner OAuth & ₹0-fee Direct UPI ID, 1-tap monsoon rain credits, and caretaker cash handover accountability.',
     pricingHeroSummary:
-      'Transparent monotonic tiers starting at ₹1,499/month (₹11,988/yr Founding Tier-2/3 lock) with zero booking commission.',
+      'Transparent monotonic tiers starting with 0% commission (₹11,988/yr Founding Tier-2/3 lock) with zero booking commission.',
     whereCompetitorFits: [
       'Single-ground owners seeking a clean direct booking page and simple manual schedule.',
     ],
@@ -1060,7 +1060,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
     pricingComponents: [
       {
         title: 'Single Venue (1-3 Courts)',
-        tag: '₹1,499/mo · ₹14,999/yr',
+        tag: 'flat 0%-commission plan · ₹14,999/yr',
         detail: 'Founding Tier-2/3 Annual Lock available at ₹11,988/yr (₹999/mo).',
       },
       {
@@ -1117,7 +1117,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorSlug, CompetitorProfile> = {
       {
         question: 'What is the Single Venue starting rate?',
         answer:
-          'Single Venue (1 venue, 1-3 courts) is ₹1,499/month or ₹14,999/year (2 months free), with a Founding Tier-2/3 Annual Lock at ₹11,988/yr (₹999/mo).',
+          'Single Venue (1 venue, 1-3 courts) is flat 0%-commission plan or ₹14,999/year (2 months free), with a Founding Tier-2/3 Annual Lock at ₹11,988/yr (₹999/mo).',
       },
       {
         question: 'Are Razorpay gateway rates negotiated lower for BookTurfly venues?',

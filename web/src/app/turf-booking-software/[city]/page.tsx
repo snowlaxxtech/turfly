@@ -58,7 +58,7 @@ export async function generateMetadata({
   const seoDescription =
     hub.metaDescription.length <= 155
       ? hub.metaDescription
-      : `0% commission turf software in ${hub.name} for box cricket & football. Live 5-min UPI holds and direct payouts at ₹1,499/mo.`;
+      : `0% commission turf software in ${hub.name} for box cricket & football. Live 5-min UPI holds and direct payouts with 0% commission.`;
 
   return {
     title: seoTitle,

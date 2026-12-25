@@ -133,7 +133,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         paragraphs: [
           'When a player pays **₹1,400** for a Friday night football slot on a third-party marketplace app, that money first lands in the aggregator bank account. The platform deducts **10% to 15%** plus GST, reconciles cancellations on its own cycle, and settles the remainder to your bank 3 to 7 days later.',
           'Meanwhile, your electricity board bill, caretaker salaries, and turf EMI never wait. Owners running busy courts in [Mumbai](/turf-booking-software/mumbai) and [Bengaluru](/turf-booking-software/bengaluru) often see **₹40,000 to ₹90,000** tied up in weekly rolling settlements while paying over **₹1.5 lakh a year** in booking commissions. You can test that exact drag on our [commission vs flat fee calculator](/compare/commission-vs-flat-fee).',
-          'Direct venue-scoped payment integration flips that flow: your turf remains the merchant of record, BookTurfly never holds your slot money, and your software bill stays fixed at **₹1,499/month**.',
+          'Direct venue-scoped payment integration flips that flow: your turf remains the merchant of record, BookTurfly never holds your slot money, and your software bill stays fixed at **0%-commission flat plan**.',
         ],
       },
       {
@@ -175,7 +175,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         callout: {
           variant: 'math',
           title: 'Direct UPI vs 15% Marketplace Payout on 120 Monthly Slots',
-          body: 'At **₹1,200/hour** and 120 paid slots (**₹1,44,000 gross**), a 15% aggregator takes **₹21,600/month**. With BookTurfly (**₹1,499/month**) + PhonePe/Paytm direct UPI (**₹0 MDR**), you keep **₹1,42,501** directly in your venue bank account - saving **₹20,101 every month** (**₹2.41 lakh/year**).',
+          body: 'At **₹1,200/hour** and 120 paid slots (**₹1,44,000 gross**), a 15% aggregator takes **₹21,600/month**. With BookTurfly (**0%-commission flat plan**) + PhonePe/Paytm direct UPI (**₹0 MDR**), you keep **₹1,42,501** directly in your venue bank account - saving **₹20,101 every month** (**₹2.41 lakh/year**).',
         },
       },
       {
@@ -564,9 +564,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       'box cricket booking software',
     ],
     keyTakeaway:
-      'Indian turf owners can eliminate 10% to 15% commission on repeat bookings by routing Google Maps, Instagram, and WhatsApp traffic to their own flat-fee booking link. At ₹1,200 per slot and 15% commission, shifting just 9 bookings a month pays for a ₹1,499/month BookTurfly subscription.',
+      'Indian turf owners can eliminate 10% to 15% commission on repeat bookings by routing Google Maps, Instagram, and WhatsApp traffic to their own flat-fee booking link. At ₹1,200 per slot and 15% commission, shifting just 9 bookings a month pays for a flat 0%-commission plan BookTurfly subscription.',
     takeaways: [
-      'At ₹1,200 per slot and 15% marketplace commission, shifting just 9 direct bookings a month covers a ₹1,499 flat-fee booking website.',
+      'At ₹1,200 per slot and 15% marketplace commission, shifting just 9 direct bookings a month covers a 0% Commission Flat-fee booking website.',
       'You do not have to quit discovery apps overnight: convert your repeat evening captains to your own link first.',
       'Direct UPI payments settle straight into your venue bank account with zero booking commission cut.',
     ],
@@ -612,16 +612,16 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         id: 'break-even-commission-math',
         heading: 'Checking your break-even math in 10 seconds',
         paragraphs: [
-          'With a flat **₹1,499/month** plan, your break-even against a 15% commission on ₹1,200 slots is **9 bookings a month**. Every slot from #10 onward stays 100% with your turf. Compare the annual impact below, or plug in your own hourly rates on our [Commission vs Flat Fee calculator](/compare/commission-vs-flat-fee):',
+          'With a **flat 0%-commission** plan, your break-even against a 15% commission on ₹1,200 slots is **9 bookings a month**. Every slot from #10 onward stays 100% with your turf. Compare the annual impact below, or plug in your own hourly rates on our [Commission vs Flat Fee calculator](/compare/commission-vs-flat-fee):',
         ],
         table: {
-          caption: 'Monthly & annual savings at ₹1,200 average slot rate (15% app vs ₹1,499 flat)',
+          caption: 'Monthly & annual savings at ₹1,200 average slot rate (15% app vs 0% Commission Flat)',
           headers: ['Monthly direct slots', 'Gross monthly revenue', '15% aggregator fee', 'BookTurfly flat fee', 'Annual cash you keep'],
           rows: [
-            ['10 slots (break-even)', '₹12,000', '₹1,800/mo', '₹1,499/mo', '₹3,612 saved/yr'],
-            ['40 slots', '₹48,000', '₹7,200/mo', '₹1,499/mo', '₹68,412 saved/yr'],
-            ['80 slots', '₹96,000', '₹14,400/mo', '₹1,499/mo', '₹1,54,812 saved/yr'],
-            ['140 slots', '₹1,68,000', '₹25,200/mo', '₹1,499/mo', '₹2,84,412 saved/yr'],
+            ['10 slots (break-even)', '₹12,000', '₹1,800/mo', 'flat 0%-commission plan', '₹3,612 saved/yr'],
+            ['40 slots', '₹48,000', '₹7,200/mo', 'flat 0%-commission plan', '₹68,412 saved/yr'],
+            ['80 slots', '₹96,000', '₹14,400/mo', 'flat 0%-commission plan', '₹1,54,812 saved/yr'],
+            ['140 slots', '₹1,68,000', '₹25,200/mo', 'flat 0%-commission plan', '₹2,84,412 saved/yr'],
           ],
         },
         callout: {
@@ -638,9 +638,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           'No. Most turf owners keep aggregators for slow weekday hours while moving regular evening and weekend groups to their own 0% commission booking link.',
       },
       {
-        question: 'How fast do I recover a ₹1,499 monthly website fee?',
+        question: 'How fast do I recover a flat-fee monthly website fee?',
         answer:
-          'At ₹1,200 per slot and a 15% aggregator commission (₹180 per booking), shifting just 9 direct bookings a month covers the full ₹1,499 subscription.',
+          'At ₹1,200 per slot and a 15% aggregator commission (₹180 per booking), shifting just 9 direct bookings a month covers the full flat-fee subscription.',
       },
       {
         question: 'Will players book on a turf website without downloading an app?',
@@ -1604,11 +1604,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
   },
   {
     slug: 'playo-hudle-alternative-flat-fee-vs-commission',
-    title: 'Playo & Hudle Alternative: ₹1,499 Flat Fee vs 15% Commission Math',
+    title: 'Playo & Hudle Alternative: 0% Commission Flat Fee vs 15% Commission Math',
     excerpt:
-      'Run real Indian rupee math comparing 10%-15% Playo and Hudle commissions against BookTurfly flat ₹1,499/month software and 0% booking commission.',
+      'Run real Indian rupee math comparing 10%-15% Playo and Hudle commissions against BookTurfly flwith 0% commission software and 0% booking commission.',
     description:
-      'Transparent 2026 cost comparison for Indian turf owners comparing Playo and Hudle percentage commissions against BookTurfly flat ₹1,499/month software.',
+      'Transparent 2026 cost comparison for Indian turf owners comparing Playo and Hudle percentage commissions against BookTurfly flwith 0% commission software.',
     category: 'Revenue & Pricing',
     coverTheme: 'commission-math',
     coverImage: '/blog/revenue-pricing-turf.jpg',
@@ -1629,10 +1629,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       'zero commission turf software India',
     ],
     keyTakeaway:
-      'Commission-based booking apps charge 10% to 15% on every slot, costing an average single-court Indian turf ₹14,000 to ₹25,000 every month. BookTurfly charges a flat ₹1,499/month with 0% booking commission, saving active venues ₹1.5 lakh to ₹3.9 lakh every year.',
+      'Commission-based booking apps charge 10% to 15% on every slot, costing an average single-court Indian turf ₹14,000 to ₹25,000 every month. BookTurfly charges a flwith 0% commission with 0% booking commission, saving active venues ₹1.5 lakh to ₹3.9 lakh every year.',
     takeaways: [
       'Percentage commissions punish growth: the busier your turf gets, the larger your monthly software bill grows.',
-      'On BookTurfly flat ₹1,499/month (or ₹14,999/year), your fee stays identical whether you run 50 slots or 400 slots.',
+      'On BookTurfly flat a flat monthly subscription (custom plans discussed on onboarding), your fee stays identical whether you run 50 slots or 400 slots.',
       'You own your player database, branded URL, and direct UPI bank settlement instead of renting access to your own regulars.',
     ],
     sections: [
@@ -1647,9 +1647,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           caption: 'Real annual fee comparison at ₹1,200/hour average turf rate',
           headers: ['Venue volume', 'Monthly gross', 'Marketplace cut (12%-15%)', 'BookTurfly flat fee', 'Annual savings'],
           rows: [
-            ['1 court (80 slots/mo)', '₹96,000', '₹14,400/mo (15%)', '₹1,499/mo', '₹1,54,812 / year'],
-            ['Busy 1 court (140 slots/mo)', '₹1,68,000', '₹25,200/mo (15%)', '₹1,499/mo', '₹2,84,412 / year'],
-            ['2 courts (240 slots/mo)', '₹2,88,000', '₹34,560/mo (12%)', '₹1,499/mo', '₹3,96,732 / year'],
+            ['1 court (80 slots/mo)', '₹96,000', '₹14,400/mo (15%)', 'flat 0%-commission plan', '₹1,54,812 / year'],
+            ['Busy 1 court (140 slots/mo)', '₹1,68,000', '₹25,200/mo (15%)', 'flat 0%-commission plan', '₹2,84,412 / year'],
+            ['2 courts (240 slots/mo)', '₹2,88,000', '₹34,560/mo (12%)', 'flat 0%-commission plan', '₹3,96,732 / year'],
           ],
         },
       },
@@ -1663,7 +1663,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           'Zero competitor ads: marketplaces list rival turfs right beneath your venue; `yourturf.bookturfly.in` displays only your courts and rates.',
           'Direct UPI settlement: connect your venue [Razorpay merchant account](/blog/razorpay-direct-upi-settlement-indian-turf-owners) (0% BookTurfly commission; custom partner rates discussed during onboarding) so money settles directly to your bank, or start immediately with a Manual UPI ID or Pay at Venue at ₹0 online fee.',
           'Unified front desk: online bookings, phone holds, and cash walk-ins stay locked on one live calendar with 5-minute holds.',
-          'Zero penalty for tournaments: flat **₹1,499/month** (or **₹14,999/year**) means packed corporate weekends stay 100% yours.',
+          'Zero penalty for tournaments: flat **flat monthly subscription** (custom plans discussed on onboarding) means packed corporate weekends stay 100% yours.',
         ],
       },
       {
@@ -1700,7 +1700,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       {
         question: 'Does BookTurfly charge any hidden commission or player convenience fee?',
         answer:
-          'No. BookTurfly charges a flat ₹1,499/month (or ₹14,999/year). There is 0% BookTurfly booking commission on your slots.',
+          'No. BookTurfly charges a flat a flat monthly subscription (custom plans discussed on onboarding). There is 0% BookTurfly booking commission on your slots.',
       },
       {
         question: 'Can I still list off-peak hours on Playo or Hudle alongside BookTurfly?',
@@ -2108,7 +2108,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     takeaways: [
       'On aggregator apps, players who search your turf by name still see banner ads and cheaper nearby competitors.',
       'Your own branded URL looks credible on Google Maps, Instagram bios, gate flex boards, and tournament banners.',
-      'A maintained BookTurfly site costs ₹1,499/month versus ₹40,000 to ₹1,00,000 upfront for brittle freelance web agency builds.',
+      'A maintained BookTurfly site costs flat 0%-commission plan versus ₹40,000 to ₹1,00,000 upfront for brittle freelance web agency builds.',
     ],
     sections: [
       {
@@ -2130,7 +2130,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           headers: ['Factor', 'Marketplace app only', 'Freelance agency website', 'BookTurfly branded website'],
           rows: [
             ['Upfront build cost', '₹0', '₹40,000 to ₹1,00,000+', '₹0 upfront'],
-            ['Monthly software / cut', '10% to 15% per slot forever', '₹3,000+ hosting/maintenance', '₹1,499/mo flat (0% cut)'],
+            ['Monthly software / cut', '10% to 15% per slot forever', '₹3,000+ hosting/maintenance', '0%-commission flat (0% cut)'],
             ['Competitor ads shown', 'Yes (nearby rivals shown)', 'No', 'No (100% your brand)'],
             ['10-min Postgres slot holds', 'App-only (no walk-in sync)', 'Rarely built reliably', 'Built in + caretaker sync'],
             ['Go-live speed', '1 to 2 weeks', '4 to 8 weeks', '2-3 hours'],
@@ -2219,11 +2219,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       'sports venue operating system India',
     ],
     keyTakeaway:
-      'BookTurfly launches your branded turf booking website, multi-court live slot calendar, 5-minute UPI holds, and walk-in caretaker desk in 2-3 hours for a flat ₹1,499/month with 0% booking commission and automatic Pay-at-Venue support from Day 1.',
+      'BookTurfly launches your branded turf booking website, multi-court live slot calendar, 5-minute UPI holds, and walk-in caretaker desk in 2-3 hours for a flwith 0% commission with 0% booking commission and automatic Pay-at-Venue support from Day 1.',
     takeaways: [
       'Day 1: enter your turf photos, courts, operating hours, and 3-tier pricing in 15 minutes (unlimited drafts included).',
       'Day 2: test a live booking on your preview link, train your caretaker on 2-tap walk-ins, wire Maps/Instagram, and go live.',
-      'Flat ₹1,499/month (or ₹14,999/year) covers hosting, live calendar, slot holds, staff roles, and 0% booking commission.',
+      'Flat a flat monthly subscription (custom plans discussed on onboarding) covers hosting, live calendar, slot holds, staff roles, and 0% booking commission.',
     ],
     sections: [
       {
@@ -2267,7 +2267,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         id: 'pre-launch-kit-and-pricing-summary',
         heading: 'What to keep ready before you start (and transparent pricing)',
         paragraphs: [
-          'Everything ships under one flat subscription - **₹1,499/month** (or **₹14,999/year** with two months free) and **0% BookTurfly booking commission**:',
+          'Everything ships under one flat subscription - **flat monthly subscription** (custom plans discussed on onboarding) and **0% BookTurfly booking commission**:',
         ],
         table: {
           caption: '5-minute pre-launch checklist vs what goes live in 2-3 hours',
@@ -2322,7 +2322,7 @@ export const BLOG_SEO_TITLES: Record<string, string> = {
   'instagram-reels-and-photos-fill-weekday-turf-slots': '7 Instagram Reels to Fill Weekday Turfs',
   'whatsapp-business-setup-and-quick-replies-for-turfs': 'WhatsApp Business & Quick Replies for Turfs',
   'collect-100-google-reviews-turf-qr-code': 'Collect 100+ Google Reviews with Desk QR',
-  'playo-hudle-alternative-flat-fee-vs-commission': 'Playo & Hudle Alternative: ₹1,499 Flat',
+  'playo-hudle-alternative-flat-fee-vs-commission': 'Playo & Hudle Alternative: 0% Commission Flat',
   'manage-walk-in-cash-and-upi-turf-payments-cleanly': 'Manage Turf Walk-In Cash & UPI Cleanly',
   'weekday-morning-vs-weekend-floodlight-turf-pricing': 'Price Weekday vs Weekend Floodlight Slots',
   'free-tools-every-indian-turf-owner-should-use': 'Free Browser Tools for Indian Turf Owners',

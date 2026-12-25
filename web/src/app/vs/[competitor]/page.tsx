@@ -26,7 +26,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: profile.vsTitle,
+    title: { absolute: profile.vsTitle },
     description: profile.vsDescription,
     keywords: [...profile.vsKeywords],
     alternates: { canonical: profile.vsPath },
@@ -44,7 +44,7 @@ export async function generateMetadata({
     openGraph: {
       type: 'website',
       url: profile.vsPath,
-      title: `${profile.vsTitle} | ${SITE_NAME}`,
+      title: profile.vsTitle,
       description: profile.vsDescription,
       images: [
         {
@@ -57,7 +57,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${profile.vsTitle} | ${SITE_NAME}`,
+      title: profile.vsTitle,
       description: profile.vsDescription,
       images: ['/opengraph-image'],
     },

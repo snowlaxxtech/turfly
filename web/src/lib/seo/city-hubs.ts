@@ -138,7 +138,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'West',
     title: 'Turf Booking Software in Mumbai - 0% Commission Website',
     metaDescription:
-      'Zero-commission turf booking software for Mumbai box cricket & football arenas. Live slot holds, direct UPI settlement, and flat ₹1,499/month pricing.',
+      'Zero-commission turf booking software for Mumbai box cricket & football arenas. Live slot holds, direct UPI settlement, and flwith 0% commission pricing.',
     keywords: [
       'turf booking software in Mumbai',
       'box cricket booking website Mumbai',
@@ -148,7 +148,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Turf booking software built for Mumbai late-night arenas.',
     heroItalicPhrase: 'Mumbai late-night arenas.',
     heroSummary:
-      'Run rooftop box cricket and 5v5 football across Andheri, Malad, Powai, Borivali, Thane, and Navi Mumbai on your own booking website. Collect direct UPI into your own bank account at 0% BookTurfly commission for a flat ₹1,499/month.',
+      'Run rooftop box cricket and 5v5 football across Andheri, Malad, Powai, Borivali, Thane, and Navi Mumbai on your own booking website. Collect direct UPI into your own bank account at 0% BookTurfly commission for a flwith 0% commission.',
     microMarkets: [
       'Andheri West',
       'Malad',
@@ -194,7 +194,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Why switch repeat Andheri or Thane teams off commission listing apps?',
         answer:
-          'With Mumbai prime slots often priced between ₹1,800 and ₹3,200 per hour, a 10% to 15% marketplace commission takes ₹180 to ₹480 on a single hour even from regular Friday-night squads. Moving just 9 bookings a month onto your direct ₹1,499/month site covers the entire flat subscription.',
+          'With Mumbai prime slots often priced between ₹1,800 and ₹3,200 per hour, a 10% to 15% marketplace commission takes ₹180 to ₹480 on a single hour even from regular Friday-night squads. Moving just 9 bookings a month onto your direct flat 0%-commission plan site covers the entire flat subscription.',
       },
     ],
   },
@@ -205,7 +205,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'South',
     title: 'Turf Booking Software in Bengaluru - 0% Commission System',
     metaDescription:
-      'Turf booking software for Bengaluru 5v5, 7v7 & box cricket arenas. Move repeat corporate teams off commission apps with direct UPI at ₹1,499/month.',
+      'Turf booking software for Bengaluru 5v5, 7v7 & box cricket arenas. Move repeat corporate teams off commission apps with direct UPI with 0% commission.',
     keywords: [
       'turf booking software in Bengaluru',
       'box cricket booking website Bengaluru',
@@ -272,7 +272,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'West',
     title: 'Turf Booking Software in Pune - Box Cricket & Football',
     metaDescription:
-      'Zero-commission turf booking website for Pune arenas across Baner, Wakad & Kharadi. Live slot holds, direct UPI payouts, and flat ₹1,499/month pricing.',
+      'Zero-commission turf booking website for Pune arenas across Baner, Wakad & Kharadi. Live slot holds, direct UPI payouts, and flwith 0% commission pricing.',
     keywords: [
       'turf booking software in Pune',
       'box cricket booking website Pune',
@@ -282,7 +282,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Direct turf booking software for Pune IT corridors and campuses.',
     heroItalicPhrase: 'Pune IT corridors and campuses.',
     heroSummary:
-      'Manage box cricket, 5v5 football, and pickleball slots across Baner, Wakad, Kharadi, Hinjewadi, Viman Nagar, and Hadapsar from one live calendar. Replace manual registers and 10% to 15% aggregator fees with a flat ₹1,499/month website.',
+      'Manage box cricket, 5v5 football, and pickleball slots across Baner, Wakad, Kharadi, Hinjewadi, Viman Nagar, and Hadapsar from one live calendar. Replace manual registers and 10% to 15% aggregator fees with a flwith 0% commission website.',
     microMarkets: [
       'Baner',
       'Wakad',
@@ -328,7 +328,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'How many monthly Pune slots does it take to beat a 10% commission app?',
         answer:
-          'At a typical ₹1,300 blended slot price and 10% commission (₹130 per slot), just 12 direct bookings a month cover BookTurfly\'s flat ₹1,499/month fee. Every slot beyond that stays 100% with your venue.',
+          'At a typical ₹1,300 blended slot price and 10% commission (₹130 per slot), just 12 direct bookings a month cover BookTurfly\'s flwith 0% commission fee. Every slot beyond that stays 100% with your venue.',
       },
     ],
   },
@@ -339,7 +339,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'South',
     title: 'Turf Booking Software in Hyderabad - Box Cricket & Turf',
     metaDescription:
-      'Box cricket & turf booking software for Hyderabad owners in Gachibowli, Kondapur & Madhapur. Direct UPI payouts, 5-min holds, flat ₹1,499/month.',
+      'Box cricket & turf booking software for Hyderabad owners in Gachibowli, Kondapur & Madhapur. Direct UPI payouts, 5-min holds, flwith 0% commission.',
     keywords: [
       'turf booking software in Hyderabad',
       'box cricket booking website Hyderabad',
@@ -349,7 +349,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Zero-commission booking software for Hyderabad box cricket turfs.',
     heroItalicPhrase: 'Hyderabad box cricket turfs.',
     heroSummary:
-      'Built for busy box cricket and football venues in Gachibowli, Kondapur, Madhapur, Jubilee Hills, Kompally, and LB Nagar. Capture late-night floodlight bookings on your own website with direct UPI payouts and ₹1,499/month flat pricing.',
+      'Built for busy box cricket and football venues in Gachibowli, Kondapur, Madhapur, Jubilee Hills, Kompally, and LB Nagar. Capture late-night floodlight bookings on your own website with direct UPI payouts and 0%-commission flat pricing.',
     microMarkets: [
       'Gachibowli',
       'Kondapur',
@@ -395,7 +395,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Does BookTurfly charge any commission on repeat Gachibowli corporate teams?',
         answer:
-          'No. Whether your arena runs 40 slots or 400 slots in a month, BookTurfly charges a flat ₹1,499/month (or ₹14,999/year with 2 months free) and 0% booking commission.',
+          'No. Whether your arena runs 40 slots or 400 slots in a month, BookTurfly charges a flwith 0% commission (or ₹14,999/year with 2 months free) and 0% booking commission.',
       },
     ],
   },
@@ -406,7 +406,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'South',
     title: 'Turf Booking Software in Chennai - 0% Commission Website',
     metaDescription:
-      'Turf booking software for Chennai sports arenas on OMR, Velachery & Anna Nagar. Stop double bookings with 5-minute UPI holds at ₹1,499/month flat.',
+      'Turf booking software for Chennai sports arenas on OMR, Velachery & Anna Nagar. Stop double bookings with 5-minute UPI holds with 0% commission flat.',
     keywords: [
       'turf booking software in Chennai',
       'box cricket booking website Chennai',
@@ -416,7 +416,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Direct turf booking software for Chennai dawn and floodlight arenas.',
     heroItalicPhrase: 'Chennai dawn and floodlight arenas.',
     heroSummary:
-      'Give your box cricket, 5v5, and 7v7 venue on OMR, Velachery, Anna Nagar, Porur, ECR, or Adyar its own branded booking website. Keep 100% of direct bookings with 5-minute UPI holds for ₹1,499/month flat.',
+      'Give your box cricket, 5v5, and 7v7 venue on OMR, Velachery, Anna Nagar, Porur, ECR, or Adyar its own branded booking website. Keep 100% of direct bookings with 5-minute UPI holds for 0%-commission flat.',
     microMarkets: ['OMR', 'Velachery', 'Anna Nagar', 'Porur', 'ECR', 'Adyar'],
     topSports: ['Box Cricket', '5v5 Football', '7v7 Football', 'Pickleball'],
     typicalDayRateInr: '₹800 - ₹1,200/hr',
@@ -466,7 +466,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'North',
     title: 'Turf Booking Software in Delhi NCR - Gurugram & Noida',
     metaDescription:
-      'Turf management & booking software for Delhi NCR arenas in Gurugram, Noida & Dwarka. Keep 100% of ₹2,000+ floodlight slots at ₹1,499/month flat.',
+      'Turf management & booking software for Delhi NCR arenas in Gurugram, Noida & Dwarka. Keep 100% of ₹2,000+ floodlight slots with 0% commission flat.',
     keywords: [
       'turf booking software in Delhi NCR',
       'turf booking website Gurugram Noida',
@@ -476,7 +476,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Zero-commission booking software for Delhi NCR sports complexes.',
     heroItalicPhrase: 'Delhi NCR sports complexes.',
     heroSummary:
-      'Run 7v7 football arenas, box cricket cages, and pickleball courts across Gurugram, Noida, Dwarka, Saket, Chhatarpur, and Indirapuram from one console. Keep 100% of high-ticket prime bookings for ₹1,499/month flat.',
+      'Run 7v7 football arenas, box cricket cages, and pickleball courts across Gurugram, Noida, Dwarka, Saket, Chhatarpur, and Indirapuram from one console. Keep 100% of high-ticket prime bookings for 0%-commission flat.',
     microMarkets: [
       'Gurugram',
       'Noida',
@@ -512,7 +512,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'How much do Delhi NCR turf owners save by avoiding 10% to 15% commission on ₹2,000+ slots?',
         answer:
-          'At 100 bookings per month averaging ₹1,800, a 10% to 15% commission costs ₹18,000 to ₹27,000 every month. BookTurfly charges a flat ₹1,499/month, keeping ₹16,501 to ₹25,501 per month inside your business.',
+          'At 100 bookings per month averaging ₹1,800, a 10% to 15% commission costs ₹18,000 to ₹27,000 every month. BookTurfly charges a flwith 0% commission, keeping ₹16,501 to ₹25,501 per month inside your business.',
       },
       {
         question: 'Can we adjust peak pricing quickly between NCR summer nights and winter fog afternoons?',
@@ -533,7 +533,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'West',
     title: 'Box Cricket & Turf Booking Software in Ahmedabad - 0% Fee',
     metaDescription:
-      'Box cricket & turf booking website for Ahmedabad arenas on SG Highway & Bopal. Handle late-night 9 PM-2 AM slots with direct UPI at ₹1,499/month.',
+      'Box cricket & turf booking website for Ahmedabad arenas on SG Highway & Bopal. Handle late-night 9 PM-2 AM slots with direct UPI with 0% commission.',
     keywords: [
       'turf booking software in Ahmedabad',
       'box cricket booking website Ahmedabad',
@@ -543,7 +543,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Built for Ahmedabad late-night box cricket and turf venues.',
     heroItalicPhrase: 'Ahmedabad late-night box cricket',
     heroSummary:
-      'Power box cricket, 5v5 football, and pickleball bookings across SG Highway, Bopal, Sindhu Bhavan Road, Prahlad Nagar, Chandkheda, and Nikol. Take 24/7 direct UPI bookings on your own website for a flat ₹1,499/month.',
+      'Power box cricket, 5v5 football, and pickleball bookings across SG Highway, Bopal, Sindhu Bhavan Road, Prahlad Nagar, Chandkheda, and Nikol. Take 24/7 direct UPI bookings on your own website for a flwith 0% commission.',
     microMarkets: [
       'SG Highway',
       'Bopal',
@@ -600,7 +600,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'West',
     title: 'Box Cricket Booking Software in Surat - 0% Commission Site',
     metaDescription:
-      'Zero-commission box cricket booking software for Surat turfs in Vesu, Adajan & Piplod. Replace midnight WhatsApp replies with live UPI holds at ₹1,499/mo.',
+      'Zero-commission box cricket booking software for Surat turfs in Vesu, Adajan & Piplod. Replace midnight WhatsApp replies with live UPI holds with 0% commission.',
     keywords: [
       'turf booking software in Surat',
       'box cricket booking website Surat',
@@ -610,7 +610,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Zero-commission booking software for Surat box cricket arenas.',
     heroItalicPhrase: 'Surat box cricket arenas.',
     heroSummary:
-      'Give your Vesu, Adajan, Piplod, Pal, Varachha, or Dumas Road turf a branded 24/7 booking site. Eliminate late-night availability calls, collect direct UPI into your bank, and pay a flat ₹1,499/month.',
+      'Give your Vesu, Adajan, Piplod, Pal, Varachha, or Dumas Road turf a branded 24/7 booking site. Eliminate late-night availability calls, collect direct UPI into your bank, and pay a flwith 0% commission.',
     microMarkets: [
       'Vesu',
       'Adajan',
@@ -667,7 +667,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'East',
     title: 'Turf Booking Software in Kolkata - Football & Box Cricket',
     metaDescription:
-      'Football & box cricket turf booking software for Kolkata venues in Salt Lake & New Town. Direct UPI settlement, rain policies, flat ₹1,499/month.',
+      'Football & box cricket turf booking software for Kolkata venues in Salt Lake & New Town. Direct UPI settlement, rain policies, flwith 0% commission.',
     keywords: [
       'turf booking software in Kolkata',
       'football turf booking website Kolkata',
@@ -677,7 +677,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Direct turf booking software for Kolkata football and box cricket.',
     heroItalicPhrase: 'Kolkata football and box cricket.',
     heroSummary:
-      'Run 5v5 and 7v7 football turfs and box cricket arenas across Salt Lake, New Town, Rajarhat, Ballygunge, EM Bypass, and Behala on your own website. Collect direct UPI payments at 0% commission for ₹1,499/month flat.',
+      'Run 5v5 and 7v7 football turfs and box cricket arenas across Salt Lake, New Town, Rajarhat, Ballygunge, EM Bypass, and Behala on your own website. Collect direct UPI payments at 0% commission for 0%-commission flat.',
     microMarkets: [
       'Salt Lake',
       'New Town',
@@ -734,7 +734,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'North',
     title: 'Turf Booking Software in Jaipur - Box Cricket & Football',
     metaDescription:
-      'Turf booking software for Jaipur box cricket & football arenas in Vaishali Nagar & Mansarovar. Direct UPI, seasonal pricing, flat ₹1,499/month.',
+      'Turf booking software for Jaipur box cricket & football arenas in Vaishali Nagar & Mansarovar. Direct UPI, seasonal pricing, flwith 0% commission.',
     keywords: [
       'turf booking software in Jaipur',
       'box cricket booking website Jaipur',
@@ -744,7 +744,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Zero-commission booking software for Jaipur box cricket and turfs.',
     heroItalicPhrase: 'Jaipur box cricket and turfs.',
     heroSummary:
-      'Manage box cricket, 5v5 football, and pickleball venues across Vaishali Nagar, Mansarovar, Malviya Nagar, Jagatpura, Tonk Road, and C-Scheme from one live schedule. Keep 100% of bookings at ₹1,499/month flat.',
+      'Manage box cricket, 5v5 football, and pickleball venues across Vaishali Nagar, Mansarovar, Malviya Nagar, Jagatpura, Tonk Road, and C-Scheme from one live schedule. Keep 100% of bookings with 0% commission flat.',
     microMarkets: [
       'Vaishali Nagar',
       'Mansarovar',
@@ -783,9 +783,9 @@ export const CITY_HUBS: readonly CityHub[] = [
           'Instead of holding prime 8 PM to 11 PM slots on a verbal phone promise, share your live booking link with 5-minute UPI checkout holds. Players pay directly to your merchant account to lock their slot.',
       },
       {
-        question: 'Is a ₹1,499/month flat fee worth it for Jaipur turf rates around ₹1,000 to ₹1,200?',
+        question: 'Is a 0%-commission flat fee worth it for Jaipur turf rates around ₹1,000 to ₹1,200?',
         answer:
-          'Yes. At ₹1,100 average per slot and a 10% commission rate, just 14 monthly slots cover the entire ₹1,499/month flat subscription. At 100 slots a month, you save ₹9,501 to ₹15,001 every month versus 10% to 15% marketplaces.',
+          'Yes. At ₹1,100 average per slot and a 10% commission rate, just 14 monthly slots cover the entire 0%-commission flat subscription. At 100 slots a month, you save ₹9,501 to ₹15,001 every month versus 10% to 15% marketplaces.',
       },
       {
         question: 'Can we share our turf availability quickly on WhatsApp and Instagram?',
@@ -801,7 +801,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'South',
     title: 'Turf Booking Software in Kochi - Sevens Football & Turf',
     metaDescription:
-      'Sevens football & turf booking software for Kochi venues in Kakkanad, Edappally & Vyttila. Keep regular clubs at 0% commission for ₹1,499/month.',
+      'Sevens football & turf booking software for Kochi venues in Kakkanad, Edappally & Vyttila. Keep regular clubs at 0% commission for flat 0%-commission plan.',
     keywords: [
       'turf booking software in Kochi',
       'football turf booking website Kochi',
@@ -811,7 +811,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Direct turf booking software for Kochi sevens football arenas.',
     heroItalicPhrase: 'Kochi sevens football arenas.',
     heroSummary:
-      'Built for high-repeat 7v7 football, 5v5 football, and box cricket turfs across Kakkanad, Edappally, Vyttila, Kalamassery, Aluva, and Fort Kochi. Stop paying per-slot commissions on loyal weekly clubs with flat ₹1,499/month software.',
+      'Built for high-repeat 7v7 football, 5v5 football, and box cricket turfs across Kakkanad, Edappally, Vyttila, Kalamassery, Aluva, and Fort Kochi. Stop paying per-slot commissions on loyal weekly clubs with flwith 0% commission software.',
     microMarkets: [
       'Kakkanad',
       'Edappally',
@@ -847,7 +847,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'Why do Kochi sevens football venues benefit most from 0% commission software?',
         answer:
-          'Because Kochi turfs rely heavily on loyal local clubs and Kakkanad Infopark groups playing every single week, paying 10% to 15% commission on repeat teams quickly drains margins. BookTurfly\'s flat ₹1,499/month fee lets you keep 100% of every repeat booking.',
+          'Because Kochi turfs rely heavily on loyal local clubs and Kakkanad Infopark groups playing every single week, paying 10% to 15% commission on repeat teams quickly drains margins. BookTurfly\'s flwith 0% commission fee lets you keep 100% of every repeat booking.',
       },
       {
         question: 'Can caretakers manage walk-in regulars alongside online bookings on the same screen?',
@@ -868,7 +868,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     region: 'Central',
     title: 'Turf Booking Software in Indore - Box Cricket & Football',
     metaDescription:
-      'Zero-commission turf booking software for Indore box cricket & football arenas on Vijay Nagar & Bypass Road. Live UPI holds for ₹1,499/month flat.',
+      'Zero-commission turf booking software for Indore box cricket & football arenas on Vijay Nagar & Bypass Road. Live UPI holds for 0%-commission flat.',
     keywords: [
       'turf booking software in Indore',
       'box cricket booking website Indore',
@@ -878,7 +878,7 @@ export const CITY_HUBS: readonly CityHub[] = [
     heroHeadline: 'Zero-commission booking software for Indore box cricket and turfs.',
     heroItalicPhrase: 'Indore box cricket and turfs.',
     heroSummary:
-      'Give your Vijay Nagar, Super Corridor, Bypass Road, AB Road, Bhawarkua, or Rau turf a branded website with live slot availability, 5-minute UPI holds, and walk-in desk sync for a flat ₹1,499/month.',
+      'Give your Vijay Nagar, Super Corridor, Bypass Road, AB Road, Bhawarkua, or Rau turf a branded website with live slot availability, 5-minute UPI holds, and walk-in desk sync for a flwith 0% commission.',
     microMarkets: [
       'Vijay Nagar',
       'Super Corridor',
@@ -914,7 +914,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       {
         question: 'How fast does BookTurfly pay for itself at Indore average turf rates?',
         answer:
-          'At an average ₹1,000 slot price and 10% marketplace commission (₹100 per booking), just 15 direct bookings a month cover BookTurfly\'s flat ₹1,499/month fee. At 100 bookings per month, you save ₹8,501 to ₹13,501 monthly.',
+          'At an average ₹1,000 slot price and 10% marketplace commission (₹100 per booking), just 15 direct bookings a month cover BookTurfly\'s flwith 0% commission fee. At 100 bookings per month, you save ₹8,501 to ₹13,501 monthly.',
       },
       {
         question: 'Can we launch our Indore turf website even before connecting an online payment gateway?',
@@ -1044,7 +1044,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       primeRate: '₹950 - ₹1,500/hr',
       avgSlot: 950,
       peakNote:
-        'Kolar Road, Hoshangabad Road, and Arera Colony turfs depend on steady student and residential box cricket regulars. Flat ₹1,499/month pricing keeps local unit economics healthy year-round.',
+        'Kolar Road, Hoshangabad Road, and Arera Colony turfs depend on steady student and residential box cricket regulars. Flwith 0% commission pricing keeps local unit economics healthy year-round.',
     },
     {
       slug: 'visakhapatnam',
@@ -1092,7 +1092,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       state: item.state,
       region: item.region,
       title: `Turf Booking Software in ${item.name}`,
-      metaDescription: `0% commission turf booking software for ${item.name} arenas (${item.microMarkets[0]} & ${item.microMarkets[1]}). 5-min UPI holds at ₹1,499/mo.`,
+      metaDescription: `0% commission turf booking software for ${item.name} arenas (${item.microMarkets[0]} & ${item.microMarkets[1]}). 5-min UPI holds with 0% commission.`,
       keywords: [
         `turf booking software in ${item.name}`,
         `box cricket booking website ${item.name}`,
@@ -1101,7 +1101,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       ],
       heroHeadline: `0% commission turf software in ${item.name}.`,
       heroItalicPhrase: `${item.name}.`,
-      heroSummary: `Give your ${item.microMarkets.slice(0, 4).join(', ')} turf its own branded mobile booking website with live Postgres slots, 5-minute UPI holds, and walk-in caretaker sync for a flat ₹1,499/month.`,
+      heroSummary: `Give your ${item.microMarkets.slice(0, 4).join(', ')} turf its own branded mobile booking website with live Postgres slots, 5-minute UPI holds, and walk-in caretaker sync for a flwith 0% commission.`,
       microMarkets: [...item.microMarkets],
       topSports: [...item.topSports],
       typicalDayRateInr: item.dayRate,
@@ -1126,7 +1126,7 @@ export const CITY_HUBS: readonly CityHub[] = [
       faqs: [
         {
           question: `How much does BookTurfly cost for a turf in ${item.name}?`,
-          answer: `Single Venue (1 venue, 1-3 courts) is ₹1,499/month (or ₹14,999/year with 2 months free; Founding Tier-2/3 Annual Lock ₹11,988/yr) with 0% booking commission. Multi-venue arenas (4-9 courts) are ₹2,499/month.`,
+          answer: `Single Venue (1 venue, 1-3 courts) is flat 0%-commission plan (or ₹14,999/year with 2 months free; Founding Tier-2/3 Annual Lock ₹11,988/yr) with 0% booking commission. Multi-venue arenas (4-9 courts) are ₹2,499/month.`,
         },
         {
           question: `How does BookTurfly prevent double bookings in ${item.name}?`,

@@ -12,7 +12,7 @@ export const HOME_SEO_TITLE =
   '0% Commission Turf Booking Software India | BookTurfly';
 export const SITE_TAGLINE = 'The venue operating system for Indian sport';
 export const SITE_DESCRIPTION =
-  'Zero-commission turf booking software for Indian sports turfs. Branded website, 5-min UPI holds & cash desk at ₹1,499/mo.';
+  'Zero-commission turf booking software for Indian sports turfs. Branded website, 5-min UPI holds & caretaker cash desk.';
 export const SITE_COMPANY_SUMMARY =
   'BookTurfly is a zero-commission turf booking software and venue operating system for sports venues in India. Owners publish a branded booking website and manage courts, hours, pricing, staff and bookings from one console. Each venue keeps its own booking link and customer relationship.';
 export const SITE_AUDIENCE =
@@ -93,12 +93,12 @@ export const PUBLIC_KEY_PAGES = [
   {
     path: '/playo-pricing',
     label: 'Playo pricing for turf owners',
-    description: 'Transparent 2026 breakdown of Playo partner commission math vs BookTurfly flat ₹1,499/month software.',
+    description: 'Transparent 2026 breakdown of Playo partner commission math vs BookTurfly 0%-commission flat-fee software.',
   },
   {
     path: '/hudle-pricing',
     label: 'Hudle pricing for turf owners',
-    description: 'Transparent 2026 breakdown of Hudle venue partner fee math vs BookTurfly flat ₹1,499/month software.',
+    description: 'Transparent 2026 breakdown of Hudle venue partner fee math vs BookTurfly 0%-commission flat-fee software.',
   },
   {
     path: '/vs/district-play',
@@ -108,7 +108,7 @@ export const PUBLIC_KEY_PAGES = [
   {
     path: '/district-play-pricing',
     label: 'District Play pricing for turf owners',
-    description: 'Transparent breakdown of District Play partner commission math vs BookTurfly flat ₹1,499/month software.',
+    description: 'Transparent breakdown of District Play partner commission math vs BookTurfly 0%-commission flat-fee software.',
   },
   {
     path: '/vs/turftown',
@@ -678,7 +678,7 @@ export function buildServiceJsonLd(
       priceCurrency: 'INR',
       url: `${appUrl}/for-owners#pricing`,
       description:
-        'Flat ₹1,499/month subscription with 0% booking commission.',
+        'Flat subscription with 0% booking commission (custom plans discussed during onboarding).',
     },
   };
 }
