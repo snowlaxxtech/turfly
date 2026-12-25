@@ -98,15 +98,14 @@ describe('five-step adapter', () => {
     expect(reserved.ok).toBe(true);
   });
 
-  it('keeps phone and email gates on submission', () => {
+  it('keeps email gate on submission without blocking on mobile OTP', () => {
     const data = validData();
     const phoneMissing = validateFiveStep(5, data, {
       phoneVerified: false,
       emailVerified: true,
       reservedSlug: 'green-arena',
     });
-    expect(phoneMissing.ok).toBe(false);
-    expect(phoneMissing.message).toContain('mobile');
+    expect(phoneMissing.ok).toBe(true);
 
     const emailMissing = validateFiveStep(5, data, {
       phoneVerified: true,

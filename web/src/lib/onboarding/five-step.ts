@@ -382,14 +382,6 @@ export function validateFiveStepPublishReadiness(
   data: unknown,
   context: FiveStepPublishContext,
 ): FiveStepValidationResult {
-  if (!context.phoneVerified) {
-    return {
-      ok: false,
-      message: 'Verify your mobile number before submitting. Use the verify link to finish OTP verification.',
-      firstField: 'verify-mobile',
-    };
-  }
-
   const source = record(data);
   const slug = text(source.slug).trim();
   if (!context.reservedSlug || context.reservedSlug !== slug) {
@@ -429,9 +421,6 @@ export function fiveStepReadinessChecks(
     let ok = validateFiveStep(meta.n, source).ok;
     if (meta.id === 'website') {
       ok = ok && Boolean(context.reservedSlug) && context.reservedSlug === slug;
-    }
-    if (meta.id === 'publish') {
-      ok = ok && context.phoneVerified;
     }
     return {
       key: meta.id,

@@ -645,9 +645,7 @@ export async function finalizeOnboarding(payload: unknown) {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { error: 'Sign in first.' };
 
-  const { data: verified } = await supabase.rpc('owner_phone_verified', { p_user_id: auth.user.id });
-  if (!verified) return { error: 'Verify your mobile number before submitting the venue. No client-side bypass is accepted.' };
-
+  // Owner mobile OTP verification (Truecaller / custom OTP) is disabled for now.
   const { data: draft, error: draftError } = await supabase
     .from('venue_onboarding_drafts')
     .select('id, venue_id, status')

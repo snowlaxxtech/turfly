@@ -548,9 +548,6 @@ export interface PublishContext {
 }
 
 export function validatePublishReadiness(data: unknown, context: PublishContext): StepValidationResult {
-  if (!context.phoneVerified) {
-    return fail('Verify your mobile number before submitting. Use the verify link to finish OTP verification.', 'verify-mobile');
-  }
   const source = record(data);
   const slug = text(source.slug).trim();
   if (!context.reservedSlug || context.reservedSlug !== slug) {
@@ -575,12 +572,6 @@ export function readinessChecks(data: unknown, context: PublishContext): Readine
   const source = record(data);
   const slug = text(source.slug).trim();
   return [
-    {
-      key: 'mobile',
-      label: 'Mobile verified',
-      ok: context.phoneVerified,
-      step: 1,
-    },
     {
       key: 'business',
       label: 'Business identity',

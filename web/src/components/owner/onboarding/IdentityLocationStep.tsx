@@ -21,7 +21,6 @@ import { safeRedirectPath } from '@/lib/url-safety';
 import { extractCoordinatesFromMapsUrl, toTenDigitPhone } from '@/lib/onboarding/steps';
 import { BUSINESS_TYPES, VENUE_CATEGORIES } from './constants';
 import { Checkbox, FieldLabel, FormSection, Select } from './field-kit';
-import { InlineMobileVerify } from './InlineMobileVerify';
 import type { OnboardingData, OnboardingPhoneStatus, OnboardingSlugState } from './types';
 
 export interface IdentityLocationStepProps {
@@ -65,7 +64,6 @@ export function IdentityLocationStep({
   copied,
   retryCheck,
 }: IdentityLocationStepProps) {
-  const [showMobileVerify, setShowMobileVerify] = React.useState(false);
   const [showOptionalBusiness, setShowOptionalBusiness] = React.useState(false);
   const [showOptionalVenue, setShowOptionalVenue] = React.useState(false);
   const [showOptionalLocation, setShowOptionalLocation] = React.useState(false);
@@ -125,21 +123,23 @@ export function IdentityLocationStep({
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div>
-            <FieldLabel hint={phone.verified ? 'Verified' : 'Verify right here'}>Verified mobile</FieldLabel>
-            <div className="flex h-11 items-center justify-between gap-2 rounded-xl border border-input bg-muted px-3 text-sm">
-              <span className="min-w-0 truncate">{phone.phone || 'Not verified yet'}</span>
-              <Badge variant={phone.verified ? 'default' : 'warn'}>{phone.verified ? 'verified' : 'verify'}</Badge>
-            </div>
-            {!phone.verified ? (
-              <button
-                type="button"
-                id="verify-mobile"
-                onClick={() => setShowMobileVerify((prev) => !prev)}
-                className="mt-1.5 inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
-              >
-                {showMobileVerify ? 'Hide mobile verification' : 'Verify mobile here'}
-              </button>
-            ) : null}
+            <FieldLabel htmlFor="owner_contact_phone" hint="10-digit WhatsApp / contact number">
+              Mobile number
+            </FieldLabel>
+            <Input
+              id="owner_contact_phone"
+              type="tel"
+              inputMode="numeric"
+              maxLength={14}
+              value={data.venue.public_phone || phone.phone || ''}
+              onChange={(event) => {
+                const cleaned = toTenDigitPhone(event.target.value);
+                update('venue', { public_phone: cleaned || event.target.value });
+                onPhoneVerified?.(cleaned || event.target.value);
+              }}
+              placeholder="9876543210"
+              autoComplete="tel"
+            />
           </div>
           <div>
             <FieldLabel hint={emailVerified === false ? 'Required before submission' : 'From your login'}>
@@ -162,18 +162,6 @@ export function IdentityLocationStep({
             ) : null}
           </div>
         </div>
-
-        {!phone.verified && showMobileVerify ? (
-          <InlineMobileVerify
-            currentPhone={phone.phone}
-            verified={phone.verified}
-            onVerified={(verifiedPhone) => {
-              onPhoneVerified?.(verifiedPhone);
-              setShowMobileVerify(false);
-            }}
-            onClose={() => setShowMobileVerify(false)}
-          />
-        ) : null}
 
         <div className="mt-4 rounded-xl border border-border/80 bg-background/60 p-3">
           <button

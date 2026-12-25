@@ -356,11 +356,11 @@ describe('five-step validation', () => {
 });
 
 describe('five-step publish readiness', () => {
-  it('keeps mobile verification and slug reservation as hard gates', () => {
+  it('keeps slug reservation as a hard gate without blocking on mobile OTP', () => {
     const data = validData();
     expect(
       validateFiveStepPublishReadiness(data, { phoneVerified: false, reservedSlug: 'green-arena' }),
-    ).toMatchObject({ ok: false, firstField: 'verify-mobile' });
+    ).toEqual({ ok: true });
     expect(
       validateFiveStepPublishReadiness(data, { phoneVerified: true, reservedSlug: 'other' }),
     ).toMatchObject({ ok: false, firstField: 'venue_slug' });
@@ -401,6 +401,6 @@ describe('five-step publish readiness', () => {
       phoneVerified: false,
       reservedSlug: 'green-arena',
     });
-    expect(unverified.find((check) => check.key === 'publish')).toMatchObject({ ok: false, step: 5 });
+    expect(unverified.find((check) => check.key === 'publish')).toMatchObject({ ok: true, step: 5 });
   });
 });

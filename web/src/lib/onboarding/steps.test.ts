@@ -269,11 +269,10 @@ describe('step validation', () => {
     expect(validateStep(8, data)).toMatchObject({ ok: false, firstField: 'declaration_photo_rights' });
   });
 
-  it('blocks publish when mobile, subdomain or earlier steps are incomplete', () => {
+  it('blocks publish when subdomain or earlier steps are incomplete (mobile OTP disabled)', () => {
     const data = validData();
-    expect(validatePublishReadiness(data, { phoneVerified: false, reservedSlug: 'green-arena' })).toMatchObject({
-      ok: false,
-      firstField: 'verify-mobile',
+    expect(validatePublishReadiness(data, { phoneVerified: false, reservedSlug: 'green-arena' })).toEqual({
+      ok: true,
     });
     expect(validatePublishReadiness(data, { phoneVerified: true, reservedSlug: 'other' })).toMatchObject({
       ok: false,
@@ -292,7 +291,7 @@ describe('readiness checks', () => {
   it('reports each required onboarding area', () => {
     const data = validData();
     const checks = readinessChecks(data, { phoneVerified: true, reservedSlug: 'green-arena' });
-    expect(checks).toHaveLength(9);
+    expect(checks).toHaveLength(8);
     expect(checks.every((check) => check.ok)).toBe(true);
 
     const mismatch = readinessChecks(data, { phoneVerified: true, reservedSlug: 'other' });

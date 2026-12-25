@@ -106,15 +106,6 @@ export function SubmittedState({ data, venueId, phone, email, emailVerified, dom
               <li>Online payments stay off until the gateway and venue merchant KYC are active; pay at venue is available.</li>
             </ol>
           </div>
-          {!phone.verified ? (
-            <p className="mt-3 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
-              Mobile verification was pending at submission. If review asks for it,{' '}
-              <Link href="/owner/verify-mobile" className="underline">
-                verify your mobile
-              </Link>
-              .
-            </p>
-          ) : null}
         </div>
       </div>
     </div>

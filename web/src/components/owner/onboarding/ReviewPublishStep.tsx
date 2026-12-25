@@ -8,7 +8,6 @@ import { formatPaiseToRupees } from '@/lib/booking/pricing';
 import type { ReadinessCheck, StepValidationResult } from '@/lib/onboarding/steps';
 import { cn } from '@/lib/utils';
 import { Checkbox, FormSection } from './field-kit';
-import { InlineMobileVerify } from './InlineMobileVerify';
 import { PreviewSheetButton } from './PreviewSurfaces';
 import { type RazorpayConnectionSummary } from '@/components/owner/RazorpayConnectCard';
 import {
@@ -59,7 +58,6 @@ export function ReviewPublishStep({
   submitAttempted,
   onFix,
 }: ReviewPublishStepProps) {
-  const [showMobileVerify, setShowMobileVerify] = React.useState(false);
   const template = getOnboardingTemplate(templateIdFromData(data));
   const declarations = [
     {
@@ -137,16 +135,7 @@ export function ReviewPublishStep({
                 {check.label}
               </span>
               {!check.ok ? (
-                check.key === 'mobile' ? (
-                  <button
-                    type="button"
-                    id="verify-mobile"
-                    onClick={() => setShowMobileVerify((v) => !v)}
-                    className="inline-flex min-h-11 items-center rounded-lg border border-primary/40 bg-primary/5 px-3 text-xs font-bold text-primary hover:bg-primary/10"
-                  >
-                    {showMobileVerify ? 'Hide' : 'Verify mobile'}
-                  </button>
-                ) : check.key === 'email' ? (
+                check.key === 'email' ? (
                   <Link
                     href="/owner/verify-email"
                     id="verify-email"
@@ -175,25 +164,6 @@ export function ReviewPublishStep({
             </li>
           ))}
         </ul>
-        {!phone.verified && showMobileVerify ? (
-          <InlineMobileVerify
-            currentPhone={phone.phone}
-            verified={phone.verified}
-            onVerified={(verifiedPhone) => {
-              onPhoneVerified?.(verifiedPhone);
-              setShowMobileVerify(false);
-            }}
-            onClose={() => setShowMobileVerify(false)}
-          />
-        ) : null}
-        {!phone.verified && !showMobileVerify ? (
-          <p className="mt-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
-            Mobile verification is required before submission.{' '}
-            <button type="button" onClick={() => setShowMobileVerify(true)} className="underline">
-              Verify right here
-            </button>
-          </p>
-        ) : null}
         {emailVerified === false ? (
           <p className="mt-1 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
             Email verification is required before submission.{' '}
