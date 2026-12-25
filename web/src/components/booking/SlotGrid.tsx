@@ -5,7 +5,6 @@ import { Ban, CalendarX2, Check, Clock, Moon, Sparkles, Sun, Sunset } from 'luci
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 import { cn } from '@/lib/utils';
 import { slotRange, timeLabel } from './dates';
-import { SlotPulseChart } from './SlotPulseChart';
 import type { Slot } from './types';
 
 type PeriodKey = 'all' | 'morning' | 'afternoon' | 'evening' | 'late';
@@ -42,6 +41,19 @@ export function SlotGrid({
   onTap: (slot: Slot) => void;
 }) {
   const [activePeriod, setActivePeriod] = React.useState<PeriodKey>('all');
+  const [showPast, setShowPast] = React.useState(false);
+
+  const pastCount = React.useMemo(
+    () => slots.filter((slot) => slot.status === 'past').length,
+    [slots]
+  );
+
+  // Hide already-passed slots by default so open upcoming slots appear immediately
+  // without scrolling past dead Morning/Afternoon rows.
+  const displaySlots = React.useMemo(
+    () => (showPast ? slots : slots.filter((slot) => slot.status !== 'past')),
+    [showPast, slots]
+  );
 
   const groups = React.useMemo(() => {
     const map: Record<'morning' | 'afternoon' | 'evening' | 'late', Slot[]> = {
@@ -50,7 +62,7 @@ export function SlotGrid({
       evening: [],
       late: [],
     };
-    slots.forEach((slot) => {
+    displaySlots.forEach((slot) => {
       const mins = Number(slot.start_time.slice(0, 2)) * 60 + Number(slot.start_time.slice(3, 5));
       // 00:00..04:59 cross-midnight box cricket slots belong under Late Night
       if (mins < 300) {
@@ -61,7 +73,7 @@ export function SlotGrid({
       map[group.key].push(slot);
     });
     return map;
-  }, [slots]);
+  }, [displaySlots]);
 
   const availablePeriods = React.useMemo(
     () => PERIODS.filter((period) => (groups[period.key]?.length ?? 0) > 0),
@@ -79,8 +91,6 @@ export function SlotGrid({
 
   return (
     <div className="space-y-4">
-      <SlotPulseChart slots={slots} selectedIds={selectedIds} />
-
       {availablePeriods.length > 1 && (
         <div
           role="tablist"
@@ -261,6 +271,19 @@ export function SlotGrid({
           </div>
         );
       })}
+
+      {pastCount > 0 && (
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={() => setShowPast((prev) => !prev)}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+          >
+            <Clock className="size-3.5" aria-hidden />
+            {showPast ? `Hide ${pastCount} past slots` : `Show ${pastCount} earlier (past) slots`}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

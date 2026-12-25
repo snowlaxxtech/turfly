@@ -67,9 +67,9 @@ type FieldIssue = { field: 'name' | 'phone' | 'email'; message: string };
 
 const STEP_LABELS: Record<Step, string> = {
   court: 'Court',
-  time: 'Pick slot',
-  details: 'Review & details',
-  pay: 'Confirm',
+  time: '1. Choose time',
+  details: '2. Your details',
+  pay: '3. Pay & confirm',
 };
 
 const EMPTY_SLOTS: Slot[] = [];
@@ -1647,15 +1647,15 @@ export default function BookingWidget({
       id="book"
       aria-labelledby="booking-title"
       className={cn(
-        'w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-card pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0',
+        'w-full min-w-0 overflow-x-clip rounded-2xl border border-border bg-card pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0',
         standalone && 'pb-[calc(8rem+env(safe-area-inset-bottom))] lg:pb-0'
       )}
     >
       <div className="flex items-start justify-between gap-2.5 border-b border-border px-3.5 py-4 min-[375px]:px-4 sm:px-5 sm:py-5">
         <div className="min-w-0">
           <h2 id="booking-title" className="font-display text-xl font-semibold text-foreground">Book a slot</h2>
-          <p className="mt-1 text-[11px] font-medium leading-4 text-muted-foreground">
-            Pick a time, add your details, then confirm. Online bookings stay pending until verified.
+          <p className="mt-1 text-xs font-medium leading-5 text-muted-foreground">
+            Tap an available green slot, add your name &amp; WhatsApp number, then confirm via UPI or Pay at Venue.
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-primary">
@@ -1687,7 +1687,7 @@ export default function BookingWidget({
 
       <p className="sr-only" role="status" aria-live="polite">{liveMessage}</p>
 
-      <div className="grid min-w-0 gap-5 p-3.5 min-[375px]:p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+      <div className="grid min-w-0 gap-6 p-3.5 min-[375px]:p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
         <div key={step} className="min-w-0 space-y-5 motion-safe:animate-fade-up">
           {step === 'court' && (
             <div className="space-y-5">
@@ -1924,13 +1924,24 @@ export default function BookingWidget({
                       {formatPaiseToRupees(liveSelection.total_paise)}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={clearSelection}
-                    className="mt-2 min-h-11 rounded-md border border-border bg-background px-3 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    Clear selection
-                  </button>
+                  <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                    <Button
+                      type="button"
+                      variant="premium"
+                      size="lg"
+                      className="min-h-11 flex-1 sm:flex-none"
+                      onClick={continueFromTime}
+                    >
+                      {user ? 'Continue to details' : 'Sign in to book'} <ArrowRight aria-hidden />
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={clearSelection}
+                      className="min-h-11 rounded-xl border border-border bg-background px-3.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      Clear selection
+                    </button>
+                  </div>
                   <div className="mt-3">
                     <SquadSplitCard
                       mode="preview"

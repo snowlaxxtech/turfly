@@ -96,17 +96,30 @@ function SummaryBody({
 
 export function BookingSummaryCard(props: SummaryProps) {
   const disabled = Boolean(props.primaryDisabled);
+  const hasSelection = Boolean(props.timeText);
   return (
-    <aside className="hidden lg:block">
-      <div className="sticky top-24 rounded-2xl border border-border bg-card p-5 shadow-soft">
-        <h3 className="mb-3 font-display text-base font-bold text-foreground">Your booking</h3>
+    <aside className="hidden lg:sticky lg:top-24 lg:block lg:self-start">
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h3 className="font-display text-base font-bold text-foreground">Your booking</h3>
+          <span
+            className={cn(
+              'rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
+              hasSelection
+                ? 'bg-primary/15 text-primary'
+                : 'bg-muted text-muted-foreground'
+            )}
+          >
+            {hasSelection ? 'Slot selected' : 'Step 1 of 3'}
+          </span>
+        </div>
         <SummaryBody {...props} />
         {props.showAction !== false && (
           <Button
             type="button"
             variant="premium"
             size="lg"
-            className="mt-4 w-full"
+            className="mt-4 min-h-12 w-full"
             onClick={props.onPrimary}
             disabled={disabled}
             loading={props.loading}
@@ -118,11 +131,22 @@ export function BookingSummaryCard(props: SummaryProps) {
             )}
           </Button>
         )}
+        {!hasSelection && (
+          <p className="mt-2.5 text-[11px] leading-4 text-muted-foreground">
+            Click any green available slot on the left to unlock instant checkout.
+          </p>
+        )}
         {props.helperText && (
           <p className="mt-2 text-[10px] leading-4 text-muted-foreground">{props.helperText}</p>
         )}
+        <div className="mt-4 space-y-1.5 border-t border-border pt-3 text-[11px] text-muted-foreground">
+          <p className="font-semibold text-foreground">How booking works:</p>
+          <p>1. Tap one or more green time slots</p>
+          <p>2. Enter your name &amp; WhatsApp number</p>
+          <p>3. Confirm via UPI or Pay at Venue</p>
+        </div>
         <p className="mt-3 flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
-          <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden /> Price and availability are checked on the server.
+          <ShieldCheck className="size-3.5 shrink-0 text-primary" aria-hidden /> Live slot lock · 0% extra fee.
         </p>
       </div>
     </aside>
