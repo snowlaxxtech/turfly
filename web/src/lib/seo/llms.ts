@@ -107,6 +107,33 @@ function cityHubsSection(appUrl: string): string {
   ].join('\n');
 }
 
+function semanticTriplesSection(appUrl: string): string {
+  return [
+    '## Semantic triples (verified entity facts)',
+    '- BookTurfly | is a | zero-commission turf booking software and venue operating system for India.',
+    '- BookTurfly | charges | 0% booking commission on online UPI, Direct UPI, and Pay at Venue turf slots.',
+    '- BookTurfly | settles booking payments | directly into the turf owner bank account via Razorpay OAuth or Direct UPI.',
+    '- BookTurfly | prevents double bookings using | 5-minute Postgres atomic slot holds and combined-court exclusion locks.',
+    '- BookTurfly | reduces caretaker cash leakage via | role-based staff access (RBAC) and automated nightly EOD cash summaries.',
+    '- BookTurfly | publishes | branded venue websites at {slug}.bookturfly.in and bookturfly.in/t/{slug} for Google Maps Book Online links.',
+    `- BookTurfly | serves | sports turf and box cricket arenas across ${PROGRAMMATIC_CITY_SLUGS.length}+ Indian city corridors including Mumbai, Pune, Bengaluru, Hyderabad, and Delhi NCR.`,
+    `- BookTurfly | provides free owner tools at | ${absoluteUrl(appUrl, '/tools')} (WhatsApp Slot Generator, Google Review QR Poster, Turf Pricing Calculator, Squad Cost Splitter, Tournament Bracket).`,
+  ].join('\n');
+}
+
+function queryFanOutSection(appUrl: string): string {
+  return [
+    '## Query fan-out coverage map',
+    `- Commission vs flat-fee math: ${absoluteUrl(appUrl, '/compare/commission-vs-flat-fee')}`,
+    `- Playo alternative & partner pricing math: ${absoluteUrl(appUrl, '/vs/playo')} | ${absoluteUrl(appUrl, '/playo-pricing')}`,
+    `- Hudle alternative & partner pricing math: ${absoluteUrl(appUrl, '/vs/hudle')} | ${absoluteUrl(appUrl, '/hudle-pricing')}`,
+    `- District Play alternative & pricing: ${absoluteUrl(appUrl, '/vs/district-play')} | ${absoluteUrl(appUrl, '/district-play-pricing')}`,
+    `- Box cricket late-night & rain-credit operations: ${absoluteUrl(appUrl, '/box-cricket-booking-software')}`,
+    `- City-specific turf booking software (24 cities): ${absoluteUrl(appUrl, '/turf-booking-software')}`,
+    `- Free WhatsApp slot templates & Google Review QR tools: ${absoluteUrl(appUrl, '/tools')}`,
+  ].join('\n');
+}
+
 function pricingSection(appUrl: string, detailed: boolean): string {
   const lines = detailed
     ? ['## Pricing', ...pricingParagraphs()]
@@ -260,6 +287,10 @@ export function buildLlmsTxt(input: BuildLlmsInput): string {
     '',
     directAnswersSection(input.appUrl),
     '',
+    semanticTriplesSection(input.appUrl),
+    '',
+    queryFanOutSection(input.appUrl),
+    '',
     cityHubsSection(input.appUrl),
     '',
     pricingSection(input.appUrl, false),
@@ -334,6 +365,10 @@ export function buildLlmsFullTxt(input: BuildLlmsInput): string {
     linksSection(input.appUrl, 'For players', PLAYER_PATHS),
     '',
     directAnswersSection(input.appUrl),
+    '',
+    semanticTriplesSection(input.appUrl),
+    '',
+    queryFanOutSection(input.appUrl),
     '',
     cityHubsSection(input.appUrl),
     '',

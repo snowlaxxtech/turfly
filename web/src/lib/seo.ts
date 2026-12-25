@@ -684,7 +684,53 @@ export function buildServiceJsonLd(
 }
 
 export function buildSoftwareApplicationJsonLd(appUrl: string): Record<string, unknown> {
-  return buildServiceJsonLd(appUrl);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    '@id': `${appUrl}#software`,
+    name: `${SITE_NAME} Turf Operating System`,
+    alternateName: `${SITE_NAME} Turf Booking Software`,
+    applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'Sports Venue & Turf Booking Software',
+    operatingSystem: 'Web, Android, iOS',
+    url: appUrl,
+    description: SITE_DESCRIPTION,
+    inLanguage: 'en-IN',
+    featureList: [
+      '0% booking commission branded turf website (yourturf.bookturfly.in)',
+      '5-minute atomic UPI slot holds preventing double bookings',
+      'Direct Razorpay partner UPI and manual UPI bank settlement',
+      'Pay at Venue booking flow with balance cash collection tracking',
+      'Caretaker role-based access control (RBAC) and daily WhatsApp cash summary',
+      'Google Maps Book Online link and Counter QR check-in passes',
+      'Weekday, weekend, prime evening, and special-date slot pricing',
+    ],
+    creator: {
+      '@type': 'Organization',
+      '@id': `${appUrl}#organization`,
+      name: SITE_NAME,
+      url: appUrl,
+    },
+    publisher: {
+      '@type': 'Organization',
+      '@id': `${appUrl}#organization`,
+      name: SITE_NAME,
+      url: appUrl,
+    },
+    audience: {
+      '@type': 'BusinessAudience',
+      audienceType: 'Sports turf and box cricket arena owners in India',
+    },
+    areaServed: { '@type': 'Country', name: 'India' },
+    offers: {
+      '@type': 'Offer',
+      price: SITE_CONFIG.pricePerMonth,
+      priceCurrency: 'INR',
+      availability: 'https://schema.org/InStock',
+      url: `${appUrl}/for-owners`,
+      description: '0% booking commission turf software with custom onboarding plans.',
+    },
+  };
 }
 
 export function buildOrganizationJsonLd(appUrl: string): Record<string, unknown> {
@@ -693,8 +739,20 @@ export function buildOrganizationJsonLd(appUrl: string): Record<string, unknown>
     '@type': 'Organization',
     '@id': `${appUrl}#organization`,
     name: SITE_NAME,
+    alternateName: ['BookTurfly.in', 'Turfly'],
     url: appUrl,
-    logo: `${appUrl}/icons/icon-512.png`,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${appUrl}/icons/icon-512.png`,
+      width: 512,
+      height: 512,
+    },
+    brand: {
+      '@type': 'Brand',
+      name: SITE_NAME,
+      slogan: SITE_TAGLINE,
+      url: appUrl,
+    },
     description: SITE_COMPANY_SUMMARY,
     email: SITE_CONFIG.businessEmail,
     telephone: SITE_CONFIG.businessPhone,
@@ -711,7 +769,28 @@ export function buildOrganizationJsonLd(appUrl: string): Record<string, unknown>
       jobTitle: SITE_CONFIG.founderRole,
       url: `${appUrl}/authors/bookturfly-team`,
     },
-    areaServed: { '@type': 'Country', name: 'India' },
+    areaServed: [
+      { '@type': 'Country', name: 'India' },
+      { '@type': 'City', name: 'Mumbai' },
+      { '@type': 'City', name: 'Pune' },
+      { '@type': 'City', name: 'Bengaluru' },
+      { '@type': 'City', name: 'Hyderabad' },
+      { '@type': 'City', name: 'Delhi NCR' },
+    ],
+    knowsAbout: [
+      'Sports turf booking software in India',
+      'Zero-commission box cricket booking websites',
+      'Direct UPI and Razorpay partner settlement for sports venues',
+      'Caretaker cash reconciliation and role-based venue operations',
+      'Google Business Profile Book Online integration for turfs',
+      'Multi-sport court scheduling and 5-minute slot holds',
+    ],
+    makesOffer: {
+      '@type': 'Offer',
+      itemOffered: { '@id': `${appUrl}#software` },
+      priceCurrency: 'INR',
+      url: `${appUrl}/for-owners`,
+    },
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
@@ -721,6 +800,35 @@ export function buildOrganizationJsonLd(appUrl: string): Record<string, unknown>
       areaServed: 'IN',
       availableLanguage: ['English', 'Hindi', 'Marathi'],
     },
+  };
+}
+
+/**
+ * Unified @graph Entity Stack for the homepage combining Organization, WebSite,
+ * SoftwareApplication, Service, ItemList, and FAQPage via stable @id links.
+ */
+export function buildHomeEntityGraphJsonLd(
+  appUrl: string,
+  faqs: { question: string; answer: string }[]
+): Record<string, unknown> {
+  const stripContext = (node: Record<string, unknown>) => {
+    const { '@context': _ctx, ...rest } = node;
+    return rest;
+  };
+  const graph: Record<string, unknown>[] = [
+    stripContext(buildOrganizationJsonLd(appUrl)),
+    stripContext(buildWebsiteJsonLd(appUrl)),
+    stripContext(buildSoftwareApplicationJsonLd(appUrl)),
+    stripContext(buildServiceJsonLd(appUrl)),
+    stripContext(buildItemListJsonLd(appUrl)),
+  ];
+  const faqNode = buildFaqJsonLd(faqs);
+  if (faqNode) {
+    graph.push({ '@id': `${appUrl}#faq`, ...stripContext(faqNode) });
+  }
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
   };
 }
 

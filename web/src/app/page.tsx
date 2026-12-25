@@ -17,8 +17,9 @@ import { HomePricingSavings } from '@/components/home/HomePricingSavings';
 import { TrackedCtaLink } from '@/components/home/HomeTrackers';
 import { BRAND_CONFIG } from '@/config/brand';
 import { getMarketingDictionary } from '@/i18n/server';
+import { resolveAppUrl } from '@/lib/app-url';
 import { getGuardContext } from '@/lib/auth/guards';
-import { buildFaqJsonLd, HOME_SEO_TITLE } from '@/lib/seo';
+import { buildHomeEntityGraphJsonLd, HOME_SEO_TITLE } from '@/lib/seo';
 import {
   businessEmailHref,
   businessPhoneHref,
@@ -98,6 +99,46 @@ const FREE_LINKS = [
   { href: '/blog', label: 'Owner Guides' },
 ];
 
+const QUERY_FANOUT_PASSAGES = [
+  {
+    q: 'What is zero-commission turf booking software?',
+    a: 'BookTurfly is a zero-commission turf booking software and venue operating system built for Indian sports arenas. Each venue receives its own branded booking website (yourturf.bookturfly.in) and mobile operations console, keeping 100% of direct slot revenue and player phone numbers instead of paying 10% to 20% aggregator commissions on repeat squads.',
+  },
+  {
+    q: 'How do Indian turf owners stop Playo or Hudle repeat commissions?',
+    a: 'Turf owners keep discovery apps for first-time players while shifting regular squads, Google Maps searchers, and Instagram bio traffic to their direct BookTurfly booking link. Moving just 30 repeat slots per month off 15% marketplace commissions saves ₹5,000 to ₹8,000 monthly on a single court.',
+  },
+  {
+    q: 'How does BookTurfly prevent double bookings on online and walk-in slots?',
+    a: 'BookTurfly stores all court inventory in one live calendar backed by 5-minute atomic UPI slot holds. When a captain starts checkout online, the slot locks automatically across online and caretaker views, and combined pitches (such as two 5v5 courts merged into 7v7) block overlapping slots automatically.',
+  },
+  {
+    q: 'How does caretaker cash reconciliation stop cash leakage?',
+    a: 'BookTurfly separates Owner and Caretaker permissions with role-based access control. Caretakers log walk-in bookings, scan player check-in QRs, and mark balance cash collected in two taps—without permission to delete bookings, alter past records, or change slot rates—while owners receive an automated nightly cash summary.',
+  },
+];
+
+const SEMANTIC_CITY_LINKS = [
+  { href: '/turf-booking-software/mumbai', label: 'Mumbai' },
+  { href: '/turf-booking-software/pune', label: 'Pune' },
+  { href: '/turf-booking-software/bengaluru', label: 'Bengaluru' },
+  { href: '/turf-booking-software/hyderabad', label: 'Hyderabad' },
+  { href: '/turf-booking-software/delhi-ncr', label: 'Delhi NCR' },
+  { href: '/turf-booking-software/chennai', label: 'Chennai' },
+  { href: '/turf-booking-software/ahmedabad', label: 'Ahmedabad' },
+  { href: '/turf-booking-software/surat', label: 'Surat' },
+  { href: '/turf-booking-software', label: 'All 24 Indian Cities' },
+];
+
+const SEMANTIC_COMPARE_LINKS = [
+  { href: '/vs/playo', label: 'BookTurfly vs Playo' },
+  { href: '/vs/hudle', label: 'BookTurfly vs Hudle' },
+  { href: '/vs/district-play', label: 'BookTurfly vs District Play' },
+  { href: '/compare/commission-vs-flat-fee', label: 'Commission vs Flat Fee Math' },
+  { href: '/box-cricket-booking-software', label: 'Box Cricket Booking Software' },
+  { href: '/venues', label: 'Published Turfs Directory' },
+];
+
 const FAQS = [
   {
     q: 'Is BookTurfly really zero commission?',
@@ -127,7 +168,10 @@ export default async function HomePage() {
   const copy = dictionary.marketing;
   const monthlyPrice = formatInr(SITE_CONFIG.pricePerMonth);
   const waUrl = whatsappHref('Hi BookTurfly, I want to put my turf online.');
-  const faqJsonLd = buildFaqJsonLd(FAQS.map((faq) => ({ question: faq.q, answer: faq.a })));
+  const entityGraphJsonLd = buildHomeEntityGraphJsonLd(resolveAppUrl(), [
+    ...FAQS.map((faq) => ({ question: faq.q, answer: faq.a })),
+    ...QUERY_FANOUT_PASSAGES.map((p) => ({ question: p.q, answer: p.a })),
+  ]);
 
   return (
     <div
@@ -145,12 +189,10 @@ export default async function HomePage() {
         hasVenues={ctx.memberships.length > 0}
       />
 
-      {faqJsonLd ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
-        />
-      ) : null}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(entityGraphJsonLd).replace(/</g, '\\u003c') }}
+      />
 
       <main id="main-content" className="pb-20 md:pb-0">
         {/* 2. Floodlit Parallax Zoom & Darken Hero */}
@@ -278,6 +320,71 @@ export default async function HomePage() {
                   <p className="pb-1 pt-2 text-sm leading-6 text-muted-foreground">{faq.a}</p>
                 </details>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 6.5 Query Fan-Out Passages & Semantic Content Network */}
+        <section className="border-t border-border bg-muted/20 py-12 sm:py-16">
+          <div className="container-wide space-y-10">
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+                Quick answers for turf owners
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
+                How direct turf booking works across India
+              </h2>
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                {QUERY_FANOUT_PASSAGES.map((item) => (
+                  <article
+                    key={item.q}
+                    className="rounded-2xl border border-border bg-card p-5"
+                  >
+                    <h3 className="font-display text-base font-semibold text-foreground">
+                      {item.q}
+                    </h3>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                      {item.a}
+                    </p>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid gap-6 border-t border-border pt-8 lg:grid-cols-2">
+              <div>
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                  Turf booking software by city
+                </h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {SEMANTIC_CITY_LINKS.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="inline-flex min-h-10 items-center rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/45 hover:text-primary"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+                  Comparisons &amp; specialized guides
+                </h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {SEMANTIC_COMPARE_LINKS.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/45 hover:text-primary"
+                    >
+                      {item.label} <ArrowRight className="size-3 text-primary" aria-hidden />
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
