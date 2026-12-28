@@ -5,6 +5,7 @@ import { DashboardShell, type ShellNavItem } from '@/components/shell/DashboardS
 import { StatusBadge } from '@/components/shell/StatusBadge';
 import { ButtonLink } from '@/components/ui/Button';
 import { WalkInBookingPanel, WalkInQuickAction } from '@/components/owner/WalkInBookingPanel';
+import { OwnerTodayPulseVisual } from '@/components/owner/OwnerVisualCharts';
 import { getVenueFreeSlotSummary } from '@/app/owner/dashboard/availability-summary';
 import { formatInr } from '@/lib/cash/money';
 import { todayInIst } from '@/lib/cash/date';
@@ -503,47 +504,59 @@ export default async function OwnerDashboard({
             </div>
           </div>
 
+          <OwnerTodayPulseVisual
+            confirmedToday={confirmedToday}
+            freeSlots={freeSlots}
+            totalSlots={totalSlots}
+            onlinePaise={totals.online}
+            cashCounterPaise={totals.cash + totals.card}
+            upiCounterPaise={totals.upi}
+            outstandingPaise={totals.outstanding}
+            availabilityUnavailable={availabilityUnavailable}
+            financeUnavailable={financeRows.length === 0}
+          />
+
           <dl className="grid grid-cols-2 gap-3 border-b border-border bg-background/40 p-4 sm:grid-cols-3 xl:grid-cols-6 sm:p-5">
             <TodayMetric
-              label="Confirmed today"
+              label="Booked today"
               value={String(confirmedToday)}
-              hint={`${liveToday.length} active booking${liveToday.length === 1 ? '' : 's'} today`}
+              hint={`${liveToday.length} active match${liveToday.length === 1 ? '' : 'es'} today`}
             />
             <TodayMetric
-              label="Free slots today"
+              label="Empty slots left"
               value={availabilityUnavailable ? 'Needs access' : String(freeSlots)}
               hint={
                 availabilityUnavailable
-                  ? 'Availability needs view bookings access'
-                  : `${totalSlots} slot${totalSlots === 1 ? '' : 's'} across ${scopedIds.length} venue${scopedIds.length === 1 ? '' : 's'}`
+                  ? 'Needs view bookings access'
+                  : `Out of ${totalSlots} total slots today`
               }
               tone={freeSlots === 0 && !availabilityUnavailable ? 'warn' : 'default'}
             />
             <TodayMetric
-              label="Collected today"
+              label="Money received"
               value={financeRows.length ? formatInr(totals.offline + totals.online, 0) : 'Needs finance'}
               hint={
                 financeRows.length
-                  ? `Cash ${formatInr(totals.cash, 0)} | UPI ${formatInr(totals.upi, 0)} | Card ${formatInr(totals.card, 0)} | Online ${formatInr(totals.online, 0)}`
+                  ? `Cash ${formatInr(totals.cash, 0)} · Gate UPI ${formatInr(totals.upi, 0)} · Online ${formatInr(totals.online, 0)}`
                   : 'View finance permission required'
               }
             />
             <TodayMetric
-              label="Outstanding"
+              label="To collect"
               value={financeRows.length ? formatInr(totals.outstanding, 0) : 'Needs finance'}
-              hint={financeRows.length ? 'Booking balances still to collect' : 'View finance permission required'}
+              hint={financeRows.length ? 'Balance cash due at gate' : 'View finance permission required'}
               tone={totals.outstanding > 0 ? 'warn' : 'default'}
             />
             <TodayMetric
-              label="Manual UPI"
+              label="UPI to check"
               value={upiRes.error ? 'Needs access' : String(pendingUpi)}
-              hint={upiRes.error ? 'View finance permission required' : 'Pending UTR approvals'}
+              hint={upiRes.error ? 'View finance permission required' : 'UTR screenshots/refs pending'}
               tone={pendingUpi > 0 ? 'warn' : 'default'}
             />
             <TodayMetric
-              label="Closing and handovers"
-              value={financeRows.length ? `${pendingClosings} / ${totals.handovers}` : 'Needs finance'}
-              hint={financeRows.length ? "Today's closing not approved / handovers requested" : 'View finance permission required'}
+              label="Daily closing"
+              value={financeRows.length ? `${pendingClosings} open` : 'Needs finance'}
+              hint={financeRows.length ? `${totals.handovers} staff cash handover pending` : 'View finance permission required'}
               tone={pendingClosings > 0 || totals.handovers > 0 ? 'warn' : 'default'}
             />
           </dl>

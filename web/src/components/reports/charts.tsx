@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import { formatCount, formatInr, formatMinutes, formatPercent } from './report-format';
 import { EmptyState, TableShell } from './report-ui';
+import { InteractiveTrendVisual, MixDonutVisual } from './RechartsVisuals';
 import type { MixRow, OccupancyResult, PeakHoursResult, TrendResult } from './owner-report-data';
 import type { FunnelStep, WeeklyBookingBucket } from './platform-report-data';
 
@@ -67,63 +68,45 @@ export function TrendChart({ trend }: { trend: TrendResult }) {
   }
 
   const totalBookings = trend.buckets.reduce((sum, bucket) => sum + bucket.bookings, 0);
-  const totalGross = trend.buckets.reduce((sum, bucket) => sum + bucket.grossPaise, 0);
   if (totalBookings === 0) {
     return (
       <EmptyState
-        title="No live bookings in this period"
-        description="Rows exist but none are confirmed, checked-in or completed. The booking table and state breakdown below still show every row exactly."
+        title="No bookings in this period"
+        description="Once confirmed or completed bookings start for these dates, your daily money and slot chart will appear here."
       />
     );
   }
-  const bookingBars = trend.buckets.map((bucket) => ({
-    key: bucket.key,
-    label: bucket.label,
-    value: bucket.bookings,
-    display: `${formatCount(bucket.bookings)} bookings`,
-  }));
-  const revenueBars = trend.buckets.map((bucket) => ({
-    key: bucket.key,
-    label: bucket.label,
-    value: bucket.grossPaise,
-    display: formatInr(bucket.grossPaise, 2),
-  }));
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-5 lg:grid-cols-2">
-        <BarSeries
-          label="Bookings"
-          bars={bookingBars}
-          ariaLabel={`Bookings by ${trend.granularity}. Total ${formatCount(totalBookings)}. Exact values are listed in the table below.`}
-          valueText={`${formatCount(totalBookings)} total`}
-        />
-        <BarSeries
-          label="Gross booking value"
-          bars={revenueBars}
-          ariaLabel={`Gross booking value by ${trend.granularity}. Total ${formatInr(totalGross, 2)}. Exact values are listed in the table below.`}
-          valueText={`${formatInr(totalGross, 2)} total`}
-        />
-      </div>
+      <InteractiveTrendVisual buckets={trend.buckets} />
 
-      <TableShell caption={`Exact ${trend.granularity} bookings and gross value`}>
-        <thead className="bg-muted/40 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-          <tr>
-            <th scope="col" className="px-3 py-2 font-black">Period</th>
-            <th scope="col" className="px-3 py-2 text-right font-black">Bookings</th>
-            <th scope="col" className="px-3 py-2 text-right font-black">Gross value</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {trend.buckets.map((bucket) => (
-            <tr key={bucket.key}>
-              <th scope="row" className="whitespace-nowrap px-3 py-2 font-semibold text-foreground">{bucket.label}</th>
-              <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{formatCount(bucket.bookings)}</td>
-              <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{formatInr(bucket.grossPaise, 2)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </TableShell>
+      <details className="rounded-xl border border-border bg-card">
+        <summary className="flex min-h-11 cursor-pointer items-center justify-between px-4 py-2.5 text-xs font-bold text-foreground">
+          <span>View exact daily numbers ({trend.buckets.length} rows)</span>
+          <span className="text-[11px] font-medium text-muted-foreground">Tap to open</span>
+        </summary>
+        <div className="border-t border-border p-3">
+          <TableShell caption={`Exact ${trend.granularity} bookings and gross value`}>
+            <thead className="bg-muted/40 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+              <tr>
+                <th scope="col" className="px-3 py-2 font-black">Period</th>
+                <th scope="col" className="px-3 py-2 text-right font-black">Bookings</th>
+                <th scope="col" className="px-3 py-2 text-right font-black">Money Booked</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {trend.buckets.map((bucket) => (
+                <tr key={bucket.key}>
+                  <th scope="row" className="whitespace-nowrap px-3 py-2 font-semibold text-foreground">{bucket.label}</th>
+                  <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{formatCount(bucket.bookings)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{formatInr(bucket.grossPaise, 2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </TableShell>
+        </div>
+      </details>
     </div>
   );
 }
@@ -265,31 +248,31 @@ export function MixTable({ rows, label }: { rows: MixRow[]; label: string }) {
   }
 
   return (
-    <TableShell caption={`${label}: live bookings, share and gross value`}>
-      <thead className="bg-muted/40 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-        <tr>
-          <th scope="col" className="px-3 py-2 font-black">{label}</th>
-          <th scope="col" className="px-3 py-2 text-right font-black">Bookings</th>
-          <th scope="col" className="px-3 py-2 text-right font-black">Share</th>
-          <th scope="col" className="px-3 py-2 text-right font-black">Gross value</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-border">
-        {rows.map((row) => (
-          <tr key={row.key}>
-            <th scope="row" className="px-3 py-2 font-semibold text-foreground">
-              <span>{row.label}</span>
-              <span className="mt-1 block h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-muted" aria-hidden>
-                <span className="block h-full rounded-full bg-primary/60" style={{ width: `${Math.min(100, row.share)}%` }} />
-              </span>
-            </th>
-            <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{formatCount(row.count)}</td>
-            <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{formatPercent(row.share, 1)}</td>
-            <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{formatInr(row.grossPaise, 2)}</td>
+    <div>
+      <MixDonutVisual rows={rows} />
+      <TableShell caption={`${label}: live bookings, share and gross value`}>
+        <thead className="bg-muted/40 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+          <tr>
+            <th scope="col" className="px-3 py-2 font-black">{label}</th>
+            <th scope="col" className="px-3 py-2 text-right font-black">Slots</th>
+            <th scope="col" className="px-3 py-2 text-right font-black">Share</th>
+            <th scope="col" className="px-3 py-2 text-right font-black">Amount</th>
           </tr>
-        ))}
-      </tbody>
-    </TableShell>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.map((row) => (
+            <tr key={row.key}>
+              <th scope="row" className="px-3 py-2 font-semibold text-foreground">
+                <span>{row.label}</span>
+              </th>
+              <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{formatCount(row.count)}</td>
+              <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{formatPercent(row.share, 1)}</td>
+              <td className="px-3 py-2 text-right tabular-nums font-semibold text-foreground">{formatInr(row.grossPaise, 0)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </TableShell>
+    </div>
   );
 }
 
@@ -352,12 +335,7 @@ export function WeeklyBookingsChart({ buckets }: { buckets: WeeklyBookingBucket[
 
   return (
     <div className="space-y-5">
-      <BarSeries
-        label="Bookings per week (Mon-Sun)"
-        bars={bars}
-        ariaLabel={`Bookings per week for the last ${buckets.length} weeks. Total ${formatCount(total)}. Exact values are listed in the table below.`}
-        valueText={`${formatCount(total)} total`}
-      />
+      <InteractiveTrendVisual buckets={buckets} />
       <TableShell caption="Exact bookings and gross value by calendar week">
         <thead className="bg-muted/40 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
           <tr>

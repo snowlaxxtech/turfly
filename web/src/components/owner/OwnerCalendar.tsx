@@ -263,6 +263,22 @@ export default function OwnerCalendar({
     return map;
   }, [rangeSlots]);
 
+  const rangeStats = useMemo(() => {
+    let booked = 0;
+    let available = 0;
+    let held = 0;
+    let blocked = 0;
+    Object.values(counts).forEach((c) => {
+      booked += c.booked;
+      available += c.available;
+      held += c.held;
+      blocked += c.blocked;
+    });
+    const total = booked + available + held + blocked;
+    const occupancy = total > 0 ? Math.round((booked / total) * 100) : 0;
+    return { booked, available, held, blocked, total, occupancy };
+  }, [counts]);
+
   const openDay = (next: string) => {
     setDate(next);
     setView('day');
@@ -487,36 +503,40 @@ export default function OwnerCalendar({
         </div>
       </div>
 
-      {/* Bento Live Day Pulse Strip */}
-      {view === 'day' && !loading && courts.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl border border-border bg-card p-3.5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Occupancy</p>
-            <div className="mt-1 flex items-baseline justify-between gap-2">
-              <p className="font-display text-2xl font-bold tabular-nums text-foreground">{dayStats.occupancy}%</p>
-              <span className="text-[11px] font-semibold text-primary">{dayStats.booked} booked</span>
+      {/* Bento Live Day / Week / Month Pulse Strip */}
+      {!loading && !rangeLoading && courts.length > 0 && (() => {
+        const stats = view === 'day' ? dayStats : rangeStats;
+        const periodLabel = view === 'day' ? 'Today' : view === 'week' ? 'This week' : 'This month';
+        return (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-2xl border border-border bg-card p-3.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{periodLabel} Filled</p>
+              <div className="mt-1 flex items-baseline justify-between gap-2">
+                <p className="font-display text-2xl font-bold tabular-nums text-foreground">{stats.occupancy}%</p>
+                <span className="text-[11px] font-bold text-primary">{stats.booked} booked</span>
+              </div>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${stats.occupancy}%` }} />
+              </div>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-              <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${dayStats.occupancy}%` }} />
+            <div className="rounded-2xl border border-border bg-card p-3.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Empty Slots</p>
+              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-primary">{stats.available}</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Tap any empty box to book</p>
+            </div>
+            <div className="rounded-2xl border border-border bg-card p-3.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Payment On Hold</p>
+              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-400">{stats.held}</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Players paying UPI now</p>
+            </div>
+            <div className="rounded-2xl border border-border bg-card p-3.5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Closed / Blocked</p>
+              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-destructive">{stats.blocked}</p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Maintenance or rain pause</p>
             </div>
           </div>
-          <div className="rounded-2xl border border-border bg-card p-3.5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Open slots</p>
-            <p className="mt-1 font-display text-2xl font-bold tabular-nums text-primary">{dayStats.available}</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">Tap any open slot to book</p>
-          </div>
-          <div className="rounded-2xl border border-border bg-card p-3.5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Held right now</p>
-            <p className="mt-1 font-display text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-400">{dayStats.held}</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">Checkout in progress</p>
-          </div>
-          <div className="rounded-2xl border border-border bg-card p-3.5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">Blocked</p>
-            <p className="mt-1 font-display text-2xl font-bold tabular-nums text-destructive">{dayStats.blocked}</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">Maintenance or offline</p>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* 1-Tap Monsoon Rain-Credit Engine */}
       {courts.length > 0 && (
