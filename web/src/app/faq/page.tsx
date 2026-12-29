@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { PublicNavbar, PublicFooter } from '@/components/common/Chrome';
-import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd } from '@/lib/seo';
+
+export const revalidate = 3600;
 import { SITE_CONFIG } from '@/lib/site-config';
 
 const TITLE = 'Turf Booking Software & Direct UPI FAQs';
@@ -138,9 +139,7 @@ function buildFaqJsonLd(items: FaqItem[]) {
 
 const FAQ_JSON_LD = buildFaqJsonLd(FAQ_GROUPS.flatMap((group) => group.items));
 
-export default async function FaqPage() {
-  const ctx = await getGuardContext();
-
+export default function FaqPage() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <script
@@ -155,7 +154,7 @@ export default async function FaqPage() {
           __html: JSON.stringify(FAQ_JSON_LD).replace(/</g, '\\u003c'),
         }}
       />
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
 
       <main id="main-content" className="flex-1">
         <section className="border-b border-border bg-background py-12 sm:py-16">

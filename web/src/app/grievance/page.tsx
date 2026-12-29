@@ -5,7 +5,7 @@ export const metadata = legalMetadata(
   'Submit booking, venue, privacy, or Google account data deletion requests to the BookTurfly grievance officer.',
   '/grievance'
 );
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default function GrievancePage() {
   return <LegalPage kind="grievance" />;

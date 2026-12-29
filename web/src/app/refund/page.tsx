@@ -5,7 +5,7 @@ export const metadata = legalMetadata(
   'Understand turf booking cancellation windows, Pay-at-Venue releases, online UPI refunds, and GST invoice rules on BookTurfly.',
   '/refund'
 );
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default function RefundPage() {
   return <LegalPage kind="refund" />;

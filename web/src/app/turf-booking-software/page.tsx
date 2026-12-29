@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
 import { resolveAppUrl } from '@/lib/app-url';
-import { getGuardContext } from '@/lib/auth/guards';
 import {
   absoluteUrl,
   buildBreadcrumbJsonLd,
@@ -24,6 +23,8 @@ import {
 } from '@/lib/seo';
 import { CITY_HUBS, CITY_REGIONS } from '@/lib/seo/city-hubs';
 import { annualMonthlyEquivalent, formatInr, SITE_CONFIG } from '@/lib/site-config';
+
+export const revalidate = 3600;
 
 const PAGE_TITLE = 'Turf Booking Software Across India (0% Fee)';
 const PAGE_DESCRIPTION =
@@ -117,8 +118,7 @@ const RESOURCE_LINKS = [
   },
 ] as const;
 
-export default async function TurfBookingSoftwarePillarPage() {
-  const ctx = await getGuardContext();
+export default function TurfBookingSoftwarePillarPage() {
   const appUrl = resolveAppUrl();
   const pageUrl = absoluteUrl(appUrl, '/turf-booking-software');
 
@@ -159,7 +159,7 @@ export default async function TurfBookingSoftwarePillarPage() {
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

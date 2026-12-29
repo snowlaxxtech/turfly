@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { PublicNavbar, PublicFooter } from '@/components/common/Chrome';
-import { getGuardContext } from '@/lib/auth/guards';
 import { HowItWorksFilm } from '@/components/marketing/HowItWorksFilm';
+
+export const revalidate = 3600;
 import { HowItWorksRoleFlow } from '@/components/marketing/HowItWorksRoleFlow';
 import { breadcrumbJsonLd } from '@/lib/seo';
 
@@ -22,9 +23,7 @@ export const metadata = {
   robots: { index: true, follow: true },
 };
 
-export default async function HowItWorksPage() {
-  const ctx = await getGuardContext();
-
+export default function HowItWorksPage() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <script
@@ -33,7 +32,7 @@ export default async function HowItWorksPage() {
           __html: JSON.stringify(breadcrumbJsonLd('/how-it-works')).replace(/</g, '\\u003c'),
         }}
       />
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
 
       <main id="main-content" className="flex-1">
         {/* Editorial Hero */}

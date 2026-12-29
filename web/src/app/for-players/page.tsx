@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, CalendarCheck2, Link2, QrCode, ShieldCheck } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
-import { getGuardContext } from '@/lib/auth/guards';
+
+export const revalidate = 3600;
 
 const TITLE = 'Direct Turf Booking for Players in India';
 const DESCRIPTION =
@@ -45,12 +46,10 @@ const STEPS = [
   },
 ];
 
-export default async function ForPlayersPage() {
-  const ctx = await getGuardContext();
-
+export default function ForPlayersPage() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
 
       <main id="main-content" className="flex-1">
         <section className="border-b border-border bg-background py-14 sm:py-20">
@@ -67,10 +66,10 @@ export default async function ForPlayersPage() {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
-                href={ctx.user ? '/account/bookings' : '/login'}
+                href="/login"
                 className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
               >
-                {ctx.user ? 'View my bookings' : 'Sign in to view bookings'}{' '}
+                Sign in to view bookings{' '}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
@@ -118,7 +117,7 @@ export default async function ForPlayersPage() {
           <div className="mt-10 grid gap-4 sm:grid-cols-3">
             {[
               {
-                href: ctx.user ? '/account/bookings' : '/login',
+                href: '/account/bookings',
                 title: 'My bookings & passes',
                 detail: 'View upcoming matches, QR passes, and booking history in your account.',
               },

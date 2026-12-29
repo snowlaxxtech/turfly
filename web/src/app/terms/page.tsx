@@ -5,7 +5,7 @@ export const metadata = legalMetadata(
   'Rules for using BookTurfly turf booking websites, slot holds, direct UPI payouts, and the owner operations console.',
   '/terms'
 );
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default function TermsPage() {
   return <LegalPage kind="terms" />;

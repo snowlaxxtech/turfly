@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
-import { getGuardContext } from '@/lib/auth/guards';
 import { buttonVariants } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
 import { breadcrumbJsonLd } from '@/lib/seo';
@@ -153,14 +152,13 @@ export function LegalDocument({ kind }: { kind: LegalKind }) {
   );
 }
 
-export async function LegalPage({ kind }: { kind: LegalKind }) {
+export function LegalPage({ kind }: { kind: LegalKind }) {
   const copy = COPY[kind];
-  const ctx = await getGuardContext();
   const breadcrumb = JSON.stringify(breadcrumbJsonLd(LEGAL_PATHS[kind])).replace(/</g, '\\u003c');
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumb }} />
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
       <main id="main-content" className="container-wide w-full max-w-3xl flex-1 py-12 sm:py-16">
         <p className="eyebrow text-primary">BookTurfly policy</p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{copy.title}</h1>

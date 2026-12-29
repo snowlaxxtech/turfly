@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireVenueAccess } from '@/lib/auth/guards';
 import { supabaseServerReadClient } from '@/lib/supabase/clients';
+import { isServiceRoleConfigured, supabaseAdminClient } from '@/lib/supabase/admin';
 import { OwnerBookingStatusForm } from '@/components/owner/OwnerForms';
 import {
   BookingCancelForm,
@@ -96,20 +97,73 @@ export default async function OwnerBookingsPage({
   const rows = (bookings as any[]) || [];
   const sourceSummary = aggregateBookingChannels(rows);
 
-  const balanceEntries = await Promise.all(
-    rows.map(async (booking) => {
-      if (
-        !['confirmed', 'checked_in', 'completed'].includes(String(booking.status)) ||
-        booking.payment_status === 'paid'
-      ) {
-        return [booking.id, null] as const;
-      }
-      const result = await supabase.rpc('booking_payment_summary', { p_booking_id: booking.id });
-      if (result.error || !result.data) return [booking.id, null] as const;
-      return [booking.id, Number((result.data as any).outstanding_paise) || 0] as const;
-    })
+  const pendingBookings = rows.filter(
+    (booking) =>
+      ['confirmed', 'checked_in', 'completed'].includes(String(booking.status)) &&
+      booking.payment_status !== 'paid'
   );
-  const balanceByBooking = new Map<string, number | null>(balanceEntries);
+  const balanceByBooking = new Map<string, number | null>();
+  for (const booking of rows) balanceByBooking.set(booking.id, null);
+
+  if (pendingBookings.length > 0) {
+    const pendingIds = pendingBookings.map((b) => String(b.id));
+    let resolvedBatched = false;
+
+    if (isServiceRoleConfigured()) {
+      const admin = supabaseAdminClient();
+      const [payRes, upiRes, pgRes, rzpRefundRes, offlineRes] = await Promise.all([
+        admin.from('payments').select('booking_id, amount_paise, status, refunds(amount_paise, status)').in('booking_id', pendingIds),
+        admin.from('razorpay_upi_transactions').select('booking_id, amount_paise').in('booking_id', pendingIds).in('status', ['captured', 'partially_refunded', 'refunded']),
+        admin.from('venue_pg_transactions').select('booking_id, amount_paise').in('booking_id', pendingIds).eq('status', 'captured'),
+        admin.from('razorpay_refunds').select('booking_id, amount_paise').in('booking_id', pendingIds).in('status', ['pending', 'processed']),
+        admin.from('offline_collections').select('booking_id, amount_paise').in('booking_id', pendingIds),
+      ]);
+
+      if (!payRes.error && !upiRes.error && !pgRes.error && !rzpRefundRes.error && !offlineRes.error) {
+        resolvedBatched = true;
+        const onlineById = new Map<string, number>();
+        const refundsById = new Map<string, number>();
+        const offlineById = new Map<string, number>();
+        const add = (map: Map<string, number>, id: unknown, amt: unknown) => {
+          const key = String(id || '');
+          if (key) map.set(key, (map.get(key) || 0) + (Number(amt) || 0));
+        };
+        for (const row of (payRes.data as any[]) || []) {
+          if (row.status === 'captured') add(onlineById, row.booking_id, row.amount_paise);
+          for (const refund of Array.isArray(row.refunds) ? row.refunds : []) {
+            if (refund.status === 'initiated' || refund.status === 'completed') {
+              add(refundsById, row.booking_id, refund.amount_paise);
+            }
+          }
+        }
+        for (const row of (upiRes.data as any[]) || []) add(onlineById, row.booking_id, row.amount_paise);
+        for (const row of (pgRes.data as any[]) || []) add(onlineById, row.booking_id, row.amount_paise);
+        for (const row of (rzpRefundRes.data as any[]) || []) add(refundsById, row.booking_id, row.amount_paise);
+        for (const row of (offlineRes.data as any[]) || []) add(offlineById, row.booking_id, row.amount_paise);
+
+        for (const booking of pendingBookings) {
+          const id = String(booking.id);
+          const collected = Math.max(
+            (onlineById.get(id) || 0) - (refundsById.get(id) || 0) + (offlineById.get(id) || 0),
+            0
+          );
+          const total = Number(booking.total_amount_paise) || 0;
+          balanceByBooking.set(id, Math.max(total - collected, 0));
+        }
+      }
+    }
+
+    if (!resolvedBatched) {
+      const entries = await Promise.all(
+        pendingBookings.map(async (booking) => {
+          const result = await supabase.rpc('booking_payment_summary', { p_booking_id: booking.id });
+          if (result.error || !result.data) return [booking.id, null] as const;
+          return [booking.id, Number((result.data as any).outstanding_paise) || 0] as const;
+        })
+      );
+      for (const [id, outstanding] of entries) balanceByBooking.set(id, outstanding);
+    }
+  }
 
   return (
     <div className="space-y-5">

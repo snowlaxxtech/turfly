@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
 import { resolveAppUrl } from '@/lib/app-url';
-import { getGuardContext } from '@/lib/auth/guards';
 import {
   absoluteUrl,
   buildBreadcrumbJsonLd,
@@ -33,6 +32,8 @@ import {
   getNearbyCityHubs,
 } from '@/lib/seo/city-hubs';
 import { annualMonthlyEquivalent, formatInr, SITE_CONFIG } from '@/lib/site-config';
+
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return CITY_HUB_SLUGS.map((city) => ({ city }));
@@ -157,7 +158,6 @@ export default async function CityTurfBookingSoftwarePage({
   const hub = getCityHub(city);
   if (!hub) notFound();
 
-  const ctx = await getGuardContext();
   const appUrl = resolveAppUrl();
   const canonicalPath = `/turf-booking-software/${hub.slug}`;
   const pageUrl = absoluteUrl(appUrl, canonicalPath);
@@ -183,7 +183,7 @@ export default async function CityTurfBookingSoftwarePage({
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

@@ -1,3 +1,5 @@
+import { OwnerPageSkeleton } from '@/components/owner/OwnerPageSkeleton';
+
 export default function Loading() {
-  return null;
+  return <OwnerPageSkeleton variant="cards" />;
 }

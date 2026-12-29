@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
@@ -54,6 +54,7 @@ export async function setVenueStatusAction(prev: unknown, formData: FormData) {
   }
   const { error } = await ctx.supabase.rpc('admin_set_venue_status', { p_venue_id: venueId.data, p_status: status.data });
   if (error) return { error: error.message };
+  revalidateTag('public-venues');
   revalidatePath('/platform-admin/venues');
   revalidatePath('/platform-admin/approvals');
   return { ok: true };
@@ -83,6 +84,7 @@ export async function approveVenueWithTrialAction(prev: unknown, formData: FormD
   });
   if (subError) return { error: subError.message };
 
+  revalidateTag('public-venues');
   revalidatePath('/platform-admin/venues');
   revalidatePath('/platform-admin/approvals');
   revalidatePath('/platform-admin/subscriptions');

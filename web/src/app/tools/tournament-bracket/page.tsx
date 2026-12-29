@@ -3,10 +3,9 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
 import { TournamentBracketTool } from '@/components/tools/TournamentBracketTool';
-import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd, buildFaqJsonLd, SITE_NAME } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 const TITLE = 'Box Cricket Tournament Bracket Maker';
 const DESCRIPTION =
@@ -65,8 +64,7 @@ const FAQS = [
   },
 ];
 
-export default async function TournamentBracketPage() {
-  const ctx = await getGuardContext();
+export default function TournamentBracketPage() {
   const faqSchema = buildFaqJsonLd(FAQS.map((f) => ({ question: f.q, answer: f.a })));
 
   return (
@@ -85,7 +83,7 @@ export default async function TournamentBracketPage() {
           }}
         />
       ) : null}
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
 
       <main id="main-content" className="flex-1 py-8 sm:py-14">
         <div className="container-wide max-w-5xl space-y-8">

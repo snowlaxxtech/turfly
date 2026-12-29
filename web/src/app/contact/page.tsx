@@ -14,8 +14,9 @@ import {
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
 import { WhatsAppActionButton } from '@/components/common/WhatsAppAction';
 import { resolveAppUrl } from '@/lib/app-url';
-import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd, buildContactPageJsonLd } from '@/lib/seo';
+
+export const revalidate = 3600;
 import {
   businessEmailHref,
   businessPhoneHref,
@@ -100,8 +101,7 @@ const PATHS = [
   },
 ];
 
-export default async function ContactPage() {
-  const ctx = await getGuardContext();
+export default function ContactPage() {
   const appUrl = resolveAppUrl();
   const breadcrumbs = breadcrumbJsonLd('/contact', appUrl);
   const contactPageJsonLd = buildContactPageJsonLd(appUrl);
@@ -109,7 +109,7 @@ export default async function ContactPage() {
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

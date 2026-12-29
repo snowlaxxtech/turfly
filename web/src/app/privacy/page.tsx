@@ -5,7 +5,7 @@ export const metadata = legalMetadata(
   'How BookTurfly collects, uses, and protects account, Google Sign-In, venue, and booking data under India DPDP rules.',
   '/privacy'
 );
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default function PrivacyPage() {
   return <LegalPage kind="privacy" />;

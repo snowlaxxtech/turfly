@@ -44,8 +44,18 @@ function generateCspNonce(): string {
  * owner, account, venue, and API routes receive per-request CSP nonces with
  * zero `'unsafe-inline'` in `script-src`.
  */
-function isStaticEditorialPath(pathname: string): boolean {
+function isStaticEditorialPath(pathname: string, isVenueOrigin: boolean): boolean {
+  if (!isVenueOrigin && pathname === '/') return true;
   return (
+    pathname === '/for-owners' ||
+    pathname === '/for-players' ||
+    pathname === '/how-it-works' ||
+    pathname === '/venues' ||
+    pathname === '/privacy' ||
+    pathname === '/terms' ||
+    pathname === '/refund' ||
+    pathname === '/cookies' ||
+    pathname === '/grievance' ||
     pathname === '/blog' ||
     pathname.startsWith('/blog/') ||
     pathname.startsWith('/vs/') ||
@@ -191,7 +201,13 @@ export async function middleware(req: NextRequest) {
   const trustedHost = hostResult.host;
   const hostname = trustedHost.hostname;
   const pathname = req.nextUrl.pathname;
-  const staticEditorial = isStaticEditorialPath(pathname);
+  const root = getRootDomain(hostname);
+  const tenantSlug = extractTenantSlug(hostname, root);
+  const appHostname = configuredAppHostname();
+  const isVenueOrigin =
+    Boolean(tenantSlug && !RESERVED_SUBDOMAINS.has(tenantSlug)) ||
+    (hostname !== appHostname && hostname !== root && isCustomDomainCandidate(hostname));
+  const staticEditorial = isStaticEditorialPath(pathname, isVenueOrigin);
   const cspNonce = staticEditorial ? null : generateCspNonce();
   const cspOptions = staticEditorial ? { allowStaticInline: true } : { nonce: cspNonce };
   const cspHeaderValue = buildSecurityHeaders(SECURITY_ENV, cspOptions).find(
@@ -240,12 +256,6 @@ export async function middleware(req: NextRequest) {
     return finalize(response, requestId, true, forceNoindex, cspOptions);
   }
 
-  const root = getRootDomain(hostname);
-  const tenantSlug = extractTenantSlug(hostname, root);
-  const appHostname = configuredAppHostname();
-  const isVenueOrigin =
-    Boolean(tenantSlug && !RESERVED_SUBDOMAINS.has(tenantSlug)) ||
-    (hostname !== appHostname && hostname !== root && isCustomDomainCandidate(hostname));
   const privateAppPrefixes = [
     '/owner', '/account', '/login', '/signup', '/platform-admin', '/staff', '/tenant-admin', '/admin',
   ];

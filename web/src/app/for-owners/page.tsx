@@ -7,7 +7,8 @@ import { HomePricingSavings } from '@/components/home/HomePricingSavings';
 import { WeeklySlotGrid } from '@/components/owner/WeeklySlotGrid';
 import { TimeBlockPriceGrid } from '@/components/owner/TimeBlockPriceGrid';
 import { BRAND_CONFIG } from '@/config/brand';
-import { getGuardContext } from '@/lib/auth/guards';
+
+export const revalidate = 3600;
 import {
   businessPhoneHref,
   formatInr,
@@ -79,8 +80,7 @@ const GUARANTEES = [
   },
 ];
 
-export default async function ForOwnersPage() {
-  const ctx = await getGuardContext();
+export default function ForOwnersPage() {
   const waUrl = whatsappHref('Hi BookTurfly, I want to set up my turf website.');
 
   return (
@@ -91,7 +91,7 @@ export default async function ForOwnersPage() {
           __html: JSON.stringify(breadcrumbJsonLd('/for-owners')).replace(/</g, '\\u003c'),
         }}
       />
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
 
       <main id="main-content" className="flex-1">
         {/* Hero */}

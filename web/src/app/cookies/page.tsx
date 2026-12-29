@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
 import { CookiePreferences } from '@/components/consent/CookiePreferences';
-import { getGuardContext } from '@/lib/auth/guards';
 import { buttonVariants } from '@/components/ui/Button';
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Cookie notice and preferences',
@@ -19,11 +20,10 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default async function CookiesPage() {
-  const ctx = await getGuardContext();
+export default function CookiesPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
       <main id="main-content" className="container-wide w-full max-w-3xl flex-1 py-12 sm:py-16">
         <p className="eyebrow text-primary">Platform policy</p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Cookies, storage and your choices</h1>

@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Check, Mail, Phone } from 'lucide-react';
 import { PublicNavbar, PublicFooter } from '@/components/common/Chrome';
-import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd } from '@/lib/seo';
+
+export const revalidate = 3600;
 import { businessEmailHref, businessPhoneHref, SITE_CONFIG } from '@/lib/site-config';
 
 const TITLE = 'About BookTurfly Direct Turf Booking Platform';
@@ -71,9 +72,7 @@ const PRINCIPLES = [
   },
 ];
 
-export default async function AboutPage() {
-  const ctx = await getGuardContext();
-
+export default function AboutPage() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <script
@@ -82,7 +81,7 @@ export default async function AboutPage() {
           __html: JSON.stringify(breadcrumbJsonLd('/about')).replace(/</g, '\\u003c'),
         }}
       />
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
 
       <main id="main-content" className="flex-1">
         {/* Hero */}

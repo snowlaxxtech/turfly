@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState, useActionState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useActionState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { createManualBooking, createClosure } from '@/app/owner/venue-actions';
 import {
@@ -18,7 +18,7 @@ import {
   ScanLine,
   BookOpen,
 } from 'lucide-react';
-import { fetchSlots, type Slot } from '@/lib/client/slots';
+import { fetchSlots, fetchSlotsRange, type Slot } from '@/lib/client/slots';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 import { sportName } from '@/lib/domain';
 import { RainPausePanel } from '@/components/owner/RainPausePanel';
@@ -153,7 +153,14 @@ export default function OwnerCalendar({
   const rangeSlots = range?.key === rangeKey ? range.slots : null;
   const rangeLoading = view !== 'day' && !rangeSlots;
 
+  const slotCacheRef = useRef<{ venueId: string; tick: number; map: Map<string, Slot[]> }>({
+    venueId,
+    tick: 0,
+    map: new Map(),
+  });
+
   const refreshNow = useCallback(() => {
+    slotCacheRef.current.map.clear();
     setRefreshTick((t) => t + 1);
   }, []);
 
@@ -163,49 +170,83 @@ export default function OwnerCalendar({
       setLoading(false);
       return;
     }
+
+    const cache = slotCacheRef.current;
+    if (cache.venueId !== venueId || cache.tick !== refreshTick) {
+      cache.venueId = venueId;
+      cache.tick = refreshTick;
+      cache.map.clear();
+    }
+
     let cancelled = false;
+
+    if (view === 'day') {
+      const cachedDay = cache.map.get(date);
+      if (cachedDay) {
+        setSlots(cachedDay);
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      fetchSlots(courtIds, date, venueId)
+        .then((all) => {
+          if (cancelled) return;
+          cache.map.set(date, all);
+          setSlots(all);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setSlots([]);
+          setLoading(false);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const days = view === 'week' ? weekDays : monthDays;
+    if (days.every((d) => cache.map.has(d))) {
+      const loaded: SlotMap = {};
+      days.forEach((d) => {
+        loaded[d] = cache.map.get(d) || [];
+      });
+      setRange({ key: `${venueId}:${periodKey}:${refreshTick}`, slots: loaded });
+      setSlots(loaded[date] || []);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
-    fetchSlots(courtIds, date, venueId)
-      .then((all) => {
+    fetchSlotsRange(venueId, days[0], days.length)
+      .then((byDate) => {
         if (cancelled) return;
-        setSlots(all);
+        const loaded: SlotMap = {};
+        days.forEach((d) => {
+          const list = byDate[d] || [];
+          cache.map.set(d, list);
+          loaded[d] = list;
+        });
+        setRange({ key: `${venueId}:${periodKey}:${refreshTick}`, slots: loaded });
+        setSlots(loaded[date] || []);
         setLoading(false);
       })
       .catch(() => {
         if (cancelled) return;
+        const loaded: SlotMap = {};
+        days.forEach((d) => {
+          loaded[d] = [];
+        });
+        setRange({ key: `${venueId}:${periodKey}:${refreshTick}`, slots: loaded });
         setSlots([]);
         setLoading(false);
       });
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date, venueId, courtIdsKey, refreshTick]);
 
-  useEffect(() => {
-    if (view === 'day' || courtIds.length === 0) return;
-    let cancelled = false;
-    const days = view === 'week' ? weekDays : monthDays;
-    const loadDay = async (d: string) => {
-      try {
-        return [d, await fetchSlots(courtIds, d, venueId)] as const;
-      } catch {
-        return [d, [] as Slot[]] as const;
-      }
-    };
-    Promise.all(days.map(loadDay)).then((entries) => {
-      if (cancelled) return;
-      const loaded: SlotMap = {};
-      entries.forEach(([d, list]) => {
-        loaded[d] = list;
-      });
-      setRange({ key: `${venueId}:${periodKey}:${refreshTick}`, slots: loaded });
-    });
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, periodKey, venueId, courtIdsKey, refreshTick]);
+  }, [view, date, periodKey, venueId, courtIdsKey, refreshTick]);
 
   const byCourt = useMemo(() => {
     const map: Record<string, Slot[]> = {};

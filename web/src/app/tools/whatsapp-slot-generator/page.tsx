@@ -6,9 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { ButtonLink } from '@/components/ui/Button';
 import { Reveal } from '@/components/ui/Reveal';
 import { resolveAppUrl } from '@/lib/app-url';
-import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import WhatsAppSlotGenerator from './WhatsAppSlotGenerator';
+
+export const revalidate = 3600;
 
 const TITLE = 'WhatsApp Turf Slot Broadcast Generator';
 const DESCRIPTION =
@@ -65,8 +66,7 @@ const FAQS = [
   },
 ];
 
-export default async function WhatsAppSlotGeneratorPage() {
-  const ctx = await getGuardContext();
+export default function WhatsAppSlotGeneratorPage() {
   const appUrl = resolveAppUrl();
 
   const jsonLd = {
@@ -103,7 +103,7 @@ export default async function WhatsAppSlotGeneratorPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
 
       <main id="main-content" className="flex-1">
         <section className="border-b border-border bg-card/40">

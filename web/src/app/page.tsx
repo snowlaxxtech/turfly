@@ -16,10 +16,11 @@ import { HomeInteractiveShowcase } from '@/components/home/HomeInteractiveShowca
 import { HomePricingSavings } from '@/components/home/HomePricingSavings';
 import { TrackedCtaLink } from '@/components/home/HomeTrackers';
 import { BRAND_CONFIG } from '@/config/brand';
-import { getMarketingDictionary } from '@/i18n/server';
+import { getDictionary } from '@/i18n';
 import { resolveAppUrl } from '@/lib/app-url';
-import { getGuardContext } from '@/lib/auth/guards';
 import { buildHomeEntityGraphJsonLd, HOME_SEO_TITLE } from '@/lib/seo';
+
+export const revalidate = 3600;
 import {
   businessEmailHref,
   businessPhoneHref,
@@ -162,9 +163,9 @@ const FAQS = [
   },
 ];
 
-export default async function HomePage() {
-  const ctx = await getGuardContext();
-  const { locale, dictionary } = await getMarketingDictionary();
+export default function HomePage() {
+  const locale = 'en' as const;
+  const dictionary = getDictionary(locale);
   const copy = dictionary.marketing;
   const monthlyPrice = formatInr(SITE_CONFIG.pricePerMonth);
   const waUrl = whatsappHref('Hi BookTurfly, I want to put my turf online.');
@@ -182,12 +183,7 @@ export default async function HomePage() {
       )}
     >
       {/* 1. Minimal Sticky Header */}
-      <PublicNavbar
-        user={ctx.user}
-        locale={locale}
-        isPlatformAdmin={ctx.isPlatformAdmin}
-        hasVenues={ctx.memberships.length > 0}
-      />
+      <PublicNavbar locale={locale} />
 
       <script
         type="application/ld+json"

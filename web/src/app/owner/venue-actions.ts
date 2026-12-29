@@ -1,7 +1,7 @@
 'use server';
 
 import { randomUUID } from 'node:crypto';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { supabaseServerActionClient } from '@/lib/supabase/clients';
@@ -390,6 +390,7 @@ export async function updateVenueSettings(prev: unknown, formData: FormData) {
     }
   }
 
+  revalidateTag('public-venues');
   revalidatePath(`/owner/venues/${venueId.data}/settings`);
   const slug = (current as any).slug as string | undefined;
   if (slug) revalidatePath(`/t/${slug}`);
@@ -540,6 +541,7 @@ export async function updatePriceRule(prev: unknown, formData: FormData) {
           .eq('venue_id', venueId)
           .in('id', duplicates.map((d) => d.id));
       }
+      revalidateTag('public-venues');
       revalidatePath(`/owner/venues/${venueId}/pricing`);
       revalidatePath(`/owner/venues/${venueId}/calendar`);
       return { ok: true };
@@ -560,6 +562,7 @@ export async function updatePriceRule(prev: unknown, formData: FormData) {
     priority,
   } as never);
   if (error) return { error: error.message };
+  revalidateTag('public-venues');
   revalidatePath(`/owner/venues/${venueId}/pricing`);
   revalidatePath(`/owner/venues/${venueId}/calendar`);
   return { ok: true };
@@ -574,6 +577,7 @@ export async function deletePriceRule(prev: unknown, formData: FormData) {
   if (!v?.length) return { error: 'Not authorized' };
   const { error } = await supabase.from('price_rules').delete().eq('id', ruleId).eq('venue_id', venueId);
   if (error) return { error: error.message };
+  revalidateTag('public-venues');
   revalidatePath(`/owner/venues/${venueId}/pricing`);
   return { ok: true };
 }
@@ -614,6 +618,7 @@ export async function saveGalleryImages(prev: unknown, formData: FormData) {
     venueSlug = (legacy.data as { slug?: string } | null)?.slug;
   }
   if (finalError) return { error: finalError.message };
+  revalidateTag('public-venues');
   revalidatePath(`/owner/venues/${venueId.data}/photos`);
   revalidatePath(`/owner/venues/${venueId.data}/website`);
   if (venueSlug) {
@@ -1473,6 +1478,7 @@ export async function updateVenueSportsAndCourts(prev: unknown, formData: FormDa
     if (courtErr) return { error: courtErr.message };
   }
 
+  revalidateTag('public-venues');
   revalidatePath(`/owner/venues/${venueId.data}/settings`);
   revalidatePath(`/owner/venues/${venueId.data}/calendar`);
   const slug = (venueRow as { slug?: string } | null)?.slug;

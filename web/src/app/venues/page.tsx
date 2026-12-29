@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
+import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
 import { ArrowRight, CalendarCheck2, MapPin } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
-import { getGuardContext } from '@/lib/auth/guards';
-import { supabaseServerReadClient } from '@/lib/supabase/clients';
+import { supabaseServerClient } from '@/lib/supabase/clients';
 import { resolveAppUrl } from '@/lib/app-url';
 import { breadcrumbJsonLd, SITE_NAME } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 120;
 
 const TITLE = 'Live Sports Turfs & Box Cricket Directory';
 const DESCRIPTION =
@@ -45,16 +45,23 @@ interface PublicVenueCard {
   cover_image: string | null;
 }
 
-export default async function VenuesDirectoryPage() {
-  const [ctx, supabase] = await Promise.all([getGuardContext(), supabaseServerReadClient()]);
-  const { data } = await supabase
-    .from('public_venues')
-    .select('id, slug, name, city, locality, sports, starting_price_paise, cover_image')
-    .order('city', { ascending: true })
-    .order('name', { ascending: true })
-    .limit(500);
+const getCachedPublicVenueCards = unstable_cache(
+  async (): Promise<PublicVenueCard[]> => {
+    const supabase = supabaseServerClient();
+    const { data } = await supabase
+      .from('public_venues')
+      .select('id, slug, name, city, locality, sports, starting_price_paise, cover_image')
+      .order('city', { ascending: true })
+      .order('name', { ascending: true })
+      .limit(500);
+    return (data as PublicVenueCard[] | null) || [];
+  },
+  ['venues-directory-cards'],
+  { revalidate: 120, tags: ['public-venues'] }
+);
 
-  const venues = (data as PublicVenueCard[] | null) || [];
+export default async function VenuesDirectoryPage() {
+  const venues = await getCachedPublicVenueCards().catch(() => []);
   const byCity = new Map<string, PublicVenueCard[]>();
   for (const v of venues) {
     const cityKey = (v.city || 'India').trim();
@@ -92,7 +99,7 @@ export default async function VenuesDirectoryPage() {
           __html: JSON.stringify(itemListJsonLd).replace(/</g, '\\u003c'),
         }}
       />
-      <PublicNavbar user={ctx.user} isPlatformAdmin={ctx.isPlatformAdmin} hasVenues={ctx.memberships.length > 0} />
+      <PublicNavbar />
 
       <main id="main-content" className="flex-1 py-10 sm:py-16">
         <div className="container-wide space-y-10">

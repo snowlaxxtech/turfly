@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
-import { getGuardContext } from '@/lib/auth/guards';
 import { Reveal } from '@/components/ui/Reveal';
+
+export const revalidate = 3600;
 import { Badge } from '@/components/ui/badge';
 import { ButtonLink } from '@/components/ui/Button';
 import { ArrowRight, Calculator, CheckCircle2, Info, QrCode, ShieldCheck } from 'lucide-react';
@@ -70,8 +71,7 @@ const FAQS = [
   },
 ];
 
-export default async function TurfPricingCalculatorPage() {
-  const ctx = await getGuardContext();
+export default function TurfPricingCalculatorPage() {
   const appUrl = resolveAppUrl();
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -102,7 +102,7 @@ export default async function TurfPricingCalculatorPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
       <main className="flex-1">
         <section className="border-b border-border bg-card/40">
           <div className="container-wide py-12 lg:py-16">

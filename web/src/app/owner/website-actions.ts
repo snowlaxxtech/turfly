@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { z } from 'zod';
 import { supabaseServerActionClient, type SupabaseClient } from '@/lib/supabase/clients';
 import {
@@ -95,6 +95,7 @@ async function writeAudit(
 
 function revalidateWebsite(venueId: string, slug: string): void {
   revalidatePath(`/owner/venues/${venueId}/website`);
+  revalidateTag('public-venues');
   if (slug) {
     revalidatePath(`/t/${slug}`);
     revalidatePath('/venues');

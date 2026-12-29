@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Calculator, Check, MessageCircle, QrCode, Trophy, Users } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
-import { getGuardContext } from '@/lib/auth/guards';
 import { breadcrumbJsonLd } from '@/lib/seo';
+
+export const revalidate = 3600;
 
 const TITLE = 'Free Turf Owner Tools & Calculators';
 const DESCRIPTION =
@@ -101,9 +102,7 @@ const TOOLS = [
   },
 ];
 
-export default async function ToolsPage() {
-  const ctx = await getGuardContext();
-
+export default function ToolsPage() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <script
@@ -112,7 +111,7 @@ export default async function ToolsPage() {
           __html: JSON.stringify(breadcrumbJsonLd('/tools')).replace(/</g, '\\u003c'),
         }}
       />
-      <PublicNavbar user={ctx.user} />
+      <PublicNavbar />
 
       <main id="main-content" className="flex-1">
         <section className="border-b border-border bg-background py-14 sm:py-20">

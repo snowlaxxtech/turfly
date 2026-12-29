@@ -17,6 +17,9 @@ const DEFAULT_PERMISSIONS_POLICY =
   'camera=(self), microphone=(), geolocation=(self), payment=(self)';
 
 const RAZORPAY_SCRIPT = 'https://checkout.razorpay.com';
+// Exact SHA-256 of next-themes ThemeProvider initialization script
+// (attribute="class", storageKey="theme", defaultTheme="light", enableSystem=false, enableColorScheme=true).
+const NEXT_THEMES_INIT_HASH = "'sha256-VolhIWfTGUlijFm0GZ6JH4CyuurssqGdgLlS5+ws1bE='";
 const RAZORPAY_API = 'https://api.razorpay.com';
 const RAZORPAY_LUMBERJACK = 'https://lumberjack.razorpay.com';
 const PHONEPE_CHECKOUT_PROD = 'https://mercury.phonepe.com';
@@ -168,7 +171,7 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
   /** @type {string[]} */
   const scriptSrc = ["'self'"];
   if (nonce) {
-    scriptSrc.push(`'nonce-${nonce}'`, "'strict-dynamic'");
+    scriptSrc.push(`'nonce-${nonce}'`, "'strict-dynamic'", NEXT_THEMES_INIT_HASH);
   } else if (allowStaticInline) {
     // Only for prerendered cookie-free static editorial pages.
     scriptSrc.push("'unsafe-inline'");

@@ -115,13 +115,13 @@ function isActive(pathname: string, href: string) {
 }
 
 export function PublicNavbar({
-  user,
+  user = null,
   locale,
   showLanguage,
   isPlatformAdmin = false,
   hasVenues = false,
 }: {
-  user: { full_name: string; email?: string } | null;
+  user?: { full_name: string; email?: string } | null;
   locale?: Locale;
   showLanguage?: boolean;
   isPlatformAdmin?: boolean;

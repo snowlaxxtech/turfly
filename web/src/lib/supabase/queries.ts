@@ -1,5 +1,10 @@
 import { cache } from 'react';
-import { supabaseServerReadClient, type SupabaseClient } from '@/lib/supabase/clients';
+import { unstable_cache } from 'next/cache';
+import {
+  supabaseServerClient,
+  supabaseServerReadClient,
+  type SupabaseClient,
+} from '@/lib/supabase/clients';
 import type { PublicVenue, Court, PriceRule, OperatingHours, ReviewRow } from '@/lib/domain';
 
 export interface VenueWithProgram {
@@ -36,16 +41,10 @@ function isMissingColumnError(error: { code?: string; message?: string } | null)
   return error.code === '42703' || /column .* does not exist/i.test(error.message || '');
 }
 
-/**
- * Public venue fetch. Uses the safe `public_venues` view (no internal notes,
- * owner ids or membership data). Members may additionally preview their own
- * non-public venue; everyone else gets null -> 404.
- */
-export const getPublicVenueBySlug = cache(async function getPublicVenueBySlug(
-  slug: string
+async function fetchPublicVenueDirect(
+  slug: string,
+  supabase: SupabaseClient
 ): Promise<VenueWithProgram | null> {
-  const supabase = await supabaseServerReadClient();
-
   let { data: publicVenue, error: publicErr } = await supabase
     .from('public_venues')
     .select(PUBLIC_COLUMNS)
@@ -62,31 +61,59 @@ export const getPublicVenueBySlug = cache(async function getPublicVenueBySlug(
     publicErr = fallback.error;
   }
 
-  let venue = publicVenue as unknown as PublicVenue | null;
-  let preview = false;
+  if (!publicVenue) return null;
+  const venue = publicVenue as unknown as PublicVenue;
+  return { ...(await loadProgram(venue, supabase)), preview: false };
+}
 
-  if (!venue) {
-    // RLS only returns this row to a member/admin of the venue.
-    const privateRes = await supabase
-      .from('venues')
-      .select(PUBLIC_COLUMNS)
-      .eq('slug', slug)
-      .maybeSingle();
-    let privateVenue = privateRes.data;
-    if (isMissingColumnError(privateRes.error)) {
-      const fallback = await supabase
-        .from('venues')
-        .select(LEGACY_PUBLIC_COLUMNS)
-        .eq('slug', slug)
-        .maybeSingle();
-      privateVenue = fallback.data as any;
-    }
-    if (!privateVenue) return null;
-    venue = privateVenue as unknown as PublicVenue;
-    preview = true;
+const getCachedPublicVenueBySlug = unstable_cache(
+  async (slug: string): Promise<VenueWithProgram | null> => {
+    const supabase = supabaseServerClient();
+    return fetchPublicVenueDirect(slug, supabase);
+  },
+  ['public-venue-by-slug'],
+  { revalidate: 60, tags: ['public-venues'] }
+);
+
+/**
+ * Public venue fetch. Uses the safe `public_venues` view (no internal notes,
+ * owner ids or membership data) cached briefly via `unstable_cache` so subdomain
+ * hits avoid repeated sequential Postgres queries. Members may additionally
+ * preview their own non-public venue via session-scoped RLS; everyone else gets
+ * null -> 404.
+ */
+export const getPublicVenueBySlug = cache(async function getPublicVenueBySlug(
+  slug: string
+): Promise<VenueWithProgram | null> {
+  try {
+    const cachedPublic = await getCachedPublicVenueBySlug(slug);
+    if (cachedPublic) return cachedPublic;
+  } catch {
+    // Fall back to request-scoped client outside Next incremental cache (e.g. unit tests).
   }
 
-  return { ...(await loadProgram(venue, supabase)), preview };
+  const supabase = await supabaseServerReadClient();
+  const publicFallback = await fetchPublicVenueDirect(slug, supabase);
+  if (publicFallback) return publicFallback;
+
+  // RLS only returns this row to a member/admin of the venue.
+  const privateRes = await supabase
+    .from('venues')
+    .select(PUBLIC_COLUMNS)
+    .eq('slug', slug)
+    .maybeSingle();
+  let privateVenue = privateRes.data;
+  if (isMissingColumnError(privateRes.error)) {
+    const fallback = await supabase
+      .from('venues')
+      .select(LEGACY_PUBLIC_COLUMNS)
+      .eq('slug', slug)
+      .maybeSingle();
+    privateVenue = fallback.data as any;
+  }
+  if (!privateVenue) return null;
+
+  return { ...(await loadProgram(privateVenue as unknown as PublicVenue, supabase)), preview: true };
 });
 
 export interface VenueListFilters {
