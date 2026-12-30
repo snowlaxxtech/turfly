@@ -10,14 +10,25 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { applyThemeWithWipe } from '@/lib/theme-wipe';
 import { cn } from '@/lib/utils';
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+
+  const applyWithWipe = React.useCallback(
+    (nextTheme: 'light' | 'dark' | 'system') => {
+      applyThemeWithWipe(setTheme, nextTheme, triggerRef.current);
+    },
+    [setTheme]
+  );
+
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <IconButton
+          ref={triggerRef}
           label="Change theme"
           variant="outline"
           size="icon-sm"
@@ -32,19 +43,19 @@ export function ThemeToggle({ className }: { className?: string }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-40 rounded-xl p-1.5">
         <DropdownMenuItem
-          onSelect={() => setTheme('light')}
+          onSelect={() => applyWithWipe('light')}
           className={cn('min-h-10 rounded-lg', theme === 'light' && 'bg-primary/10 font-bold text-primary')}
         >
           <Sun /> Light
         </DropdownMenuItem>
         <DropdownMenuItem
-          onSelect={() => setTheme('dark')}
+          onSelect={() => applyWithWipe('dark')}
           className={cn('min-h-10 rounded-lg', theme === 'dark' && 'bg-primary/10 font-bold text-primary')}
         >
           <Moon /> Dark
         </DropdownMenuItem>
         <DropdownMenuItem
-          onSelect={() => setTheme('system')}
+          onSelect={() => applyWithWipe('system')}
           className={cn('min-h-10 rounded-lg', theme === 'system' && 'bg-primary/10 font-bold text-primary')}
         >
           <Monitor /> System

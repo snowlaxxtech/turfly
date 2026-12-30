@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   Camera,
   CameraOff,
-  CheckCircle2,
   Clock3,
   Info,
   MapPin,
@@ -21,6 +20,7 @@ import {
 } from '@/app/owner/check-in-actions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/Button';
+import { CheckmarkDraw } from '@/components/ui/CheckmarkDraw';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { mapCheckInError, normalizeCheckInToken } from '@/lib/check-in/check-in';
@@ -464,7 +464,7 @@ function ResultCard({
   const duplicate = result.status === 'duplicate' || receipt.duplicate;
   const wrongVenue = result.status === 'wrong_venue';
   const balanceDue = receipt.outstandingPaise > 0;
-  const Icon = wrongVenue ? AlertTriangle : duplicate ? Info : CheckCircle2;
+  const AlertIcon = wrongVenue ? AlertTriangle : Info;
 
   return (
     <section
@@ -489,7 +489,11 @@ function ResultCard({
                 : 'bg-primary/15 text-primary'
           )}
         >
-          <Icon className="size-5" aria-hidden />
+          {wrongVenue || duplicate ? (
+            <AlertIcon className="size-5" aria-hidden />
+          ) : (
+            <CheckmarkDraw size={22} tone="primary" />
+          )}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">

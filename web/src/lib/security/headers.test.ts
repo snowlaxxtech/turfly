@@ -63,6 +63,7 @@ describe('security headers', () => {
     expect(csp).toContain('https://*.clarity.ms');
     expect(csp).toContain('https://images.unsplash.com');
     expect(csp).toContain('https://*.tile.openstreetmap.org');
+    expect(csp).toContain('https://tiles.openfreemap.org');
     expect(csp).toContain('upgrade-insecure-requests');
   });
 

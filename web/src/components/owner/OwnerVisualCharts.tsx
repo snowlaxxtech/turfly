@@ -9,6 +9,7 @@ import {
   Tooltip,
 } from 'recharts';
 import { formatInr } from '@/lib/cash/money';
+import { NumberOdometer } from '@/components/ui/NumberOdometer';
 
 export interface OwnerTodayPulseProps {
   confirmedToday: number;
@@ -97,7 +98,7 @@ export function OwnerTodayPulseVisual({
           )}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
             <span className="font-display text-lg font-bold tabular-nums text-foreground">
-              {availabilityUnavailable ? '—' : `${fillPct}%`}
+              {availabilityUnavailable ? '—' : <NumberOdometer value={`${fillPct}%`} />}
             </span>
             <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
               Full
@@ -113,10 +114,10 @@ export function OwnerTodayPulseVisual({
             <>
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-sm font-bold text-primary tabular-nums">
-                  ● {confirmedToday} Booked
+                  ● <NumberOdometer value={confirmedToday} /> Booked
                 </span>
                 <span className="text-sm font-semibold text-muted-foreground tabular-nums">
-                  ○ {freeSlots} Empty
+                  ○ <NumberOdometer value={freeSlots} /> Empty
                 </span>
               </div>
               <p className="text-[11px] leading-4 text-muted-foreground">
@@ -133,7 +134,7 @@ export function OwnerTodayPulseVisual({
           <div>
             <p className="text-xs font-bold text-foreground">Today&apos;s Money</p>
             <p className="mt-0.5 font-display text-2xl font-bold tabular-nums text-foreground">
-              {financeUnavailable ? 'Needs finance' : formatInr(totalCollectedPaise, 0)}
+              {financeUnavailable ? 'Needs finance' : <NumberOdometer value={formatInr(totalCollectedPaise, 0)} />}
             </p>
           </div>
           {!financeUnavailable && outstandingPaise > 0 && (

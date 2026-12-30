@@ -20,6 +20,8 @@ import {
 import { WeeklySlotGrid } from '@/components/owner/WeeklySlotGrid';
 import { TimeBlockPriceGrid } from '@/components/owner/TimeBlockPriceGrid';
 import { QrImage } from '@/components/booking/QrImage';
+import { CheckmarkDraw } from '@/components/ui/CheckmarkDraw';
+import { NumberOdometer } from '@/components/ui/NumberOdometer';
 import { cn } from '@/lib/utils';
 
 type ConsoleTab = 'grid' | 'pricing' | 'cash' | 'checkin';
@@ -186,7 +188,7 @@ export function InteractiveOwnerConsoleDemo() {
                 Today Occupancy
               </p>
               <p className="mt-1 font-display text-2xl font-bold tabular-nums text-foreground">
-                {occupancyPct}%
+                <NumberOdometer value={`${occupancyPct}%`} />
               </p>
               <p className="mt-0.5 text-[11px] text-primary font-semibold">
                 {onlineCount} online · {walkInCount} walk-in
@@ -197,7 +199,7 @@ export function InteractiveOwnerConsoleDemo() {
                 Direct UPI Settled
               </p>
               <p className="mt-1 font-display text-2xl font-bold tabular-nums text-primary">
-                ₹{onlineSettledInr.toLocaleString('en-IN')}
+                <NumberOdometer value={`₹${onlineSettledInr.toLocaleString('en-IN')}`} />
               </p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">0% BookTurfly cut</p>
             </div>
@@ -206,7 +208,7 @@ export function InteractiveOwnerConsoleDemo() {
                 Desk Cash Drawer
               </p>
               <p className="mt-1 font-display text-2xl font-bold tabular-nums text-foreground">
-                ₹{cashDrawerInr.toLocaleString('en-IN')}
+                <NumberOdometer value={`₹${cashDrawerInr.toLocaleString('en-IN')}`} />
               </p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">
                 {handoverApproved ? 'Handover approved' : 'Held by Ramesh'}
@@ -217,7 +219,7 @@ export function InteractiveOwnerConsoleDemo() {
                 Commission Saved
               </p>
               <p className="mt-1 font-display text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
-                ₹{Math.round((onlineSettledInr + cashDrawerInr) * 0.12).toLocaleString('en-IN')}
+                <NumberOdometer value={`₹${Math.round((onlineSettledInr + cashDrawerInr) * 0.12).toLocaleString('en-IN')}`} />
               </p>
               <p className="mt-0.5 text-[11px] text-muted-foreground">Today vs 12% apps</p>
             </div>
@@ -229,7 +231,7 @@ export function InteractiveOwnerConsoleDemo() {
               className="flex items-center justify-between gap-2 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-xs font-semibold text-foreground"
             >
               <span className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 shrink-0 text-primary" aria-hidden />
+                <CheckmarkDraw size={18} tone="primary" className="shrink-0" />
                 {lastActionBanner}
               </span>
               <button

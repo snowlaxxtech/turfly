@@ -3,6 +3,7 @@ import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
 import { ArrowRight, CalendarCheck2, MapPin } from 'lucide-react';
 import { PublicFooter, PublicNavbar } from '@/components/common/Chrome';
+import { VenuesDirectoryMapSection } from '@/components/marketplace/VenuesDirectoryMapSection';
 import { supabaseServerClient } from '@/lib/supabase/clients';
 import { resolveAppUrl } from '@/lib/app-url';
 import { breadcrumbJsonLd, SITE_NAME } from '@/lib/seo';
@@ -43,6 +44,9 @@ interface PublicVenueCard {
   sports: string[] | null;
   starting_price_paise: number | null;
   cover_image: string | null;
+  lat: number | null;
+  lng: number | null;
+  rating: number | null;
 }
 
 const getCachedPublicVenueCards = unstable_cache(
@@ -50,7 +54,7 @@ const getCachedPublicVenueCards = unstable_cache(
     const supabase = supabaseServerClient();
     const { data } = await supabase
       .from('public_venues')
-      .select('id, slug, name, city, locality, sports, starting_price_paise, cover_image')
+      .select('id, slug, name, city, locality, sports, starting_price_paise, cover_image, lat, lng, rating')
       .order('city', { ascending: true })
       .order('name', { ascending: true })
       .limit(500);
@@ -130,6 +134,19 @@ export default async function VenuesDirectoryPage() {
             </div>
           ) : (
             <div className="space-y-10">
+              <VenuesDirectoryMapSection
+                venues={venues.map((v) => ({
+                  id: v.id,
+                  slug: v.slug,
+                  name: v.name,
+                  locality: v.locality || '',
+                  city: v.city || '',
+                  rating: Number(v.rating) || 0,
+                  starting_price_paise: Number(v.starting_price_paise) || 0,
+                  lat: v.lat,
+                  lng: v.lng,
+                }))}
+              />
               {cityEntries.map(([city, list]) => (
                 <section key={city} aria-labelledby={`city-${city.toLowerCase().replace(/\s+/g, '-')}`}>
                   <div className="mb-4 flex items-baseline justify-between gap-2 border-b border-border pb-2">

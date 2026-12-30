@@ -14,6 +14,7 @@ import {
 import { BRAND_CONFIG, brandWhatsAppHref } from '@/config/brand';
 import { WhatsAppActionButton } from '@/components/common/WhatsAppAction';
 import { TrackedCtaLink } from '@/components/home/HomeTrackers';
+import { NumberOdometer } from '@/components/ui/NumberOdometer';
 import { formatInr } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
@@ -109,7 +110,7 @@ export function HomePricingSavings() {
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              Annual · Save {formatInr(annualSaving)}
+              Annual · Save <NumberOdometer value={formatInr(annualSaving)} />
             </button>
           </div>
         ) : null}
@@ -132,15 +133,20 @@ export function HomePricingSavings() {
               {showPricing ? (
                 <>
                   <p className="font-display text-3xl font-bold tracking-[-0.03em] tabular-nums text-foreground sm:text-4xl">
-                    {isAnnual ? formatInr(annualCore) : formatInr(monthlyCore)}
+                    <NumberOdometer value={isAnnual ? formatInr(annualCore) : formatInr(monthlyCore)} />
                     <span className="text-sm font-semibold text-muted-foreground">
                       {isAnnual ? '/yr' : '/mo'}
                     </span>
                   </p>
                   <p className="text-[11px] font-medium text-muted-foreground">
-                    {isAnnual
-                      ? `Only ${formatInr(Math.round(annualCore / 12))}/mo · Save ${formatInr(annualSaving)}/yr`
-                      : `Or ${formatInr(annualCore)}/yr billed annually`}
+                    {isAnnual ? (
+                      <>
+                        Only <NumberOdometer value={formatInr(Math.round(annualCore / 12))} />/mo · Save{' '}
+                        <NumberOdometer value={formatInr(annualSaving)} />/yr
+                      </>
+                    ) : (
+                      <>Or {formatInr(annualCore)}/yr billed annually</>
+                    )}
                   </p>
                 </>
               ) : (

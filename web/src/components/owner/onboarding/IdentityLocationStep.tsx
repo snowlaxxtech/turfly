@@ -6,13 +6,16 @@ import {
   AlertCircle,
   CheckCircle2,
   ChevronDown,
+  Compass,
   Copy,
   Eye,
   Loader2,
+  LocateFixed,
   MapPin,
   ShieldCheck,
   X,
 } from 'lucide-react';
+import { FreeStreetMap } from '@/components/maps/FreeStreetMap';
 import { Badge } from '@/components/ui/badge';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/input';
@@ -67,7 +70,42 @@ export function IdentityLocationStep({
   const [showOptionalBusiness, setShowOptionalBusiness] = React.useState(false);
   const [showOptionalVenue, setShowOptionalVenue] = React.useState(false);
   const [showOptionalLocation, setShowOptionalLocation] = React.useState(false);
+  const [showPinPicker, setShowPinPicker] = React.useState(false);
+  const [gpsStatus, setGpsStatus] = React.useState<string>('');
   const parsedCoordinates = extractCoordinatesFromMapsUrl(data.venue.google_maps_url);
+  const numericLat = Number(data.venue.lat);
+  const numericLng = Number(data.venue.lng);
+  const hasVenueCoords =
+    Number.isFinite(numericLat) &&
+    Number.isFinite(numericLng) &&
+    numericLat >= -90 &&
+    numericLat <= 90 &&
+    numericLng >= -180 &&
+    numericLng <= 180 &&
+    !(numericLat === 0 && numericLng === 0);
+
+  const handleUseCurrentGps = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsStatus('GPS is unavailable on this browser. Click on the free map to drop your pin.');
+      setShowPinPicker(true);
+      return;
+    }
+    setGpsStatus('Locating turf gate...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        update('venue', { lat, lng, map_confirmed: true });
+        setShowPinPicker(true);
+        setGpsStatus(`Pinned GPS: ${lat}, ${lng}`);
+      },
+      () => {
+        setGpsStatus('Location permission denied. Tap anywhere on the OpenFreeMap below to drop your pin.');
+        setShowPinPicker(true);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
   const slug = typeof data.slug === 'string' ? data.slug : '';
   const slugValid = isSlugValid(slug);
   const isReserved = Boolean(reservedSlug) && reservedSlug === slug;
@@ -431,7 +469,7 @@ export function IdentityLocationStep({
               </span>
             </div>
           ) : null}
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <Checkbox
               id="venue_map_confirmed"
               checked={Boolean(data.venue.map_confirmed)}
@@ -439,7 +477,71 @@ export function IdentityLocationStep({
             >
               I confirm this map link points to my venue entrance.
             </Checkbox>
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-10 gap-1.5"
+                onClick={handleUseCurrentGps}
+              >
+                <LocateFixed className="size-3.5 text-primary" aria-hidden />
+                Use my GPS
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-10 gap-1.5"
+                onClick={() => setShowPinPicker((v) => !v)}
+              >
+                <Compass className="size-3.5 text-primary" aria-hidden />
+                {showPinPicker || hasVenueCoords ? 'Hide pin map' : 'Pin on OpenFreeMap'}
+              </Button>
+            </div>
           </div>
+
+          {gpsStatus ? (
+            <p className="mt-2 text-[11px] font-medium text-muted-foreground">{gpsStatus}</p>
+          ) : null}
+
+          {showPinPicker || hasVenueCoords ? (
+            <div className="mt-3 overflow-hidden rounded-xl border border-border bg-muted/40">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-3 py-2 text-[11px]">
+                <span className="font-semibold text-foreground">
+                  {hasVenueCoords
+                    ? `Gate pin: ${numericLat.toFixed(5)}, ${numericLng.toFixed(5)} (drag or click to adjust)`
+                    : 'Tap anywhere on OpenFreeMap to drop your venue gate pin'}
+                </span>
+                <span className="font-medium text-muted-foreground">OpenFreeMap · ₹0</span>
+              </div>
+              <div className="h-60 w-full">
+                <FreeStreetMap
+                  markers={
+                    hasVenueCoords
+                      ? [
+                          {
+                            id: 'venue-pin',
+                            lat: numericLat,
+                            lng: numericLng,
+                            title: data.venue.name || 'Your turf gate',
+                          },
+                        ]
+                      : []
+                  }
+                  center={hasVenueCoords ? [numericLat, numericLng] : [19.076, 72.8777]}
+                  zoom={hasVenueCoords ? 16 : 11}
+                  interactivePin
+                  onPinMove={({ lat, lng }) => {
+                    update('venue', { lat, lng, map_confirmed: true });
+                    setGpsStatus(`Updated gate pin: ${lat}, ${lng}`);
+                  }}
+                  ariaLabel="Interactive OpenFreeMap gate pin selector"
+                />
+              </div>
+            </div>
+          ) : null}
         </div>
 
         <div className="mt-4 rounded-xl border border-border/80 bg-background/60 p-3">

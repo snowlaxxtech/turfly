@@ -6,6 +6,7 @@ import { StatusBadge } from '@/components/shell/StatusBadge';
 import { ButtonLink } from '@/components/ui/Button';
 import { WalkInBookingPanel, WalkInQuickAction } from '@/components/owner/WalkInBookingPanel';
 import { OwnerTodayPulseVisual } from '@/components/owner/OwnerVisualCharts';
+import { NumberOdometer } from '@/components/ui/NumberOdometer';
 import { getVenueFreeSlotSummary } from '@/app/owner/dashboard/availability-summary';
 import { formatInr } from '@/lib/cash/money';
 import { todayInIst } from '@/lib/cash/date';
@@ -826,7 +827,7 @@ function TodayMetric({
     <div className="flex flex-col justify-between rounded-xl border border-border bg-card p-3.5 sm:p-4">
       <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{label}</dt>
       <dd className={`mt-2 font-display text-2xl font-bold leading-none tracking-tight tabular-nums ${tone === 'warn' ? 'text-amber-700 dark:text-amber-400' : 'text-foreground'}`}>
-        {value}
+        <NumberOdometer value={value} />
       </dd>
       <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">{hint}</p>
     </div>

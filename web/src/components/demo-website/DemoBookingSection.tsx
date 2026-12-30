@@ -19,6 +19,7 @@ import type { VenueSectionContext } from '@/components/venue-site/section-props'
 import { SectionContainer, SectionHeading, SectionNote } from '@/components/venue-site/section-skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/Button';
+import { CheckmarkDraw } from '@/components/ui/CheckmarkDraw';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
@@ -333,7 +334,7 @@ export function DemoBookingSection(context: VenueSectionContext) {
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/[0.07] px-5 py-4">
                 <div className="flex items-center gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-                    <Check className="size-5" aria-hidden />
+                    <CheckmarkDraw size={22} tone="current" />
                   </span>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">

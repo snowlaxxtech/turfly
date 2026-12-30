@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   ArrowRight,
   CalendarDays,
-  Check,
   Clock,
   Download,
   ExternalLink,
@@ -17,7 +16,9 @@ import {
   Star,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { CheckmarkDraw } from '@/components/ui/CheckmarkDraw';
 import { CountdownRing } from '@/components/ui/CountdownRing';
+import { NumberOdometer } from '@/components/ui/NumberOdometer';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 import { icsHref } from '@/lib/calendar/ics';
 import { buildBookingShareUrl } from '@/components/growth/share';
@@ -103,7 +104,7 @@ export function ConfirmedPanel({
     <div className="rounded-lg border border-border bg-card p-5 sm:p-6">
       <div className="text-center">
         <div className="mx-auto grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
-          <Check className="size-6" aria-hidden />
+          <CheckmarkDraw size={26} tone="primary" />
         </div>
         <h3 id="booking-confirmed-title" tabIndex={-1} className="mt-4 font-display text-2xl font-semibold text-foreground">
           Booking confirmed
@@ -146,7 +147,7 @@ export function ConfirmedPanel({
               {booking.paymentMethod ? `, ${booking.paymentMethod.replace(/_/g, ' ')}` : ''}
             </p>
             <p className="mt-2 text-sm font-semibold tabular-nums text-white">
-              {formatPaiseToRupees(booking.amountPaise)}
+              <NumberOdometer value={formatPaiseToRupees(booking.amountPaise)} />
             </p>
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/35">
               Payment: {paymentStatusLabel(booking.paymentStatus)}

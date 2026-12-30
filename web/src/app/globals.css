@@ -1410,5 +1410,82 @@
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 }
 
+/* Animated dark/light circular wipe via View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Animated checkmark stroke-draw */
+@keyframes bt-check-pop {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.3;
+  }
+  65% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes bt-check-circle-draw {
+  0% {
+    stroke-dashoffset: 76;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bt-check-tick-draw {
+  0% {
+    stroke-dashoffset: 32;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.bt-check-draw {
+  animation: bt-check-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.bt-check-circle {
+  stroke-dasharray: 76;
+  stroke-dashoffset: 76;
+  transform-origin: center;
+  transform: rotate(-90deg);
+  animation: bt-check-circle-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+.bt-check-tick {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: bt-check-tick-draw 300ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-check-draw,
+  .bt-check-circle,
+  .bt-check-tick {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+
 
 

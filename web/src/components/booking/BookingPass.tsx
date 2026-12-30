@@ -1,6 +1,7 @@
 import { CalendarDays, Download, MapPin, MessageCircle, Phone, Share2, Star, Ticket } from 'lucide-react';
 import { buildBookingShareUrl } from '@/components/growth/share';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
+import { NumberOdometer } from '@/components/ui/NumberOdometer';
 import { icsHrefFromIso } from '@/lib/calendar/ics';
 import { resolveMapsHref } from '@/lib/maps';
 import { CopyPassLink } from './CopyPassLink';
@@ -236,15 +237,21 @@ export function BookingPass({ pass, venueUrl }: { pass: BookingPassData; venueUr
             </div>
             <div>
               <dt className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Total</dt>
-              <dd className="mt-0.5 font-semibold tabular-nums text-foreground">{money(pass.total_paise)}</dd>
+              <dd className="mt-0.5 font-semibold tabular-nums text-foreground">
+                <NumberOdometer value={money(pass.total_paise)} />
+              </dd>
             </div>
             <div>
               <dt className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Advance paid</dt>
-              <dd className="mt-0.5 font-semibold tabular-nums text-foreground">{money(pass.collected_paise)}</dd>
+              <dd className="mt-0.5 font-semibold tabular-nums text-foreground">
+                <NumberOdometer value={money(pass.collected_paise)} />
+              </dd>
             </div>
             <div>
               <dt className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Balance due</dt>
-              <dd className="mt-0.5 font-semibold tabular-nums text-foreground">{money(pass.balance_paise)}</dd>
+              <dd className="mt-0.5 font-semibold tabular-nums text-foreground">
+                <NumberOdometer value={money(pass.balance_paise)} />
+              </dd>
             </div>
             <div>
               <dt className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Payment</dt>

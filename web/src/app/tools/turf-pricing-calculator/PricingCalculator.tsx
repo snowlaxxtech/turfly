@@ -3,9 +3,11 @@
 import * as React from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Calculator, Check, FileText, IndianRupee } from 'lucide-react';
+import { AlertCircle, Calculator, FileText, IndianRupee } from 'lucide-react';
 import { calculateTurfPricing, TURF_PRICING_LIMITS } from '@/components/growth/turf-pricing';
 import { Button } from '@/components/ui/Button';
+import { CheckmarkDraw } from '@/components/ui/CheckmarkDraw';
+import { NumberOdometer } from '@/components/ui/NumberOdometer';
 import { useToolLeadGate } from '@/components/tools/ToolLeadGateModal';
 import { escapeHtml, openWatermarkedPdfPrint } from '@/components/tools/WatermarkedPdfSheet';
 
@@ -210,7 +212,7 @@ export default function PricingCalculator() {
           <div className={`rounded-2xl border p-5 ${projection.breakEven.targetCoversRunningCosts ? 'border-primary/25 bg-primary/[0.05]' : 'border-amber-500/30 bg-amber-500/[0.06]'}`}>
             <div className="flex items-start gap-2.5">
               <span className={`grid size-7 shrink-0 place-items-center rounded-full ${projection.breakEven.targetCoversRunningCosts ? 'bg-primary/15 text-primary' : 'bg-amber-500/15 text-amber-700 dark:text-amber-400'}`}>
-                {projection.breakEven.targetCoversRunningCosts ? <Check className="size-4" /> : <AlertCircle className="size-4" />}
+                {projection.breakEven.targetCoversRunningCosts ? <CheckmarkDraw size={16} tone="primary" /> : <AlertCircle className="size-4" />}
               </span>
               <div>
                 <p className="font-display text-sm font-bold text-foreground">
@@ -314,7 +316,9 @@ function ResultCard({
   return (
     <div className={`rounded-2xl border p-4 ${highlight ? 'border-primary/30 bg-primary/[0.05]' : 'border-border bg-card'}`}>
       <p className="text-[9px] font-black uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
-      <p className="mt-1.5 break-words font-display text-xl font-bold tabular-nums text-foreground">{value}</p>
+      <p className="mt-1.5 break-words font-display text-xl font-bold tabular-nums text-foreground">
+        <NumberOdometer value={value} />
+      </p>
       <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">{detail}</p>
     </div>
   );

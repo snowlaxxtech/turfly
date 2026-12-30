@@ -1,15 +1,25 @@
 'use client';
 
 import * as React from 'react';
-import { Check, Copy, Layers, MapPin, Navigation } from 'lucide-react';
+import { Check, Copy, Compass, Layers, MapPin, Navigation } from 'lucide-react';
+import { FreeStreetMap } from '@/components/maps/FreeStreetMap';
 import { resolveGoogleMapsEmbedUrl } from '@/lib/maps';
 
-function hasCoordinates(lat: number | null | undefined, lng: number | null | undefined): boolean {
-  if (typeof lat !== 'number' || typeof lng !== 'number') return false;
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
-  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return false;
-  return !(lat === 0 && lng === 0);
+function parseCoordinate(value: number | string | null | undefined): number | null {
+  const num = typeof value === 'string' ? Number(value) : value;
+  if (typeof num !== 'number' || !Number.isFinite(num)) return null;
+  return num;
 }
+
+function hasCoordinates(lat: number | null | undefined, lng: number | null | undefined): boolean {
+  const nLat = parseCoordinate(lat);
+  const nLng = parseCoordinate(lng);
+  if (nLat === null || nLng === null) return false;
+  if (nLat < -90 || nLat > 90 || nLng < -180 || nLng > 180) return false;
+  return !(nLat === 0 && nLng === 0);
+}
+
+type MapCardViewMode = 'openfreemap' | 'roadmap' | 'satellite';
 
 export function VenueMapCard({
   venueName,
@@ -25,10 +35,17 @@ export function VenueMapCard({
   lng?: number | null;
 }) {
   const [copied, setCopied] = React.useState(false);
-  const [mapType, setMapType] = React.useState<'roadmap' | 'satellite'>('roadmap');
   const coordinates = hasCoordinates(lat, lng);
+  const [mapView, setMapView] = React.useState<MapCardViewMode>(() =>
+    coordinates ? 'openfreemap' : 'roadmap'
+  );
   const address = addressLines.join(', ');
 
+  React.useEffect(() => {
+    setMapView(coordinates ? 'openfreemap' : 'roadmap');
+  }, [coordinates]);
+
+  const googleEmbedMode = mapView === 'satellite' ? 'satellite' : 'roadmap';
   const embedUrl = React.useMemo(
     () =>
       resolveGoogleMapsEmbedUrl(
@@ -38,10 +55,23 @@ export function VenueMapCard({
           lat: coordinates ? lat : null,
           lng: coordinates ? lng : null,
         },
-        mapType
+        googleEmbedMode
       ),
-    [venueName, address, coordinates, lat, lng, mapType]
+    [venueName, address, coordinates, lat, lng, googleEmbedMode]
   );
+
+  const openFreeMarkers = React.useMemo(() => {
+    if (!coordinates || typeof lat !== 'number' || typeof lng !== 'number') return [];
+    return [
+      {
+        id: venueName,
+        lat,
+        lng,
+        title: venueName,
+        subtitle: address || null,
+      },
+    ];
+  }, [coordinates, lat, lng, venueName, address]);
 
   const copyAddress = async () => {
     if (!address) return;
@@ -57,7 +87,14 @@ export function VenueMapCard({
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="relative h-64 w-full bg-secondary sm:h-72">
-        {embedUrl ? (
+        {coordinates && mapView === 'openfreemap' ? (
+          <FreeStreetMap
+            markers={openFreeMarkers}
+            center={[lat as number, lng as number]}
+            zoom={15}
+            ariaLabel={`OpenFreeMap street view for ${venueName}`}
+          />
+        ) : embedUrl ? (
           <iframe
             title={`Google Map for ${venueName}`}
             src={embedUrl}
@@ -77,22 +114,63 @@ export function VenueMapCard({
           />
         )}
 
-        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-wrap items-center justify-between gap-2">
           <span className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-card/95 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur">
             <MapPin className="size-3.5 text-primary" aria-hidden />
-            {coordinates ? 'Google Maps · Exact pin' : 'Google Maps'}
+            {mapView === 'openfreemap' && coordinates
+              ? 'OpenFreeMap · Exact pin'
+              : coordinates
+                ? 'Google Maps · Exact pin'
+                : 'Google Maps'}
           </span>
 
-          {embedUrl ? (
-            <button
-              type="button"
-              onClick={() => setMapType((prev) => (prev === 'roadmap' ? 'satellite' : 'roadmap'))}
-              className="pointer-events-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card/95 px-3 py-1.5 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur transition-colors hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label={mapType === 'roadmap' ? 'Switch to Satellite view' : 'Switch to Map view'}
-            >
-              <Layers className="size-3.5 text-primary" aria-hidden />
-              {mapType === 'roadmap' ? 'Satellite view' : 'Map view'}
-            </button>
+          {embedUrl || coordinates ? (
+            <div className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-border bg-card/95 p-1 shadow-sm backdrop-blur">
+              {coordinates ? (
+                <button
+                  type="button"
+                  onClick={() => setMapView('openfreemap')}
+                  aria-pressed={mapView === 'openfreemap'}
+                  className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition-colors ${
+                    mapView === 'openfreemap'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-foreground hover:text-primary'
+                  }`}
+                >
+                  <Compass className="size-3" aria-hidden />
+                  Street
+                </button>
+              ) : null}
+              {embedUrl ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setMapView('roadmap')}
+                    aria-pressed={mapView === 'roadmap'}
+                    className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition-colors ${
+                      mapView === 'roadmap'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-foreground hover:text-primary'
+                    }`}
+                  >
+                    Map
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMapView('satellite')}
+                    aria-pressed={mapView === 'satellite'}
+                    className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition-colors ${
+                      mapView === 'satellite'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-foreground hover:text-primary'
+                    }`}
+                  >
+                    <Layers className="size-3" aria-hidden />
+                    Satellite
+                  </button>
+                </>
+              ) : null}
+            </div>
           ) : null}
         </div>
       </div>

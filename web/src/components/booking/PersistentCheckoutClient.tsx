@@ -5,7 +5,6 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   CalendarDays,
-  CheckCircle2,
   Clock,
   MapPin,
   RefreshCw,
@@ -13,6 +12,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { CheckmarkDraw } from '@/components/ui/CheckmarkDraw';
+import { NumberOdometer } from '@/components/ui/NumberOdometer';
 import {
   RazorpayUpiCheckout,
   type InitialCheckoutPayment,
@@ -180,7 +181,7 @@ export function PersistentCheckoutClient({
         <div className="rounded-3xl border border-primary/35 bg-card p-6 shadow-sm sm:p-8">
           <div className="flex flex-col items-center text-center">
             <div className="flex size-14 items-center justify-center rounded-full bg-primary/12 text-primary">
-              <CheckCircle2 className="size-8" aria-hidden />
+              <CheckmarkDraw size={32} tone="primary" />
             </div>
             <p className="mt-3 text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
               Booking confirmed
@@ -216,11 +217,20 @@ export function PersistentCheckoutClient({
                 Payment
               </dt>
               <dd className="mt-1 font-semibold text-foreground tabular-nums">
-                {isPayAtVenue
-                  ? `Pay at venue (${formatPaiseToRupees(booking.amountPaise)})`
-                  : booking.balancePaise > 0
-                    ? `Paid ${formatPaiseToRupees(booking.payableAmountPaise)} advance · ${formatPaiseToRupees(booking.balancePaise)} at venue`
-                    : `Paid ${formatPaiseToRupees(booking.amountPaise)}`}
+                {isPayAtVenue ? (
+                  <>
+                    Pay at venue (<NumberOdometer value={formatPaiseToRupees(booking.amountPaise)} />)
+                  </>
+                ) : booking.balancePaise > 0 ? (
+                  <>
+                    Paid <NumberOdometer value={formatPaiseToRupees(booking.payableAmountPaise)} /> advance ·{' '}
+                    <NumberOdometer value={formatPaiseToRupees(booking.balancePaise)} /> at venue
+                  </>
+                ) : (
+                  <>
+                    Paid <NumberOdometer value={formatPaiseToRupees(booking.amountPaise)} />
+                  </>
+                )}
               </dd>
             </div>
             <div>

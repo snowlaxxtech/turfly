@@ -49,6 +49,7 @@ import { cn } from '@/lib/utils';
 import { buildVenueFooterNav } from '@/lib/venue-site/pages';
 import { MAX_TURF_NAME_LENGTH, toVenueSubdomainSlug } from '@/lib/venues/subdomain-slug';
 import { useTheme } from 'next-themes';
+import { applyThemeWithWipe } from '@/lib/theme-wipe';
 import { DemoBookingSection } from './DemoBookingSection';
 import {
   buildDemoProgramAndConfig,
@@ -421,9 +422,9 @@ export function DemoWebsiteStudio({
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              onClick={() => {
+              onClick={(event) => {
                 const nextMode = isAppDark ? 'light' : 'dark';
-                setTheme(nextMode);
+                applyThemeWithWipe(setTheme, nextMode, event.currentTarget);
                 setState((s) => ({ ...s, mode: nextMode }));
               }}
               aria-label={isAppDark ? 'Switch to light theme' : 'Switch to dark theme'}

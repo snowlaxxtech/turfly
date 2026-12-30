@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { Check, Copy, FileText, MessageCircle, Minus, Plus, Smartphone, Users } from 'lucide-react';
 import { buildCaptainUpiDeepLink } from '@/lib/venue-templates/hooks';
+import { NumberOdometer } from '@/components/ui/NumberOdometer';
 import { useToolLeadGate } from '@/components/tools/ToolLeadGateModal';
 import { escapeHtml, openWatermarkedPdfPrint } from '@/components/tools/WatermarkedPdfSheet';
 
@@ -199,11 +200,11 @@ export function SquadCostSplitterTool() {
             <Users className="size-3.5" aria-hidden /> Per-Player Share
           </p>
           <p className="mt-3 font-display text-5xl font-extrabold tabular-nums tracking-tight text-white">
-            ₹{perPlayer.toLocaleString('en-IN')}
+            <NumberOdometer value={`₹${perPlayer.toLocaleString('en-IN')}`} />
             <span className="ms-2 text-base font-medium text-white/60">/ player</span>
           </p>
           <p className="mt-2 text-xs text-white/70">
-            Total ₹{totalCost.toLocaleString('en-IN')} split across {safePlayers} teammates (rounded up to nearest ₹1).
+            Total <NumberOdometer value={`₹${totalCost.toLocaleString('en-IN')}`} /> split across {safePlayers} teammates (rounded up to nearest ₹1).
           </p>
 
           <pre className="mt-5 whitespace-pre-wrap rounded-xl border border-white/10 bg-white/[0.05] p-3.5 font-sans text-xs leading-6 text-white/85">

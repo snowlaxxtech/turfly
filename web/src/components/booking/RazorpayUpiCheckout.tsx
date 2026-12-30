@@ -1,8 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { Check, CheckCircle2, Clock, Copy, Download, Loader2, QrCode, ShieldCheck, Smartphone, XCircle } from 'lucide-react';
+import { Check, Clock, Copy, Download, Loader2, QrCode, ShieldCheck, Smartphone, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { CheckmarkDraw } from '@/components/ui/CheckmarkDraw';
+import { NumberOdometer } from '@/components/ui/NumberOdometer';
 import { QrImage } from '@/components/booking/QrImage';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 
@@ -860,7 +862,7 @@ export function RazorpayUpiCheckout({
   if (status === 'pay_at_venue_fallback') {
     return (
       <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-5 text-center">
-        <CheckCircle2 className="mx-auto size-8 text-primary" aria-hidden />
+        <CheckmarkDraw size={34} tone="amber" className="mx-auto" />
         <p className="mt-2 font-display text-lg font-bold text-foreground">Switched to Pay at Venue</p>
         <p className="mt-1 text-xs leading-5 text-muted-foreground">
           {fallbackNotice ||
@@ -873,10 +875,10 @@ export function RazorpayUpiCheckout({
   if (status === 'captured') {
     return (
       <div className="rounded-2xl border border-primary/35 bg-primary/[0.06] p-5 text-center">
-        <CheckCircle2 className="mx-auto size-8 text-primary" aria-hidden />
+        <CheckmarkDraw size={36} tone="primary" className="mx-auto" />
         <p className="mt-2 font-display text-lg font-bold text-foreground">Payment confirmed</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          {formatPaiseToRupees(amountPaise)} settled directly to the turf&apos;s verified account.
+          <NumberOdometer value={formatPaiseToRupees(amountPaise)} /> settled directly to the turf&apos;s verified account.
         </p>
       </div>
     );
@@ -890,7 +892,7 @@ export function RazorpayUpiCheckout({
             Direct UPI checkout
           </p>
           <p className="font-display text-xl font-bold tabular-nums text-foreground">
-            {formatPaiseToRupees(amountPaise)}
+            <NumberOdometer value={formatPaiseToRupees(amountPaise)} />
           </p>
         </div>
         <div role="tablist" className="grid w-full grid-cols-2 rounded-xl border border-border bg-card p-1 sm:inline-flex sm:w-auto sm:shrink-0">

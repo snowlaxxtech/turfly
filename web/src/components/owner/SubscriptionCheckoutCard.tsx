@@ -4,13 +4,13 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
-  CheckCircle2,
   Clock,
   CreditCard,
   Loader2,
   ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { CheckmarkDraw } from '@/components/ui/CheckmarkDraw';
 import { formatInr, SITE_CONFIG } from '@/lib/site-config';
 import { cn } from '@/lib/utils';
 
@@ -256,7 +256,7 @@ export function SubscriptionCheckoutCard({
           role="status"
           className="flex items-start gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs font-semibold text-emerald-800 dark:text-emerald-300"
         >
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <CheckmarkDraw size={18} tone="emerald" className="mt-0.5 shrink-0" />
           <span>{successNotice}</span>
         </div>
       ) : null}

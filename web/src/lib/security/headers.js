@@ -40,6 +40,7 @@ const R2_MEDIA_HOST = 'https://media.bookturfly.in';
 const R2_STORAGE_API = 'https://*.r2.cloudflarestorage.com';
 const GOOGLE_MAPS_EMBED = 'https://www.google.com';
 const GOOGLE_MAPS_ALT = 'https://maps.google.com';
+const OPENFREEMAP_ORIGIN = 'https://tiles.openfreemap.org';
 const GOOGLE_FONTS_CSS = 'https://fonts.googleapis.com';
 const GOOGLE_FONTS_STATIC = 'https://fonts.gstatic.com';
 const CLARITY_BING_PIXEL = 'https://c.bing.com';
@@ -138,6 +139,7 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
     CLARITY_ORIGIN,
     CLARITY_WILDCARD,
     CLARITY_BING_PIXEL,
+    OPENFREEMAP_ORIGIN,
   ];
   if (supabase) connectSrc.push(supabase);
   if (supabaseSocket) connectSrc.push(supabaseSocket);
@@ -157,6 +159,7 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
     R2_MEDIA_HOST,
     'https://images.unsplash.com',
     'https://*.tile.openstreetmap.org',
+    OPENFREEMAP_ORIGIN,
     'https://*.razorpay.com',
     'https://rzp.io',
     PHONEPE_IMG_WILDCARD,
@@ -165,6 +168,7 @@ export function buildContentSecurityPolicy(env = process.env, options = {}) {
     CLARITY_ORIGIN,
     CLARITY_WILDCARD,
     CLARITY_BING_PIXEL,
+    OPENFREEMAP_ORIGIN,
   ];
   if (r2PublicOrigin) imgSrc.push(r2PublicOrigin);
 
