@@ -1606,14 +1606,14 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     slug: 'playo-hudle-alternative-flat-fee-vs-commission',
     title: 'Playo & Hudle Alternative: 0% Commission Flat Fee vs 15% Commission Math',
     excerpt:
-      'Run real Indian rupee math comparing 10%-15% Playo and Hudle commissions against BookTurfly flwith 0% commission software and 0% booking commission.',
+      'Run real Indian rupee math comparing 10%-15% Playo and Hudle commissions against BookTurfly flat 0%-commission software and 0% booking commission.',
     description:
-      'Transparent 2026 cost comparison for Indian turf owners comparing Playo and Hudle percentage commissions against BookTurfly flwith 0% commission software.',
+      'Transparent 2026 cost comparison for Indian turf owners comparing Playo and Hudle percentage commissions against BookTurfly flat 0%-commission software.',
     category: 'Revenue & Pricing',
     coverTheme: 'commission-math',
     coverImage: '/blog/revenue-pricing-turf.jpg',
     coverAlt:
-      'Side-by-side Indian rupee chart comparing 15 percent marketplace booking commissions against flat 1499 monthly software',
+      'Side-by-side Indian rupee chart comparing 15 percent marketplace booking commissions against flat zero-commission monthly software',
     publishedAt: '2026-11-26',
     updatedAt: '2026-12-05',
     readMinutes: 6,
@@ -1629,10 +1629,10 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       'zero commission turf software India',
     ],
     keyTakeaway:
-      'Commission-based booking apps charge 10% to 15% on every slot, costing an average single-court Indian turf ₹14,000 to ₹25,000 every month. BookTurfly charges a flwith 0% commission with 0% booking commission, saving active venues ₹1.5 lakh to ₹3.9 lakh every year.',
+      'Commission-based booking apps charge 10% to 15% on every slot, costing an average single-court Indian turf ₹14,000 to ₹25,000 every month. BookTurfly charges a flat 0%-commission with 0% booking commission, saving active venues ₹1.5 lakh to ₹3.9 lakh every year.',
     takeaways: [
       'Percentage commissions punish growth: the busier your turf gets, the larger your monthly software bill grows.',
-      'On BookTurfly flat a flat monthly subscription (custom plans discussed on onboarding), your fee stays identical whether you run 50 slots or 400 slots.',
+      'On BookTurfly a flat monthly subscription (custom plans discussed on onboarding), your fee stays identical whether you run 50 slots or 400 slots.',
       'You own your player database, branded URL, and direct UPI bank settlement instead of renting access to your own regulars.',
     ],
     sections: [
@@ -1700,7 +1700,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       {
         question: 'Does BookTurfly charge any hidden commission or player convenience fee?',
         answer:
-          'No. BookTurfly charges a flat a flat monthly subscription (custom plans discussed on onboarding). There is 0% BookTurfly booking commission on your slots.',
+          'No. BookTurfly charges a a flat monthly subscription (custom plans discussed on onboarding). There is 0% BookTurfly booking commission on your slots.',
       },
       {
         question: 'Can I still list off-peak hours on Playo or Hudle alongside BookTurfly?',
@@ -2215,15 +2215,15 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     keywords: [
       'BookTurfly onboarding',
       'launch turf booking website 2-3 hours',
-      'turf booking software ₹1499',
+      'zero commission turf booking software',
       'sports venue operating system India',
     ],
     keyTakeaway:
-      'BookTurfly launches your branded turf booking website, multi-court live slot calendar, 5-minute UPI holds, and walk-in caretaker desk in 2-3 hours for a flwith 0% commission with 0% booking commission and automatic Pay-at-Venue support from Day 1.',
+      'BookTurfly launches your branded turf booking website, multi-court live slot calendar, 5-minute UPI holds, and walk-in caretaker desk in 2-3 hours for a flat 0%-commission with 0% booking commission and automatic Pay-at-Venue support from Day 1.',
     takeaways: [
       'Day 1: enter your turf photos, courts, operating hours, and 3-tier pricing in 15 minutes (unlimited drafts included).',
       'Day 2: test a live booking on your preview link, train your caretaker on 2-tap walk-ins, wire Maps/Instagram, and go live.',
-      'Flat a flat monthly subscription (custom plans discussed on onboarding) covers hosting, live calendar, slot holds, staff roles, and 0% booking commission.',
+      'A flat monthly subscription (custom plans discussed on onboarding) covers hosting, live calendar, slot holds, staff roles, and 0% booking commission.',
     ],
     sections: [
       {

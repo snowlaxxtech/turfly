@@ -126,9 +126,17 @@ export function PricingPlans({ compact = false }: { compact?: boolean }) {
       </div>
 
       <p className="text-center text-xs text-muted-foreground">
-        0% BookTurfly booking commission on all tiers · Founding Tier-2/3 Single Venue Annual Lock:{' '}
-        <strong className="text-foreground">{formatInr(SITE_CONFIG.foundingTier2AnnualPrice)}/yr (₹999/mo)</strong>{' '}
-        · Live in 2-3 hours.
+        {BRAND_CONFIG.showPublicPricing ? (
+          <>
+            0% BookTurfly booking commission on all tiers · Founding Tier-2/3 Single Venue Annual Lock:{' '}
+            <strong className="text-foreground">
+              {formatInr(SITE_CONFIG.foundingTier2AnnualPrice)}/yr (₹999/mo)
+            </strong>{' '}
+            · Live in 2-3 hours.
+          </>
+        ) : (
+          '0% BookTurfly booking commission on all tiers · Custom flat plan finalized on onboarding call · Live in 2-3 hours.'
+        )}
       </p>
     </div>
   );

@@ -18,6 +18,7 @@ import {
   buildSoftwareApplicationJsonLd,
 } from '@/lib/seo';
 import { getPeerCompetitors, type CompetitorProfile } from '@/lib/seo/competitors';
+import { BRAND_CONFIG } from '@/config/brand';
 import { annualMonthlyEquivalent, formatInr, SITE_CONFIG } from '@/lib/site-config';
 
 export interface CompetitorComparisonViewProps {
@@ -126,7 +127,10 @@ export function CompetitorComparisonView({ profile }: CompetitorComparisonViewPr
               Interactive fee math
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
-              Compare your exact {profile.name} partner rate against {formatInr(SITE_CONFIG.pricePerMonth)}/month
+              Compare your exact {profile.name} partner rate against{' '}
+              {BRAND_CONFIG.showPublicPricing
+                ? `${formatInr(SITE_CONFIG.pricePerMonth)}/month`
+                : '0%-commission direct booking'}
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Because {profile.name} partner commissions vary by venue contract, enter your negotiated percentage below to see your true monthly savings and break-even booking count.
@@ -200,7 +204,11 @@ export function CompetitorComparisonView({ profile }: CompetitorComparisonViewPr
                       {profile.name}
                     </th>
                     <th className="w-[40%] p-4 text-xs font-bold uppercase tracking-[0.08em] text-primary">
-                      BookTurfly ({formatInr(SITE_CONFIG.pricePerMonth)}/mo flat)
+                      BookTurfly (
+                      {BRAND_CONFIG.showPublicPricing
+                        ? `${formatInr(SITE_CONFIG.pricePerMonth)}/mo flat`
+                        : '0% commission plan'}
+                      )
                     </th>
                   </tr>
                 </thead>
@@ -377,8 +385,9 @@ export function CompetitorComparisonView({ profile }: CompetitorComparisonViewPr
           {/* Closing CTA */}
           <div className="mt-10 rounded-3xl bg-[#0F172A] p-7 text-white sm:p-9">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4ADE80]">
-              0% BookTurfly commission · {formatInr(SITE_CONFIG.pricePerMonth)}/mo or{' '}
-              {formatInr(annualMonthlyEquivalent())}/mo annual
+              {BRAND_CONFIG.showPublicPricing
+                ? `0% BookTurfly commission · ${formatInr(SITE_CONFIG.pricePerMonth)}/mo or ${formatInr(annualMonthlyEquivalent())}/mo annual`
+                : '0% BookTurfly commission · Custom onboarding plan'}
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
               Switch from {profile.name} in 2-3 hours.

@@ -1,3 +1,4 @@
+import { BRAND_CONFIG } from '@/config/brand';
 import { SITE_CONFIG, formatInr } from '@/lib/site-config';
 import {
   PRIVATE_ROUTE_PREFIXES,
@@ -137,11 +138,17 @@ function queryFanOutSection(appUrl: string): string {
 function pricingSection(appUrl: string, detailed: boolean): string {
   const lines = detailed
     ? ['## Pricing', ...pricingParagraphs()]
-    : [
-        '## Pricing',
-        `BookTurfly is a flat subscription, not a commission. It costs ${formatInr(SITE_CONFIG.pricePerMonth)} per venue per month, or ${formatInr(SITE_CONFIG.annualPrice)} per venue per year (${SITE_CONFIG.annualFreeMonths} months free compared with twelve monthly payments).`,
-        `Owners settle bookings directly with players. BookTurfly charges ${SITE_CONFIG.commissionPercent}% booking commission. Pay at venue is the default booking method.`,
-      ];
+    : BRAND_CONFIG.showPublicPricing
+      ? [
+          '## Pricing',
+          `BookTurfly is a flat subscription, not a commission. It costs ${formatInr(SITE_CONFIG.pricePerMonth)} per venue per month, or ${formatInr(SITE_CONFIG.annualPrice)} per venue per year (${SITE_CONFIG.annualFreeMonths} months free compared with twelve monthly payments).`,
+          `Owners settle bookings directly with players. BookTurfly charges ${SITE_CONFIG.commissionPercent}% booking commission. Pay at venue is the default booking method.`,
+        ]
+      : [
+          '## Pricing',
+          'BookTurfly charges a flat subscription discussed during onboarding, not a percentage commission per booking.',
+          `Owners settle bookings directly with players. BookTurfly charges ${SITE_CONFIG.commissionPercent}% booking commission. Pay at venue is the default booking method.`,
+        ];
   return [...lines, `Details: ${absoluteUrl(appUrl, '/for-owners')}`].join('\n');
 }
 
@@ -259,6 +266,13 @@ function venueDetailBlock(input: BuildLlmsInput, venue: LlmsVenueSummary): strin
 
 /** Pricing facts for the full index, kept in step with SITE_CONFIG and /for-owners. */
 export function pricingParagraphs(): string[] {
+  if (!BRAND_CONFIG.showPublicPricing) {
+    return [
+      'BookTurfly charges a custom flat subscription tailored to venue and court count during onboarding, with plans spanning Single Venue (1 venue, 1-3 courts), Multi-Venue / Growth (up to 3 venues, 4-9 courts), and Arena Chain / Enterprise (4+ venues or 10+ courts).',
+      'Setup is included and there is no lock-in; subscription can be cancelled at any time. There is no free trial.',
+      `BookTurfly takes ${SITE_CONFIG.commissionPercent}% booking commission. Owners settle directly with players. Pay at venue is the default and only universally enabled method; online payment is disabled until a venue completes merchant onboarding with an active provider.`,
+    ];
+  }
   const monthly = formatInr(SITE_CONFIG.pricePerMonth);
   const annual = formatInr(SITE_CONFIG.annualPrice);
   const list = formatInr(SITE_CONFIG.annualListPrice);

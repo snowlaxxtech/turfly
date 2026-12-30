@@ -1422,6 +1422,17 @@
 ::view-transition-new(root) {
   z-index: 9999;
 }
+html.theme-wiping-fallback,
+html.theme-wiping-fallback *,
+html.theme-wiping-fallback *::before,
+html.theme-wiping-fallback *::after {
+  transition:
+    background-color 850ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 850ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 850ms cubic-bezier(0.4, 0, 0.2, 1),
+    fill 850ms cubic-bezier(0.4, 0, 0.2, 1),
+    stroke 850ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
 
 /* Animated checkmark stroke-draw */
 @keyframes bt-check-pop {
@@ -1476,6 +1487,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html.theme-wiping-fallback,
+  html.theme-wiping-fallback *,
+  html.theme-wiping-fallback *::before,
+  html.theme-wiping-fallback *::after {
+    transition: none !important;
+  }
   .bt-check-draw,
   .bt-check-circle,
   .bt-check-tick {

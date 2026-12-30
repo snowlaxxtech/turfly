@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildLlmsFullTxt, buildLlmsTxt, pricingParagraphs } from './llms';
+import { BRAND_CONFIG } from '@/config/brand';
 import { SITE_CONFIG, formatInr } from '@/lib/site-config';
 import { PRIVATE_ROUTE_PREFIXES, PROGRAMMATIC_CITY_SLUGS, SITE_NAME } from '@/lib/seo';
 
@@ -51,8 +52,13 @@ describe('buildLlmsTxt', () => {
 
   it('states the pricing facts without banned marketing words or dashes', () => {
     const txt = buildLlmsTxt({ appUrl: SITE, venues: [] });
-    expect(txt).toContain(formatInr(SITE_CONFIG.pricePerMonth));
-    expect(txt).toContain(formatInr(SITE_CONFIG.annualPrice));
+    if (BRAND_CONFIG.showPublicPricing) {
+      expect(txt).toContain(formatInr(SITE_CONFIG.pricePerMonth));
+      expect(txt).toContain(formatInr(SITE_CONFIG.annualPrice));
+    } else {
+      expect(txt).not.toContain(formatInr(SITE_CONFIG.pricePerMonth));
+      expect(txt).toContain('0% booking commission');
+    }
     expect(txt).toMatch(/flat subscription/);
     expect(/[\u2013\u2014]/.test(txt)).toBe(false);
   });
@@ -85,12 +91,17 @@ describe('buildLlmsFullTxt', () => {
     expect(txt).toContain(`URL: ${SITE}/t/fresh-pitch`);
   });
 
-  it('carries the exact pricing facts from SITE_CONFIG', () => {
+  it('carries the exact pricing facts matching BRAND_CONFIG', () => {
     const paragraphs = pricingParagraphs().join(' ');
-    expect(paragraphs).toContain(formatInr(SITE_CONFIG.pricePerMonth));
-    expect(paragraphs).toContain(formatInr(SITE_CONFIG.annualPrice));
-    expect(paragraphs).toContain(formatInr(SITE_CONFIG.annualListPrice));
-    expect(paragraphs).toContain(`${SITE_CONFIG.annualFreeMonths} months free`);
+    if (BRAND_CONFIG.showPublicPricing) {
+      expect(paragraphs).toContain(formatInr(SITE_CONFIG.pricePerMonth));
+      expect(paragraphs).toContain(formatInr(SITE_CONFIG.annualPrice));
+      expect(paragraphs).toContain(formatInr(SITE_CONFIG.annualListPrice));
+      expect(paragraphs).toContain(`${SITE_CONFIG.annualFreeMonths} months free`);
+    } else {
+      expect(paragraphs).not.toContain(formatInr(SITE_CONFIG.pricePerMonth));
+      expect(paragraphs).toContain('custom flat subscription');
+    }
     expect(paragraphs).toContain('no free trial');
     expect(paragraphs).toContain(`${SITE_CONFIG.commissionPercent}% booking commission`);
   });

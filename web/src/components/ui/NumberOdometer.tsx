@@ -16,7 +16,7 @@ const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
 
 /**
  * Crisp mechanical-reel number odometer.
- * Keeps `₹`, `,`, `.`, `%`, and text static while smoothly rolling `0–9` digits
+ * Keeps `₹`, `,`, `.`, `%`, and text static while smoothly rolling `0-9` digits
  * vertically with `tabular-nums` and zero hydration mismatch.
  */
 export function NumberOdometer({

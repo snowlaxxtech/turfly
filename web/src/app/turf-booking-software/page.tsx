@@ -22,13 +22,15 @@ import {
   SITE_NAME,
 } from '@/lib/seo';
 import { CITY_HUBS, CITY_REGIONS } from '@/lib/seo/city-hubs';
+import { BRAND_CONFIG } from '@/config/brand';
 import { annualMonthlyEquivalent, formatInr, SITE_CONFIG } from '@/lib/site-config';
 
 export const revalidate = 3600;
 
 const PAGE_TITLE = 'Turf Booking Software Across India (0% Fee)';
-const PAGE_DESCRIPTION =
-  'Zero-commission turf booking software for 24 Indian cities. Live 5-min UPI holds, direct bank payouts, and flwith 0% commission pricing.';
+const PAGE_DESCRIPTION = BRAND_CONFIG.showPublicPricing
+  ? `Zero-commission turf booking software for 24 Indian cities. Live 5-min UPI holds, direct bank payouts, and flat ${formatInr(SITE_CONFIG.pricePerMonth)}/mo pricing.`
+  : 'Zero-commission turf booking software for 24 Indian cities. Live 5-min UPI holds, direct bank payouts, and custom 0%-commission plans.';
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -64,7 +66,9 @@ const CORE_PILLARS = [
   {
     icon: IndianRupee,
     title: '0% booking commission, flat pricing',
-    body: `Pay ${formatInr(SITE_CONFIG.pricePerMonth)}/month or ${formatInr(SITE_CONFIG.annualPrice)}/year (${SITE_CONFIG.annualFreeMonths} months free, ${formatInr(annualMonthlyEquivalent())}/month effective). Never lose 10% to 15% when repeat teams rebook.`,
+    body: BRAND_CONFIG.showPublicPricing
+      ? `Pay ${formatInr(SITE_CONFIG.pricePerMonth)}/month or ${formatInr(SITE_CONFIG.annualPrice)}/year (${SITE_CONFIG.annualFreeMonths} months free, ${formatInr(annualMonthlyEquivalent())}/month effective). Never lose 10% to 15% when repeat teams rebook.`
+      : 'Flat custom plan discussed on onboarding with 0% booking commission. Never lose 10% to 15% when repeat teams rebook.',
   },
   {
     icon: ShieldCheck,
@@ -204,7 +208,9 @@ export default function TurfBookingSoftwarePillarPage() {
                 </span>
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-                Launch a branded box cricket, football, or pickleball booking website with live 5-minute UPI slot holds and direct bank settlement for a flat {formatInr(SITE_CONFIG.pricePerMonth)}/month ({formatInr(SITE_CONFIG.annualPrice)}/year with {SITE_CONFIG.annualFreeMonths} months free). Pick your city below for local micro-market pricing ranges, peak-hour notes, and commission savings math.
+                {BRAND_CONFIG.showPublicPricing
+                  ? `Launch a branded box cricket, football, or pickleball booking website with live 5-minute UPI slot holds and direct bank settlement for a flat ${formatInr(SITE_CONFIG.pricePerMonth)}/month (${formatInr(SITE_CONFIG.annualPrice)}/year with ${SITE_CONFIG.annualFreeMonths} months free). Pick your city below for local micro-market pricing ranges, peak-hour notes, and commission savings math.`
+                  : 'Launch a branded box cricket, football, or pickleball booking website with live 5-minute UPI slot holds and direct bank settlement at 0% booking commission (custom plans discussed on onboarding). Pick your city below for local micro-market insights, peak-hour notes, and commission savings math.'}
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">
@@ -224,7 +230,9 @@ export default function TurfBookingSoftwarePillarPage() {
 
               <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-foreground/80">
                 {[
-                  `${formatInr(SITE_CONFIG.pricePerMonth)}/month flat`,
+                  BRAND_CONFIG.showPublicPricing
+                    ? `${formatInr(SITE_CONFIG.pricePerMonth)}/month flat`
+                    : 'Custom flat plan · no per-booking cut',
                   '0% BookTurfly booking commission',
                   'Direct Razorpay UPI & card payouts',
                   'Automatic Pay-at-Venue fallback',
@@ -443,7 +451,9 @@ export default function TurfBookingSoftwarePillarPage() {
             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-2xl">
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4ADE80]">
-                  {formatInr(SITE_CONFIG.pricePerMonth)}/month flat / {formatInr(SITE_CONFIG.annualPrice)}/year ({SITE_CONFIG.annualFreeMonths} months free)
+                  {BRAND_CONFIG.showPublicPricing
+                    ? `${formatInr(SITE_CONFIG.pricePerMonth)}/month flat / ${formatInr(SITE_CONFIG.annualPrice)}/year (${SITE_CONFIG.annualFreeMonths} months free)`
+                    : '0% booking commission · custom plan discussed on onboarding'}
                 </p>
                 <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
                   Put your turf online at 0% commission in 2-3 hours.

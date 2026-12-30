@@ -10,6 +10,7 @@ import {
   buildFaqJsonLd,
   buildSoftwareApplicationJsonLd,
 } from '@/lib/seo';
+import { BRAND_CONFIG } from '@/config/brand';
 import { formatInr, SITE_CONFIG } from '@/lib/site-config';
 
 export const metadata: Metadata = {
@@ -51,7 +52,9 @@ const COMPARISON_ROWS = [
   {
     feature: 'Monthly cost at 100 slots (₹1,000 avg)',
     commission: '₹10,000/month (at 10% commission)',
-    flatFee: `${formatInr(SITE_CONFIG.pricePerMonth)}/month flat (${formatInr(Math.round(SITE_CONFIG.annualPrice / 12))}/month annual)`,
+    flatFee: BRAND_CONFIG.showPublicPricing
+      ? `${formatInr(SITE_CONFIG.pricePerMonth)}/month flat (${formatInr(Math.round(SITE_CONFIG.annualPrice / 12))}/month annual)`
+      : 'Fixed flat monthly plan discussed on onboarding (0% commission)',
   },
   {
     feature: 'Break-even volume',
@@ -89,7 +92,7 @@ const COMPARE_FAQS = [
   {
     question: 'How is the 15-booking break-even calculated?',
     answer:
-      'At an average slot price of ₹1,000 and a 10% marketplace commission, each booking costs ₹100 in commission. Fifteen bookings equals ₹1,500, which covers BookTurfly flwith 0% commission subscription. Every booking after that saves ₹100 directly.',
+      'At an average slot price of ₹1,000 and a 10% marketplace commission, each booking costs ₹100 in commission. Fifteen bookings equals ₹1,500, which covers a typical flat 0%-commission subscription. Every booking after that saves ₹100 directly.',
   },
   {
     question: 'Are UPI or payment gateway fees included in the flat subscription?',
@@ -134,7 +137,10 @@ export default async function CommissionVsFlatFeePage() {
               <span className="font-serif font-normal italic text-primary">booking website.</span>
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-              Marketplaces take 8% to 15% on every slot, even when your own regular Friday-night captains rebook. BookTurfly gives you a branded booking site, live calendar, and direct UPI payouts for a flat {formatInr(SITE_CONFIG.pricePerMonth)}/month.
+              Marketplaces take 8% to 15% on every slot, even when your own regular Friday-night captains rebook.{' '}
+              {BRAND_CONFIG.showPublicPricing
+                ? `BookTurfly gives you a branded booking site, live calendar, and direct UPI payouts for a flat ${formatInr(SITE_CONFIG.pricePerMonth)}/month.`
+                : 'BookTurfly gives you a branded booking site, live calendar, and direct UPI payouts with 0% booking commission and a custom flat plan discussed during onboarding.'}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
@@ -323,7 +329,9 @@ export default async function CommissionVsFlatFeePage() {
               Keep 100% of your repeat team bookings.
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">
-              Start free with your venue draft and go live on your own link in 2-3 hours at {formatInr(SITE_CONFIG.pricePerMonth)}/month.
+              {BRAND_CONFIG.showPublicPricing
+                ? `Start free with your venue draft and go live on your own link in 2-3 hours at ${formatInr(SITE_CONFIG.pricePerMonth)}/month.`
+                : 'Start free with your venue draft and go live on your own link in 2-3 hours with 0% booking commission.'}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link

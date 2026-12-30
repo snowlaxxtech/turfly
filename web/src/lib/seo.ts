@@ -1,5 +1,6 @@
 import { SPORTS } from '@/lib/domain';
 import { resolveAppUrl } from '@/lib/app-url';
+import { BRAND_CONFIG } from '@/config/brand';
 import { SITE_CONFIG } from '@/lib/site-config';
 import type { VenueWithProgram } from '@/lib/supabase/queries';
 import type { VenueBrandingConfig } from '@/lib/venue-theme';
@@ -17,7 +18,7 @@ export const SITE_COMPANY_SUMMARY =
   'BookTurfly is a zero-commission turf booking software and venue operating system for sports venues in India. Owners publish a branded booking website and manage courts, hours, pricing, staff and bookings from one console. Each venue keeps its own booking link and customer relationship.';
 export const SITE_AUDIENCE =
   'Sports venue owners and operators in India, and the players who book directly with those venues.';
-export const SITE_CONTENT_UPDATED = '2026-12-08';
+export const SITE_CONTENT_UPDATED = '2026-12-30';
 export const SITEMAP_PAGE_SIZE = 1_000;
 
 export const PROGRAMMATIC_CITY_SLUGS = [
@@ -674,7 +675,7 @@ export function buildServiceJsonLd(
     areaServed: options?.areaServed ?? { '@type': 'Country', name: 'India' },
     offers: {
       '@type': 'Offer',
-      price: SITE_CONFIG.pricePerMonth,
+      ...(BRAND_CONFIG.showPublicPricing ? { price: SITE_CONFIG.pricePerMonth } : {}),
       priceCurrency: 'INR',
       url: `${appUrl}/for-owners#pricing`,
       description:
@@ -724,7 +725,7 @@ export function buildSoftwareApplicationJsonLd(appUrl: string): Record<string, u
     areaServed: { '@type': 'Country', name: 'India' },
     offers: {
       '@type': 'Offer',
-      price: SITE_CONFIG.pricePerMonth,
+      ...(BRAND_CONFIG.showPublicPricing ? { price: SITE_CONFIG.pricePerMonth } : {}),
       priceCurrency: 'INR',
       availability: 'https://schema.org/InStock',
       url: `${appUrl}/for-owners`,

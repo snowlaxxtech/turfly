@@ -17,6 +17,7 @@ import {
   buildSoftwareApplicationJsonLd,
 } from '@/lib/seo';
 import { getPeerCompetitors, type CompetitorProfile } from '@/lib/seo/competitors';
+import { BRAND_CONFIG } from '@/config/brand';
 import { annualMonthlyEquivalent, formatInr, SITE_CONFIG } from '@/lib/site-config';
 
 export interface CompetitorPricingViewProps {
@@ -106,7 +107,9 @@ export function CompetitorPricingView({ profile }: CompetitorPricingViewProps) {
                 href="/owner/signup"
                 className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
               >
-                Launch at {formatInr(SITE_CONFIG.pricePerMonth)}/mo flat{' '}
+                {BRAND_CONFIG.showPublicPricing
+                  ? `Launch at ${formatInr(SITE_CONFIG.pricePerMonth)}/mo flat`
+                  : 'Get my custom 0%-commission setup'}{' '}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
@@ -181,7 +184,9 @@ export function CompetitorPricingView({ profile }: CompetitorPricingViewProps) {
               Illustrative annual scenarios
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
-              10%-15% {profile.name} fees vs flat {formatInr(SITE_CONFIG.pricePerMonth)}/mo
+              {BRAND_CONFIG.showPublicPricing
+                ? `10%-15% ${profile.name} fees vs flat ${formatInr(SITE_CONFIG.pricePerMonth)}/mo`
+                : `10%-15% ${profile.name} fees vs 0%-commission direct software`}
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Actual {profile.name} terms vary by venue negotiation. These examples illustrate how percentage fees compound as your turf occupancy grows while a flat plan stays fixed.
@@ -218,16 +223,22 @@ export function CompetitorPricingView({ profile }: CompetitorPricingViewProps) {
                       </p>
                     </div>
                     <div className="rounded-xl bg-primary/10 p-3">
-                      <p className="text-[11px] text-primary">BookTurfly flat</p>
+                      <p className="text-[11px] text-primary">
+                        {BRAND_CONFIG.showPublicPricing ? 'BookTurfly flat' : 'Illustrative flat'}
+                      </p>
                       <p className="mt-1 font-bold tabular-nums text-primary">
-                        {formatInr(SITE_CONFIG.pricePerMonth)}/mo
+                        {BRAND_CONFIG.showPublicPricing
+                          ? `${formatInr(SITE_CONFIG.pricePerMonth)}/mo`
+                          : '0% booking cut'}
                       </p>
                     </div>
                   </div>
                   <p className="mt-3 text-xs font-bold text-foreground">
-                    Annual difference kept:{' '}
+                    {BRAND_CONFIG.showPublicPricing ? 'Annual difference kept: ' : 'Commission drained annually: '}
                     <span className="tabular-nums text-primary">
-                      {formatInr(annualLowSave)} - {formatInr(annualHighSave)}/year
+                      {BRAND_CONFIG.showPublicPricing
+                        ? `${formatInr(annualLowSave)} - ${formatInr(annualHighSave)}/year`
+                        : `${formatInr(lowFee * 12)} - ${formatInr(highFee * 12)}/year`}
                     </span>
                   </p>
                 </div>
@@ -277,10 +288,14 @@ export function CompetitorPricingView({ profile }: CompetitorPricingViewProps) {
                         {formatInr(lowFee)} - {formatInr(highFee)}/mo
                       </td>
                       <td className="bg-primary/[0.06] p-4 font-bold text-primary">
-                        {formatInr(SITE_CONFIG.pricePerMonth)}/mo
+                        {BRAND_CONFIG.showPublicPricing
+                          ? `${formatInr(SITE_CONFIG.pricePerMonth)}/mo`
+                          : '0% booking cut'}
                       </td>
                       <td className="bg-primary/[0.06] p-4 font-bold text-foreground">
-                        {formatInr(annualLowSave)} - {formatInr(annualHighSave)}/yr
+                        {BRAND_CONFIG.showPublicPricing
+                          ? `${formatInr(annualLowSave)} - ${formatInr(annualHighSave)}/yr`
+                          : `${formatInr(lowFee * 12)} - ${formatInr(highFee * 12)}/yr`}
                       </td>
                     </tr>
                   );
@@ -399,8 +414,9 @@ export function CompetitorPricingView({ profile }: CompetitorPricingViewProps) {
 
           <div className="mt-10 rounded-3xl bg-[#0F172A] p-7 text-white sm:p-9">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#4ADE80]">
-              Flat {formatInr(SITE_CONFIG.pricePerMonth)}/mo · {formatInr(SITE_CONFIG.annualPrice)}/yr (
-              {formatInr(annualMonthlyEquivalent())}/mo)
+              {BRAND_CONFIG.showPublicPricing
+                ? `Flat ${formatInr(SITE_CONFIG.pricePerMonth)}/mo · ${formatInr(SITE_CONFIG.annualPrice)}/yr (${formatInr(annualMonthlyEquivalent())}/mo)`
+                : '0% booking commission · Custom flat onboarding quote'}
             </p>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
               Keep 100% of repeat bookings outside {profile.name}.

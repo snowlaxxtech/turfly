@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Calculator } from 'lucide-react';
+import { BRAND_CONFIG } from '@/config/brand';
 import { formatInr, SITE_CONFIG } from '@/lib/site-config';
 
 export interface CommissionCalculatorProps {
@@ -22,11 +23,14 @@ export function CommissionCalculator({
   const [bookings, setBookings] = React.useState(defaultBookings);
   const [average, setAverage] = React.useState(defaultAverage);
   const [commission, setCommission] = React.useState(defaultCommission);
+  const [illustrativeFlat, setIllustrativeFlat] = React.useState(1500);
 
   const turnover = Math.max(0, bookings) * Math.max(0, average);
   const commissionRate = Math.min(50, Math.max(0, commission));
   const commissionCost = Math.round((turnover * commissionRate) / 100);
-  const flat = SITE_CONFIG.pricePerMonth;
+  const flat = BRAND_CONFIG.showPublicPricing
+    ? SITE_CONFIG.pricePerMonth
+    : Math.max(0, Number(illustrativeFlat) || 0);
   const saving = commissionCost - flat;
   const breakEven = average > 0 && commissionRate > 0 ? Math.ceil(flat / ((average * commissionRate) / 100)) : 0;
 
@@ -106,19 +110,42 @@ export function CommissionCalculator({
             </p>
           </div>
           <div className="col-span-2 rounded-2xl border border-primary/25 bg-primary/10 p-3.5 sm:col-span-1">
-            <p className="text-[11px] font-semibold text-primary">BookTurfly flat fee</p>
-            <p className="mt-1 font-display text-lg font-bold tabular-nums text-primary">
-              {formatInr(flat)}
+            <p className="text-[11px] font-semibold text-primary">
+              {BRAND_CONFIG.showPublicPricing ? 'BookTurfly flat fee' : 'Sample flat fee'}
             </p>
+            {BRAND_CONFIG.showPublicPricing ? (
+              <p className="mt-1 font-display text-lg font-bold tabular-nums text-primary">
+                {formatInr(flat)}
+              </p>
+            ) : (
+              <div className="mt-1 flex items-center gap-1">
+                <span className="text-sm font-bold text-primary">{'\u20b9'}</span>
+                <input
+                  type="number"
+                  aria-label="Sample flat monthly fee"
+                  min={0}
+                  max={50000}
+                  value={illustrativeFlat}
+                  onChange={(event) => setIllustrativeFlat(Number(event.target.value))}
+                  className="h-7 w-full min-w-0 rounded border border-primary/30 bg-background/80 px-1.5 font-display text-sm font-bold tabular-nums text-primary outline-none"
+                />
+              </div>
+            )}
           </div>
         </div>
 
         <p className="mt-3 text-xs font-medium text-muted-foreground">
-          Annual plan {formatInr(SITE_CONFIG.annualPrice)} (2 months free) works out to{' '}
-          <span className="font-semibold text-foreground">
-            {formatInr(Math.round(SITE_CONFIG.annualPrice / 12))}/month
-          </span>
-          .
+          {BRAND_CONFIG.showPublicPricing ? (
+            <>
+              Annual plan {formatInr(SITE_CONFIG.annualPrice)} (2 months free) works out to{' '}
+              <span className="font-semibold text-foreground">
+                {formatInr(Math.round(SITE_CONFIG.annualPrice / 12))}/month
+              </span>
+              .
+            </>
+          ) : (
+            '0% booking commission · Custom flat software quote finalized on onboarding call.'
+          )}
         </p>
       </div>
 
@@ -134,8 +161,8 @@ export function CommissionCalculator({
           </p>
           <p className="mt-2.5 text-sm leading-6 text-slate-300">
             {saving >= 0
-              ? `An illustrative ${commissionRate}% rate on ${competitorLabel} costs ${formatInr(commissionCost)}/month. BookTurfly is a flat ${formatInr(flat)}/month, saving ${formatInr(saving * 12)}/year.`
-              : `At ${bookings} bookings/month, an illustrative ${commissionRate}% fee totals ${formatInr(commissionCost)} compared to BookTurfly's flat ${formatInr(flat)}/month subscription.`}
+              ? `An illustrative ${commissionRate}% rate on ${competitorLabel} costs ${formatInr(commissionCost)}/month. With an illustrative ${formatInr(flat)}/month flat plan, you keep ${formatInr(saving * 12)}/year.`
+              : `At ${bookings} bookings/month, an illustrative ${commissionRate}% fee totals ${formatInr(commissionCost)} compared to an illustrative ${formatInr(flat)}/month flat subscription.`}
           </p>
         </div>
 

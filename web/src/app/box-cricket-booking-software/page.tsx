@@ -6,6 +6,7 @@ import { CommissionCalculator } from '@/components/marketing/CommissionCalculato
 import { WeeklySlotGrid } from '@/components/owner/WeeklySlotGrid';
 import { TimeBlockPriceGrid } from '@/components/owner/TimeBlockPriceGrid';
 import { breadcrumbJsonLd, SITE_NAME } from '@/lib/seo';
+import { BRAND_CONFIG } from '@/config/brand';
 import { SITE_CONFIG, formatInr } from '@/lib/site-config';
 
 export const revalidate = 3600;
@@ -91,7 +92,9 @@ const FAQS = [
   },
   {
     question: 'What does BookTurfly cost for a box cricket turf?',
-    answer: `Single Venue (1 venue, 1-3 courts) is ${formatInr(SITE_CONFIG.pricePerMonth)}/month (${formatInr(SITE_CONFIG.annualPrice)}/year, 2 months free) with 0% booking commission. Multi-court arenas with 4-9 courts are ₹2,499/month, and 10+ courts add ₹500/court above 9 (capped at ₹9,999/month).`,
+    answer: BRAND_CONFIG.showPublicPricing
+      ? `Single Venue (1 venue, 1-3 courts) is ${formatInr(SITE_CONFIG.pricePerMonth)}/month (${formatInr(SITE_CONFIG.annualPrice)}/year, 2 months free) with 0% booking commission. Multi-court arenas with 4-9 courts are ₹2,499/month, and 10+ courts add ₹500/court above 9 (capped at ₹9,999/month).`
+      : 'BookTurfly charges 0% booking commission on every online UPI or Pay-at-Venue slot, with custom flat monthly or annual software plans tailored to your court count during onboarding.',
   },
   {
     question: 'Can players pay a 35% advance online and the rest at the gate?',

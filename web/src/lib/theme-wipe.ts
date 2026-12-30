@@ -1,9 +1,13 @@
 'use client';
 
+import { flushSync } from 'react-dom';
+
 /**
- * Switches theme with a circular View Transitions reveal expanding from the
- * clicked control, falling back cleanly when unsupported or when reduced motion
- * is preferred.
+ * Switches theme with a slow, noticeable circular View Transitions wipe expanding
+ * from the clicked control, synchronizing DOM classes immediately so the browser
+ * captures accurate before/after snapshots. Falls back to a smooth CSS color
+ * transition on browsers without View Transitions, or instant switch when reduced
+ * motion is preferred.
  */
 export function applyThemeWithWipe(
   setTheme: (nextTheme: string) => void,
@@ -17,13 +21,41 @@ export function applyThemeWithWipe(
     typeof document !== 'undefined'
       ? (
           document as Document & {
-            startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+            startViewTransition?: (cb: () => void) => {
+              ready: Promise<void>;
+              finished: Promise<void>;
+            };
           }
         ).startViewTransition
       : undefined;
 
-  if (reducedMotion || !startVt) {
+  if (reducedMotion) {
     setTheme(nextTheme);
+    return;
+  }
+
+  const syncDomAndState = () => {
+    const root = document.documentElement;
+    const isDark =
+      nextTheme === 'dark' ||
+      (nextTheme === 'system' &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+    root.classList.remove('light', 'dark');
+    root.classList.add(isDark ? 'dark' : 'light');
+    root.style.colorScheme = isDark ? 'dark' : 'light';
+    flushSync(() => {
+      setTheme(nextTheme);
+    });
+  };
+
+  if (!startVt) {
+    const root = document.documentElement;
+    root.classList.add('theme-wiping-fallback');
+    syncDomAndState();
+    window.setTimeout(() => {
+      root.classList.remove('theme-wiping-fallback');
+    }, 950);
     return;
   }
 
@@ -35,9 +67,7 @@ export function applyThemeWithWipe(
     Math.max(y, window.innerHeight - y)
   );
 
-  const transition = startVt.call(document, () => {
-    setTheme(nextTheme);
-  });
+  const transition = startVt.call(document, syncDomAndState);
 
   transition.ready
     .then(() => {
@@ -49,8 +79,9 @@ export function applyThemeWithWipe(
           ],
         },
         {
-          duration: 460,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          duration: 900,
+          easing: 'cubic-bezier(0.37, 0, 0.22, 1)',
+          fill: 'both',
           pseudoElement: '::view-transition-new(root)',
         }
       );
