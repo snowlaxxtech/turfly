@@ -66,10 +66,11 @@ export async function GET(req: Request) {
 async function respond(supabase: any, venueId: string, startDate: string, days: number, timezone: string | null) {
   const endDate = addIsoDays(startDate, days - 1);
   const rangeStartIso = `${startDate}T00:00:00+05:30`;
-  const rangeEndIso = `${endDate}T23:59:59+05:30`;
+  // Extend through 06:00 next morning so cross-midnight slots (00:00-05:59) map cleanly to their business day.
+  const rangeEndIso = `${addIsoDays(endDate, 1)}T06:00:00+05:30`;
   const nowUtcMs = Date.now();
 
-  const [courtsRes, hoursRes, bookingsRes, holdsRes, closuresRes, rulesRes, promosRes] = await Promise.all([
+  const [courtsRes, hoursRes, bookingsRes, holdsRes, closuresRes, rulesRes, promosRes, depsRes] = await Promise.all([
     supabase.from('courts').select('*').eq('venue_id', venueId).eq('is_active', true).order('name'),
     supabase.from('operating_hours').select('weekday, court_id, open_time, close_time, is_closed').eq('venue_id', venueId),
     supabase
@@ -95,27 +96,36 @@ async function respond(supabase: any, venueId: string, startDate: string, days: 
       .gte('ends_at', rangeStartIso),
     supabase.from('price_rules').select('*').eq('venue_id', venueId).eq('is_active', true),
     supabase.from('promotions').select('*').eq('venue_id', venueId).eq('is_active', true),
+    supabase.from('court_dependencies').select('parent_court_id, child_court_id').eq('venue_id', venueId),
   ]);
 
   const courts = (courtsRes.data as any[]) || [];
   const hours = (hoursRes.data as any[]) || [];
   const rules = (rulesRes.data as any[]) || [];
   const promos = (promosRes.data as any[]) || [];
+  const deps = (depsRes.data as Array<{ parent_court_id: string; child_court_id: string }> | null) || [];
 
-  const reservationsByDate = new Map<string, Array<{ court_id: string; start_time: string; end_time: string; kind: 'booking' | 'hold' }>>();
+  const conflictCourts = new Map<string, Set<string>>();
+  for (const c of courts) {
+    conflictCourts.set(c.id, new Set([c.id]));
+  }
+  for (const d of deps) {
+    if (!conflictCourts.has(d.parent_court_id)) conflictCourts.set(d.parent_court_id, new Set([d.parent_court_id]));
+    if (!conflictCourts.has(d.child_court_id)) conflictCourts.set(d.child_court_id, new Set([d.child_court_id]));
+    conflictCourts.get(d.parent_court_id)!.add(d.child_court_id);
+    conflictCourts.get(d.child_court_id)!.add(d.parent_court_id);
+  }
+
+  const rawEvents: Array<{ court_id: string; date: string; start_time: string; end_time: string; kind: 'booking' | 'hold' }> = [];
   for (const b of (bookingsRes.data as any[]) || []) {
     const s = istDateAndTime(b.starts_at);
     const e = istDateAndTime(b.ends_at);
-    const list = reservationsByDate.get(s.date) || [];
-    list.push({ court_id: b.court_id, start_time: s.time, end_time: e.time, kind: 'booking' });
-    reservationsByDate.set(s.date, list);
+    rawEvents.push({ court_id: b.court_id, date: s.date, start_time: s.time, end_time: e.time, kind: 'booking' });
   }
   for (const h of (holdsRes.data as any[]) || []) {
     const s = istDateAndTime(h.starts_at);
     const e = istDateAndTime(h.ends_at);
-    const list = reservationsByDate.get(s.date) || [];
-    list.push({ court_id: h.court_id, start_time: s.time, end_time: e.time, kind: 'hold' });
-    reservationsByDate.set(s.date, list);
+    rawEvents.push({ court_id: h.court_id, date: s.date, start_time: s.time, end_time: e.time, kind: 'hold' });
   }
 
   const closures = ((closuresRes.data as any[]) || []).map((c) => ({
@@ -127,10 +137,10 @@ async function respond(supabase: any, venueId: string, startDate: string, days: 
   const byDate: Record<string, any[]> = {};
   for (let offset = 0; offset < days; offset += 1) {
     const dayStr = addIsoDays(startDate, offset);
+    const nextDayStr = addIsoDays(dayStr, 1);
     const weekday = new Date(`${dayStr}T12:00:00Z`).getUTCDay();
     const dayStartMs = new Date(`${dayStr}T00:00:00+05:30`).getTime();
     const dayEndMs = new Date(`${dayStr}T23:59:59+05:30`).getTime();
-    const dayReservations = reservationsByDate.get(dayStr) || [];
     const dayClosures = closures
       .filter((c) => c.startMs <= dayEndMs && c.endMs >= dayStartMs)
       .map((c) => ({
@@ -144,22 +154,40 @@ async function respond(supabase: any, venueId: string, startDate: string, days: 
     for (const court of courts) {
       const hour = hours.find((h) => h.weekday === weekday && (!h.court_id || h.court_id === court.id));
       if (!hour || hour.is_closed) continue;
+      const openTime = String(hour.open_time).slice(0, 5);
+      const closeTime = String(hour.close_time).slice(0, 5);
+      const isCrossMidnight = closeTime <= openTime;
+      const relatedSet = conflictCourts.get(court.id) || new Set([court.id]);
+      const courtReservations = rawEvents
+        .filter((ev) => {
+          if (!relatedSet.has(ev.court_id)) return false;
+          if (ev.date === dayStr) return !(isCrossMidnight && ev.start_time < openTime);
+          if (isCrossMidnight && ev.date === nextDayStr && ev.start_time < openTime) return true;
+          return false;
+        })
+        .map((ev) => ({
+          court_id: court.id,
+          start_time: ev.start_time,
+          end_time: ev.end_time,
+          kind: ev.kind,
+        }));
+
       out.push(
         ...generateCourtSlots(
           {
             id: court.id,
             name: court.name,
-            open_time: String(hour.open_time).slice(0, 5),
-            close_time: String(hour.close_time).slice(0, 5),
+            open_time: openTime,
+            close_time: closeTime,
             default_duration_minutes: court.default_duration_minutes,
             buffer_minutes: court.buffer_minutes,
             supported_sports: court.supported_sports,
           },
           { date: dayStr, weekday, nowUtcMs, tzOffsetMinutes: TZ_OFFSET_MIN },
           [
-            ...dayReservations.filter((r) => r.court_id === court.id),
+            ...courtReservations,
             ...dayClosures
-              .filter((c) => !c.court_id || c.court_id === court.id)
+              .filter((c) => !c.court_id || relatedSet.has(c.court_id))
               .map((c) => ({ ...c, court_id: court.id })),
           ],
           rules,

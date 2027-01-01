@@ -1033,6 +1033,10 @@ function ManualBookingForm({
 }) {
   const [selectedCourtId, setSelectedCourtId] = useState(prefill?.courtId || courts[0]?.id || '');
   const activeCourt = courts.find((c) => c.id === selectedCourtId) || courts[0];
+  const courtSports =
+    activeCourt?.supported_sports && activeCourt.supported_sports.length > 0
+      ? activeCourt.supported_sports
+      : ['football-5'];
   const [state, action, pending] = useActionState(async (_: unknown, fd: FormData) => {
     const res = await createManualBooking(null, fd);
     if (res && 'ok' in res && res.ok) onCreated();
@@ -1069,7 +1073,7 @@ function ManualBookingForm({
         </Field>
         <Field label="Sport">
           <select id="sport_slug" name="sport_slug" className={cls} required>
-            {(activeCourt?.supported_sports || ['football-5']).map((s) => (
+            {courtSports.map((s) => (
               <option key={s} value={s}>{sportName(s)}</option>
             ))}
           </select>

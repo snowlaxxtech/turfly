@@ -399,24 +399,64 @@ export async function updateVenueSettings(prev: unknown, formData: FormData) {
 
 export async function createManualBooking(prev: unknown, formData: FormData) {
   const supabase = await supabaseServerActionClient();
-  const venueId = String(formData.get('venue_id') || '');
+  const parsed = z
+    .object({
+      venue_id: z.string().uuid(),
+      court_id: z.string().uuid(),
+      sport_slug: z.string().trim().min(1).max(40),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      start_time: z.string().regex(/^\d{2}:\d{2}$/),
+      duration_minutes: z.number().int().min(15).max(300),
+      customer_name: z.string().trim().min(2).max(80),
+      customer_phone: z.string().trim().min(10).max(20),
+      notes: z.string().trim().max(300).optional().default(''),
+      source: z.enum(['manual_walk_in', 'manual_phone', 'whatsapp']).default('manual_phone'),
+    })
+    .safeParse({
+      venue_id: String(formData.get('venue_id') || ''),
+      court_id: String(formData.get('court_id') || ''),
+      sport_slug: String(formData.get('sport_slug') || ''),
+      date: String(formData.get('date') || ''),
+      start_time: String(formData.get('start_time') || ''),
+      duration_minutes: Number(formData.get('duration_minutes') || 60),
+      customer_name: String(formData.get('customer_name') || ''),
+      customer_phone: String(formData.get('customer_phone') || ''),
+      notes: String(formData.get('notes') || ''),
+      source: String(formData.get('source') || 'manual_phone'),
+    });
+
+  if (!parsed.success) {
+    return { error: 'Enter customer name, mobile number, valid date and start time.' };
+  }
+
+  const data = parsed.data;
+  const phoneDigits = data.customer_phone.replace(/\D/g, '');
+  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+    return { error: 'Enter a valid 10-digit mobile number.' };
+  }
+
+  const guard = await requireVenuePermission(supabase, data.venue_id, 'manage_bookings');
+  if (!guard.ok) return { error: guard.error };
+
   const result = await supabase.rpc('create_manual_booking', {
-    p_venue_id: venueId,
-    p_court_id: String(formData.get('court_id') || ''),
-    p_sport_slug: String(formData.get('sport_slug') || ''),
-    p_date: String(formData.get('date') || ''),
-    p_start_time: String(formData.get('start_time') || ''),
-    p_duration_minutes: Number(formData.get('duration_minutes') || 60),
-    p_customer_name: String(formData.get('customer_name') || ''),
-    p_customer_phone: String(formData.get('customer_phone') || '').replace(/\D/g, ''),
-    p_notes: String(formData.get('notes') || '') || null,
-    p_source: String(formData.get('source') || 'manual_phone'),
+    p_venue_id: data.venue_id,
+    p_court_id: data.court_id,
+    p_sport_slug: data.sport_slug,
+    p_date: data.date,
+    p_start_time: data.start_time,
+    p_duration_minutes: data.duration_minutes,
+    p_customer_name: data.customer_name,
+    p_customer_phone: phoneDigits,
+    p_notes: data.notes || null,
+    p_source: data.source,
   });
   if (result.error) {
     return { error: reasonMessage(result.error.message) };
   }
   const d = (Array.isArray(result.data) ? result.data[0] : result.data) as any;
-  revalidatePath(`/owner/venues/${venueId}/calendar`);
+  revalidatePath('/owner/dashboard');
+  revalidatePath(`/owner/venues/${data.venue_id}/calendar`);
+  revalidatePath(`/owner/venues/${data.venue_id}/bookings`);
   return { ok: true, public_code: d?.public_code as string | undefined };
 }
 
@@ -1500,9 +1540,14 @@ function localToInstant(date: string, time: string): string {
 }
 
 function reasonMessage(raw: string): string {
-  if (raw.includes('slot_not_available')) return 'That slot conflicts with an existing booking, hold or closure.';
-  if (raw.includes('outside_operating_hours')) return 'The time is outside the venue\'s opening hours for that weekday.';
-  if (raw.includes('not_authorized')) return 'You do not have access to manage this venue.';
-  if (raw.includes('sport_not_supported')) return 'That court does not support the selected sport.';
-  return raw;
+  const text = (raw || '').toLowerCase();
+  if (text.includes('not_authenticated')) return 'Your session expired. Sign in again and retry.';
+  if (text.includes('permission_denied')) return 'Your venue role does not include Manage bookings.';
+  if (text.includes('court_not_found')) return 'That court is inactive or unavailable.';
+  if (text.includes('invalid_time_window')) return 'Choose a valid start time and duration (15-300 min).';
+  if (text.includes('slot_not_available')) return 'That slot conflicts with an existing booking, hold or closure.';
+  if (text.includes('outside_operating_hours')) return 'The time is outside the venue opening hours for that weekday.';
+  if (text.includes('not_authorized')) return 'You do not have access to manage this venue.';
+  if (text.includes('sport_not_supported')) return 'That court does not support the selected sport.';
+  return 'Could not save booking. Check your fields and try again.';
 }

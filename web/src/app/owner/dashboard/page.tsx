@@ -300,7 +300,10 @@ export default async function OwnerDashboard({
         .map((court) => ({
           id: court.id,
           name: court.name,
-          supported_sports: (court.supported_sports as string[]) || [],
+          supported_sports:
+            Array.isArray(court.supported_sports) && court.supported_sports.length > 0
+              ? (court.supported_sports as string[])
+              : [String(court.sport || 'football-5')],
           default_duration_minutes: Number(court.default_duration_minutes) || 60,
         }))
     : [];

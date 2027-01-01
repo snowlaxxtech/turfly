@@ -5,6 +5,7 @@ import { useActionState } from 'react';
 import { AlertTriangle, ArrowRight, Check, ChevronDown, Copy, Share2, UserPlus } from 'lucide-react';
 import { createWalkInBooking } from '@/app/owner/venue-actions';
 import { Button } from '@/components/ui/Button';
+import { CheckmarkDraw } from '@/components/ui/CheckmarkDraw';
 import { Input } from '@/components/ui/input';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 import { sportName } from '@/lib/domain';
@@ -85,8 +86,19 @@ export function WalkInBookingPanel({
     createWalkInBooking,
     null
   );
+  const [formKey, setFormKey] = React.useState(0);
+  const [dismissedSuccessCode, setDismissedSuccessCode] = React.useState<string>('');
   const [date, setDate] = React.useState(preset?.date || today);
   const [courtId, setCourtId] = React.useState(preset?.court_id || courts[0]?.id || '');
+  const activeCourt = courts.find((court) => court.id === courtId) || courts[0];
+  const courtSports = React.useMemo(
+    () =>
+      activeCourt && activeCourt.supported_sports.length > 0
+        ? activeCourt.supported_sports
+        : [preset?.sport_slug || 'football-5'],
+    [activeCourt, preset?.sport_slug]
+  );
+  const [sport, setSport] = React.useState(courtSports[0]);
   const [startTime, setStartTime] = React.useState(preset?.start_time || '');
   const [slots, setSlots] = React.useState<Slot[]>([]);
   const [loading, setLoading] = React.useState(false);
@@ -101,33 +113,46 @@ export function WalkInBookingPanel({
   const [copied, setCopied] = React.useState(false);
 
   React.useEffect(() => {
-    if (!venueId || !courtId || !date) return;
-    let cancelled = false;
-    setLoading(true);
-    setSlotsError('');
-    fetchSlots([courtId], date, venueId)
-      .then((all) => {
-        if (cancelled) return;
-        const available = all.filter((slot) => slot.status === 'available');
+    if (!courtSports.includes(sport)) {
+      setSport(courtSports[0] || 'football-5');
+    }
+  }, [courtId, courtSports, sport]);
+
+  const reloadSlots = React.useCallback(
+    async (signal?: { cancelled: boolean }) => {
+      if (!venueId || !courtId || !date) return;
+      setLoading(true);
+      setSlotsError('');
+      try {
+        const all = await fetchSlots([courtId], date, venueId);
+        if (signal?.cancelled) return;
+        const available = all.filter(
+          (slot) => slot.court_id === courtId && slot.status === 'available'
+        );
         setSlots(available);
         setStartTime((current) =>
           available.some((slot) => slot.start_time === current)
             ? current
             : available[0]?.start_time || ''
         );
-      })
-      .catch(() => {
-        if (cancelled) return;
+      } catch {
+        if (signal?.cancelled) return;
         setSlots([]);
         setSlotsError('Live slots could not load. Try another date or open the calendar.');
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+      } finally {
+        if (!signal?.cancelled) setLoading(false);
+      }
+    },
+    [venueId, courtId, date]
+  );
+
+  React.useEffect(() => {
+    const signal = { cancelled: false };
+    void reloadSlots(signal);
     return () => {
-      cancelled = true;
+      signal.cancelled = true;
     };
-  }, [venueId, courtId, date]);
+  }, [reloadSlots]);
 
   const selectedSlot = slots.find((slot) => slot.start_time === startTime) || null;
   const fallbackPrice =
@@ -136,8 +161,6 @@ export function WalkInBookingPanel({
       : 0;
   const pricePaise = selectedSlot?.price_paise ?? fallbackPrice;
   const duration = selectedSlot?.duration_minutes ?? preset?.duration_minutes ?? 60;
-  const sport =
-    courts.find((court) => court.id === courtId)?.supported_sports[0] || preset?.sport_slug || '';
 
   React.useEffect(() => {
     if (!amountTouched && pricePaise > 0) setCollectAmount(String(pricePaise / 100));
@@ -183,10 +206,10 @@ export function WalkInBookingPanel({
       </summary>
 
       <div className="border-t border-border p-4">
-        {state?.ok && state.public_code ? (
+        {state?.ok && state.public_code && dismissedSuccessCode !== state.public_code ? (
           <div className="space-y-3 rounded-lg border border-primary/25 bg-primary/[0.04] p-4">
-            <div className="flex items-start gap-2">
-              <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            <div className="flex items-start gap-2.5">
+              <CheckmarkDraw size={22} tone="primary" className="mt-0.5 shrink-0" />
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-foreground">Walk-in booked</p>
                 <p className="mt-1 font-mono text-lg font-bold tracking-[0.16em] text-primary">
@@ -222,6 +245,21 @@ export function WalkInBookingPanel({
                   Open bookings
                 </a>
               </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="default"
+                onClick={() => {
+                  setDismissedSuccessCode(state.public_code || '');
+                  setPhone('');
+                  setCollectNow(false);
+                  setAmountTouched(false);
+                  setFormKey((k) => k + 1);
+                  void reloadSlots();
+                }}
+              >
+                Book another walk-in
+              </Button>
             </div>
           </div>
         ) : courts.length === 0 ? (
@@ -229,7 +267,7 @@ export function WalkInBookingPanel({
             Add a court before taking a walk-in booking.
           </p>
         ) : (
-          <form action={action} className="space-y-3">
+          <form key={formKey} action={action} className="space-y-3">
             <input type="hidden" name="venue_id" value={venueId} />
             <input type="hidden" name="court_id" value={courtId} />
             <input type="hidden" name="sport_slug" value={sport} />
@@ -284,7 +322,7 @@ export function WalkInBookingPanel({
                 </p>
               </div>
 
-              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 <label className="block">
                   <span className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                     Date
@@ -309,6 +347,22 @@ export function WalkInBookingPanel({
                     {courts.map((court) => (
                       <option key={court.id} value={court.id}>
                         {court.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Sport
+                  </span>
+                  <select
+                    value={sport}
+                    onChange={(event) => setSport(event.target.value)}
+                    className={fieldClass}
+                  >
+                    {courtSports.map((s) => (
+                      <option key={s} value={s}>
+                        {sportName(s)}
                       </option>
                     ))}
                   </select>
@@ -388,7 +442,7 @@ export function WalkInBookingPanel({
             )}
 
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="submit" loading={pending} disabled={!startTime || !sport}>
+              <Button type="submit" loading={pending} disabled={loading || !startTime || !sport}>
                 {pending ? 'Booking...' : 'Create walk-in'}
               </Button>
               <span className="text-[10px] text-muted-foreground">
