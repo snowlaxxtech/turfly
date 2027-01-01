@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { CloudRain, Loader2, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { HoldToConfirmButton } from '@/components/ui/HoldToConfirmButton';
 
 interface CourtItem {
   id: string;
@@ -20,6 +21,7 @@ export function RainPausePanel({
   courts: CourtItem[];
   onCompleted?: () => void;
 }) {
+  const formRef = React.useRef<HTMLFormElement | null>(null);
   const [open, setOpen] = React.useState(false);
   const [courtId, setCourtId] = React.useState<string>('');
   const [startHour, setStartHour] = React.useState('19:00');
@@ -100,7 +102,7 @@ export function RainPausePanel({
       </div>
 
       {open ? (
-        <form onSubmit={handleSubmit} className="mt-4 grid gap-3 border-t border-sky-500/20 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+        <form ref={formRef} onSubmit={handleSubmit} className="mt-4 grid gap-3 border-t border-sky-500/20 pt-4 sm:grid-cols-2 lg:grid-cols-4">
           <label className="block">
             <span className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
               Affected court
@@ -185,10 +187,16 @@ export function RainPausePanel({
           ) : null}
 
           <div className="sm:col-span-2 lg:col-span-4">
-            <Button type="submit" disabled={submitting} className="min-h-11 w-full sm:w-auto">
+            <HoldToConfirmButton
+              disabled={submitting}
+              loading={submitting}
+              onConfirm={() => formRef.current?.requestSubmit()}
+              className="w-full sm:w-auto"
+              holdHint="Hold for 0.8s to issue rain credits and pause slots"
+            >
               {submitting ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <CloudRain className="size-4" aria-hidden />}
-              Issue rain credits &amp; block window
-            </Button>
+              {submitting ? 'Issuing credits...' : 'Hold to issue rain credits & block'}
+            </HoldToConfirmButton>
           </div>
         </form>
       ) : null}

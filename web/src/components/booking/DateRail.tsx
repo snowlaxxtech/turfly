@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { MomentumStrip } from '@/components/ui/MomentumStrip';
 import { formatPaiseToRupees } from '@/lib/booking/pricing';
 import { cn } from '@/lib/utils';
 import { dateLabel, dayStatusLabel, summarizeDay } from './dates';
@@ -72,7 +73,7 @@ export function DateRail({
                 type="button"
                 onClick={() => onSelect(pick.key)}
                 className={cn(
-                  'min-h-11 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9 sm:text-[11px]',
+                  'bt-toggle-squash min-h-11 rounded-full border px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9 sm:text-[11px]',
                   isPicked
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground'
@@ -104,12 +105,13 @@ export function DateRail({
           </button>
         </div>
       </div>
-      <div
-        key={weekOffset}
-        role="group"
-        aria-labelledby="booking-date-label"
-        className="no-scrollbar -mx-1 flex snap-x snap-mandatory gap-1.5 overflow-x-auto px-1 pb-1 min-[375px]:gap-2 sm:grid sm:grid-cols-7 sm:overflow-visible"
-      >
+      <MomentumStrip className="-mx-1 sm:overflow-visible">
+        <div
+          key={weekOffset}
+          role="group"
+          aria-labelledby="booking-date-label"
+          className="flex snap-x snap-mandatory gap-1.5 px-1 pb-1 min-[375px]:gap-2 sm:grid sm:grid-cols-7"
+        >
         {days.map((day) => {
           const active = day.key === date;
           const summary = summarizeDay(availability[day.key]);
@@ -197,7 +199,8 @@ export function DateRail({
             </button>
           );
         })}
-      </div>
+        </div>
+      </MomentumStrip>
     </fieldset>
   );
 }

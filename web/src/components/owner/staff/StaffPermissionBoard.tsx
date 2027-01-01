@@ -121,13 +121,13 @@ function PermissionSwitch({
           <span
             aria-hidden
             className={cn(
-              'relative block h-6 w-11 rounded-full border p-0.5 transition-colors motion-reduce:transition-none',
+              'bt-toggle-squash relative block h-6 w-11 rounded-full border p-0.5 motion-reduce:transition-none',
               checked ? 'border-primary bg-primary' : 'border-border bg-muted'
             )}
           >
             <span
               className={cn(
-                'absolute top-0.5 size-5 rounded-full bg-background shadow-sm transition-transform motion-reduce:transition-none',
+                'bt-toggle-thumb absolute top-0.5 size-5 rounded-full bg-background shadow-sm motion-reduce:transition-none',
                 checked ? 'left-[22px]' : 'left-0.5'
               )}
             />

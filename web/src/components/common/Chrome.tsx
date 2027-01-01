@@ -153,7 +153,8 @@ export function PublicNavbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl print:hidden">
+      <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-card/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl print:hidden">
+        <span aria-hidden className="bt-progressive-blur-top absolute inset-x-0 top-full h-4" />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[70] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
@@ -176,10 +177,10 @@ export function PublicNavbar({
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'relative inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors',
+                      'bt-toggle-squash relative inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors',
                       active
-                        ? 'bg-primary/12 text-primary'
-                        : 'text-foreground/80 hover:bg-muted hover:text-foreground'
+                        ? 'bt-glass-pill text-primary'
+                        : 'text-foreground/80 hover:bg-muted/70 hover:text-foreground'
                     )}
                   >
                     <Icon className={cn('size-3.5', active ? 'text-primary' : 'text-muted-foreground')} aria-hidden />
@@ -547,48 +548,54 @@ function PublicMobileTabBar({
   ] as const;
 
   return (
-    <nav
-      aria-label="Mobile app navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-[0_-8px_24px_-14px_rgba(0,0,0,0.22)] backdrop-blur-xl lg:hidden"
-    >
-      <ul className="grid grid-cols-5">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const active = tab.exact ? pathname === tab.href : isActive(pathname, tab.href);
-          const isCta = !user && tab.href === '/owner/signup';
-          return (
-            <li key={tab.label} className="min-w-0">
-              <Link
-                href={tab.href}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-bold transition-transform active:scale-95',
-                  active
-                    ? 'text-primary'
-                    : isCta
-                      ? 'text-primary'
-                      : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <span
+    <>
+      <div
+        aria-hidden
+        className="bt-progressive-blur-bottom fixed inset-x-0 bottom-0 z-30 h-20 lg:hidden"
+      />
+      <nav
+        aria-label="Mobile app navigation"
+        className="bt-liquid-glass fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 rounded-[26px] border border-border/70 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden"
+      >
+        <ul className="grid grid-cols-5">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const active = tab.exact ? pathname === tab.href : isActive(pathname, tab.href);
+            const isCta = !user && tab.href === '/owner/signup';
+            return (
+              <li key={tab.label} className="min-w-0">
+                <Link
+                  href={tab.href}
+                  aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'grid h-7 w-11 place-items-center rounded-full transition-colors',
+                    'bt-toggle-squash flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] font-bold',
                     active
-                      ? 'bg-primary/14 text-primary'
+                      ? 'text-primary'
                       : isCta
-                        ? 'bg-primary text-primary-foreground shadow-xs'
-                        : 'bg-transparent'
+                        ? 'text-primary'
+                        : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  <Icon className="size-4" aria-hidden />
-                </span>
-                <span className="max-w-full truncate">{tab.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+                  <span
+                    className={cn(
+                      'bt-toggle-squash grid h-7 w-11 place-items-center rounded-full',
+                      active
+                        ? 'bt-glass-pill text-primary'
+                        : isCta
+                          ? 'bg-primary text-primary-foreground shadow-xs'
+                          : 'bg-transparent'
+                    )}
+                  >
+                    <Icon className="size-4" aria-hidden />
+                  </span>
+                  <span className="max-w-full truncate">{tab.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
   );
 }
 

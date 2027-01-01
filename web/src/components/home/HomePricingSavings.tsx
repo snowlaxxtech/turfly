@@ -90,7 +90,7 @@ export function HomePricingSavings() {
               aria-selected={!isAnnual}
               onClick={() => setBilling('monthly')}
               className={cn(
-                'min-h-11 rounded-lg px-4 text-xs font-semibold transition-colors sm:min-h-9',
+                'bt-toggle-squash min-h-11 rounded-lg px-4 text-xs font-semibold sm:min-h-9',
                 !isAnnual
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'
@@ -104,7 +104,7 @@ export function HomePricingSavings() {
               aria-selected={isAnnual}
               onClick={() => setBilling('annual')}
               className={cn(
-                'min-h-11 rounded-lg px-4 text-xs font-semibold transition-colors sm:min-h-9',
+                'bt-toggle-squash min-h-11 rounded-lg px-4 text-xs font-semibold sm:min-h-9',
                 isAnnual
                   ? 'bg-primary text-primary-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground'

@@ -97,7 +97,7 @@ export function HoldCountdownBanner({
       role="status"
       aria-live="polite"
       className={cn(
-        'flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 transition-colors',
+        'bt-island-morph bt-specular flex flex-wrap items-center justify-between gap-2 rounded-full border px-4 py-2.5 shadow-sm sm:rounded-2xl sm:py-3',
         urgency,
         className
       )}

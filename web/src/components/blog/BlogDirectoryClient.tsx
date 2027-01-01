@@ -4,6 +4,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Calendar, Clock3 } from 'lucide-react';
 import { BlogCoverArt } from '@/components/blog/BlogCoverArt';
+import { ExpandableSearch } from '@/components/ui/ExpandableSearch';
+import { MomentumStrip } from '@/components/ui/MomentumStrip';
 import type { BlogArticle, BlogCategory } from '@/lib/blog/articles';
 
 export type RichBlogArticleItem = BlogArticle & {
@@ -50,10 +52,17 @@ export function BlogDirectoryClient({
   const [activeCategory, setActiveCategory] = React.useState<BlogCategory | null>(
     initialCategory
   );
+  const [searchQuery, setSearchQuery] = React.useState('');
 
-  const visibleArticles = activeCategory
-    ? articles.filter((a) => a.category === activeCategory)
-    : articles;
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleArticles = articles.filter((a) => {
+    if (activeCategory && a.category !== activeCategory) return false;
+    if (!normalizedQuery) return true;
+    const haystack = [a.title, a.description, a.excerpt, a.category, ...(a.keywords || [])]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(normalizedQuery);
+  });
 
   const leadArticle = visibleArticles[0] ?? null;
   const gridArticles = visibleArticles.slice(1);
@@ -62,44 +71,56 @@ export function BlogDirectoryClient({
     <>
       <div className="border-b border-border bg-background pb-10">
         <div className="container-wide max-w-6xl">
-          <div
-            role="tablist"
-            aria-label="Filter articles by category"
-            className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeCategory === null}
-              onClick={() => setActiveCategory(null)}
-              className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-xs font-semibold transition-colors ${
-                activeCategory === null
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-card text-foreground hover:border-primary/40 hover:text-primary'
-              }`}
-            >
-              All playbooks ({articles.length})
-            </button>
-            {categories.map((category) => {
-              const count = articles.filter((a) => a.category === category).length;
-              const isActive = activeCategory === category;
-              return (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <MomentumStrip className="-mx-4 px-4 pb-1 sm:mx-0 sm:px-0" ariaLabel="Filter articles by category">
+              <div
+                role="tablist"
+                aria-label="Filter articles by category"
+                className="flex w-max gap-2 sm:w-auto sm:flex-wrap"
+              >
                 <button
-                  key={category}
                   type="button"
                   role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveCategory(category)}
-                  className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-xs font-semibold transition-colors ${
-                    isActive
+                  aria-selected={activeCategory === null}
+                  onClick={() => setActiveCategory(null)}
+                  className={`bt-toggle-squash inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-xs font-semibold ${
+                    activeCategory === null
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'border-border bg-card text-foreground hover:border-primary/40 hover:text-primary'
                   }`}
                 >
-                  {category} ({count})
+                  All playbooks ({articles.length})
                 </button>
-              );
-            })}
+                {categories.map((category) => {
+                  const count = articles.filter((a) => a.category === category).length;
+                  const isActive = activeCategory === category;
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveCategory(category)}
+                      className={`bt-toggle-squash inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-xs font-semibold ${
+                        isActive
+                          ? 'border-primary bg-primary text-primary-foreground'
+                          : 'border-border bg-card text-foreground hover:border-primary/40 hover:text-primary'
+                      }`}
+                    >
+                      {category} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            </MomentumStrip>
+
+            <ExpandableSearch
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder="Search guides, UPI, SEO..."
+              label="Search"
+              className="shrink-0"
+            />
           </div>
         </div>
       </div>

@@ -85,13 +85,13 @@ export function StudioSectionsPanel({
                   >
                     <span
                       className={cn(
-                        'flex h-6 w-11 items-center rounded-full border px-0.5 transition-colors',
+                        'bt-toggle-squash flex h-6 w-11 items-center rounded-full border px-0.5',
                         enabled ? 'border-primary bg-primary' : 'border-border bg-muted',
                       )}
                     >
                       <span
                         className={cn(
-                          'block size-4 rounded-full bg-background shadow transition-transform',
+                          'bt-toggle-thumb block size-4 rounded-full bg-background shadow',
                           enabled ? 'translate-x-5' : 'translate-x-0',
                         )}
                       />

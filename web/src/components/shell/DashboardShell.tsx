@@ -17,6 +17,7 @@ import { NotificationBell } from '@/components/owner/NotificationBell';
 import { OwnerPreferences } from '@/components/owner/OwnerPreferences';
 import { translateOwnerLabel } from '@/components/owner/owner-labels';
 import { TurflyLogo } from '@/components/common/Chrome';
+import { MomentumStrip } from '@/components/ui/MomentumStrip';
 import { signOut } from '@/app/auth/auth-actions';
 import { LOCALE_COOKIE, isLocale, type Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
@@ -579,7 +580,8 @@ export function DashboardShell({
       <aside className="sticky top-0 hidden h-dvh border-r border-border bg-card lg:block">{SidebarBody}</aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+          <span aria-hidden className="bt-progressive-blur-top absolute inset-x-0 top-full h-3.5" />
           <div className="flex min-h-16 items-center justify-between gap-2 px-3.5 py-2 sm:px-6 lg:px-10">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               {activeVenue ? (
@@ -668,32 +670,34 @@ export function DashboardShell({
             {activeSubTabGroup && activeSubTabGroup.items.length > 0 && (
               <nav
                 aria-label={`${activeSubTabGroup.label} sections`}
-                className="no-scrollbar mb-5 -mx-4 flex snap-x overflow-x-auto border-b border-border px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+                className="mb-5 -mx-4 border-b border-border px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
               >
-                <ul className="flex w-max items-stretch gap-1 pb-px">
-                  {activeSubTabGroup.items.map((item) => {
-                    const Icon = ICONS[item.icon];
-                    const active = isSubTabActive(item);
-                    return (
-                      <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          aria-current={active ? 'page' : undefined}
-                          className={cn(
-                            'inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-t-lg border-b-2 px-3 text-[13px] font-semibold transition-colors',
-                            focusRing,
-                            active
-                              ? 'border-primary text-primary'
-                              : 'border-transparent text-muted-foreground hover:text-foreground'
-                          )}
-                        >
-                          <Icon className="size-4 shrink-0" aria-hidden />
-                          {item.label}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <MomentumStrip innerClassName="flex w-max items-stretch gap-1 pb-px">
+                  <ul className="flex w-max items-stretch gap-1">
+                    {activeSubTabGroup.items.map((item) => {
+                      const Icon = ICONS[item.icon];
+                      const active = isSubTabActive(item);
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            aria-current={active ? 'page' : undefined}
+                            className={cn(
+                              'bt-toggle-squash inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-t-lg border-b-2 px-3 text-[13px] font-semibold transition-colors',
+                              focusRing,
+                              active
+                                ? 'border-primary text-primary'
+                                : 'border-transparent text-muted-foreground hover:text-foreground'
+                            )}
+                          >
+                            <Icon className="size-4 shrink-0" aria-hidden />
+                            {item.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </MomentumStrip>
               </nav>
             )}
             {(activeVenue || resolvedTitle) && (
@@ -707,9 +711,13 @@ export function DashboardShell({
         </main>
       </div>
 
+      <div
+        aria-hidden
+        className="bt-progressive-blur-bottom fixed inset-x-0 bottom-0 z-30 h-20 lg:hidden"
+      />
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-[0_-8px_24px_-14px_rgba(0,0,0,0.2)] lg:hidden"
+        className="bt-liquid-glass fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 rounded-[26px] border border-border/70 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden"
       >
         <ul className="grid grid-cols-5">
           {bottomNav.map((item) => {
@@ -721,15 +729,15 @@ export function DashboardShell({
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex min-h-14 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] font-semibold transition-transform active:scale-95',
+                    'bt-toggle-squash flex min-h-14 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] font-semibold',
                     focusRing,
                     active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
                   <span
                     className={cn(
-                      'grid h-7 w-10 place-items-center rounded-full transition-colors min-[375px]:w-11',
-                      active ? 'bg-primary/12 text-primary' : 'bg-transparent'
+                      'bt-toggle-squash grid h-7 w-10 place-items-center rounded-full min-[375px]:w-11',
+                      active ? 'bt-glass-pill text-primary' : 'bg-transparent'
                     )}
                   >
                     <Icon className="size-4" aria-hidden />
@@ -746,7 +754,7 @@ export function DashboardShell({
                   <button
                     type="button"
                     className={cn(
-                      'flex min-h-14 w-full flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] font-semibold text-muted-foreground transition-transform hover:text-foreground active:scale-95',
+                      'bt-toggle-squash flex min-h-14 w-full flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] font-semibold text-muted-foreground hover:text-foreground',
                       focusRing
                     )}
                     aria-label="Open full menu"

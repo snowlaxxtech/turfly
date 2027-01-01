@@ -5,12 +5,12 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold tracking-[-0.01em] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-[0.985] [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold tracking-[-0.01em] transition-[color,background-color,border-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        premium: 'bg-accent text-accent-foreground hover:bg-accent/90',
+        default: 'bt-specular bg-primary text-primary-foreground hover:bg-primary/90',
+        premium: 'bt-specular bg-accent text-accent-foreground hover:bg-accent/90',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         outline: 'border border-border bg-transparent text-foreground hover:bg-secondary hover:text-foreground',
         ghost: 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -38,13 +38,23 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, loading, children, disabled, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, loading, children, disabled, onPointerMove, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button';
+    const trackSpecular = variant === undefined || variant === 'default' || variant === 'premium';
+    const handlePointerMove: React.PointerEventHandler<HTMLButtonElement> = (event) => {
+      if (trackSpecular) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty('--bt-mx', `${event.clientX - rect.left}px`);
+        event.currentTarget.style.setProperty('--bt-my', `${event.clientY - rect.top}px`);
+      }
+      onPointerMove?.(event);
+    };
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         disabled={disabled || loading}
+        onPointerMove={handlePointerMove}
         {...props}
       >
         {loading ? (

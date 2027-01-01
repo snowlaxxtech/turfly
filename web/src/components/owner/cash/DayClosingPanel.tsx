@@ -5,6 +5,7 @@ import { useActionState } from 'react';
 import { AlertTriangle, CheckCircle2, LockKeyhole } from 'lucide-react';
 import { approveClosing, closeDay } from '@/app/owner/cash-actions';
 import { Button } from '@/components/ui/Button';
+import { HoldToConfirmButton } from '@/components/ui/HoldToConfirmButton';
 import { Input, Textarea } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ClosingStatusBadge, CashNotice, MoneyRow } from '@/components/owner/cash/cash-ui';
@@ -48,6 +49,7 @@ export function DayClosingPanel({
     null
   );
 
+  const approveFormRef = React.useRef<HTMLFormElement | null>(null);
   const [actual, setActual] = React.useState('');
   const [confirmed, setConfirmed] = React.useState(false);
   const [approveConfirmed, setApproveConfirmed] = React.useState(false);
@@ -217,7 +219,7 @@ export function DayClosingPanel({
 
           {submitted && (
             canApprove ? (
-              <form action={approveAction} className="space-y-3 rounded-2xl border border-primary/25 bg-primary/[0.04] p-3.5">
+              <form ref={approveFormRef} action={approveAction} className="space-y-3 rounded-2xl border border-primary/25 bg-primary/[0.04] p-3.5">
                 <input type="hidden" name="venue_id" value={venueId} />
                 <input type="hidden" name="business_date" value={businessDate} />
                 <input type="hidden" name="closing_id" value={closing?.id ?? ''} />
@@ -252,14 +254,15 @@ export function DayClosingPanel({
                   </p>
                 )}
 
-                <Button
-                  type="submit"
-                  className="h-11 w-full sm:w-auto"
+                <HoldToConfirmButton
                   loading={approving}
                   disabled={!approveConfirmed || !closing || approving}
+                  onConfirm={() => approveFormRef.current?.requestSubmit()}
+                  className="w-full sm:w-auto"
+                  holdHint="Press and hold to lock closing snapshot"
                 >
-                  Approve closing
-                </Button>
+                  {approving ? 'Approving...' : 'Hold to approve closing'}
+                </HoldToConfirmButton>
               </form>
             ) : (
               <CashNotice tone="info" title="Waiting for an owner or manager">

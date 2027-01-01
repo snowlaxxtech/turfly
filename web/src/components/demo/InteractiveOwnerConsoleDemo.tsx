@@ -21,6 +21,7 @@ import { WeeklySlotGrid } from '@/components/owner/WeeklySlotGrid';
 import { TimeBlockPriceGrid } from '@/components/owner/TimeBlockPriceGrid';
 import { QrImage } from '@/components/booking/QrImage';
 import { CheckmarkDraw } from '@/components/ui/CheckmarkDraw';
+import { HoldToConfirmButton } from '@/components/ui/HoldToConfirmButton';
 import { NumberOdometer } from '@/components/ui/NumberOdometer';
 import { cn } from '@/lib/utils';
 
@@ -362,16 +363,16 @@ export function InteractiveOwnerConsoleDemo() {
                       </button>
                     </div>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
+                    <HoldToConfirmButton
+                      onConfirm={() => {
                         setHandoverApproved(true);
                         setLastActionBanner('Shift handover approved! Immutable audit record saved for tonight.');
                       }}
-                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-xs hover:bg-primary/90 active:scale-[0.99]"
+                      className="min-h-12 w-full rounded-xl text-sm shadow-xs"
+                      holdHint="Hold for 0.8s to lock shift handover"
                     >
-                      <CheckCircle2 className="size-4" aria-hidden /> Approve ₹{cashDrawerInr.toLocaleString('en-IN')} Cash Handover
-                    </button>
+                      <CheckCircle2 className="size-4" aria-hidden /> Hold to approve ₹{cashDrawerInr.toLocaleString('en-IN')} Cash Handover
+                    </HoldToConfirmButton>
                   )}
                 </div>
 

@@ -159,45 +159,51 @@ export function MobileBookingBar(props: SummaryProps) {
   if (!props.standalone && !hasSelection) return null;
   const disabled = Boolean(props.primaryDisabled);
   const slotCount = props.durationMinutes > 0 ? Math.max(1, Math.round(props.durationMinutes / 60)) : 1;
-  const safeArea = { paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' };
+  const safeArea = { paddingBottom: '0.25rem' };
   return (
-    <div
-      role="region"
-      aria-label="Selected slot and primary action"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border/80 bg-background/95 shadow-[0_-12px_34px_-12px_rgba(0,0,0,0.28)] backdrop-blur-xl transition-transform duration-200 lg:hidden"
-    >
-      <div className="container-wide pt-3" style={safeArea}>
-        <div className="flex items-end justify-between gap-2.5">
-          <div className="min-w-0">
-            <p className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              {hasSelection
-                ? `${slotCount} ${slotCount === 1 ? 'Slot' : 'Slots'} · ${props.dateText}${props.courtName ? ` · ${props.courtName}` : ''}`
-                : 'Choose a time'}
-            </p>
-            <p className={cn('mt-0.5 truncate text-sm font-semibold tabular-nums', hasSelection ? 'text-foreground' : 'text-muted-foreground')}>
-              {props.timeText || 'Slots are checked live'}
+    <>
+      <div
+        aria-hidden
+        className="bt-progressive-blur-bottom fixed inset-x-0 bottom-0 z-40 h-24 lg:hidden"
+      />
+      <div
+        role="region"
+        aria-label="Selected slot and primary action"
+        className="bt-liquid-glass bt-island-morph fixed inset-x-3 bottom-[max(0.55rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-lg rounded-[26px] border border-primary/25 px-4 py-3 lg:hidden"
+      >
+        <div style={safeArea}>
+          <div className="flex items-end justify-between gap-2.5">
+            <div className="min-w-0">
+              <p className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                {hasSelection
+                  ? `${slotCount} ${slotCount === 1 ? 'Slot' : 'Slots'} · ${props.dateText}${props.courtName ? ` · ${props.courtName}` : ''}`
+                  : 'Choose a time'}
+              </p>
+              <p className={cn('mt-0.5 truncate text-sm font-semibold tabular-nums', hasSelection ? 'text-foreground' : 'text-muted-foreground')}>
+                {props.timeText || 'Slots are checked live'}
+              </p>
+            </div>
+            <p className="shrink-0 font-display text-lg font-semibold tabular-nums text-foreground min-[375px]:text-xl">
+              {hasSelection ? formatPaiseToRupees(shownTotal) : ''}
             </p>
           </div>
-          <p className="shrink-0 font-display text-lg font-semibold tabular-nums text-foreground min-[375px]:text-xl">
-            {hasSelection ? formatPaiseToRupees(shownTotal) : ''}
-          </p>
+          <Button
+            type="button"
+            variant="premium"
+            size="lg"
+            className="mt-2.5 min-h-12 w-full rounded-full"
+            onClick={props.onPrimary}
+            disabled={disabled}
+            loading={props.loading}
+          >
+            {!props.loading && (
+              <>
+                {props.primaryLabel} <ArrowRight className="size-4" aria-hidden />
+              </>
+            )}
+          </Button>
         </div>
-        <Button
-          type="button"
-          variant="premium"
-          size="lg"
-          className="mt-2.5 min-h-12 w-full"
-          onClick={props.onPrimary}
-          disabled={disabled}
-          loading={props.loading}
-        >
-          {!props.loading && (
-            <>
-              {props.primaryLabel} <ArrowRight className="size-4" aria-hidden />
-            </>
-          )}
-        </Button>
       </div>
-    </div>
+    </>
   );
 }
